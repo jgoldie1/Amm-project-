@@ -39,7 +39,7 @@ for(const token of [
   "nativeLayer.add(handle.object)",
   "nativeHero=handle.object",
   "assetId:isV15?'streetverse-bj-stubbs-v15':BJ_MESHY_V6_ASSET.id",
-  "source:isV15?'streetverse-mobile-actual-v15-glb-preview':'streetverse-mobile-compatible-fallback'",
+  "source:isV15?(isLocalOwnerV15?'streetverse-mobile-owner-v15':'streetverse-mobile-validated-v15-cdn'):'streetverse-mobile-compatible-fallback'",
   "bjMeshyHero?.tick(now",
   "focusYaw:heroConversationFocusYaw",
   "breathing:heroAffectBreathing",

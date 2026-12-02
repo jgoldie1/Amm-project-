@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {evaluateSkill,authorizeAssignment} from '../src/agents/cafePlaygroundPolicy.mjs';
+const agent={department:'engineering',skills:['debug'],tools:['read'],budgetMinor:100};
+const task={department:'engineering',skill:'debug',tools:['read'],costMinor:50,externalEffects:false};
+const check=(patch={},environment='sandbox')=>authorizeAssignment({agent,task:{...task,...patch},environment}).allowed;
+test('requires complete evidence',()=>{assert.equal(evaluateSkill([{id:'a',passed:true,evidence:'report'}],['a']).certified,true);assert.equal(evaluateSkill([{id:'a',passed:true}],['a']).certified,false);assert.equal(evaluateSkill([],[]).certified,false)});
+test('rejects duplicate evidence',()=>assert.equal(evaluateSkill([{id:'a',passed:true,evidence:'x'},{id:'a',passed:false}],['a']).certified,false));
+test('allows bounded sandbox task',()=>assert.equal(check(),true));
+test('denies unauthorized tools and skills',()=>{assert.equal(check({tools:['write']}),false);assert.equal(check({skill:'deploy'}),false)});
+test('denies excessive or invalid cost',()=>{for(const costMinor of [101,-1,NaN,1.5])assert.equal(check({costMinor}),false)});
+test('denies production and external effects',()=>{assert.equal(check({},'production'),false);assert.equal(check({externalEffects:true}),false)});
