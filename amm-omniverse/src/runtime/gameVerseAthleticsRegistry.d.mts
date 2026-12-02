@@ -1,0 +1,1 @@
+export const athleticsWorlds: readonly string[]; export const athleticsEvents: readonly {id:string;kind:string;certified:boolean}[]; export function athleticsControllerProfile(id:string):Readonly<Record<string,string>>;
