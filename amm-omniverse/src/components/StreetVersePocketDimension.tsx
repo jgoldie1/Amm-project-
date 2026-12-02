@@ -51,7 +51,7 @@ export default function StreetVersePocketDimension({onClose}:{onClose:()=>void})
 
  const items=useMemo(()=>{
   const map=new Map<string,PocketDimensionAsset>()
-  ;[...SYSTEM_ACCESS,...vehicleAssets,...external].forEach(item=>map.set(item.id,item))
+  ;[...external,...vehicleAssets,...SYSTEM_ACCESS].forEach(item=>map.set(item.id,item))
   return [...map.values()]
  },[vehicleAssets,external])
 
@@ -108,6 +108,9 @@ export default function StreetVersePocketDimension({onClose}:{onClose:()=>void})
    if(action==='cancel'){onClose();return}
    if(action==='confirm'){
     if(!selected||(wheelOpen&&!wheelAssets.some(x=>x.id===selected.id))){setSelectedId((wheelOpen?wheelAssets:filtered)[0]?.id??null);return}
+    if(wheelOpen&&['streetverse-phone','reel-camera','faith-reader'].includes(selected.id)&&selected.source==='system-access'&&actionsFor(selected).includes('use')){
+     requestAction(selected,'use');onClose();return
+    }
     setNotice('Selected '+selected.name+' • choose an item action explicitly.')
     return
    }
@@ -150,7 +153,7 @@ export default function StreetVersePocketDimension({onClose}:{onClose:()=>void})
      <div aria-live="polite" style={{position:'absolute',left:'50%',top:'50%',transform:'translate(-50%,-50%)',width:'28%',textAlign:'center',fontSize:12,overflowWrap:'anywhere'}}>{selected?.name||'SELECT'}</div>
      {wheelAssets.map((asset,i)=>{const angle=i*2*Math.PI/wheelAssets.length-Math.PI/2;return <button type="button" key={asset.id} aria-label={'Select '+asset.name} aria-pressed={selectedId===asset.id} onClick={()=>setSelectedId(asset.id)} style={{...btn,position:'absolute',left:(50+35*Math.cos(angle))+'%',top:(50+35*Math.sin(angle))+'%',transform:'translate(-50%,-50%)',width:'20%',minWidth:44,height:'20%',minHeight:44,padding:2,borderRadius:'50%',borderColor:selectedId===asset.id?'#ffe58b':'#456273',background:selectedId===asset.id?'#175266':'#0c1b25',fontSize:24}}>{asset.icon}</button>})}
     </div>
-    <div style={{fontSize:12,textAlign:'center'}}>Select an asset, then choose its action below. Full inventory remains available.</div>
+    <div style={{fontSize:12,textAlign:'center'}}>A activates selected Holo FON, Reel Camera or Faith Reader. Other assets require an explicit action below.</div>
    </section>}
    <div style={{display:'grid',gridTemplateColumns:'repeat(4,minmax(0,1fr))',gap:7}}>
     {Array.from({length:quickLimit}).map((_,i)=>{const id=quick[i];const asset=items.find(x=>x.id===id)||suggested.find(x=>!quick.includes(x.id)&&suggested.indexOf(x)===i)
