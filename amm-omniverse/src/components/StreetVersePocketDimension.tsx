@@ -95,9 +95,29 @@ export default function StreetVersePocketDimension({onClose}:{onClose:()=>void})
   })
  }
 
+ useEffect(()=>{
+  const navigate=(event:Event)=>{
+   if(characterDevelopmentOpen)return
+   const action=(event as CustomEvent<string>).detail
+   if(action==='cancel'){onClose();return}
+   if(action==='confirm'){
+    if(!selected){setSelectedId(filtered[0]?.id??null);return}
+    setNotice('Selected '+selected.name+' • choose an item action explicitly.')
+    return
+   }
+   if(action!=='previous'&&action!=='next')return
+   if(!filtered.length)return
+   const index=filtered.findIndex(item=>item.id===selectedId)
+   const next=index<0?(action==='next'?0:filtered.length-1):(index+(action==='next'?1:filtered.length-1))%filtered.length
+   setSelectedId(filtered[next].id)
+  }
+  window.addEventListener('tryamm:volcano-pocket-navigation',navigate)
+  return()=>window.removeEventListener('tryamm:volcano-pocket-navigation',navigate)
+ },[filtered,selectedId,selected,onClose,characterDevelopmentOpen])
+
  const categories:Array<'all'|PocketDimensionKind>=['all','vehicle','tool','mission','sports','clothing','gift','collectible','business','media','faith']
 
- return <section aria-label="StreetVerse Pocket Dimension" style={{position:'fixed',inset:0,zIndex:48500,overflow:'auto',padding:'max(12px,env(safe-area-inset-top)) 12px max(28px,env(safe-area-inset-bottom))',background:'linear-gradient(180deg,#071018 0%,#08131d 55%,#03070b 100%)',color:'#fff',fontFamily:'Inter,system-ui,sans-serif'}}>
+ return <section data-volcano-pocket-menu="open" aria-label="StreetVerse Pocket Dimension" style={{position:'fixed',inset:0,zIndex:48500,overflow:'auto',padding:'max(12px,env(safe-area-inset-top)) 12px max(28px,env(safe-area-inset-bottom))',background:'linear-gradient(180deg,#071018 0%,#08131d 55%,#03070b 100%)',color:'#fff',fontFamily:'Inter,system-ui,sans-serif'}}>
   <header style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:10,position:'sticky',top:0,zIndex:2,padding:'8px 0 10px',background:'#071018ee',backdropFilter:'blur(9px)'}}>
    <div><small style={{color:'#7be9ff',fontWeight:950,letterSpacing:2}}>STREETVERSE • PERSONAL ASSET SPACE</small><h1 style={{margin:'2px 0',fontSize:26}}>♾️ POCKET DIMENSION</h1><div style={{fontSize:10,color:'#9fb3c4'}}>{items.length} accessible assets • {quickLimit} quick slots • ownership authority preserved</div></div>
    <button onClick={onClose} aria-label="Close Pocket Dimension" style={circleBtn}>×</button>
@@ -124,7 +144,7 @@ export default function StreetVersePocketDimension({onClose}:{onClose:()=>void})
   </section>
 
   <section style={{...panel,marginTop:10}}>
-   <div style={sectionTitle}>OWNED / ACCESSIBLE ASSETS</div>
+   <div style={sectionTitle}>OWNED / ACCESSIBLE ASSETS</div><div role="status" style={{marginBottom:8}}>D-pad / LB / RB: browse • A: select • B: close</div>
    <div style={{display:'grid',gridTemplateColumns:'repeat(3,minmax(0,1fr))',gap:8}}>
     {filtered.map(asset=><button key={asset.id} onClick={()=>setSelectedId(asset.id)} style={{minHeight:112,borderRadius:14,border:selectedId===asset.id?'2px solid #7be9ff':'1px solid #2d4756',background:selectedId===asset.id?'#102c39':'#091620',color:'#fff',padding:9,textAlign:'left',position:'relative',touchAction:'manipulation'}}>
      <span style={{position:'absolute',right:7,top:6,fontSize:14}}>{favorites.includes(asset.id)?'★':''}</span>
