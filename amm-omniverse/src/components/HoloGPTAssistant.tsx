@@ -4,7 +4,7 @@ import { getAccessToken } from '../services/supabaseClient'
 type Msg={role:'user'|'assistant';content:string;provider?:string}
 type SourceMode='auto'|'holo'|'oracle'|'old-web'|'historical'
 type RetrievalItem={title?:string;headline?:string;summary?:string;sourceName?:string;sourceUrl?:string|null;verification?:string;kind?:string;city?:string;representation?:string}
-type Props={showLauncher?:boolean;openOnMount?:boolean}
+type Props={showLauncher?:boolean;openOnMount?:boolean;onDismiss?:()=>void}
 type Health={ok:boolean;provider?:string;model?:string;error?:string;degraded?:boolean}
 const KEY='tryamm_hologpt_history_v1'
 
@@ -128,8 +128,14 @@ function compactRetrieval(items:RetrievalItem[],limit=8){
   }))
 }
 
-export default function HoloGPTAssistant({showLauncher=true,openOnMount=false}:Props){
+export default function HoloGPTAssistant({showLauncher=true,openOnMount=false,onDismiss}:Props){
   const [open,setOpen]=useState(openOnMount)
+  const speechRef=useRef<SpeechSynthesisUtterance|null>(null)
+  const [speechStatus,setSpeechStatus]=useState('')
+  function stopSpeech(){if(speechRef.current&&'speechSynthesis' in window){speechRef.current.onend=null;speechRef.current.onerror=null;window.speechSynthesis.cancel()}speechRef.current=null}
+  useEffect(()=>()=>{stopSpeech()},[])
+  function dismiss(){stopSpeech();setOpen(false);onDismiss?.()}
+  function speakLatest(){if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined'){setSpeechStatus('Read aloud is unavailable on this browser.');return}const latest=[...messages].reverse().find(m=>m.role==='assistant');if(!latest){setSpeechStatus('Ask HoloGPT a question first.');return}stopSpeech();const utterance=new SpeechSynthesisUtterance(latest.content.slice(0,3000));speechRef.current=utterance;utterance.onend=()=>{speechRef.current=null;setSpeechStatus('Read aloud finished.')};utterance.onerror=()=>{speechRef.current=null;setSpeechStatus('Read aloud unavailable or interrupted.')};try{window.speechSynthesis.speak(utterance);setSpeechStatus('Reading the latest answer aloud.')}catch{speechRef.current=null;setSpeechStatus('Read aloud could not start.')}}
   const [messages,setMessages]=useState<Msg[]>(loadHistory)
   const [input,setInput]=useState(openOnMount && new URLSearchParams(window.location.search).get('context')==='mobility360'?'Help me explore the Stubbs Mobility 360 accessibility marketplace. I understand products are not approved for sale yet.':'')
   const [busy,setBusy]=useState(false)
@@ -200,9 +206,10 @@ export default function HoloGPTAssistant({showLauncher=true,openOnMount=false}:P
   const statusColor=health?.ok?'#78ffb4':'#e8b944'
   return <>
     {showLauncher&&<button aria-label="Open HoloGPT" onClick={()=>setOpen(true)} style={{position:'fixed',right:12,bottom:18,zIndex:10030,border:'1px solid #4fe3ffaa',borderRadius:999,padding:'12px 16px',background:'linear-gradient(135deg,#061c29,#171128)',color:'#4fe3ff',fontFamily:'monospace',fontWeight:950,fontSize:11,cursor:'pointer',boxShadow:'0 0 28px #4fe3ff33'}}>◈ HOLOGPT</button>}
-    {open&&<div role="dialog" aria-label="HoloGPT" style={{position:'fixed',inset:0,zIndex:12000,background:'rgba(1,3,10,.82)',backdropFilter:'blur(8px)',display:'flex',alignItems:'flex-end',justifyContent:'flex-end',padding:12}} onClick={()=>setOpen(false)}>
+    {open&&<div role="dialog" aria-label="HoloGPT" style={{position:'fixed',inset:0,zIndex:12000,background:'rgba(1,3,10,.82)',backdropFilter:'blur(8px)',display:'flex',alignItems:'flex-end',justifyContent:'flex-end',padding:12}} onClick={dismiss}>
       <div onClick={e=>e.stopPropagation()} style={{width:'min(96vw,460px)',height:'min(82vh,690px)',background:'linear-gradient(160deg,#06101a,#080615)',border:'1px solid #4fe3ff77',borderRadius:22,display:'flex',flexDirection:'column',overflow:'hidden',boxShadow:'0 28px 90px #000d'}}>
-        <header style={{padding:'14px 16px',borderBottom:'1px solid #4fe3ff22',display:'flex',alignItems:'center',gap:10}}><div style={{fontSize:27}}>◈</div><div style={{flex:1}}><div style={{color:'#fff',fontWeight:950}}>HoloGPT</div><div style={{fontSize:9,color:statusColor,fontFamily:'monospace'}}>{status}{health?.provider?` · ${health.provider}`:''}</div></div><button aria-label="Close HoloGPT" onClick={()=>setOpen(false)} style={{background:'transparent',border:'1px solid #334',color:'#fff',borderRadius:'50%',width:34,height:34,cursor:'pointer'}}>×</button></header>
+        <header style={{padding:'14px 16px',borderBottom:'1px solid #4fe3ff22',display:'flex',alignItems:'center',gap:10}}><div style={{fontSize:27}}>◈</div><div style={{flex:1}}><div style={{color:'#fff',fontWeight:950}}>HoloGPT</div><div style={{fontSize:9,color:statusColor,fontFamily:'monospace'}}>{status}{health?.provider?` · ${health.provider}`:''}</div></div><button aria-label="Close HoloGPT" onClick={dismiss} style={{background:'transparent',border:'1px solid #334',color:'#fff',borderRadius:'50%',width:44,height:44,cursor:'pointer'}}>×</button></header>
+        <div style={{display:'flex',flexWrap:'wrap',gap:8,padding:'8px 12px'}}><button style={{minHeight:44}} onClick={speakLatest}>READ ANSWER ALOUD</button><button style={{minHeight:44}} onClick={()=>{stopSpeech();setSpeechStatus('Speech stopped.')}}>STOP VOICE</button><span role="status" style={{fontSize:11,color:'#b8cfda'}}>{speechStatus}</span></div>
         {health?.degraded&&<div style={{margin:'10px 12px 0',padding:'9px 10px',border:'1px solid #e8b94455',borderRadius:11,background:'#e8b9440d',fontSize:10,color:'#ffe281',lineHeight:1.45}}>Generative AI is not connected on this deployment yet. Holo navigation remains usable and HoloGPT now fails softly instead of showing a raw runtime-error message.</div>}
         <div style={{display:'grid',gridTemplateColumns:'repeat(5,minmax(0,1fr))',gap:5,padding:'9px 12px 0'}}>
           {([['auto','AUTO'],['holo','HOLO'],['oracle','ORACLE'],['old-web','OLD WEB'],['historical','HISTORY']] as const).map(([id,label])=><button key={id} onClick={()=>setSourceMode(id)} style={{minHeight:34,borderRadius:9,border:sourceMode===id?'1px solid #4fe3ff':'1px solid #253647',background:sourceMode===id?'#0d3043':'#091019',color:'#dffaff',fontSize:8,fontWeight:950}}>{label}</button>)}
