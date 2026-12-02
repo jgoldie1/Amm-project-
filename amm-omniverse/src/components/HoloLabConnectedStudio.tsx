@@ -3,6 +3,8 @@ import {playLottie,stopLottie} from '../game/lottie/LottieAnimations'
 import {lottieForGift,HOLOGRAPHIC_GIFT_KIT} from '../game/gifts/HolographicGiftKit'
 
 const DESTINATIONS=[
+ ['AR / VR / Mixed Reality','/xr','Compatible WebXR sessions or standard 3D fallback'],
+ ['Immersive worlds','/immersive-worlds','City, wilderness, Moon, Mars, Saturn and Chrono scenes'],
  ['Holo Ads creative studio','/holo-ads-studio.html','Campaign drafts only'],
  ['Omega Celestial Gift Lab','/omega-celestial-gift-lab.html','Original visual effects preview'],
  ['CrossVerse LIVE / PK','/live','Session and gift controls subject to existing safety gates'],
