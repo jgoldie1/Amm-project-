@@ -1,0 +1,21 @@
+name: Domain payment guard
+on:
+  pull_request:
+    paths:
+      - 'amm-omniverse/api/domains/**'
+      - 'amm-omniverse/tests/domain-payment-fail-closed.test.mjs'
+      - '.github/workflows/domain-payment-guard.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --check amm-omniverse/api/domains/provision.js
+      - run: node --test amm-omniverse/tests/domain-payment-fail-closed.test.mjs
+      - run: node amm-omniverse/tests/domain-provisioning-contract.mjs
