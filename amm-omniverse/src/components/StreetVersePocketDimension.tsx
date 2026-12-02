@@ -20,6 +20,7 @@ export default function StreetVersePocketDimension({onClose}:{onClose:()=>void})
  const vehicles=useGameStore(s=>s.vehicles)
  const [external,setExternal]=useState<PocketDimensionAsset[]>([])
  const [selectedId,setSelectedId]=useState<string|null>(null)
+ const [wheelOpen,setWheelOpen]=useState(false)
  const [query,setQuery]=useState('')
  const [category,setCategory]=useState<'all'|PocketDimensionKind>('all')
  const [favorites,setFavorites]=useState<string[]>(()=>readList(FAV_KEY))
@@ -65,6 +66,11 @@ export default function StreetVersePocketDimension({onClose}:{onClose:()=>void})
  useEffect(()=>{setActionQty(1)},[selectedId])
  const suggested=useMemo(()=>pocketDimensionSuggestions(items.filter(x=>x.quickSlotCompatible),6),[items])
 
+ const wheelAssets=useMemo(()=>{
+  const available=items.filter(x=>x.quickSlotCompatible&&x.quantity>0)
+  const ids=[...new Set([...quick.slice(0,quickLimit),...suggested.map(x=>x.id),...available.map(x=>x.id)])]
+  return ids.map(id=>available.find(x=>x.id===id)).filter((x):x is PocketDimensionAsset=>Boolean(x)).slice(0,quickLimit)
+ },[items,quick,quickLimit,suggested])
  const persist=(key:string,value:string[])=>{try{localStorage.setItem(key,JSON.stringify(value))}catch{}}
  const toggleFavorite=(id:string)=>setFavorites(old=>{const next=old.includes(id)?old.filter(x=>x!==id):[id,...old];persist(FAV_KEY,next);return next})
  const toggleQuick=(id:string)=>setQuick(old=>{
@@ -137,6 +143,14 @@ export default function StreetVersePocketDimension({onClose}:{onClose:()=>void})
 
   <section aria-label="Suggested quick access" style={panel}>
    <div style={sectionTitle}>SUGGESTED QUICK ACCESS</div>
+   <button type="button" aria-expanded={wheelOpen} onClick={()=>setWheelOpen(v=>!v)} style={{...btn,width:'100%',marginBottom:8}}>{wheelOpen?'CLOSE EQUIPMENT WHEEL':'OPEN QUANTUM EQUIPMENT WHEEL'}</button>
+   {wheelOpen&&<section aria-label="Quantum Equipment Wheel" style={{marginBottom:12}}>
+    <div style={{position:'relative',width:'100%',maxWidth:340,aspectRatio:'1',margin:'auto',borderRadius:'50%',background:'radial-gradient(circle,#132b38 0%,#132b38 24%,#091722 25%,#173342 70%,#091722 71%)'}}>
+     <div aria-live="polite" style={{position:'absolute',left:'50%',top:'50%',transform:'translate(-50%,-50%)',width:'28%',textAlign:'center',fontSize:12,overflowWrap:'anywhere'}}>{selected?.name||'SELECT'}</div>
+     {wheelAssets.map((asset,i)=>{const angle=i*2*Math.PI/wheelAssets.length-Math.PI/2;return <button type="button" key={asset.id} aria-label={'Select '+asset.name} aria-pressed={selectedId===asset.id} onClick={()=>setSelectedId(asset.id)} style={{...btn,position:'absolute',left:(50+35*Math.cos(angle))+'%',top:(50+35*Math.sin(angle))+'%',transform:'translate(-50%,-50%)',width:'20%',minWidth:44,height:'20%',minHeight:44,padding:2,borderRadius:'50%',borderColor:selectedId===asset.id?'#ffe58b':'#456273',background:selectedId===asset.id?'#175266':'#0c1b25',fontSize:24}}>{asset.icon}</button>})}
+    </div>
+    <div style={{fontSize:12,textAlign:'center'}}>Select an asset, then choose its action below. Full inventory remains available.</div>
+   </section>}
    <div style={{display:'grid',gridTemplateColumns:'repeat(4,minmax(0,1fr))',gap:7}}>
     {Array.from({length:quickLimit}).map((_,i)=>{const id=quick[i];const asset=items.find(x=>x.id===id)||suggested.find(x=>!quick.includes(x.id)&&suggested.indexOf(x)===i)
      return <button key={i} onClick={()=>asset&&setSelectedId(asset.id)} style={{minHeight:74,borderRadius:13,border:'1px solid #31566a',background:'#091722',color:'#fff',padding:7,touchAction:'manipulation'}}>{asset?<><span style={{fontSize:26}}>{asset.icon}</span><small style={{display:'block',fontWeight:900,marginTop:3,overflow:'hidden',textOverflow:'ellipsis'}}>{asset.name}</small></>:<span style={{opacity:.45}}>EMPTY</span>}</button>})}
