@@ -2,6 +2,8 @@ import { test, expect } from '@playwright/test';
 
 test('Holo Delivery launcher opens food package tracking and help flows', async ({ page }) => {
   await page.goto('/');
+  await page.getByRole('button', { name: 'EARN', exact: true }).click();
+  await page.getByRole('link', { name: /HOLO COMMERCE/i }).click();
   const splash = page.getByRole('dialog', { name:/TRYAMM Lion of Judah opening screen/i });
   const enter = page.getByRole('button', { name:/ENTER TRYAMM/i });
   const launcher = page.getByRole('button', { name: /open holo delivery/i });
