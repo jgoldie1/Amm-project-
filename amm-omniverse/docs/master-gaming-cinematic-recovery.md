@@ -18,3 +18,10 @@ Slam dunk competition; AND1-style competition; Super Bowl-style championships an
 Do not represent real athlete likenesses, names, brands, leagues or recordings as commercially licensed without rights evidence.
 ## Recovery gates
 Locate exact source and version; preserve original bytes and hash; identify dependencies and asset rights; reconcile aliases; map routes and controller profiles; test local and integrated runtime; record device evidence; merge only when required checks pass. No placeholder counts as playable. No movie script counts as a rendered film.
+
+## Second recovery pass
+- Pasted markdown(11).md: original Court Kings All-Star Weekend design: Rising Stars, Celebrity Creator Game, Skills Challenge, Three-Point Contest, Slam Dunk Contest, Holographic Dunk Contest, All-Star Draft, All-Star Game. Design evidence only.
+- Court Kings expansions: College Journey, International League, Street Legends, Women's League, Holo Basketball, Coaching and General Manager. Seasons: Draft Season, Opening Night, Rivalry Month, All-Star Weekend, Playoff Run, Championship Legacy, Streetball Summer, Global Basketball Tour.
+- StreetVerse_V91_Save_Backup.json: six historical completed local scenes (pep, football, basketball, band, homecoming, chicago).
+- Pasted text(20261030-034920).txt and Pasted markdown(14).md: separate 11-game and 13-Living-World architecture linked through GameVerse Nexus. Historical first three worlds faith-hub, lion-kingdom-gate, chicago-commons; current deployment unverified.
+- Archive recovery targets: GEMINI_LIVING_WORLDS_COMPLETE_HANDOFF.zip, gemini-code-1785189713036.json, Quantum_Sports_Universe_Playable_Athletes.zip. References located, bytes not verified.
