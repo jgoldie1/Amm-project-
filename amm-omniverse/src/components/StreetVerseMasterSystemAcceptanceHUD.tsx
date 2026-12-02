@@ -53,7 +53,7 @@ export default function StreetVerseMasterSystemAcceptanceHUD(){
       add(out,'cast-'+id,name+' 7/7 route','needs-device','Not reached because the character sequence stopped before this route completed',false)
     }
   }
-  add(out,'cast-sequence','Three-character route order',sequence.length===3&&['bj','jacobie','lateasia'].every(x=>sequence.includes(x))?'pass':characterFailure?'fail':'needs-device',sequence.length===3?'BJ → Jacobie → LaTeasia sequence recorded':characterFailure?`Sequence stopped at ${String(characterFailure.character||'unknown')} • ${String(characterFailure.failedLabel||characterFailure.failedStep||'unknown step')}`:'Sequence not complete',Boolean(characterFailure))
+  add(out,'cast-sequence','Three-character route order',sequence.length===3&&['bj','jacobie','lateasia'].every((x,i)=>sequence[i]===x)?'pass':characterFailure?'fail':'needs-device',sequence.length===3?`Recorded order: ${sequence.join(' → ')}`:characterFailure?`Sequence stopped at ${String(characterFailure.character||'unknown')} • ${String(characterFailure.failedLabel||characterFailure.failedStep||'unknown step')}`:'Sequence not complete',Boolean(characterFailure))
 
   // Independent diagnostics continue even when a named character fails.
   // This is an integration audit, not a claim that every feature was played.
@@ -131,7 +131,7 @@ export default function StreetVerseMasterSystemAcceptanceHUD(){
     add(out,'medical-rp','Medical RP ten-scenario branch test',complete?'pass':'fail',complete?'10/10 fictional scenarios completed in preview':'Medical RP result did not report all ten scenarios',false)
   }catch(e){add(out,'medical-rp','Medical RP ten-scenario branch test','fail',String(e),false)}
 
-  add(out,'reel-capability','HoloReel browser capability',typeof MediaRecorder!=='undefined'&&typeof HTMLCanvasElement.prototype.captureStream==='function'?'pass':'fail',typeof MediaRecorder!=='undefined'?'MediaRecorder and canvas capture available':'MediaRecorder unavailable')
+  add(out,'reel-capability','HoloReel browser capability',typeof MediaRecorder!=='undefined'&&typeof HTMLCanvasElement.prototype.captureStream==='function'?'pass':'fail',typeof MediaRecorder!=='undefined'&&typeof HTMLCanvasElement.prototype.captureStream==='function'?'MediaRecorder and canvas capture available':'MediaRecorder or canvas capture unavailable')
   try{
     const feedback=waitForEvent('tryamm:streetverse-parkour-feedback',2500)
     window.dispatchEvent(new CustomEvent('tryamm:streetverse-parkour-action',{detail:{action:'jump',source:'master-system-test'}}))
@@ -157,7 +157,7 @@ export default function StreetVerseMasterSystemAcceptanceHUD(){
 
   const firstFailure=out.find(c=>c.status==='fail')||null
   const blockers=out.filter(c=>c.status==='needs-device'||c.status==='not-configured')
-  const automatedPass=!firstFailure
+  const automatedPass=!firstFailure&&out.some(c=>c.status==='pass')
   const launchReady=automatedPass&&blockers.length===0
   const payload={schema:'streetverse.master-system-acceptance.v1',generatedAt:new Date().toISOString(),device:navigator.userAgent,route:location.href,automatedPass,launchReady,firstFailure,blockers,summary:{pass:out.filter(c=>c.status==='pass').length,fail:out.filter(c=>c.status==='fail').length,needsDevice:out.filter(c=>c.status==='needs-device').length,notConfigured:out.filter(c=>c.status==='not-configured').length,total:out.length},checks:out,note:'Master acceptance separates automated runtime evidence from physical-device, production-streaming, full aerodynamics and buoyancy certification. No unverified system is promoted to PASS.'}
   setReport(payload);download(payload);setStatus((firstFailure?'FIRST FAILURE • '+firstFailure.label.toUpperCase():blockers.length?'AUTOMATED PASS • '+blockers.length+' LAUNCH BLOCKER(S) REMAIN':'PASS • MASTER SYSTEM ACCEPTANCE')+' • FINAL REPORT READY');setRunning(false)
