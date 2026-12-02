@@ -1,3 +1,4 @@
+import HoloFootballCareerPanel from './HoloFootballCareerPanel'
 import {athleticsWorlds,athleticsEvents,athleticsControllerProfile} from '../runtime/gameVerseAthleticsRegistry.mjs'
 import {useEffect,useRef,useState} from 'react'
 import {gameVerseWorlds} from '../runtime/gameVerseImmersiveBridge.mjs'
@@ -38,6 +39,7 @@ export default function GameVerseControllerLauncher(){
   <p>Recovered event profiles — gameplay and original routes awaiting verification.</p>
   <label>Athletics event <select value={event} onChange={e=>setEvent(e.target.value)} style={{minHeight:48}}>{athleticsEvents.map(e=><option key={e.id} value={e.id}>{e.id}</option>)}</select></label>
   <dl>{Object.entries(athleticsControllerProfile(event)).map(([key,action])=><div key={key}><dt>{key}</dt><dd>{String(action)}</dd></div>)}</dl>
+  <HoloFootballCareerPanel/>
   <h2>Active controls</h2>
   <dl>{Object.entries(expandedControllerProfiles[game]).map(([key,action])=><div key={key}><dt>{key}</dt><dd>{String(action)}</dd></div>)}</dl>
   <p aria-live="polite">Last action: {lastAction}</p>
