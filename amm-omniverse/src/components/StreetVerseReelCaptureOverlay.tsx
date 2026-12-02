@@ -5,12 +5,13 @@ export default function StreetVerseReelCaptureOverlay(){
  const [state,setState]=useState<StreetVerseReelCaptureState>('idle')
  const [ready,setReady]=useState<StreetVerseReelCaptureReady|null>(null)
  const [seconds,setSeconds]=useState(0)
+ const [previewMode,setPreviewMode]=useState<'normal'|'maximized'|'collapsed'>('normal')
  const [reelModeOpen,setReelModeOpen]=useState(()=>new URLSearchParams(window.location.search).get('reel')==='1')
  const [shotCue,setShotCue]=useState<{label:string;angle:string;purpose?:string}|null>(null)
 
  useEffect(()=>{
   const onState=(e:Event)=>{const d=(e as CustomEvent<{state?:StreetVerseReelCaptureState}>).detail||{};if(d.state)setState(d.state)}
-  const onReady=(e:Event)=>{const d=(e as CustomEvent<StreetVerseReelCaptureReady>).detail;if(d){setReady(d);setState('ready')}}
+  const onReady=(e:Event)=>{const d=(e as CustomEvent<StreetVerseReelCaptureReady>).detail;if(d){setReady(d);setPreviewMode('normal');setState('ready')}}
   const onShot=(e:Event)=>{const d=(e as CustomEvent<{label?:string;angle?:string;purpose?:string}>).detail||{};if(d.label)setShotCue({label:d.label,angle:String(d.angle||''),purpose:d.purpose})}
   window.addEventListener('tryamm:reel-capture-state',onState)
   window.addEventListener('tryamm:reel-capture-ready',onReady)
@@ -68,8 +69,9 @@ export default function StreetVerseReelCaptureOverlay(){
   <button aria-label={state==='recording'?'Stop StreetVerse Reel recording':'Start StreetVerse Reel recording'} onClick={toggle} style={{position:'fixed',top:'max(12px,calc(env(safe-area-inset-top) + 12px))',right:'max(126px,calc(env(safe-area-inset-right) + 126px))',zIndex:43000,minWidth:state==='recording'?88:46,width:state==='recording'?88:46,height:46,padding:'6px',borderRadius:23,border:'2px solid #ff4f6d',background:state==='recording'?'#8b1026ee':'#180a10ee',color:'#fff',font:'950 12px system-ui',boxShadow:'0 0 20px #ff315755',touchAction:'manipulation'}}>
    {state==='recording'?'■ '+seconds+'s':'🎥'}
   </button>
-  {ready&&state==='ready'&&<section aria-label="StreetVerse Reel ready" style={{position:'fixed',inset:12,zIndex:48000,overflow:'auto',padding:14,borderRadius:18,background:'#070c12f7',color:'#fff'}}>
-   <h2>REEL READY</h2>
+  {ready&&state==='ready'&&previewMode==='collapsed'&&<button type="button" aria-label="Expand Reel preview" aria-expanded={false} onClick={()=>setPreviewMode('normal')} style={{position:'fixed',left:12,top:'calc(env(safe-area-inset-top) + 64px)',zIndex:48000,minHeight:48,maxWidth:'42vw',borderRadius:12,background:'#351b35',color:'#fff',fontWeight:900}}>＋ REEL READY</button>}
+  {ready&&state==='ready'&&previewMode!=='collapsed'&&<section aria-label="StreetVerse Reel ready" style={{position:'fixed',left:'50%',transform:'translateX(-50%)',top:'calc(env(safe-area-inset-top) + 76px)',bottom:'calc(env(safe-area-inset-bottom) + 176px)',width:previewMode==='maximized'?'min(96vw,960px)':'min(86vw,460px)',boxSizing:'border-box',zIndex:48000,overflow:'auto',padding:14,borderRadius:18,background:'#070c12f7',color:'#fff'}}>
+   <header style={{position:'sticky',top:0,zIndex:1,background:'#070c12',display:'flex',alignItems:'center',gap:8,flexWrap:'wrap'}}><h2 style={{fontSize:18,marginRight:'auto'}}>REEL READY</h2><button type="button" aria-label={previewMode==='maximized'?'Restore Reel preview':'Maximize Reel preview'} aria-pressed={previewMode==='maximized'} style={{minWidth:48,minHeight:48}} onClick={()=>setPreviewMode(v=>v==='maximized'?'normal':'maximized')}>{previewMode==='maximized'?'↙':'↗'}</button><button type="button" aria-label="Collapse Reel preview" aria-expanded={true} style={{minWidth:48,minHeight:48}} onClick={()=>setPreviewMode('collapsed')}>−</button></header>
    <video src={ready.url} controls playsInline preload="metadata" style={{width:'100%',maxHeight:'62vh',borderRadius:14,background:'#000'}}/>
    <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8,marginTop:10}}>
     <button onClick={share} style={{minHeight:52,borderRadius:12,fontWeight:950}}>SHARE / SAVE</button>
