@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {buildOriginalDance} from '../src/runtime/quantumMotionPipeline.mjs';
+test('compiles original routine and reports missing motions without certification',()=>{const a=buildOriginalDance({bpm:120,requirements:['SV-MOT-002']});assert.equal(a.glb.readUInt32LE(0),0x46546c67);assert.equal(a.manifest.events,16);assert.equal(a.manifest.gaps.length,1);assert.equal(a.manifest.productionCertified,false);assert.equal(a.manifest.sha256,buildOriginalDance({bpm:120,requirements:['SV-MOT-002']}).manifest.sha256)});
+test('seated routine is supported and invalid tempo rejected',()=>{assert.equal(buildOriginalDance({seatedMode:true}).manifest.seatedMode,true);assert.throws(()=>buildOriginalDance({bpm:0}))});
