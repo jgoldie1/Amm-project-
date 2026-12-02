@@ -182,6 +182,12 @@ export default function StreetVerseMasterSystemAcceptanceHUD(){
    check()
    return()=>window.clearInterval(timer)
  },[auto])
+ useEffect(()=>{
+   const showTest=()=>setOpen(true)
+   window.addEventListener('tryamm:open-master-system-test',showTest)
+   return ()=>window.removeEventListener('tryamm:open-master-system-test',showTest)
+ },[])
+ if(!open&&!auto&&!new URLSearchParams(location.search).has('accept'))return null
  return <aside style={{position:'fixed',left:'50%',transform:'translateX(-50%)',top:'calc(env(safe-area-inset-top) + 8px)',zIndex:90000,fontFamily:'system-ui,sans-serif',pointerEvents:'none',width:'min(96vw,720px)'}}>
   <div style={{pointerEvents:'auto',display:'grid',gap:8}}>
    {!open&&<button style={{...btn,minHeight:78,fontSize:20,border:'3px solid #8effb0',background:'#0b5c36',boxShadow:'0 8px 30px #000b'}} onClick={()=>setOpen(true)}>🧪 TEST ENTIRE STREETVERSE APP</button>}
