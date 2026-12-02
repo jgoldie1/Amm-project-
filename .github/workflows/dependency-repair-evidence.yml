@@ -49,3 +49,34 @@ jobs:
             amm-omniverse/package.json
             amm-omniverse/package-lock.json
           retention-days: 7
+
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: amm-omniverse/amm-backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Repair backend lockfile
+        run: npm audit fix --package-lock-only --ignore-scripts --no-fund
+      - name: Verify backend
+        run: |
+          npm ci --no-audit --no-fund
+          npm audit --omit=dev --audit-level=moderate
+          npm run test:jacobie-security
+          npm run test:red-hat
+          npm run test:swarm-shield
+      - name: Commit verified backend repair
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json package-lock.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Repair audited backend dependencies"
+          git push origin HEAD:feature/streetverse-animation-library
