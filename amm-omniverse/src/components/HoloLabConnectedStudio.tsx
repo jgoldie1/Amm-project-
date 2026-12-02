@@ -4,6 +4,7 @@ import {lottieForGift,HOLOGRAPHIC_GIFT_KIT} from '../game/gifts/HolographicGiftK
 
 const DESTINATIONS=[
  ['AR / VR / Mixed Reality','/xr','Compatible WebXR sessions or standard 3D fallback'],
+ ['HoloBox / HoloReel local cinema','/xr?cinema=1','Open a rights-cleared local video on the immersive screen; no upload or broadcast'],
  ['Immersive worlds','/immersive-worlds','City, wilderness, Moon, Mars, Saturn and Chrono scenes'],
  ['Holo Ads creative studio','/holo-ads-studio.html','Campaign drafts only'],
  ['Omega Celestial Gift Lab','/omega-celestial-gift-lab.html','Original visual effects preview'],
