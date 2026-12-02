@@ -28,6 +28,7 @@ export default function HoloLabConnectedStudio(){
  const [cube,setCube]=useState(false)
  const [status,setStatus]=useState('Choose an existing gift to preview locally.')
  const host=useRef<HTMLDivElement>(null)
+ const cubeHosts=useRef<(HTMLDivElement|null)[]>([])
  const animKey=lottieForGift(gift).lottieKey
  useEffect(()=>{
   const media=window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -40,7 +41,10 @@ export default function HoloLabConnectedStudio(){
   let animation:ReturnType<typeof playLottie>|null=null
   try{animation=playLottie(host.current,animKey,{loop:false,autoplay:true})}
   catch{setStatus('Animation unavailable. Static gift label remains available.')}
-  return()=>stopLottie(animation)
+  const views:ReturnType<typeof playLottie>[]=[]
+  if(cube)for(const el of cubeHosts.current){if(el)try{views.push(playLottie(el,animKey,{loop:false,autoplay:false}))}catch{setStatus('A multi-view animation could not initialize. Static labels remain available.')}}
+  views.forEach(view=>view.play())
+  return()=>{stopLottie(animation);views.forEach(stopLottie)}
  },[animKey,replay,motion,cube])
  function choose(id:string){setGift(id);setReplay(v=>v+1);setStatus('Local preview: '+id+'. No gift sent, balance changed or PK score awarded.')}
  function download(){
@@ -59,9 +63,9 @@ export default function HoloLabConnectedStudio(){
   <div style={{display:'flex',flexWrap:'wrap',gap:8}}>{GIFTS.map(id=><button key={id} aria-pressed={gift===id} style={control} onClick={()=>choose(id)}>{id}</button>)}</div>
   <div style={{display:'flex',flexWrap:'wrap',gap:8,margin:'12px 0'}}><button style={control} onClick={()=>choose(gift)}>Replay gift</button><button style={control} aria-pressed={motion} onClick={()=>setMotion(v=>!v)}>Reduce motion</button><button style={control} aria-pressed={cube} onClick={()=>setCube(v=>!v)}>HoloCube four-view simulation</button><button style={control} onClick={download}>Download preview report</button></div>
   <div aria-label={cube?'HoloCube four-view software simulation':'Gift animation preview'} style={{display:'grid',gridTemplateColumns:cube?'repeat(3,minmax(0,1fr))':'1fr',gap:4,background:'#02070c',padding:8}}>
-   {cube&&<><span/><div style={face}>NORTH · {gift}</div><span/><div style={face}>WEST · {gift}</div></>}
+   {cube&&<><span/><div style={face}><div ref={el=>{cubeHosts.current[0]=el}} aria-hidden="true" style={{width:'100%',height:80,display:motion?'none':'block',transform:'rotate(180deg)'}}/>NORTH · {gift}</div><span/><div style={face}><div ref={el=>{cubeHosts.current[1]=el}} aria-hidden="true" style={{width:'100%',height:80,display:motion?'none':'block',transform:'rotate(90deg)'}}/>WEST · {gift}</div></>}
    <div style={face}><div ref={host} aria-hidden="true" style={{width:100,height:100,display:motion?'none':'block'}}/><strong>{gift}</strong><small>{motion?'Static preview':animKey}</small></div>
-   {cube&&<><div style={face}>EAST · {gift}</div><span/><div style={face}>SOUTH · {gift}</div><span/></>}
+   {cube&&<><div style={face}><div ref={el=>{cubeHosts.current[2]=el}} aria-hidden="true" style={{width:'100%',height:80,display:motion?'none':'block',transform:'rotate(-90deg)'}}/>EAST · {gift}</div><span/><div style={face}><div ref={el=>{cubeHosts.current[3]=el}} aria-hidden="true" style={{width:'100%',height:80,display:motion?'none':'block'}}/>SOUTH · {gift}</div><span/></>}
   </div>
   <p role="status">{status}</p><p>Four-view layout is a software layout study, not calibrated optical output or verified physical holography.</p>
   <h3>Research and hardware inventory</h3>
