@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {compileGeoGlb} from '../src/runtime/quantumGeoGlb.mjs';
+const origin={lat:41.87,lng:-87.66},building={...origin,width:10,depth:20,height:12};
+test('GLB header and mesh accessors',()=>{const b=compileGeoGlb({origin,buildings:[building]}),v=new DataView(b.buffer);assert.equal(v.getUint32(0,true),0x46546c67);assert.equal(v.getUint32(4,true),2);assert.equal(v.getUint32(8,true),b.length);const j=JSON.parse(new TextDecoder().decode(b.slice(20,20+v.getUint32(12,true))));assert.equal(j.accessors[0].count,8);assert.equal(j.accessors[1].count,36);assert.deepEqual(j.accessors[0].max,[5,12,10]);assert.equal(v.getUint32(24+v.getUint32(12,true),true),0x004e4942)});
+test('reject invalid input',()=>{for(const x of [{...building,height:0},{...building,lat:90},{...building,lng:0}])assert.throws(()=>compileGeoGlb({origin,buildings:[x]}))});
+test('deterministic output',()=>assert.deepEqual(compileGeoGlb({origin,buildings:[building]}),compileGeoGlb({origin,buildings:[building]})));
