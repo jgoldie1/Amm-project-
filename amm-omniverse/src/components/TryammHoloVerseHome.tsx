@@ -23,6 +23,7 @@ const modes:Record<Mode,{tagline:string;items:Array<[string,string,string]>}>={
   ['HOLOREEL','Capture, watch and re-enter worlds','/streetverse?core=1&reel=1'],
  ]},
  EARN:{tagline:'Businesses, creators and services earn from one economy.',items:[
+  ['HOLO COMMERCE','Open Holo Delivery and Holo Marketplace','/legacy'],
   ['MARKETPLACE','Digital • physical • services','/marketplace'],
   ['BUSINESS OS','Storefront • AI agents • analytics','/business-os'],
   ['OMNI WORKSTATION','Owner control and operations','/workstation'],
