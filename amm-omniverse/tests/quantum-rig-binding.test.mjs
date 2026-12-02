@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {bindRigTracks} from '../src/runtime/quantumRigBinding.mjs';
+test('maps canonical joints to existing rig names',()=>{const r=bindRigTracks({tracks:[{joint:'Hips',property:'quaternion'}],joints:['mixamorigHips'],aliases:{Hips:'mixamorigHips'}});assert.equal(r.bindings[0].trackName,'mixamorigHips.quaternion');assert.equal(r.compatible,true);assert.equal(r.visualCertified,false)});
+test('rejects missing and ambiguous joints',()=>{for(const joints of [['Head'],['Hips','Hips']])assert.equal(bindRigTracks({tracks:[{joint:'Hips',property:'quaternion'}],joints}).compatible,false)});
