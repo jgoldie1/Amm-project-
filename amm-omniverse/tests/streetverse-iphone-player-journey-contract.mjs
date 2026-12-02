@@ -13,7 +13,7 @@ const must=(ok,msg)=>{if(!ok)throw new Error('STREETVERSE IPHONE PLAYER JOURNEY 
 must(
  (playable.includes("if(mobile)return")&&playable.includes('<StreetVerseMobileWorld onClose={onClose}/>'))||
  (main.includes("const StreetVerseMobileWorldCore=lazy(()=>import('./components/StreetVerseMobileWorld'))")&&
-  main.includes("const isStreetVerseCore=isStreetVerse&&(streetVerseParams.get('core')==='1'||(streetVerseParams.get('full')!=='1'&&streetVerseLowMemoryDevice))")&&
+  main.includes("const isStreetVerseCore=isStreetVerse&&!isStreetVerseSafe&&(streetVerseParams.get('core')==='1'||(streetVerseParams.get('full')!=='1'&&streetVerseLowMemoryDevice))")&&
   main.includes('<StreetVerseMobileWorldCore onClose={()=>{window.location.href=\'/\'}}/>')),
  'real mobile route must mount the compact authoritative mobile world'
 )
