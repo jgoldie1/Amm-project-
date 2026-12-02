@@ -17,6 +17,8 @@ on:
       - 'amm-omniverse/tests/quantum-motion-pipeline.test.mjs'
       - 'amm-omniverse/src/runtime/quantumRigBinding.mjs'
       - 'amm-omniverse/tests/quantum-rig-binding.test.mjs'
+      - 'amm-omniverse/src/runtime/gameVerseImmersiveBridge.mjs'
+      - 'amm-omniverse/tests/gameverse-immersive-bridge.test.mjs'
       - '.github/workflows/streetverse-motion-registry.yml'
 permissions:
   contents: read
@@ -28,4 +30,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: node --test amm-omniverse/tests/streetverse-motion-registry.test.mjs amm-omniverse/tests/streetverse-dance-edition.test.mjs amm-omniverse/tests/streetverse-performance-academy.test.mjs amm-omniverse/tests/quantum-motion-production.test.mjs amm-omniverse/tests/quantum-animation-compiler.test.mjs amm-omniverse/tests/quantum-motion-pipeline.test.mjs amm-omniverse/tests/quantum-rig-binding.test.mjs
+      - run: node --test amm-omniverse/tests/streetverse-motion-registry.test.mjs amm-omniverse/tests/streetverse-dance-edition.test.mjs amm-omniverse/tests/streetverse-performance-academy.test.mjs amm-omniverse/tests/quantum-motion-production.test.mjs amm-omniverse/tests/quantum-animation-compiler.test.mjs amm-omniverse/tests/quantum-motion-pipeline.test.mjs amm-omniverse/tests/quantum-rig-binding.test.mjs amm-omniverse/tests/gameverse-immersive-bridge.test.mjs
