@@ -15,6 +15,7 @@ function download(report:any){try{localStorage.setItem('tryamm.streetverse.maste
 export default function StreetVerseMasterSystemAcceptanceHUD(){
  const auto=new URLSearchParams(location.search).get('master')==='1'
  const [open,setOpen]=useState(auto),[running,setRunning]=useState(false),[checks,setChecks]=useState<Check[]>([]),[status,setStatus]=useState('WAITING • COMPLETE BJ → JACOBIE → LATEASIA FIRST'),[report,setReport]=useState<any>(()=>{try{return JSON.parse(localStorage.getItem('tryamm.streetverse.master-system-report.v1')||'null')}catch{return null}}),[characterReady,setCharacterReady]=useState(false),[terminalFailure,setTerminalFailure]=useState<any>(()=>readTerminalFailure())
+ const [maximized,setMaximized]=useState(false)
  const started=useRef(false)
  const add=(list:Check[],id:string,label:string,status:Status,detail:string,critical=true)=>{list.push({id,label,status,detail,critical});setChecks([...list])}
  const startFullAppTest=()=>{
@@ -188,18 +189,20 @@ export default function StreetVerseMasterSystemAcceptanceHUD(){
    return ()=>window.removeEventListener('tryamm:open-master-system-test',showTest)
  },[])
  if(!open&&!auto&&!new URLSearchParams(location.search).has('accept'))return null
- return <aside style={{position:'fixed',left:'50%',transform:'translateX(-50%)',top:'calc(env(safe-area-inset-top) + 8px)',zIndex:90000,fontFamily:'system-ui,sans-serif',pointerEvents:'none',width:'min(96vw,720px)'}}>
-  <div style={{pointerEvents:'auto',display:'grid',gap:8}}>
-   {!open&&<button style={{...btn,minHeight:78,fontSize:20,border:'3px solid #8effb0',background:'#0b5c36',boxShadow:'0 8px 30px #000b'}} onClick={()=>setOpen(true)}>🧪 TEST ENTIRE STREETVERSE APP</button>}
-   {open&&<section style={{width:'min(92vw,620px)',maxHeight:'76dvh',overflowY:'auto',display:'grid',gap:9,padding:14,borderRadius:18,border:'3px solid '+(report?.firstFailure?'#ff8f8f':report?'#8effb0':'#82cfff'),background:'rgba(5,16,27,.98)',color:'#fff',boxShadow:'0 18px 70px #000d'}}>
-    <strong style={{fontSize:24,textAlign:'center'}}>STREETVERSE MASTER SYSTEM TEST</strong>
+ // The world already exposes the master test in its quick menu. Do not mount a second overlapping launcher.
+ if(!open&&document.querySelector('[data-streetverse-world-root]'))return null
+ return <aside style={{position:'fixed',left:'50%',transform:'translateX(-50%)',top:'calc(env(safe-area-inset-top) + 68px)',bottom:'calc(env(safe-area-inset-bottom) + 176px)',zIndex:49000,fontFamily:'system-ui,sans-serif',pointerEvents:'none',width:maximized?'min(96vw,720px)':'min(88vw,420px)'}}>
+  <div style={{pointerEvents:'none',display:'grid',gap:8,maxHeight:'100%'}}>
+   {!open&&<button style={{...btn,pointerEvents:'auto',minHeight:78,fontSize:20,border:'3px solid #8effb0',background:'#0b5c36',boxShadow:'0 8px 30px #000b'}} onClick={()=>setOpen(true)}>🧪 TEST ENTIRE STREETVERSE APP</button>}
+   {open&&<section aria-label="StreetVerse master system test panel" style={{pointerEvents:'auto',boxSizing:'border-box',width:'100%',maxHeight:'100%',overflowY:'auto',display:'grid',gap:9,padding:14,borderRadius:18,border:'3px solid '+(report?.firstFailure?'#ff8f8f':report?'#8effb0':'#82cfff'),background:'rgba(5,16,27,.98)',color:'#fff',boxShadow:'0 18px 70px #000d'}}>
+    <div style={{position:'sticky',top:0,zIndex:1,background:'#081824',display:'grid',gap:6,padding:4}}><strong style={{fontSize:18,textAlign:'center'}}>STREETVERSE MASTER SYSTEM TEST</strong><div style={{display:'flex',gap:6,flexWrap:'wrap'}}><button type="button" style={{...btn,flex:1,minHeight:48}} aria-label={maximized?'Restore master test panel':'Maximize master test panel'} aria-pressed={maximized} onClick={()=>setMaximized(v=>!v)}>{maximized?'↙ RESTORE':'↗ MAXIMIZE'}</button><button type="button" style={{...btn,flex:1,minHeight:48}} aria-label="Collapse master test panel" onClick={()=>{setMaximized(false);setOpen(false)}}>− COLLAPSE</button></div></div>
     <div role="status" aria-live="polite" style={{padding:10,borderRadius:10,background:'#101f2b',fontWeight:950,textAlign:'center'}}>{status}</div>
     <button style={{...btn,minHeight:82,fontSize:19,border:'3px solid #8effb0',background:'#0b5c36'}} onClick={startFullAppTest} onPointerUp={(e)=>{if(e.pointerType!=='mouse')startFullAppTest()}} disabled={running}>{running?'RUNNING FULL APP TEST…':'▶ RESTART FULL APP TEST + EXPORT REPORT'}</button>
     {!report&&<button style={{...btn,background:'#27384a',opacity:.58}} disabled>⬇ DOWNLOAD REPORT • UNLOCKS AFTER TEST FINISHES</button>}
     {checks.map(c=><div key={c.id} style={{fontSize:12,padding:'7px 8px',borderRadius:9,background:c.status==='pass'?'#123d29':c.status==='fail'?'#521f1f':'#39321a'}}><b>{c.status==='pass'?'✓':c.status==='fail'?'✕':'○'} {c.label} • {c.status.toUpperCase()}</b><div>{c.detail}</div></div>)}
     {report&&<div style={{padding:12,borderRadius:12,border:'2px solid '+(report.firstFailure?'#ff8f8f':'#8effb0'),fontWeight:900,textAlign:'center'}}>{report.firstFailure?'FIRST FAILURE: '+report.firstFailure.label:report.blockers.length?'AUTOMATED PASS • '+report.blockers.length+' BLOCKERS REMAIN':'MASTER PASS'}</div>}
     {report&&<button style={{...btn,minHeight:72,fontSize:18,border:'3px solid #9cffc2',background:'#0f6b3f'}} onClick={()=>download(report)}>⬇ DOWNLOAD FINAL MASTER REPORT</button>}
-    <button style={{...btn,background:'#27384a'}} onClick={()=>setOpen(false)} aria-label="Minimize master test and return to gameplay">▼ MINIMIZE • RETURN TO GAME</button>
+    <button style={{...btn,background:'#27384a'}} onClick={()=>{setMaximized(false);setOpen(false)}} aria-label="Minimize master test and return to gameplay">▼ MINIMIZE • RETURN TO GAME</button>
    </section>}
   </div>
  </aside>
