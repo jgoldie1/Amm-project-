@@ -21,6 +21,7 @@ export default function StreetVersePocketDimension({onClose}:{onClose:()=>void})
  const [external,setExternal]=useState<PocketDimensionAsset[]>([])
  const [selectedId,setSelectedId]=useState<string|null>(null)
  const [wheelOpen,setWheelOpen]=useState(false)
+ const [panelMode,setPanelMode]=useState<'normal'|'maximized'|'collapsed'>('normal')
  const [query,setQuery]=useState('')
  const [category,setCategory]=useState<'all'|PocketDimensionKind>('all')
  const [favorites,setFavorites]=useState<string[]>(()=>readList(FAV_KEY))
@@ -103,7 +104,7 @@ export default function StreetVersePocketDimension({onClose}:{onClose:()=>void})
 
  useEffect(()=>{
   const navigate=(event:Event)=>{
-   if(characterDevelopmentOpen)return
+   if(characterDevelopmentOpen||panelMode==='collapsed')return
    const action=(event as CustomEvent<string>).detail
    if(action==='cancel'){onClose();return}
    if(action==='confirm'){
@@ -123,14 +124,15 @@ export default function StreetVersePocketDimension({onClose}:{onClose:()=>void})
   }
   window.addEventListener('tryamm:volcano-pocket-navigation',navigate)
   return()=>window.removeEventListener('tryamm:volcano-pocket-navigation',navigate)
- },[filtered,selectedId,selected,onClose,characterDevelopmentOpen,wheelOpen,wheelAssets])
+ },[filtered,selectedId,selected,onClose,characterDevelopmentOpen,wheelOpen,wheelAssets,panelMode])
 
  const categories:Array<'all'|PocketDimensionKind>=['all','vehicle','tool','mission','sports','clothing','gift','collectible','business','media','faith']
 
- return <section data-volcano-pocket-menu="open" aria-label="StreetVerse Pocket Dimension" style={{position:'fixed',inset:0,zIndex:48500,overflow:'auto',padding:'max(12px,env(safe-area-inset-top)) 12px max(28px,env(safe-area-inset-bottom))',background:'linear-gradient(180deg,#071018 0%,#08131d 55%,#03070b 100%)',color:'#fff',fontFamily:'Inter,system-ui,sans-serif'}}>
+ if(panelMode==='collapsed')return <button type="button" aria-label="Expand Pocket Dimension" aria-expanded={false} onClick={()=>setPanelMode('normal')} style={{...btn,position:'fixed',top:'calc(env(safe-area-inset-top) + 64px)',left:12,zIndex:48500,maxWidth:'42vw'}}>＋ POCKET</button>
+ return <section data-volcano-pocket-menu="open" aria-label="StreetVerse Pocket Dimension" style={{position:'fixed',top:panelMode==='maximized'?'calc(env(safe-area-inset-top) + 64px)':'calc(env(safe-area-inset-top) + 84px)',bottom:'calc(env(safe-area-inset-bottom) + 176px)',left:'50%',transform:'translateX(-50%)',width:panelMode==='maximized'?'min(96vw,960px)':'min(88vw,560px)',boxSizing:'border-box',borderRadius:16,zIndex:48500,overflow:'auto',padding:'max(12px,env(safe-area-inset-top)) 12px max(28px,env(safe-area-inset-bottom))',background:'linear-gradient(180deg,#071018 0%,#08131d 55%,#03070b 100%)',color:'#fff',fontFamily:'Inter,system-ui,sans-serif'}}>
   <header style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:10,position:'sticky',top:0,zIndex:2,padding:'8px 0 10px',background:'#071018ee',backdropFilter:'blur(9px)'}}>
    <div><small style={{color:'#7be9ff',fontWeight:950,letterSpacing:2}}>STREETVERSE • PERSONAL ASSET SPACE</small><h1 style={{margin:'2px 0',fontSize:26}}>♾️ POCKET DIMENSION</h1><div style={{fontSize:10,color:'#9fb3c4'}}>{items.length} accessible assets • {quickLimit} quick slots • ownership authority preserved</div></div>
-   <button onClick={onClose} aria-label="Close Pocket Dimension" style={circleBtn}>×</button>
+   <div style={{display:'flex',gap:6,flexWrap:'wrap',justifyContent:'flex-end'}}><button type="button" aria-label={panelMode==='maximized'?'Restore Pocket Dimension':'Maximize Pocket Dimension'} aria-pressed={panelMode==='maximized'} style={circleBtn} onClick={()=>setPanelMode(v=>v==='maximized'?'normal':'maximized')}>{panelMode==='maximized'?'↙':'↗'}</button><button type="button" aria-label="Collapse Pocket Dimension" aria-expanded={true} style={circleBtn} onClick={()=>{setCharacterDevelopmentOpen(false);setPanelMode('collapsed')}}>−</button><button onClick={onClose} aria-label="Close Pocket Dimension" style={circleBtn}>×</button></div>
   </header>
 
   {characterDevelopmentOpen&&<StreetVerseCharacterDevelopmentPanel onClose={()=>setCharacterDevelopmentOpen(false)}/>}
