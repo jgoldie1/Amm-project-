@@ -1,9 +1,11 @@
+import {athleticsWorlds,athleticsEvents,athleticsControllerProfile} from '../runtime/gameVerseAthleticsRegistry.mjs'
 import {useEffect,useRef,useState} from 'react'
 import {gameVerseWorlds} from '../runtime/gameVerseImmersiveBridge.mjs'
 import {expandedControllerProfiles} from '../runtime/gameVerseControllerProfiles.mjs'
 import {createGameVerseSession} from '../runtime/gameVerseSession.mjs'
 
 export default function GameVerseControllerLauncher(){
+ const [event,setEvent]=useState('long-jump')
  const [game,setGame]=useState('StreetVerse')
  const [connected,setConnected]=useState(false)
  const [lastAction,setLastAction]=useState('None')
@@ -31,6 +33,11 @@ export default function GameVerseControllerLauncher(){
   <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(140px,1fr))',gap:8}}>
    {gameVerseWorlds.map((name:string)=><button key={name} aria-pressed={game===name} onClick={()=>{session.current?.selectGame(name);setGame(name);setLastAction('None')}} style={{minHeight:56,color:'#fff',background:game===name?'#175266':'#243747',border:'1px solid #789',borderRadius:10}}>{name}</button>)}
   </div>
+  <h2>Athletics and world competitions</h2>
+  <p>{athleticsWorlds.join(' · ')}</p>
+  <p>Recovered event profiles — gameplay and original routes awaiting verification.</p>
+  <label>Athletics event <select value={event} onChange={e=>setEvent(e.target.value)} style={{minHeight:48}}>{athleticsEvents.map(e=><option key={e.id} value={e.id}>{e.id}</option>)}</select></label>
+  <dl>{Object.entries(athleticsControllerProfile(event)).map(([key,action])=><div key={key}><dt>{key}</dt><dd>{String(action)}</dd></div>)}</dl>
   <h2>Active controls</h2>
   <dl>{Object.entries(expandedControllerProfiles[game]).map(([key,action])=><div key={key}><dt>{key}</dt><dd>{String(action)}</dd></div>)}</dl>
   <p aria-live="polite">Last action: {lastAction}</p>
