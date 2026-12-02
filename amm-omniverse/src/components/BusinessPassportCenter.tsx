@@ -1,3 +1,4 @@
+import {recognitionFacts,reviewRecognitionFact} from '../commerce/businessRecognitionPolicy.mjs'
 import {compileBusinessPreview} from '../commerce/businessPassportWebsite.mjs'
 import {useEffect,useMemo,useRef,useState} from 'react'
 import {
@@ -21,6 +22,9 @@ export default function BusinessPassportCenter({onClose}:{onClose:()=>void}){
  const [surface,setSurface]=useState<CaptureSurface>('front')
  const [captures,setCaptures]=useState<CaptureAsset[]>([])
  const [facts,setFacts]=useState<ExtractedFact[]>([])
+ const [recognitionJson,setRecognitionJson]=useState('')
+ const [recognitionAsset,setRecognitionAsset]=useState('')
+ const [corrections,setCorrections]=useState<Record<number,string>>({})
  const [factField,setFactField]=useState<FactField>('product')
  const [factValue,setFactValue]=useState('')
  const [planId,setPlanId]=useState('')
@@ -55,7 +59,20 @@ export default function BusinessPassportCenter({onClose}:{onClose:()=>void}){
   const fact:ExtractedFact={field:factField,value,confidence:1,sourceAssetId:captures[0]?.id||'owner-manual',ownerDecision:'accepted'}
   setFacts(current=>[...current,fact]);setFactValue('');setApproved(false);setStorefront(null);setStatus('Owner-entered fact added. AI extraction is not being claimed on this session-only screen.')
  }
+ const importRecognition=()=>{
+  try{
+   const asset=captures.find(a=>a.id===recognitionAsset)
+   if(!asset)throw Error('Select an authorized photograph')
+   const next=recognitionFacts(asset,consent,JSON.parse(recognitionJson))
+   setFacts(current=>[...current,...next]);setApproved(false);setStorefront(null);setRecognitionJson('')
+   setStatus('Imported recognition candidates. Review each fact. No AI provider was called.')
+  }catch(e){setStatus(e instanceof Error?e.message:'Invalid recognition import')}
+ }
+ const review=(index:number,decision:'accepted'|'corrected'|'removed')=>{
+  try{const next=reviewRecognitionFact(facts[index],decision,corrections[index]);setFacts(current=>current.map((f,i)=>i===index?next:f));setApproved(false);setStorefront(null)}catch(e){setStatus(e instanceof Error?e.message:'Review failed')}
+ }
  const approve=()=>{
+  if(facts.some(f=>f.ownerDecision==='pending')){setStatus('Review every pending recognition candidate first.');return}
   if(!businessName.trim()||!authorizedBy.trim()||!authorized){setStatus('Business name and authorized owner/representative consent are required before owner approval.');return}
   setApproved(true);setStorefront(null);setStatus('Owner review marked approved. Publication and merchant-verification gates still apply.')
  }
@@ -91,9 +108,10 @@ export default function BusinessPassportCenter({onClose}:{onClose:()=>void}){
    </section>
 
    <section style={{...card,marginTop:12}}><h3>3. Owner-reviewed facts</h3><div style={{display:'flex',gap:8,flexWrap:'wrap'}}><select value={factField} onChange={e=>setFactField(e.target.value as FactField)} style={input}>{FACT_FIELDS.map(x=><option key={x} value={x}>{x.replaceAll('_',' ')}</option>)}</select><input value={factValue} onChange={e=>setFactValue(e.target.value)} placeholder="Owner-entered fact" style={{...input,flex:1,minWidth:180}}/><button onClick={addFact} style={btn}>ADD FACT</button></div>
-    <div style={{display:'grid',gap:6,marginTop:10}}>{ownerApprovedFacts(passport).map((fact,i)=><div key={`${fact.field}-${i}`} style={row}><span><b>{fact.field}</b> • {fact.value}</span><button onClick={()=>{setFacts(current=>current.filter((_,index)=>index!==i));setApproved(false);setStorefront(null)}} style={small}>REMOVE</button></div>)}{!facts.length&&<div style={muted}>No facts yet. This screen does not pretend that AI extraction ran; owner-entered facts are labeled as such.</div>}</div>
+    <div style={{display:'grid',gap:6,marginTop:10}}>{ownerApprovedFacts(passport).map((fact,i)=><div key={`${fact.field}-${i}`} style={row}><span><b>{fact.field}</b> • {fact.value}</span><button onClick={()=>{setFacts(current=>current.map(f=>f===facts.filter(x=>x.ownerDecision==='accepted'||x.ownerDecision==='corrected')[i]?{...f,ownerDecision:'removed'}:f));setApproved(false);setStorefront(null)}} style={small}>REMOVE</button></div>)}{!facts.length&&<div style={muted}>No facts yet. This screen does not pretend that AI extraction ran; owner-entered facts are labeled as such.</div>}</div>
    </section>
 
+   <section style={{...card,marginTop:12}}><h3>Recognition candidate review</h3><p style={muted}>Import structured recognition results from an external authorized analysis. This screen does not run AI vision or upload photos.</p><select aria-label="Recognition source photograph" value={recognitionAsset} onChange={e=>setRecognitionAsset(e.target.value)} style={input}><option value="">Select photograph</option>{captures.map(a=><option key={a.id} value={a.id}>{a.surface} — {a.id}</option>)}</select><textarea aria-label="Recognition JSON" value={recognitionJson} onChange={e=>setRecognitionJson(e.target.value)} maxLength={120000} style={{...input,width:'100%',minHeight:90}} placeholder='[{"field":"sign_text","value":"Business sign","confidence":0.9}]'/><button style={btn} disabled={!authorized||!recognitionAsset} onClick={importRecognition}>IMPORT CANDIDATES</button>{facts.map((f,i)=>f.ownerDecision==='pending'?<div key={i} style={{...card,marginTop:8}}><p>{f.field}: {f.value} • confidence {Math.round(f.confidence*100)}%</p><input aria-label="Corrected fact" value={corrections[i]??''} onChange={e=>setCorrections(old=>({...old,[i]:e.target.value}))} style={input}/><div style={{display:'flex',flexWrap:'wrap',gap:8}}><button style={btn} onClick={()=>review(i,'accepted')}>ACCEPT</button><button style={btn} onClick={()=>review(i,'corrected')}>CORRECT</button><button style={btn} onClick={()=>review(i,'removed')}>REMOVE</button></div></div>:null)}</section>
    <section style={{...card,marginTop:12}}><h3>4. Owner approval → storefront draft</h3><div style={{display:'flex',gap:8,flexWrap:'wrap'}}><button onClick={approve} style={primary}>OWNER APPROVE DRAFT</button><button onClick={buildDraft} disabled={!approved} style={{...btn,opacity:approved?1:.5}}>BUILD STREETVERSE STOREFRONT DRAFT</button><button onClick={downloadPreview} disabled={!approved||!authorized} style={btn}>DOWNLOAD WEBSITE PREVIEW</button></div>
     <div role="status" aria-live="polite" style={{marginTop:10,padding:10,borderRadius:10,background:'#030914',color:'#bfefff',fontSize:12}}>{status}</div>
     <div style={{marginTop:8,fontSize:11,color:publicationGate.ok?'#8effb7':'#e8b944'}}>Passport publication gate: {publicationGate.reason}</div>
