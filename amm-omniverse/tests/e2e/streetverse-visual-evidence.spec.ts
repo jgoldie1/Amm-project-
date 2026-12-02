@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 
 test.use({
   userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 16_7_16 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.6.2 Mobile/15E148 Safari/604.1',
@@ -11,9 +11,7 @@ test.use({
   },
 });
 
-test.describe('StreetVerse compact iPhone visual evidence', () => {
-  test('Circle Park renders with one compact mobile control layer', async ({ page }, testInfo) => {
-    test.setTimeout(90_000);
+async function openStreetVerse(page: Page){
     // Keep browser/runtime failures visible in CI. A missing canvas must be diagnosed,
     // not hidden by longer waits or a weaker visual assertion.
     page.on('pageerror', error => console.error('[streetverse-pageerror]', error.message));
@@ -41,6 +39,14 @@ test.describe('StreetVerse compact iPhone visual evidence', () => {
     expect(canvasBox?.width || 0).toBeGreaterThan(250);
     expect(canvasBox?.height || 0).toBeGreaterThan(250);
 
+  await expect(page.getByLabel('StreetVerse analog joystick')).toBeVisible({timeout:20_000});
+  await expect(page.getByRole('button',{name:'Open StreetVerse quick menu'})).toBeVisible({timeout:20_000});
+}
+
+test.describe('StreetVerse compact iPhone visual evidence', () => {
+  test('Circle Park renders with one compact mobile control layer', async ({ page }, testInfo) => {
+    test.setTimeout(90_000);
+    await openStreetVerse(page);
     const joystick = page.getByLabel('StreetVerse analog joystick');
     await expect(joystick).toBeVisible({ timeout: 20_000 });
 
@@ -163,6 +169,13 @@ test.describe('StreetVerse compact iPhone visual evidence', () => {
     }
     await quickMenu.click();
     await page.getByRole('menuitem',{name:/LEFT HAND/}).click();
+  });
+
+  test('Pocket Dimension preserves inventory selection and releases joystick on collapse', async ({ page }) => {
+    test.setTimeout(90_000);
+    await openStreetVerse(page);
+    const joystick=page.getByLabel('StreetVerse analog joystick');
+    const quickMenu=page.getByRole('button',{name:'Open StreetVerse quick menu'});
     // Exercise the actual Pocket Dimension controls and preserve selection across collapse.
     await quickMenu.click();
     await page.getByRole('menuitem',{name:/POCKET DIMENSION/}).click();
@@ -183,6 +196,13 @@ test.describe('StreetVerse compact iPhone visual evidence', () => {
     await expect(pocket.getByRole('region',{name:'Pocket Dimension item actions'})).toBeVisible();
     await pocket.getByRole('button',{name:'Close Pocket Dimension'}).click();
     await expect(pocket).toBeHidden();
+  });
+
+  test('Social, search and stream ticket panels remain usable after collapse', async ({ page }, testInfo) => {
+    test.setTimeout(90_000);
+    await openStreetVerse(page);
+    const joystick=page.getByLabel('StreetVerse analog joystick');
+    const quickMenu=page.getByRole('button',{name:'Open StreetVerse quick menu'});
     // Social shortcuts are intentionally collapsed by default on iPhone. Exercise the
     // real user path instead of requiring another always-visible control layer.
     await quickMenu.click();
