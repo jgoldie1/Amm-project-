@@ -61,6 +61,7 @@ export default function StreetVerseMasterSystemAcceptanceHUD(){
     ['greenville-website','Greenville University website','/greenville-university.html'],
     ['jacobie-website','Jacobie Visions website','/jacobie-visions.html'],
     ['lateasia-website','LaTeasia Beauty House website','/lateasia-beauty-house.html'],
+    ['stubbs-mobility','Stubbs Mobility 360 preview','/mobility360.html'],
     ['character-audit','Original character audit page','/streetverse-character-asset-check.html'],
   ] as const
   for(const [id,label,path] of routeChecks){
