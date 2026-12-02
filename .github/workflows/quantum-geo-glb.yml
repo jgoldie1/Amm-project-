@@ -1,0 +1,18 @@
+name: Quantum Geographic GLB
+on:
+  pull_request:
+    paths:
+      - 'amm-omniverse/src/runtime/quantumGeoGlb.mjs'
+      - 'amm-omniverse/tests/quantum-geo-glb.test.mjs'
+      - '.github/workflows/quantum-geo-glb.yml'
+permissions:
+  contents: read
+jobs:
+  compiler:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test amm-omniverse/tests/quantum-geo-glb.test.mjs
