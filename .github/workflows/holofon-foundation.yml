@@ -1,0 +1,19 @@
+name: HoloFon foundation
+on:
+  pull_request:
+    paths:
+      - 'amm-omniverse/public/holofon/**'
+      - 'amm-omniverse/tests/holofon-foundation.test.mjs'
+      - '.github/workflows/holofon-foundation.yml'
+permissions:
+  contents: read
+jobs:
+  foundation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --check amm-omniverse/public/holofon/demo.mjs
+      - run: node --test amm-omniverse/tests/holofon-foundation.test.mjs

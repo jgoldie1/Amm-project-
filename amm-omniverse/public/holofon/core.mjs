@@ -1,0 +1,3 @@
+export function pose(t,walking){const a=walking?Math.sin(t*6)*0.65:0;return {left:a,right:-a,bob:walking?Math.abs(Math.sin(t*6))*5:0}}
+export function allows(plan,feature){const catalog={free:['demo'],plus:['demo','avatar','call'],pro:['demo','avatar','call','studio','assistant']};return Object.hasOwn(catalog,plan)&&catalog[plan].includes(feature)}
+export function diagnostics(){return [{name:'idle',pass:pose(1,false).left===0},{name:'walk',pass:pose(0.2,true).left!==0},{name:'opposed limbs',pass:pose(1,true).left===-pose(1,true).right},{name:'unknown plan denied',pass:!allows('unknown','call')},{name:'free call denied',pass:!allows('free','call')},{name:'pro studio catalog',pass:allows('pro','studio')}]}
