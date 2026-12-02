@@ -20,6 +20,9 @@ export default function ImmersiveWorldViewport({onClose}:Props){
  const mount=useRef<HTMLDivElement>(null)
  const rendererRef=useRef<THREE.WebGLRenderer|null>(null)
  const sessionRef=useRef<any>(null)
+ const startingRef=useRef(false)
+ const mountedRef=useRef(false)
+ const [xrStarting,setXrStarting]=useState(false)
  const xrReachRef=useRef<ReturnType<typeof installStreetVerseXRReach>|null>(null)
  const xrModeRef=useRef<XRMode|null>(null)
  const [mode,setMode]=useState<Mode>('city')
@@ -29,13 +32,14 @@ export default function ImmersiveWorldViewport({onClose}:Props){
 
  useEffect(()=>{
   let alive=true
+  mountedRef.current=true
   const xr=(navigator as any).xr
-  if(!xr?.isSessionSupported){setXrSupport({vr:false,ar:false,checked:true});return}
+  if(!window.isSecureContext||!xr?.isSessionSupported){setXrSupport({vr:false,ar:false,checked:true});return()=>{mountedRef.current=false}}
   Promise.allSettled([xr.isSessionSupported('immersive-vr'),xr.isSessionSupported('immersive-ar')]).then(results=>{
    if(!alive)return
    setXrSupport({vr:results[0].status==='fulfilled'&&results[0].value===true,ar:results[1].status==='fulfilled'&&results[1].value===true,checked:true})
   })
-  return()=>{alive=false}
+  return()=>{alive=false;mountedRef.current=false;const session=sessionRef.current;sessionRef.current=null;if(session)void session.end().catch(()=>{})}
  },[])
 
  useEffect(()=>{
@@ -58,13 +62,14 @@ export default function ImmersiveWorldViewport({onClose}:Props){
   const xrReach=installStreetVerseXRReach({renderer,scene,worldRoot:group});xrReachRef.current=xrReach
   const currentPresentation=xrModeRef.current as StreetVerseXRPresentation;xrReach.setPresentation(currentPresentation)
 
+  const opaqueBackground=scene.background,opaqueFog=scene.fog
   const keys=new Set<string>();let dragging=false,lastX=0,lastY=0,yaw=0,pitch=-.08,prev=performance.now()
   const keydown=(e:KeyboardEvent)=>keys.add(e.key.toLowerCase()),keyup=(e:KeyboardEvent)=>keys.delete(e.key.toLowerCase())
   const down=(e:PointerEvent)=>{dragging=true;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)}
   const move=(e:PointerEvent)=>{if(!dragging)return;yaw-=(e.clientX-lastX)*.004;pitch=Math.max(-1.2,Math.min(1.2,pitch-(e.clientY-lastY)*.003));lastX=e.clientX;lastY=e.clientY}
   const up=()=>{dragging=false}
   addEventListener('keydown',keydown);addEventListener('keyup',keyup);renderer.domElement.addEventListener('pointerdown',down);renderer.domElement.addEventListener('pointermove',move);renderer.domElement.addEventListener('pointerup',up)
-  const animate=(now:number)=>{xrReach.tick(now);const dt=Math.min(.05,(now-prev)/1000);prev=now;if(!renderer.xr.isPresenting){const forward=new THREE.Vector3(Math.sin(yaw),0,-Math.cos(yaw)),right=new THREE.Vector3(Math.cos(yaw),0,Math.sin(yaw));const v=new THREE.Vector3();if(keys.has('w')||keys.has('arrowup'))v.add(forward);if(keys.has('s')||keys.has('arrowdown'))v.sub(forward);if(keys.has('d')||keys.has('arrowright'))v.add(right);if(keys.has('a')||keys.has('arrowleft'))v.sub(right);if(v.lengthSq())camera.position.add(v.normalize().multiplyScalar(10*dt));camera.position.y=mode==='saturn'||mode==='chrono'?5:Math.max(2,camera.position.y);camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch}if(mode==='saturn'||mode==='chrono')group.rotation.y+=dt*.04;group.children.forEach(o=>{if(o.userData.phase!=null)o.position.y+=Math.sin(now*.001+o.userData.phase)*.003});renderer.render(scene,camera)}
+  const animate=(now:number)=>{const transparent=renderer.xr.isPresenting&&xrModeRef.current==='immersive-ar';scene.background=transparent?null:opaqueBackground;scene.fog=transparent?null:opaqueFog;renderer.setClearAlpha(transparent?0:1);xrReach.tick(now);const dt=Math.min(.05,(now-prev)/1000);prev=now;if(!renderer.xr.isPresenting){const forward=new THREE.Vector3(Math.sin(yaw),0,-Math.cos(yaw)),right=new THREE.Vector3(Math.cos(yaw),0,Math.sin(yaw));const v=new THREE.Vector3();if(keys.has('w')||keys.has('arrowup'))v.add(forward);if(keys.has('s')||keys.has('arrowdown'))v.sub(forward);if(keys.has('d')||keys.has('arrowright'))v.add(right);if(keys.has('a')||keys.has('arrowleft'))v.sub(right);if(v.lengthSq())camera.position.add(v.normalize().multiplyScalar(10*dt));camera.position.y=mode==='saturn'||mode==='chrono'?5:Math.max(2,camera.position.y);camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch}if(mode==='saturn'||mode==='chrono')group.rotation.y+=dt*.04;group.children.forEach(o=>{if(o.userData.phase!=null)o.position.y+=Math.sin(now*.001+o.userData.phase)*.003});renderer.render(scene,camera)}
   renderer.setAnimationLoop(animate)
   const resize=()=>{camera.aspect=host.clientWidth/Math.max(host.clientHeight,1);camera.updateProjectionMatrix();renderer.setSize(host.clientWidth,host.clientHeight)};addEventListener('resize',resize)
   return()=>{renderer.setAnimationLoop(null);removeEventListener('keydown',keydown);removeEventListener('keyup',keyup);removeEventListener('resize',resize);xrReach.dispose();xrReachRef.current=null;westSide?.dispose();rendererRef.current=null;renderer.dispose();scene.traverse(o=>{const m=o as THREE.Mesh;if(m.geometry)m.geometry.dispose();const mat=m.material;if(Array.isArray(mat))mat.forEach(x=>x.dispose());else mat?.dispose?.()});if(renderer.domElement.parentNode===host)host.removeChild(renderer.domElement)}
@@ -72,16 +77,18 @@ export default function ImmersiveWorldViewport({onClose}:Props){
 
  const enterXR=async(kind:XRMode)=>{
   const xr=(navigator as any).xr;const renderer=rendererRef.current
-  if(!xr||!renderer){setStatus('XR is not available in this browser. Desktop/mobile StreetVerse remains active.');return}
+  if(startingRef.current||sessionRef.current)return
+  if(!window.isSecureContext||!xr||!renderer||!(kind==='immersive-vr'?xrSupport.vr:xrSupport.ar)){setStatus('XR is not available in this browser. Desktop/mobile StreetVerse remains active.');return}
+  startingRef.current=true;setXrStarting(true)
+  let requested:any=null
   try{
-   if(sessionRef.current)await sessionRef.current.end()
    const init:any=kind==='immersive-ar'?{requiredFeatures:['local-floor'],optionalFeatures:['hit-test','hand-tracking','dom-overlay'],domOverlay:{root:document.body}}:{requiredFeatures:['local-floor'],optionalFeatures:['bounded-floor','hand-tracking']}
-   const session=await xr.requestSession(kind,init);sessionRef.current=session;xrModeRef.current=kind;setXrActive(kind);setStatus(kind==='immersive-vr'?'StreetVerse VR active • Circle Park is centered around you • controller select or hand pinch can grab XR Reach props.':'StreetVerse tabletop AR active • reach toward the miniature West Side • pinch tracked fingers to grab XR Reach props.')
-   session.addEventListener('end',()=>{sessionRef.current=null;xrModeRef.current=null;xrReachRef.current?.setPresentation(null);setXrActive(null);setStatus('XR session ended. Desktop/mobile StreetVerse remains active.')},{once:true})
+   const session=await xr.requestSession(kind,init);requested=session;if(!mountedRef.current||rendererRef.current!==renderer){await session.end();return}sessionRef.current=session;xrModeRef.current=kind;setXrActive(kind);setStatus(kind==='immersive-vr'?'StreetVerse VR active • Circle Park is centered around you • controller select or hand pinch can grab XR Reach props.':'StreetVerse tabletop AR active • reach toward the miniature West Side • pinch tracked fingers to grab XR Reach props.')
+   session.addEventListener('end',()=>{if(sessionRef.current!==session)return;sessionRef.current=null;xrModeRef.current=null;xrReachRef.current?.setPresentation(null);setXrActive(null);setStatus('XR session ended. Desktop/mobile StreetVerse remains active.')},{once:true})
    await renderer.xr.setSession(session);xrReachRef.current?.setPresentation(kind)
-  }catch(error){console.error('StreetVerse XR session failed',error);setStatus('XR could not start on this device/browser. StreetVerse remains available in standard 3D mode.')}
+  }catch(error){if(requested){if(sessionRef.current===requested)sessionRef.current=null;try{await requested.end()}catch{}}xrModeRef.current=null;xrReachRef.current?.setPresentation(null);if(mountedRef.current){setXrActive(null);setStatus('XR could not start on this device/browser. StreetVerse remains available in standard 3D mode.')}console.error('StreetVerse XR session failed',error)}finally{startingRef.current=false;if(mountedRef.current)setXrStarting(false)}
  }
  const exitXR=async()=>{try{await sessionRef.current?.end()}catch(error){console.error('StreetVerse XR exit failed',error)}}
- const button:React.CSSProperties={background:'#101b35',border:'1px solid #78d5ff66',color:'#bdeaff',borderRadius:8,padding:'7px 10px',fontFamily:'monospace',cursor:'pointer'}
- return <div style={{position:'fixed',inset:0,zIndex:10080,background:'#010105',color:'#fff',fontFamily:'monospace'}}><div style={{position:'absolute',top:10,left:10,right:10,zIndex:2,display:'flex',gap:6,flexWrap:'wrap',alignItems:'center'}}><button style={button} onClick={onClose}>← Exit</button>{(Object.keys(modes) as Mode[]).map(m=><button key={m} style={{...button,background:m===mode?'#164b5a':'#101b35'}} onClick={()=>{setMode(m);setStatus(modes[m].description)}}>{modes[m].label}</button>)}{xrActive?<button style={{...button,background:'#5a1b2b',borderColor:'#ff7899'}} onClick={exitXR}>EXIT XR</button>:<><button disabled={!xrSupport.vr} style={{...button,opacity:xrSupport.vr?1:.45}} onClick={()=>enterXR('immersive-vr')}>ENTER VR</button><button disabled={!xrSupport.ar} style={{...button,opacity:xrSupport.ar?1:.45}} onClick={()=>enterXR('immersive-ar')}>ENTER AR</button></>}</div><div ref={mount} style={{width:'100%',height:'100%'}}/><div style={{position:'absolute',left:12,bottom:12,maxWidth:680,zIndex:2,background:'rgba(2,2,18,.78)',border:'1px solid #78d5ff55',borderRadius:10,padding:10}}><b style={{color:'#78d5ff'}}>{modes[mode].label} • {modes[mode].gravity} • {xrActive?xrActive.toUpperCase():xrSupport.checked?(xrSupport.vr||xrSupport.ar?'XR READY':'3D FALLBACK'):'XR CHECKING'}</b><div style={{fontSize:11,color:'#bbb',marginTop:4}}>{status}</div><div style={{fontSize:9,color:'#777',marginTop:5}}>Progressive immersion gateway: standard phone/desktop 3D stays available, while compatible WebXR hardware can enter VR or AR without a separate account or world. XR Reach V1 connects the West Side reconstruction to tracked hands/controllers. Shared multiplayer hand presence, full physics inventory and Unreal-built district streaming remain staged work.</div></div></div>
+ const button:React.CSSProperties={minHeight:44,background:'#101b35',border:'1px solid #78d5ff66',color:'#bdeaff',borderRadius:8,padding:'7px 10px',fontFamily:'monospace',cursor:'pointer'}
+ return <div style={{position:'fixed',inset:0,zIndex:10080,background:'#010105',color:'#fff',fontFamily:'monospace'}}><div style={{position:'absolute',top:10,left:10,right:10,zIndex:2,display:'flex',gap:6,flexWrap:'wrap',alignItems:'center'}}><button style={button} onClick={()=>{void exitXR().finally(onClose)}}>← Exit</button>{(Object.keys(modes) as Mode[]).map(m=><button key={m} disabled={!!xrActive||xrStarting} style={{...button,background:m===mode?'#164b5a':'#101b35'}} onClick={()=>{setMode(m);setStatus(modes[m].description)}}>{modes[m].label}</button>)}{xrActive?<button style={{...button,background:'#5a1b2b',borderColor:'#ff7899'}} onClick={exitXR}>EXIT XR</button>:<><button disabled={!xrSupport.vr||xrStarting} style={{...button,opacity:xrSupport.vr?1:.45}} onClick={()=>enterXR('immersive-vr')}>ENTER VR</button><button disabled={!xrSupport.ar||xrStarting} style={{...button,opacity:xrSupport.ar?1:.45}} onClick={()=>enterXR('immersive-ar')}>ENTER AR / MR</button></>}</div><div ref={mount} style={{width:'100%',height:'100%'}}/><div style={{position:'absolute',left:12,bottom:12,maxWidth:680,zIndex:2,background:'rgba(2,2,18,.78)',border:'1px solid #78d5ff55',borderRadius:10,padding:10}}><b style={{color:'#78d5ff'}}>{modes[mode].label} • {modes[mode].gravity} • {xrActive?xrActive.toUpperCase():xrSupport.checked?(xrSupport.vr||xrSupport.ar?'XR READY':'3D FALLBACK'):'XR CHECKING'}</b><div style={{fontSize:11,color:'#bbb',marginTop:4}}>{status}</div><div style={{fontSize:10,color:'#bbb',marginTop:5}}>AR / mixed reality uses the same immersive-ar WebXR session where supported; passthrough, tracking and room features depend on hardware. Progressive immersion gateway: standard phone/desktop 3D stays available, while compatible WebXR hardware can enter VR or AR without a separate account or world. XR Reach V1 connects the West Side reconstruction to tracked hands/controllers. Shared multiplayer hand presence, full physics inventory and Unreal-built district streaming remain staged work.</div></div></div>
 }
