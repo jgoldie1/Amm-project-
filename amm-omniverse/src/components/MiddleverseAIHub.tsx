@@ -35,6 +35,8 @@ export default function MiddleverseAIHub({onClose}:Props){
   const [edgeNotice,setEdgeNotice]=useState('Detecting local edge capability…')
   const [edgeEarnings,setEdgeEarnings]=useState<any>(null)
   const [relayOpen,setRelayOpen]=useState(false)
+  const [qrOpen,setQrOpen]=useState(false)
+  const [qrValue,setQrValue]=useState('')
   const [gridPrefs,setGridPrefs]=useState<EdgeGridPreferences>(()=>readEdgeGridPreferences())
 
   useEffect(()=>{
@@ -63,7 +65,8 @@ export default function MiddleverseAIHub({onClose}:Props){
     {icon:'🌍',title:'Africa Gateway',description:'Africa business, creator, education, commerce and supply-chain gateway.',status:'RECONNECTING'},
     {icon:'🏪',title:'HoloServices',description:'Open existing business service and storefront tools.',action:()=>openGlobal('__showHoloServices'),status:'READY'},
     {icon:'＄',title:'Business Income / Scout Earnings',description:'Open existing income center; only verified transactions may become payable.',action:()=>openGlobal('__showBusinessIncome'),status:'READY'},
-    {icon:'▦',title:'Universal Scan',description:'QR / Business Passport gateway for physical-to-digital routing.',status:'RECONNECTING'},
+    {icon:'✦',title:'Creator Money / Modder Earnings',description:'Open the existing creator income tools; publishing and payouts require verification.',action:()=>openGlobal('__showCreatorMoney'),status:'READY'},
+    {icon:'▦',title:'Universal Scan',description:'Open the existing Business Passport QR gateway using a scanned or pasted code.',action:()=>{setQrOpen(true);return true},status:'READY'},
   ],[])
 
   function launch(item:Destination){
@@ -154,6 +157,7 @@ export default function MiddleverseAIHub({onClose}:Props){
         <div style={{fontSize:9,color:'#8da0b4',marginTop:8}}>Only funded, independently verified customer work can become payable. Personal cache/sync jobs do not generate earnings.</div>
       </section>
 
+      {qrOpen&&<section style={{marginTop:18,padding:16,border:'1px solid #24465e',borderRadius:20}}><h2>Business Passport QR</h2><label htmlFor="middleverse-qr">Paste a TRYAMM business QR payload</label><textarea id="middleverse-qr" value={qrValue} onChange={e=>setQrValue(e.target.value)} maxLength={4096} style={{display:'block',width:'100%',minHeight:80,boxSizing:'border-box'}}/><button style={{minHeight:56}} onClick={()=>{const lens=window.__TRYAMM_BUSINESS_LENS__;try{const payload=JSON.parse(qrValue);if(payload?.schema!=='tryamm.business-passport.qr.v1'||!payload.businessId&&!payload.passportId&&!payload.storeId&&!payload.inviteCode)throw Error();const safe=JSON.stringify({schema:payload.schema,businessId:payload.businessId,passportId:payload.passportId,storeId:payload.storeId,inviteCode:payload.inviteCode,referralScoutId:payload.referralScoutId});setNotice(lens?.openQr(safe)?'Business discovery requested. Owner consent and verification still required.':'Business lens unavailable.')}catch{setNotice('Use a valid Business Passport JSON QR payload.')}}}>OPEN BUSINESS PASSPORT</button> <button style={{minHeight:56}} onClick={()=>setQrOpen(false)}>CLOSE SCAN</button></section>}
       <section style={{marginTop:18,display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(220px,1fr))',gap:11}}>
         {destinations.map(item=><button key={item.title} onClick={()=>launch(item)} style={{minHeight:160,textAlign:'left',padding:18,border:'1px solid #1e3549',borderRadius:20,background:'linear-gradient(155deg,#0b1420,#070912)',color:'#fff',cursor:'pointer'}}>
           <div style={{display:'flex',justifyContent:'space-between',gap:8,alignItems:'center'}}><span style={{fontSize:26}}>{item.icon}</span><span style={{fontSize:8,fontWeight:950,letterSpacing:1,color:item.status==='READY'?'#8fffc1':'#ffe49b'}}>{item.status}</span></div>
