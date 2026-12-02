@@ -1,4 +1,4 @@
-import {useEffect,useMemo,useState} from 'react'
+import {useEffect,useMemo,useState,useRef} from 'react'
 import {getTryammReadiness} from '../services/middlewear'
 import {detectTryammEdgeCapabilities} from '../runtime/TryammPocketEdgeRuntime'
 import {pocketEdgeEnabled,runPocketEdgeCycle,setPocketEdgeEnabled} from '../runtime/TryammPocketEdgeWorker'
@@ -37,6 +37,40 @@ export default function MiddleverseAIHub({onClose}:Props){
   const [relayOpen,setRelayOpen]=useState(false)
   const [qrOpen,setQrOpen]=useState(false)
   const [qrValue,setQrValue]=useState('')
+  const [cameraOn,setCameraOn]=useState(false)
+  const videoRef=useRef<HTMLVideoElement>(null)
+  useEffect(()=>{
+    if(!qrOpen||!cameraOn)return
+    let stopped=false
+    let stream:MediaStream|undefined
+    let timer:ReturnType<typeof setTimeout>|undefined
+    const Detector=(window as any).BarcodeDetector
+    const stop=()=>{stopped=true;if(timer)clearTimeout(timer);stream?.getTracks().forEach(t=>t.stop())}
+    async function start(){
+      try{
+        if(!Detector||!navigator.mediaDevices?.getUserMedia)throw new Error('Live QR detection unavailable. Use your device QR reader and paste the result.')
+        const detector=new Detector({formats:['qr_code']})
+        stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false})
+        if(stopped){stream.getTracks().forEach(t=>t.stop());return}
+        const video=videoRef.current
+        if(!video)throw new Error('Camera preview unavailable')
+        video.srcObject=stream
+        await video.play()
+        async function scan(){
+          if(stopped)return
+          try{
+            const codes=await detector.detect(video)
+            if(stopped)return
+            if(codes[0]?.rawValue){setQrValue(String(codes[0].rawValue).slice(0,4096));setNotice('QR captured. Review and open the business passport.');stop();setCameraOn(false);return}
+            timer=setTimeout(scan,250)
+          }catch{if(!stopped){setNotice('QR detection failed. Use manual entry.');stop();setCameraOn(false)}}
+        }
+        void scan()
+      }catch(e){if(!stopped){setNotice(e instanceof Error?e.message:'Camera unavailable');stop();setCameraOn(false)}}
+    }
+    void start()
+    return stop
+  },[qrOpen,cameraOn])
   const [gridPrefs,setGridPrefs]=useState<EdgeGridPreferences>(()=>readEdgeGridPreferences())
 
   useEffect(()=>{
@@ -157,7 +191,7 @@ export default function MiddleverseAIHub({onClose}:Props){
         <div style={{fontSize:9,color:'#8da0b4',marginTop:8}}>Only funded, independently verified customer work can become payable. Personal cache/sync jobs do not generate earnings.</div>
       </section>
 
-      {qrOpen&&<section style={{marginTop:18,padding:16,border:'1px solid #24465e',borderRadius:20}}><h2>Business Passport QR</h2><label htmlFor="middleverse-qr">Paste a TRYAMM business QR payload</label><textarea id="middleverse-qr" value={qrValue} onChange={e=>setQrValue(e.target.value)} maxLength={4096} style={{display:'block',width:'100%',minHeight:80,boxSizing:'border-box'}}/><button style={{minHeight:56}} onClick={()=>{const lens=window.__TRYAMM_BUSINESS_LENS__;try{const payload=JSON.parse(qrValue);if(payload?.schema!=='tryamm.business-passport.qr.v1'||!payload.businessId&&!payload.passportId&&!payload.storeId&&!payload.inviteCode)throw Error();const safe=JSON.stringify({schema:payload.schema,businessId:payload.businessId,passportId:payload.passportId,storeId:payload.storeId,inviteCode:payload.inviteCode,referralScoutId:payload.referralScoutId});setNotice(lens?.openQr(safe)?'Business discovery requested. Owner consent and verification still required.':'Business lens unavailable.')}catch{setNotice('Use a valid Business Passport JSON QR payload.')}}}>OPEN BUSINESS PASSPORT</button> <button style={{minHeight:56}} onClick={()=>setQrOpen(false)}>CLOSE SCAN</button></section>}
+      {qrOpen&&<section style={{marginTop:18,padding:16,border:'1px solid #24465e',borderRadius:20}}><h2>Business Passport QR</h2><button style={{minHeight:56}} onClick={()=>setCameraOn(v=>!v)}>{cameraOn?'STOP CAMERA':'SCAN QR WITH CAMERA'}</button>{cameraOn&&<video ref={videoRef} muted playsInline style={{display:'block',width:'100%',maxHeight:260}}/>}<label htmlFor="middleverse-qr">Paste a TRYAMM business QR payload</label><textarea id="middleverse-qr" value={qrValue} onChange={e=>setQrValue(e.target.value)} maxLength={4096} style={{display:'block',width:'100%',minHeight:80,boxSizing:'border-box'}}/><button style={{minHeight:56}} onClick={()=>{const lens=window.__TRYAMM_BUSINESS_LENS__;try{const payload=JSON.parse(qrValue);if(payload?.schema!=='tryamm.business-passport.qr.v1'||!payload.businessId&&!payload.passportId&&!payload.storeId&&!payload.inviteCode)throw Error();const safe=JSON.stringify({schema:payload.schema,businessId:payload.businessId,passportId:payload.passportId,storeId:payload.storeId,inviteCode:payload.inviteCode,referralScoutId:payload.referralScoutId});setNotice(lens?.openQr(safe)?'Business discovery requested. Owner consent and verification still required.':'Business lens unavailable.')}catch{setNotice('Use a valid Business Passport JSON QR payload.')}}}>OPEN BUSINESS PASSPORT</button> <button style={{minHeight:56}} onClick={()=>{setCameraOn(false);setQrOpen(false)}}>CLOSE SCAN</button></section>}
       <section style={{marginTop:18,display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(220px,1fr))',gap:11}}>
         {destinations.map(item=><button key={item.title} onClick={()=>launch(item)} style={{minHeight:160,textAlign:'left',padding:18,border:'1px solid #1e3549',borderRadius:20,background:'linear-gradient(155deg,#0b1420,#070912)',color:'#fff',cursor:'pointer'}}>
           <div style={{display:'flex',justifyContent:'space-between',gap:8,alignItems:'center'}}><span style={{fontSize:26}}>{item.icon}</span><span style={{fontSize:8,fontWeight:950,letterSpacing:1,color:item.status==='READY'?'#8fffc1':'#ffe49b'}}>{item.status}</span></div>
