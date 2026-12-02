@@ -21,10 +21,19 @@ jobs:
           node-version: 24
       - name: Generate candidate without lifecycle scripts
         run: |
-          npm pkg delete overrides.tar
-          npm audit fix --package-lock-only --ignore-scripts --no-fund
+          npm pkg set 'overrides.tar=8.0.2' 'overrides.glob@>=9=14.0.6' 'overrides.minimatch@>=7=11.0.8' 'devDependencies.vite=7.3.8'
+          npm pkg delete 'overrides.minimatch@10.2.5'
+          npm audit fix --package-lock-only --ignore-scripts --no-fund --audit-level=high
       - name: Verify candidate audit
+        if: always()
         run: npm audit --omit=dev --audit-level=high
+      - name: Verify full dependency audit
+        if: always()
+        run: npm audit --audit-level=moderate
+      - name: Verify clean installation and build
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run build
       - name: Upload candidate for review
         if: always()
         uses: actions/upload-artifact@v4
