@@ -243,4 +243,38 @@ test.describe('StreetVerse compact iPhone visual evidence', () => {
     await expect(page.getByText('No authoritative ticket records loaded. The panel will not invent approvals or access.')).toBeVisible();
     await ticketPanel.screenshot({path:testInfo.outputPath('streetverse-ticket-panel-iphone.png')});
   });
+
+  test('World context collapse preserves the real vehicle exit action', async ({ page }, testInfo) => {
+    test.setTimeout(90_000);
+    await openStreetVerse(page);
+    // Use the existing acceptance route to enter a real vehicle. Do not mock the prompt
+    // or dispatch an artificial vehicle-controlled success event.
+    await page.evaluate(() => window.dispatchEvent(new CustomEvent('tryamm:streetverse-acceptance-enter-vehicle')));
+    const controls=page.getByRole('region',{name:'World interaction controls'});
+    const exit=controls.getByRole('button',{name:/EXIT VEHICLE/});
+    await expect(exit).toBeVisible({timeout:25_000});
+    const collapse=controls.getByRole('button',{name:'Collapse world interaction'});
+    await expect(collapse).toHaveAttribute('aria-expanded','true');
+    await collapse.click();
+    await expect(exit).toHaveCount(0);
+    const expand=controls.getByRole('button',{name:'Expand world interaction'});
+    await expect(expand).toHaveAttribute('aria-expanded','false');
+    await expand.click();
+    await expect(exit).toBeVisible();
+    await expect(collapse).toHaveAttribute('aria-expanded','true');
+    await page.evaluate(() => {
+      document.documentElement.removeAttribute('data-regression-vehicle-exited');
+      window.addEventListener('tryamm:streetverse-vehicle-controlled', (event) => {
+        if ((event as CustomEvent<{entered?:boolean}>).detail?.entered===false) {
+          document.documentElement.setAttribute('data-regression-vehicle-exited','true');
+        }
+      });
+    });
+    await exit.click();
+    await expect(page.locator('html')).toHaveAttribute('data-regression-vehicle-exited','true',{timeout:20_000});
+    await expect(exit).toHaveCount(0);
+    await page.getByLabel('StreetVerse analog joystick').click({trial:true});
+    await page.screenshot({path:testInfo.outputPath('streetverse-world-context-exit-regression.png')});
+  });
+
 });
