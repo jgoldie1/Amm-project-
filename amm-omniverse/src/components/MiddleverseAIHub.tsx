@@ -1,4 +1,4 @@
-import {useEffect,useMemo,useState,useRef} from 'react'
+import {useEffect,useMemo,useState,useRef,lazy,Suspense} from 'react'
 import {getTryammReadiness} from '../services/middlewear'
 import {detectTryammEdgeCapabilities} from '../runtime/TryammPocketEdgeRuntime'
 import {pocketEdgeEnabled,runPocketEdgeCycle,setPocketEdgeEnabled} from '../runtime/TryammPocketEdgeWorker'
@@ -6,6 +6,7 @@ import {getPocketEdgeEarnings} from '../services/edgeNode'
 import TryammPrivateRelayCenter from './TryammPrivateRelayCenter'
 import {readEdgeGridPreferences,writeEdgeGridPreferences,type EdgeGridPreferences} from '../runtime/TryammEdgeGridPreferences'
 
+const BusinessPassportCenter=lazy(()=>import('./BusinessPassportCenter'))
 const cyan='#4FE3FF'
 const gold='#E8B944'
 
@@ -35,6 +36,7 @@ export default function MiddleverseAIHub({onClose}:Props){
   const [edgeNotice,setEdgeNotice]=useState('Detecting local edge capability…')
   const [edgeEarnings,setEdgeEarnings]=useState<any>(null)
   const [relayOpen,setRelayOpen]=useState(false)
+  const [passportOpen,setPassportOpen]=useState(false)
   const [qrOpen,setQrOpen]=useState(false)
   const [qrValue,setQrValue]=useState('')
   const [cameraOn,setCameraOn]=useState(false)
@@ -112,6 +114,7 @@ export default function MiddleverseAIHub({onClose}:Props){
     {icon:'🏪',title:'HoloServices',description:'Open existing business service and storefront tools.',action:()=>openGlobal('__showHoloServices'),status:'READY'},
     {icon:'＄',title:'Business Income / Scout Earnings',description:'Open existing income center; only verified transactions may become payable.',action:()=>openGlobal('__showBusinessIncome'),status:'READY'},
     {icon:'✦',title:'Creator Money / Modder Earnings',description:'Open the existing creator income tools; publishing and payouts require verification.',action:()=>openGlobal('__showCreatorMoney'),status:'READY'},
+    {icon:'🏢',title:'App Scout / Building Capture',description:'Capture authorized business photos, review facts and build a local storefront draft.',action:()=>{setCameraOn(false);setQrOpen(false);setPassportOpen(true);return true},status:'READY'},
     {icon:'▦',title:'Universal Scan',description:'Open the existing Business Passport QR gateway using a scanned or pasted code.',action:()=>{setQrOpen(true);return true},status:'READY'},
   ],[])
 
@@ -213,6 +216,7 @@ export default function MiddleverseAIHub({onClose}:Props){
         </button>)}
       </section>
     </div>
+    {passportOpen&&<Suspense fallback={<div role="status">Loading Business Passport…</div>}><BusinessPassportCenter onClose={()=>setPassportOpen(false)}/></Suspense>}
     {relayOpen&&<TryammPrivateRelayCenter onClose={()=>setRelayOpen(false)}/>}
   </div>
 }
