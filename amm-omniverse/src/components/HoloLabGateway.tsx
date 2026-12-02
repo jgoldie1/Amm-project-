@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import HoloLabConnectedStudio from './HoloLabConnectedStudio'
 import HoloLabFoundryPreview from './HoloLabFoundryPreview'
 import BibleWorldWalkablePreview from './BibleWorldWalkablePreview'
 
@@ -30,12 +31,13 @@ export default function HoloLabGateway({onClose}:Props){
     window.addEventListener('tryamm:holo-lab-hologram-preview-ready',asset as EventListener)
     return()=>{window.removeEventListener('tryamm:holo-lab-foundry-preview',foundry as EventListener);window.removeEventListener('tryamm:holo-lab-hologram-preview-ready',asset as EventListener)}
   },[])
-  function nav(path:string){const fn=(window as any).__tryammNavigate;if(typeof fn==='function')fn(path);else window.location.hash=path;onClose()}
+  function nav(path:string){if(path==='/xr'||path==='/immersive-worlds'){window.location.href=path;return}const fn=(window as any).__tryammNavigate;if(typeof fn==='function')fn(path);else window.location.hash=path;onClose()}
   return <div role="dialog" aria-modal="true" aria-label="Holo Lab" style={{position:'fixed',inset:0,zIndex:12300,background:'radial-gradient(circle at 30% 10%,#14293d,#060914 48%,#020309)',color:'#fff',overflowY:'auto',fontFamily:'system-ui,sans-serif'}}>
     <header style={{position:'sticky',top:0,zIndex:3,display:'flex',justifyContent:'space-between',alignItems:'center',gap:12,padding:'14px 18px',background:'#050914ed',borderBottom:'1px solid #4fe3ff44',backdropFilter:'blur(12px)'}}><div><div style={{fontSize:10,letterSpacing:3,color:'#4fe3ff'}}>TRYAMM HOLO LAB</div><h1 style={{margin:'3px 0'}}>Experimentation & Integration Lab</h1><div style={{fontSize:12,opacity:.65}}>Prototype safely → test capability → collect evidence → promote only when gates pass</div></div><button onClick={onClose} style={btn}>CLOSE</button></header>
     <main style={{maxWidth:1100,margin:'0 auto',padding:18,display:'grid',gap:14}}>
       <section style={panel}><div style={{display:'flex',gap:8,flexWrap:'wrap'}}><span style={pill}>HTTPS {support.secure?'READY':'REQUIRED'}</span><span style={pill}>WEBXR {support.webxr?'DETECTED':'FALLBACK'}</span><span style={pill}>CHRONO RECONSTRUCTION SOURCE-GATED</span><span style={pill}>HIGH-RISK AUTO-PROMOTION BLOCKED</span></div><p style={{lineHeight:1.55,opacity:.72}}>{note}</p></section>
       <section style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(240px,1fr))',gap:10}}>{MODES.map(mode=><article key={mode.id} style={panel}><div style={{fontSize:9,color:'#e8b944',fontWeight:900}}>{mode.gate}</div><h2 style={{fontSize:17,margin:'6px 0'}}>{mode.label}</h2><p style={{fontSize:12,opacity:.68,lineHeight:1.5}}>{mode.description}</p><button onClick={()=>nav(mode.route)} style={btn}>OPEN LAB</button></article>)}</section>
+      <HoloLabConnectedStudio />
       <HoloLabFoundryPreview />
       <BibleWorldWalkablePreview />
       <section style={{...panel,borderColor:'#4fe3ff55'}}><strong>World Foundry pipeline</strong><p style={{opacity:.72,lineHeight:1.55}}>Time Machine scenes enter Holo Lab as preview-only holograms. Genie ranks four recipes, Mind Over Matter creates original clean-room replacement specs, HoloForge routes generation, and production publish remains blocked until rights, QA and human visual review pass.</p><button onClick={()=>nav('/time-machine-foundry')} style={btn}>OPEN TIME MACHINE FOUNDRY</button></section>
