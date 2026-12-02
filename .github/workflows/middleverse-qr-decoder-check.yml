@@ -1,0 +1,24 @@
+name: Middleverse QR Decoder Dependency
+on:
+  push:
+    branches: [feature/streetverse-animation-library]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  decoder:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: |
+          mkdir -p "$RUNNER_TEMP/qr-check"
+          cd "$RUNNER_TEMP/qr-check"
+          npm init -y
+          npm install --save-exact --ignore-scripts jsqr@1.4.0
+          node -e "const decode=require('jsqr'); if(typeof decode !== 'function') process.exit(1); if(decode(new Uint8ClampedArray(400),10,10)!==null) process.exit(1)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: qr-decoder-lock
+          path: ${{ runner.temp }}/qr-check/package-lock.json
