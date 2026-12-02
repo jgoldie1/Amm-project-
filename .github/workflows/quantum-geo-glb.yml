@@ -6,6 +6,8 @@ on:
       - 'amm-omniverse/tests/quantum-geo-glb.test.mjs'
       - 'amm-omniverse/src/runtime/quantumGeoImport.mjs'
       - 'amm-omniverse/tests/quantum-geo-import.test.mjs'
+      - 'amm-omniverse/scripts/compile-geographic-neighborhood.mjs'
+      - 'amm-omniverse/tests/quantum-geo-export.test.mjs'
       - '.github/workflows/quantum-geo-glb.yml'
 permissions:
   contents: read
@@ -17,4 +19,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: node --test amm-omniverse/tests/quantum-geo-glb.test.mjs amm-omniverse/tests/quantum-geo-import.test.mjs
+      - run: node --test amm-omniverse/tests/quantum-geo-glb.test.mjs amm-omniverse/tests/quantum-geo-import.test.mjs amm-omniverse/tests/quantum-geo-export.test.mjs
