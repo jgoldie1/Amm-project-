@@ -1,0 +1,5 @@
+import {quantumSlideLesson} from './streetversePerformanceAcademy.mjs';
+import {detectMotionGaps,recordMotionEvents} from './quantumMotionProduction.mjs';
+import {compileAnimationGlb} from './quantumAnimationCompiler.mjs';
+import {createHash} from 'node:crypto';
+export function buildOriginalDance({bpm=112,seatedMode=false,requirements=[],assets=[]}={}){const lesson=quantumSlideLesson({bpm,seatedMode});const events=recordMotionEvents(lesson.steps);const frames=events.map((e,i)=>{const angle=e.action==='arm-wave'?0.6:e.action==='clap'?0.25:0;return {time:e.timeSeconds,rotation:[0,0,Math.sin(angle/2),Math.cos(angle/2)]};});frames.push({time:events.length*60/bpm,rotation:[0,0,0,1]});const glb=compileAnimationGlb({name:'Quantum Slide wrist gesture prototype',joint:'Wrist',frames});return {glb,manifest:{id:lesson.id,bpm,seatedMode,sha256:createHash('sha256').update(glb).digest('hex'),bytes:glb.length,events:events.length,gaps:detectMotionGaps(requirements,assets).map(g=>({id:g.id,status:g.status})),scope:'single-joint procedural gesture prototype',visualCertified:false,productionCertified:false}};}
