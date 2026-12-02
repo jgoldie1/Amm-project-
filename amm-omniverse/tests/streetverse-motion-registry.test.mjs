@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {motions,resolveMotion,motionQueue} from '../src/runtime/streetverseMotionRegistry.mjs';
+test('preserves all 106 IDs',()=>{assert.equal(motions.length,106);assert.equal(new Set(motions.map(m=>m.id)).size,106);assert.equal(motions.filter(m=>m.archiveStatus==='Verified source clip').length,5)});
+test('archive evidence is not runtime verification',()=>{assert.equal(resolveMotion('SV-MOT-002').status,'missing-or-unverified');assert.equal(resolveMotion('SV-MOT-002',[{id:'SV-MOT-002',url:'walk.glb',rigCompatible:true}]).status,'missing-or-unverified');assert.equal(resolveMotion('SV-MOT-002',[{id:'SV-MOT-002',url:'walk.glb',rigCompatible:true,visualVerified:true}]).status,'ready')});
+test('prioritizes P0',()=>{assert.equal(motionQueue()[0].priority,'P0');assert.equal(resolveMotion('invalid').status,'unknown-motion')});
