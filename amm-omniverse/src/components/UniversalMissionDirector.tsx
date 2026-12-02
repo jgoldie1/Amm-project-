@@ -188,6 +188,7 @@ function signalFromBrowserEvent(name:string,detail:any):UniversalMissionEvent|nu
 
 export default function UniversalMissionDirector({defaultWorld='streetverse'}:{defaultWorld?:UniversalMissionWorld}){
   const [open,setOpen]=useState(false)
+  const [maximized,setMaximized]=useState(false)
   const [world,setWorld]=useState<UniversalMissionWorld>(defaultWorld)
   const [progress,setProgress]=useState<MissionProgress|null>(()=>readProgress())
   const [worldState,setWorldState]=useState<WorldState>(()=>readWorldState())
@@ -283,12 +284,12 @@ export default function UniversalMissionDirector({defaultWorld='streetverse'}:{d
 
   const btn:React.CSSProperties={minHeight:42,borderRadius:11,border:'1px solid #4f718c',background:'#0a1722',color:'#fff',fontWeight:900,fontSize:10,padding:'8px 10px',touchAction:'manipulation'}
 
-  if(!open)return <button aria-label="Open Universal Mission Director" onClick={()=>setOpen(true)} style={{...btn,position:'fixed',right:12,bottom:'max(90px,calc(env(safe-area-inset-bottom) + 90px))',zIndex:47020,borderColor:'#ffd45e88',background:'#171205ee',color:'#ffe89b',boxShadow:'0 10px 30px #0009'}}>MISSIONS</button>
+  if(!open)return <button aria-label="Open Universal Mission Director" aria-expanded={false} onClick={()=>{setMaximized(false);setOpen(true)}} style={{...btn,position:'fixed',right:12,bottom:'max(90px,calc(env(safe-area-inset-bottom) + 90px))',zIndex:47020,borderColor:'#ffd45e88',background:'#171205ee',color:'#ffe89b',boxShadow:'0 10px 30px #0009'}}>MISSIONS</button>
 
-  return <section aria-label="Universal Mission Director" style={{position:'fixed',inset:'max(72px,calc(env(safe-area-inset-top) + 58px)) 8px max(12px,env(safe-area-inset-bottom))',zIndex:47030,maxWidth:440,margin:'0 auto',border:'1px solid #5be7ff88',borderRadius:18,background:'rgba(3,10,17,.98)',boxShadow:'0 22px 70px #000d',color:'#fff',fontFamily:'system-ui,sans-serif',overflow:'hidden',display:'flex',flexDirection:'column'}}>
+  return <section aria-label="Universal Mission Director" style={{position:'fixed',inset:'max(72px,calc(env(safe-area-inset-top) + 68px)) 8px calc(env(safe-area-inset-bottom) + 176px)',zIndex:47030,maxWidth:maximized?760:440,width:maximized?'min(96vw,760px)':'min(86vw,440px)',boxSizing:'border-box',margin:'0 auto',border:'1px solid #5be7ff88',borderRadius:18,background:'rgba(3,10,17,.98)',boxShadow:'0 22px 70px #000d',color:'#fff',fontFamily:'system-ui,sans-serif',overflow:'hidden',display:'flex',flexDirection:'column'}}>
     <header style={{display:'flex',justifyContent:'space-between',gap:8,alignItems:'center',padding:11,borderBottom:'1px solid #243b4d'}}>
       <div><b style={{fontSize:13}}>LIVING MISSION DIRECTOR</b><div style={{fontSize:9,color:'#8feeff'}}>Choices • gameplay signals • persistent consequences • cross-world progression</div></div>
-      <button aria-label="Close mission director" onClick={()=>setOpen(false)} style={{...btn,minWidth:44,fontSize:18}}>×</button>
+      <div style={{display:'flex',gap:4,flexShrink:0}}><button type="button" aria-label={maximized?'Restore universal mission director':'Maximize universal mission director'} aria-pressed={maximized} onClick={()=>setMaximized(v=>!v)} style={{...btn,minWidth:44,minHeight:44,fontSize:18}}>{maximized?'↙':'↗'}</button><button type="button" aria-label="Collapse universal mission director" onClick={()=>{setMaximized(false);setOpen(false)}} style={{...btn,minWidth:44,minHeight:44,fontSize:18}}>−</button><button aria-label="Close mission director" onClick={()=>{setMaximized(false);setOpen(false)}} style={{...btn,minWidth:44,fontSize:18}}>×</button></div>
     </header>
     <div style={{padding:10,overflowY:'auto'}}>
       {active&&progress?.status==='active'&&step&&<section style={{padding:11,border:'1px solid #ffd45e66',borderRadius:14,background:'#171205',marginBottom:10}}>
