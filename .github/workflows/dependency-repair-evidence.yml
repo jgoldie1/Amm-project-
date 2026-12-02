@@ -21,8 +21,14 @@ jobs:
           node-version: 24
       - name: Generate candidate without lifecycle scripts
         run: |
-          npm pkg set 'overrides.tar=8.0.2' 'overrides.glob@>=9=14.0.6' 'overrides.minimatch@>=7=11.0.8' 'devDependencies.vite=7.3.8'
-          npm pkg delete 'overrides.minimatch@10.2.5'
+          node --input-type=commonjs <<'NODE'
+          const fs = require('node:fs');
+          const p = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+          p.overrides = {...p.overrides, tar: '8.0.2', 'glob@>=9': '14.0.6', 'minimatch@>=7': '11.0.8'};
+          delete p.overrides['minimatch@10.2.5'];
+          p.devDependencies.vite = '7.3.8';
+          fs.writeFileSync('package.json', JSON.stringify(p, null, 2) + '\n');
+          NODE
           npm audit fix --package-lock-only --ignore-scripts --no-fund --audit-level=high
       - name: Verify candidate audit
         if: always()
