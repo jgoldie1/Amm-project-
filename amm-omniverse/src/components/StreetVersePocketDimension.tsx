@@ -107,19 +107,20 @@ export default function StreetVersePocketDimension({onClose}:{onClose:()=>void})
    const action=(event as CustomEvent<string>).detail
    if(action==='cancel'){onClose();return}
    if(action==='confirm'){
-    if(!selected){setSelectedId(filtered[0]?.id??null);return}
+    if(!selected||(wheelOpen&&!wheelAssets.some(x=>x.id===selected.id))){setSelectedId((wheelOpen?wheelAssets:filtered)[0]?.id??null);return}
     setNotice('Selected '+selected.name+' • choose an item action explicitly.')
     return
    }
    if(action!=='previous'&&action!=='next')return
-   if(!filtered.length)return
-   const index=filtered.findIndex(item=>item.id===selectedId)
-   const next=index<0?(action==='next'?0:filtered.length-1):(index+(action==='next'?1:filtered.length-1))%filtered.length
-   setSelectedId(filtered[next].id)
+   const choices=wheelOpen?wheelAssets:filtered
+   if(!choices.length)return
+   const index=choices.findIndex(item=>item.id===selectedId)
+   const next=index<0?(action==='next'?0:choices.length-1):(index+(action==='next'?1:choices.length-1))%choices.length
+   setSelectedId(choices[next].id)
   }
   window.addEventListener('tryamm:volcano-pocket-navigation',navigate)
   return()=>window.removeEventListener('tryamm:volcano-pocket-navigation',navigate)
- },[filtered,selectedId,selected,onClose,characterDevelopmentOpen])
+ },[filtered,selectedId,selected,onClose,characterDevelopmentOpen,wheelOpen,wheelAssets])
 
  const categories:Array<'all'|PocketDimensionKind>=['all','vehicle','tool','mission','sports','clothing','gift','collectible','business','media','faith']
 
