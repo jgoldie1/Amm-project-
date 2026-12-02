@@ -1,0 +1,1 @@
+export const gameVerseWorlds: readonly string[]; export const holo5dxLayers: readonly string[]; export interface Analog {connected:boolean;moveX:number;moveY:number;cameraX:number;cameraY:number;accelerate:number;brake:number;interact:boolean;cancel:boolean} export function normalizeGamepad(pad:Gamepad|null,options?:{deadzone?:number;oneHand?:boolean}):Analog;
