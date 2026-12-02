@@ -3,6 +3,10 @@ import {STREETVERSE_DIRECTOR_MISSIONS,validateStreetVerseDirectorCatalog} from '
 import {createVehicleState,stepVehicle} from '../runtime/StreetVerseVehicleDynamics.mjs'
 import {createMultiMediumVehicleState,stepMultiMediumVehicle,safeMultiMediumTelemetry} from '../runtime/StreetVerseMultiMediumVehicleDynamics.mjs'
 
+import {initialShoppingLedger,buyGameProduct,awardDeliveryOnce,readShoppingLedger,serializeShoppingLedger} from '../runtime/StreetVerseShoppingLedger'
+import {initialHoloMission,advanceHoloMission,type MissionAction} from '../runtime/StreetVerseHoloDeliveryMissionRuntime'
+import {initialParkourState,startParkour,stepParkour} from '../runtime/StreetVerseParkourRuntime'
+
 type Status='pass'|'fail'|'needs-device'|'not-configured'
 type Check={id:string;label:string;status:Status;detail:string;critical:boolean}
 type ThreeCastRow={loaded?:boolean;movement?:boolean;vehicle?:boolean;mission?:boolean;business?:boolean;reel?:boolean;returned?:boolean;loopComplete?:boolean;clips?:number;source?:string;name?:string}
@@ -157,6 +161,48 @@ export default function StreetVerseMasterSystemAcceptanceHUD(){
   add(out,'physical-device','Physical Chromebook / phone visual acceptance','needs-device','Human must confirm character likeness, controls, camera, audio, flying-car visuals and scene stability on the actual device',false)
   add(out,'rapier-flight','Full Rapier / aerodynamic / buoyancy certification','needs-device','Current air/water profiles are simplified gameplay physics; full collision/aerodynamics/buoyancy remain unverified',false)
 
+  // Isolated deterministic runtime assertions: never mutate the player's saved wallet or missions.
+  const verify=(id:string,label:string,fn:()=>boolean)=>{try{const ok=fn();add(out,id,label,ok?'pass':'fail',ok?'Expected runtime state verified':'Unexpected runtime state')}catch(e){add(out,id,label,'fail',String(e))}}
+  verify('shopping-purchase-state','Shopping purchase updates stock, credits and receipt',()=>{
+   const initial=initialShoppingLedger(),store=initial.world.stores.find(x=>x.stock>0&&x.priceCredits<=initial.world.credits)
+   if(!store)return false
+   const r=buyGameProduct(initial,store.id,store.sku,1)
+   return r.ok&&r.ledger.world.credits===initial.world.credits-store.priceCredits&&r.ledger.world.stores.find(x=>x.id===store.id)?.stock===store.stock-1&&r.ledger.receipts.length===1
+  })
+  verify('shopping-invalid','Shopping rejects invalid quantities without charging',()=>{
+   const initial=initialShoppingLedger(),store=initial.world.stores[0]
+   if(!store)return false
+   return [0,-1,1.5,26].every(q=>{const r=buyGameProduct(initial,store.id,store.sku,q);return !r.ok&&r.ledger===initial})
+  })
+  verify('shopping-reload','Shopping receipt and balance round trip',()=>{
+   const initial=initialShoppingLedger(),store=initial.world.stores.find(x=>x.stock>0&&x.priceCredits<=initial.world.credits)
+   if(!store)return false
+   const r=buyGameProduct(initial,store.id,store.sku,1)
+   return r.ok&&serializeShoppingLedger(readShoppingLedger(serializeShoppingLedger(r.ledger)))===serializeShoppingLedger(r.ledger)
+  })
+  verify('delivery-sequence','Delivery validates each stage and awards once',()=>{
+   let mission=initialHoloMission()
+   if(advanceHoloMission(mission,{type:'handoff'}).ok)return false
+   const actions:MissionAction[]=[{type:'accept'},{type:'pickup',nearWarehouse:true,packageAvailable:true},{type:'enter-van',vehicleId:mission.vanId},{type:'arrive',nearStore:true},{type:'handoff',nearStore:true,onFoot:true,npcId:'npc-creator-vendor'}]
+   let reward=0
+   for(const action of actions){const r=advanceHoloMission(mission,action);if(!r.ok)return false;mission=r.mission;reward+=r.reward}
+   const initial=initialShoppingLedger(),ledger=awardDeliveryOnce(initial,mission.id,mission.storeId,mission.sku,mission.quantity,reward)
+   return mission.stage==='complete'&&reward===mission.rewardCredits&&ledger.completedMissionIds.includes(mission.id)&&ledger.world.credits===initial.world.credits+reward&&awardDeliveryOnce(ledger,mission.id,mission.storeId,mission.sku,mission.quantity,reward)===ledger&&!advanceHoloMission(mission,actions[4]).ok
+  })
+  for(const action of ['jump','hop','vault'] as const){
+   verify('parkour-state-'+action,'Parkour '+action+' takeoff and landing',()=>{
+    const r=startParkour(initialParkourState(),action,{inVehicle:false,underwater:false,lowObstacleVerified:true,clearLandingVerified:true})
+    if(!r.ok||r.state.grounded)return false
+    let state=r.state,peak=0
+    for(let i=0;i<180;i++){state=stepParkour(state,1/60);peak=Math.max(peak,state.height)}
+    return peak>0&&state.grounded&&state.landings===1&&state.height===0
+   })
+  }
+  verify('parkour-blocked','Parkour blocks unsafe vault and vehicle jump',()=>{
+   const state=initialParkourState()
+   return !startParkour(state,'vault',{inVehicle:false,underwater:false}).ok&&!startParkour(state,'jump',{inVehicle:true,underwater:false}).ok
+  })
+  add(out,'full-action-browser-coverage','Full action browser regression','needs-device','Runtime assertions above do not replace real button, animation, poker, combat, Reel export or physical device acceptance.',false)
   const firstFailure=out.find(c=>c.status==='fail')||null
   const blockers=out.filter(c=>c.status==='needs-device'||c.status==='not-configured')
   const automatedPass=!firstFailure&&out.some(c=>c.status==='pass')
