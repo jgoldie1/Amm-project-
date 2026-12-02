@@ -1,0 +1,11 @@
+import {readFile,mkdir,writeFile} from 'node:fs/promises';
+import {resolve,join} from 'node:path';
+import {compileFootprintCollection} from '../src/runtime/quantumGeoImport.mjs';
+const [input,output]=process.argv.slice(2);
+if(!input||!output)throw Error('Usage: node scripts/compile-geographic-neighborhood.mjs input.json output-directory');
+const request=JSON.parse(await readFile(input,'utf8'));
+const {glb,manifest}=compileFootprintCollection(request);
+const dir=resolve(output);await mkdir(dir,{recursive:true});
+await writeFile(join(dir,'neighborhood.glb'),glb,{flag:'wx'});
+await writeFile(join(dir,'manifest.json'),JSON.stringify(manifest,null,2)+'\n',{flag:'wx'});
+console.log(JSON.stringify({directory:dir,bytes:glb.length,...manifest}));
