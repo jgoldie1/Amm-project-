@@ -9,6 +9,7 @@ import LivingWorldsBridge from './components/LivingWorldsBridge'
 import StreetVerseMobileErrorBoundary from './components/StreetVerseMobileErrorBoundary'
 import './styles.css'
 
+const GameVerseControllerLauncher = lazy(() => import('./components/GameVerseControllerLauncher'))
 const CityView = lazy(() => import('./components/CityView'))
 const AICommonsOnePush = lazy(() => import('./components/AICommonsOnePush'))
 const StreetVerseCommonsNpcFactory = lazy(() => import('./components/StreetVerseCommonsNpcFactory'))
@@ -76,6 +77,7 @@ const HoloGPTAssistant = lazy(() => import('./components/HoloGPTAssistant'))
 export default function App() {
   const screen = useGameStore(s => s.screen)
   const setScreen = useGameStore(s => s.setScreen)
+  const [showVolcanoControls,setShowVolcanoControls] = useState(() => window.location.pathname.replace(/\/+$/, '') === '/volcano-controls')
   const [showAICommons, setShowAICommons] = useState(false)
   const [showOmniCare360, setShowOmniCare360] = useState(false)
   const [showCompliance, setShowCompliance] = useState(false)
@@ -173,6 +175,7 @@ export default function App() {
     if (route === '/connect') { setShowConnect(true); return }
     if (route === '/tv' || route === '/tryamm-tv') { setShowTryammTv(true); return }
     if (route === '/isaiah-ai-tv') { setShowOTT(true); return }
+    if (route === '/volcano-controls') { setShowVolcanoControls(true); return }
     if (route === '/gameverse') {
       const show = (window as any).__showGameVerse
       if (typeof show === 'function') show()
@@ -352,11 +355,13 @@ export default function App() {
           <button type="button" aria-expanded={showQuickTools} aria-controls="tryamm-quick-tools" onClick={()=>setShowQuickTools(v=>!v)} style={{minHeight:52,minWidth:124,border:'2px solid #77f4ff',borderRadius:14,background:'#062031',color:'#fff',fontSize:16,fontWeight:900,padding:'10px 14px',touchAction:'manipulation'}}>{showQuickTools?'× CLOSE TOOLS':'☰ LIVE / TOOLS'}</button>
           {showQuickTools&&<div id="tryamm-quick-tools" style={{display:'flex',flexWrap:'wrap',gap:7,maxWidth:'min(94vw,460px)',padding:8,background:'#081520f2',border:'1px solid #77f4ff',borderRadius:14}}>
             <button type="button" onClick={()=>{setShowQuickTools(false);setShowLive(true)}} style={{minHeight:54,padding:'10px 13px',borderRadius:12,background:'#bd2445',border:'2px solid #ffa6b8',color:'#fff',fontSize:15,fontWeight:900}}>● OPEN LIVE</button>
+            <button type="button" onClick={()=>{setShowQuickTools(false);setShowVolcanoControls(true)}} style={{minHeight:54,padding:'10px 13px',borderRadius:12,background:'#134a69',color:'#fff'}}>VOLCANO CONTROLS</button>
             <button type="button" onClick={()=>window.location.assign('/live-test.html')} style={{minHeight:54,padding:'10px 13px',borderRadius:12,background:'#134a69',border:'2px solid #8feaff',color:'#fff',fontSize:15,fontWeight:900}}>✓ RUN TEST</button>
             <button type="button" aria-pressed={clearStreetVerseView} onClick={()=>{setClearStreetVerseView(v=>!v);setShowQuickTools(false)}} style={{minHeight:54,padding:'10px 13px',borderRadius:12,background:'#26364c',border:'2px solid #bbdbff',color:'#fff',fontSize:15,fontWeight:900}}>{clearStreetVerseView?'SHOW HUD':'CLEAR GAME VIEW'}</button>
           </div>}
         </div>
         {clearStreetVerseView&&<style>{`[data-streetverse-life-missions], [data-bj-anatomy-controls] { display:none!important; }`}</style>}
+        {showVolcanoControls && <section aria-label="Volcano controller center" style={{position:'fixed',inset:0,zIndex:2147483645,overflow:'auto',background:'#101c29'}}><button type="button" onClick={()=>setShowVolcanoControls(false)} style={{minHeight:52,margin:12,padding:'10px 20px'}}>Close controller center</button><GameVerseControllerLauncher /></section>}
         <LivingWorldsBridge />
         {screen === 'intro' && <TryAMMHome />}
         {screen === 'city' && <StreetVerseMobileErrorBoundary name="StreetVerse City"><CityView /></StreetVerseMobileErrorBoundary>}
