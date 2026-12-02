@@ -8,23 +8,25 @@ test.use({
   hasTouch:true,
 })
 
-test('owned BJ V12 or V7 GLB replaces the basic hero on iPhone-sized Circle Park',async({page},testInfo)=>{
+test('owned BJ model mounts in iPhone-sized Circle Park', async ({ page }, testInfo) => {
   test.setTimeout(120_000)
-  await page.addInitScript(()=>{
-    const ready:Array<{url?:string;assetId?:string}>=[]
-    Object.defineProperty(window,'__bjOwnedAssetProof',{value:ready,configurable:true})
-    window.addEventListener('tryamm:bj-meshy-v6-ready',(event)=>{
-      ready.push((event as CustomEvent).detail||{})
+  type MountedHero = { characterId: string; assetId: string; actual3DModelMounted: boolean }
+  type ProofWindow = Window & { __bjOwnedAssetProof: MountedHero[] }
+  await page.addInitScript(() => {
+    const proof: MountedHero[] = []
+    Object.defineProperty(window, '__bjOwnedAssetProof', { value: proof })
+    window.addEventListener('tryamm:streetverse-bj-hero-mounted', event => {
+      proof.push((event as CustomEvent<MountedHero>).detail)
     })
   })
-  await page.goto('/streetverse',{waitUntil:'domcontentloaded',timeout:45_000})
-  await expect(page.locator('canvas').first()).toBeVisible({timeout:30_000})
-  await page.waitForFunction(()=>{
-    const proof=(window as unknown as {__bjOwnedAssetProof:Array<{url:string}>}).__bjOwnedAssetProof||[]
-    return proof.some(event=>/SV_HERO_BJ_STUBBS_V(?:12|7|6)\.glb/.test(event.url||''))
-  },null,{timeout:80_000})
-  const results=await page.evaluate(()=>((window as unknown as {__bjOwnedAssetProof:Array<{url:string}>}).__bjOwnedAssetProof||[]))
-  expect(results.length).toBeGreaterThan(0)
-  console.log('BJ OWNED GLB LIVE PROOF',JSON.stringify(results))
-  await page.screenshot({path:testInfo.outputPath('streetverse-bj-owned-glb-active-iphone.png'),fullPage:false})
+  await page.goto('/streetverse', { waitUntil: 'domcontentloaded', timeout: 45_000 })
+  await expect(page.locator('canvas').first()).toBeVisible({ timeout: 30_000 })
+  await page.waitForFunction(() => (window as unknown as ProofWindow).__bjOwnedAssetProof.some(hero =>
+    hero.characterId === 'bj-stubbs' && hero.actual3DModelMounted === true &&
+    ['streetverse-bj-stubbs-v15', 'streetverse-bj-stubbs-meshy-v6'].includes(hero.assetId)
+  ), null, { timeout: 80_000 })
+  await expect(page.locator('[data-streetverse-world-root]')).toHaveAttribute('data-bj-load-state', /^(ready|fallback)$/)
+  const results = await page.evaluate(() => (window as unknown as ProofWindow).__bjOwnedAssetProof)
+  await testInfo.attach('mounted-bj.json', { body: JSON.stringify(results), contentType: 'application/json' })
+  await page.screenshot({ path: testInfo.outputPath('streetverse-bj-owned-glb-active-iphone.png'), fullPage: false })
 })

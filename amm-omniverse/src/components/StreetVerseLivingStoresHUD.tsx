@@ -5,6 +5,7 @@ import {awardDeliveryOnce,buyGameProduct,initialShoppingLedger,readShoppingLedge
 const button={minHeight:46,padding:'8px 12px',borderRadius:8,border:'1px solid #75e4ff',background:'#164c65',color:'#fff',cursor:'pointer'}
 export default function StreetVerseLivingStoresHUD(){
  const [open,setOpen]=useState(false)
+ const [maximized,setMaximized]=useState(false)
  const [ledger,setLedger]=useState<ShoppingLedger>(()=>{try{return readShoppingLedger(localStorage.getItem(SHOPPING_SAVE_KEY))}catch{return initialShoppingLedger()}})
  const [message,setMessage]=useState('Welcome to StreetVerse Shopping. Game credits only.')
  const [quantities,setQuantities]=useState<Record<string,number>>({})
@@ -48,9 +49,9 @@ export default function StreetVerseLivingStoresHUD(){
   setMessage(result.reason)
   if(result.ok)setLedger({...ledger,world:result.state})
  }
- return <aside data-streetverse-living-stores="demo" style={{position:'fixed',left:8,top:'calc(env(safe-area-inset-top) + 80px)',zIndex:43987,maxWidth:'min(370px,calc(100vw - 16px))',maxHeight:'70dvh',overflow:'auto',background:'rgba(5,22,39,.97)',color:'white',padding:10,borderRadius:12,font:'13px system-ui',boxShadow:'0 8px 30px #0008'}}>
-  <button style={button} onClick={()=>setOpen(v=>!v)} aria-expanded={open}>🛍️ STREETVERSE SHOPPING MALL</button>
-  {open&&<div style={{display:'grid',gap:12,marginTop:12}}>
+ return <aside data-streetverse-living-stores="demo" style={{position:'fixed',left:8,top:'calc(env(safe-area-inset-top) + 80px)',zIndex:43987,boxSizing:'border-box',width:open?(maximized?'min(96vw,760px)':'min(86vw,370px)'):undefined,maxWidth:open?'calc(100vw - 16px)':'min(370px,calc(100vw - 16px))',maxHeight:'min(60dvh,calc(100dvh - 270px))',overflow:'auto',background:'rgba(5,22,39,.97)',color:'white',padding:10,borderRadius:12,font:'13px system-ui',boxShadow:'0 8px 30px #0008'}}>
+  <button id="sv-retail-open" style={button} onClick={()=>{setMaximized(false);setOpen(v=>!v)}} aria-expanded={open}>🛍️ STREETVERSE SHOPPING MALL</button>
+  {open&&<div role="region" aria-label="StreetVerse shopping panel" style={{display:'grid',gap:12,marginTop:12}}><div style={{display:'flex',gap:8,position:'sticky',top:0,zIndex:1,background:'#071827'}}><button type="button" style={button} aria-label={maximized?'Restore shopping panel':'Maximize shopping panel'} aria-pressed={maximized} onClick={()=>setMaximized(v=>!v)}>{maximized?'RESTORE':'MAXIMIZE'}</button><button type="button" style={button} aria-label="Collapse shopping panel" onClick={()=>{setMaximized(false);setOpen(false)}}>− COLLAPSE</button></div>
    <button style={button} onClick={()=>window.dispatchEvent(new CustomEvent('tryamm:streetverse-open-npc-factory',{detail:{source:'living-stores'}}))}>CREATE / TALK TO AI COMMONS NPC</button>
    <header><strong style={{fontSize:17}}>SHOP THE LIVING CITY</strong><div>🪙 {ledger.world.credits} game credits • {ledger.receipts.length} purchases • {ledger.completedMissionIds.length} deliveries</div></header>
    {ledger.world.stores.map(store=><section key={store.id} style={{border:'1px solid #426e87',borderRadius:12,padding:10,background:'#0d2d42'}}>

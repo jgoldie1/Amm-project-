@@ -1,4 +1,4 @@
-import {useEffect,useState} from 'react'
+import {useEffect,useRef,useState} from 'react'
 import {importStreetVerseCharacterFiles} from '../runtime/StreetVerseCharacterLocalRecovery'
 
 type Character='bj'|'jacobie'|'lateasia'
@@ -18,6 +18,9 @@ export default function StreetVerseCharacterSwitchHUD(){
  const initial:Character=params.get('character')?.startsWith('jacobie')?'jacobie':params.get('character')?.startsWith('lateasia')?'lateasia':'bj'
  const [open,setOpen]=useState(initial!=='bj')
  const [active]=useState<Character>(initial)
+ const [selected,setSelected]=useState<Character>(initial)
+ const selectedRef=useRef<Character>(initial)
+ const menuRef=useRef<HTMLDivElement>(null)
  const [evidence,setEvidence]=useState<Record<string,Evidence>>({})
  const [moved,setMoved]=useState(false)
  const [loadIssue,setLoadIssue]=useState('')
@@ -37,6 +40,8 @@ export default function StreetVerseCharacterSwitchHUD(){
      setEvidence(v=>({...v,['bj-stubbs']:{id:'bj-stubbs',name:'BJ Stubbs',loaded:true,clips:Number(d.animationCount||0),source:d.localImported?'device-local-owner':'preview'}}))
    }
    const onMove=()=>setMoved(true)
+   const onVolcanoMenu=()=>setOpen(v=>!v)
+   addEventListener('tryamm:volcano-character-menu',onVolcanoMenu)
    const onProblem=(event:Event)=>{const d=(event as CustomEvent<{characterId?:string;reason?:string}>).detail||{};if(d.characterId===activeId){setLastLoadStatus('missing');setLoadIssue(d.reason||'GLB failed to load')}}
    addEventListener('tryamm:streetverse-recovered-playable-mounted',onRecovered)
    addEventListener('tryamm:streetverse-bj-visible-version',onBJ)
@@ -45,9 +50,24 @@ export default function StreetVerseCharacterSwitchHUD(){
    addEventListener('tryamm:streetverse-recovered-playable-error',onProblem)
    addEventListener('tryamm:streetverse-mobile-movement',onMove)
    addEventListener('tryamm:streetverse-world-input',onMove)
-   return()=>{removeEventListener('tryamm:streetverse-recovered-playable-mounted',onRecovered);removeEventListener('tryamm:streetverse-bj-visible-version',onBJ);removeEventListener('tryamm:streetverse-recovered-playable-mounted',onMounted);removeEventListener('tryamm:streetverse-recovered-playable-missing',onMissing);removeEventListener('tryamm:streetverse-recovered-playable-error',onProblem);removeEventListener('tryamm:streetverse-mobile-movement',onMove);removeEventListener('tryamm:streetverse-world-input',onMove)}
+   return()=>{removeEventListener('tryamm:volcano-character-menu',onVolcanoMenu);removeEventListener('tryamm:streetverse-recovered-playable-mounted',onRecovered);removeEventListener('tryamm:streetverse-bj-visible-version',onBJ);removeEventListener('tryamm:streetverse-recovered-playable-mounted',onMounted);removeEventListener('tryamm:streetverse-recovered-playable-missing',onMissing);removeEventListener('tryamm:streetverse-recovered-playable-error',onProblem);removeEventListener('tryamm:streetverse-mobile-movement',onMove);removeEventListener('tryamm:streetverse-world-input',onMove)}
  },[])
 
+ useEffect(()=>{
+   if(!open)return
+   const onNavigation=(event:Event)=>{
+     const action=(event as CustomEvent<string>).detail
+     const choices:Character[]=['bj','jacobie','lateasia']
+     if(action==='cancel'){setOpen(false);return}
+     if(action==='confirm'){window.location.assign(targetUrl(selectedRef.current));return}
+     if(action!=='previous'&&action!=='next')return
+     const index=choices.indexOf(selectedRef.current)
+     const next=choices[(index+(action==='next'?1:2))%3]
+     selectedRef.current=next;setSelected(next)
+   }
+   addEventListener('tryamm:volcano-character-navigation',onNavigation)
+   return()=>removeEventListener('tryamm:volcano-character-navigation',onNavigation)
+ },[open])
  const activeId=active==='bj'?'bj-stubbs':active==='jacobie'?'jacobie-stubbs':'lateasia-monroe'
  const activeEvidence=evidence[activeId]
  const exportReport=()=>{
@@ -65,9 +85,9 @@ export default function StreetVerseCharacterSwitchHUD(){
  }
  return <aside style={{position:'fixed',left:'max(10px,env(safe-area-inset-left))',top:'max(8px,env(safe-area-inset-top))',zIndex:2147483646,fontFamily:'system-ui,sans-serif'}}>
    <button type="button" onClick={()=>setOpen(v=>!v)} style={{minHeight:48,padding:'8px 12px',borderRadius:14,border:'2px solid #c59cff',background:'#16102aee',color:'#fff',fontWeight:950}}>Switch character · {LABELS[active]}</button>
-   {open&&<div style={{maxHeight:'65vh',overflowY:'auto',marginTop:7,width:260,maxWidth:'calc(100vw - 20px)',display:'grid',gap:7,padding:10,borderRadius:14,border:'1px solid #694a98',background:'rgba(7,7,18,.96)',color:'#fff'}}>
-     <strong>PLAYABLE CHARACTER</strong>
-     {(['bj','jacobie','lateasia'] as Character[]).map(id=><a key={id} href={targetUrl(id)} style={{minHeight:44,display:'grid',placeItems:'center',borderRadius:10,border:id===active?'1px solid #fff':'1px solid #37415c',background:id===active?'#4d2f79':'#111827',color:'#fff',fontWeight:900,textDecoration:'none'}}>PLAY AS {LABELS[id]}</a>)}
+   {open&&<div ref={menuRef} data-volcano-character-menu="open" style={{maxHeight:'65vh',overflowY:'auto',marginTop:7,width:260,maxWidth:'calc(100vw - 20px)',display:'grid',gap:7,padding:10,borderRadius:14,border:'1px solid #694a98',background:'rgba(7,7,18,.96)',color:'#fff'}}>
+     <strong>PLAYABLE CHARACTER</strong><span role="status">Controller: D-pad • A select • B close</span>
+     {(['bj','jacobie','lateasia'] as Character[]).map(id=><a key={id} href={targetUrl(id)} style={{minHeight:44,display:'grid',placeItems:'center',borderRadius:10,border:id===selected?'3px solid #ffe58b':'1px solid #37415c',background:id===active?'#4d2f79':'#111827',color:'#fff',fontWeight:900,textDecoration:'none'}}>PLAY AS {LABELS[id]}</a>)}
      {active!=='bj'&&<><div role="status" style={{fontSize:12,fontWeight:900,color:lastLoadStatus==='mounted'?'#9af8c3':'#ffcf8d'}}>Original 3D model: {lastLoadStatus.toUpperCase()}{loadIssue?' • '+loadIssue:''}</div><button type="button" onClick={()=>window.dispatchEvent(new CustomEvent('tryamm:streetverse-character-retry',{detail:{characterId:activeId,source:'character-switch-ui'}}))} style={{minHeight:50,borderRadius:10,border:'1px solid #d4a8ff',background:'#3f2765',color:'#fff',fontWeight:900}}>RELOAD ORIGINAL {LABELS[active]} GLB</button></>}
      {active==='lateasia'&&activeEvidence?.diagnosticAppearance&&<div role="alert" style={{padding:10,borderRadius:10,border:'2px solid #ffbb77',background:'#542b17',fontWeight:900,fontSize:13}}>WRONG APPEARANCE • The old untextured LaTeasia diagnostic model loaded. Import LaTeasia_Monroe_Textured_Seven_Motion_Recovery.glb below to replace it on this device. Do not accept this as the finished character.</div>}
      {active!=='bj'&&<label style={{display:'grid',gap:6,padding:8,border:'1px solid #9bd5df',borderRadius:10,background:'#123649',fontSize:13,fontWeight:900}}>

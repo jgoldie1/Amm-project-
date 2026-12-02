@@ -6,6 +6,7 @@ const btn:React.CSSProperties={minHeight:54,padding:'10px 12px',borderRadius:12,
 const read=()=>{try{const v=JSON.parse(localStorage.getItem(KEY)||'{}');return {completed:Array.isArray(v.completed)?v.completed.filter((id:unknown)=>typeof id==='string'&&STREETVERSE_DIRECTOR_MISSIONS.some(m=>m.id===id)):[],choices:v.choices&&typeof v.choices==='object'?v.choices:{}}}catch{return {completed:[],choices:{}}}}
 export default function StreetVerseDirector100HUD(){
  const [open,setOpen]=useState(false)
+ const [maximized,setMaximized]=useState(false)
  const [saved,setSaved]=useState(read)
  const [category,setCategory]=useState('All')
  const [selected,setSelected]=useState('SV-001')
@@ -33,10 +34,10 @@ export default function StreetVerseDirector100HUD(){
   const u=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}))
   const a=document.createElement('a');a.href=u;a.download='StreetVerse_100_Mission_Device_Report.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)
  }
- return <aside data-streetverse-director100="true" style={{position:'fixed',left:8,bottom:'max(10px,env(safe-area-inset-bottom))',zIndex:42015,color:'white',fontFamily:'system-ui'}}>
-  <button style={btn} aria-expanded={open} onClick={()=>setOpen(x=>!x)}>🎬 100 MISSIONS / STUDIO</button>
-  {open&&<section role="region" aria-label="100 mission director and device tests" style={{width:'min(400px,calc(100vw - 16px))',maxHeight:'65dvh',overflowY:'auto',marginTop:8,background:'#081826f7',borderRadius:14,border:'1px solid #5594ac',padding:12,display:'grid',gap:10}}>
-   <h2 style={{fontSize:20,margin:0}}>StreetVerse Director 100</h2>
+ return <aside data-streetverse-director100="true" style={{position:'fixed',left:8,top:'calc(env(safe-area-inset-top) + 220px)',zIndex:42014,color:'white',fontFamily:'system-ui'}}>
+  <button style={btn} aria-expanded={open} onClick={()=>{setMaximized(false);setOpen(x=>!x)}}>🎬 100 MISSIONS / STUDIO</button>
+  {open&&<section role="region" aria-label="100 mission director and device tests" style={{position:'fixed',left:'50%',transform:'translateX(-50%)',top:'calc(env(safe-area-inset-top) + 76px)',bottom:'calc(env(safe-area-inset-bottom) + 176px)',boxSizing:'border-box',width:maximized?'min(96vw,760px)':'min(86vw,400px)',overflowY:'auto',marginTop:8,background:'#081826f7',borderRadius:14,border:'1px solid #5594ac',padding:12,display:'grid',gap:10}}>
+   <header style={{position:'sticky',top:0,background:'#081826',zIndex:1,display:'flex',gap:6,flexWrap:'wrap'}}><h2 style={{fontSize:20,margin:0,flex:'1 0 100%'}}>StreetVerse Director 100</h2><button type="button" style={btn} aria-label={maximized?'Restore mission director':'Maximize mission director'} aria-pressed={maximized} onClick={()=>setMaximized(v=>!v)}>{maximized?'RESTORE':'MAXIMIZE'}</button><button type="button" style={btn} aria-label="Collapse mission director" onClick={()=>{setMaximized(false);setOpen(false)}}>− COLLAPSE</button></header>
    <div role="status">{saved.completed.length}/100 scripted completions · Catalog {validateStreetVerseDirectorCatalog().unique?'unique':'invalid'}</div>
    <label>Mission category<select style={{width:'100%',minHeight:48}} value={category} onChange={e=>setCategory(e.target.value)}><option>All</option>{[...new Set(STREETVERSE_DIRECTOR_MISSIONS.map(m=>m.category))].map(c=><option key={c}>{c}</option>)}</select></label>
    <label>Mission<select style={{width:'100%',minHeight:48}} value={selected} onChange={e=>{setSelected(e.target.value);setStage(0)}}>{catalog.map(m=><option key={m.id} value={m.id}>{m.id} {m.title}</option>)}</select></label>

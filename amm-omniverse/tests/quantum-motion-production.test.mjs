@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {composeRoutine,detectMotionGaps,recordMotionEvents,selectNpcMotion,historicalDanceRequest,worldTourStops} from '../src/runtime/quantumMotionProduction.mjs';
+test('compose approved actions only',()=>{assert.equal(composeRoutine({actions:['step','clap'],approvedActions:['step','clap'],bpm:120})[1].timeSeconds,.5);assert.throws(()=>composeRoutine({actions:['unknown'],approvedActions:[]}))});
+test('audit deduplicates and identifies missing and unknown motions',()=>{const g=detectMotionGaps(['SV-MOT-002','SV-MOT-002','new']);assert.equal(g.length,2);assert.equal(g[1].status,'unknown-motion')});
+test('record ordered events',()=>{assert.equal(recordMotionEvents([{timeSeconds:0,action:'step'}]).length,1);assert.throws(()=>recordMotionEvents([{timeSeconds:2,action:'step'},{timeSeconds:1,action:'clap'}]))});
+test('NPC fallback never invents an available clip',()=>{assert.equal(selectNpcMotion({context:'music',available:['idle']}),'idle');assert.equal(selectNpcMotion({available:[]}),null)});
+test('historical and tour requests remain unverified',()=>{assert.equal(historicalDanceRequest({year:1920,city:'Chicago',style:'jazz'}).historicalAccuracyVerified,false);assert.equal(worldTourStops(['Chicago','Chicago']).length,1)});

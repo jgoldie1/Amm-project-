@@ -1,0 +1,80 @@
+name: Dependency repair evidence
+on:
+  push:
+    branches: [feature/streetverse-animation-library]
+    paths: ['.github/workflows/dependency-repair-evidence.yml']
+permissions:
+  contents: read
+jobs:
+  candidate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: amm-omniverse
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Generate candidate without lifecycle scripts
+        run: |
+          node --input-type=commonjs <<'NODE'
+          const fs = require('node:fs');
+          const p = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+          p.overrides = {...p.overrides, tar: '8.0.2', 'glob@>=9': '14.0.6', 'minimatch@>=7': '11.0.8'};
+          delete p.overrides['minimatch@10.2.5'];
+          p.devDependencies.vite = '7.3.8';
+          fs.writeFileSync('package.json', JSON.stringify(p, null, 2) + '\n');
+          NODE
+          npm audit fix --package-lock-only --ignore-scripts --no-fund --audit-level=high
+      - name: Verify candidate audit
+        if: always()
+        run: npm audit --omit=dev --audit-level=high
+      - name: Verify full dependency audit
+        if: always()
+        run: npm audit --audit-level=moderate
+      - name: Verify clean installation and build
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run build
+      - name: Upload candidate for review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dependency-repair-candidate
+          path: |
+            amm-omniverse/package.json
+            amm-omniverse/package-lock.json
+          retention-days: 7
+
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: amm-omniverse/amm-backend
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Repair backend lockfile
+        run: |
+          npm view qs@6.16.1 version
+          npm pkg set overrides.qs=6.16.1
+          npm pkg delete overrides.body-parser
+          npm audit fix --package-lock-only --ignore-scripts --no-fund
+      - name: Verify backend
+        run: |
+          npm ci --no-audit --no-fund
+          npm audit --omit=dev --audit-level=moderate
+          npm run test:jacobie-security
+          npm run test:red-hat
+          npm run test:swarm-shield

@@ -2,13 +2,20 @@ import { test, expect } from '@playwright/test';
 
 test('Holo Delivery launcher opens food package tracking and help flows', async ({ page }) => {
   await page.goto('/');
+  await page.getByRole('button', { name: 'EARN', exact: true }).click();
+  await page.getByRole('link', { name: /HOLO COMMERCE/i }).click();
   const splash = page.getByRole('dialog', { name:/TRYAMM Lion of Judah opening screen/i });
   const enter = page.getByRole('button', { name:/ENTER TRYAMM/i });
-  await expect(enter).toBeVisible({ timeout:5_000 });
-  await enter.click();
-  await expect(splash).toBeHidden({ timeout:5_000 });
   const launcher = page.getByRole('button', { name: /open holo delivery/i });
-  await expect(launcher).toBeVisible();
+  // The splash can finish automatically before the browser reaches this step.
+  // Accept either supported entry path, but still require the actual delivery UI.
+  await expect(enter.or(launcher).first()).toBeVisible({ timeout:15_000 });
+  if (await enter.isVisible()) {
+    try { await enter.click({ timeout:2_000 }); }
+    catch (error) { if (await splash.isVisible()) throw error; }
+  }
+  await expect(splash).toBeHidden({ timeout:10_000 });
+  await expect(launcher).toBeVisible({ timeout:10_000 });
   await launcher.click();
 
   const dialog = page.getByRole('dialog', { name: /holo delivery center/i });

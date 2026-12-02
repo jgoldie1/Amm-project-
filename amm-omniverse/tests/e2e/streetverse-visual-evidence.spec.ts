@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 
 test.use({
   userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 16_7_16 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.6.2 Mobile/15E148 Safari/604.1',
@@ -11,9 +11,7 @@ test.use({
   },
 });
 
-test.describe('StreetVerse compact iPhone visual evidence', () => {
-  test('Circle Park renders with one compact mobile control layer', async ({ page }, testInfo) => {
-    test.setTimeout(90_000);
+async function openStreetVerse(page: Page){
     // Keep browser/runtime failures visible in CI. A missing canvas must be diagnosed,
     // not hidden by longer waits or a weaker visual assertion.
     page.on('pageerror', error => console.error('[streetverse-pageerror]', error.message));
@@ -41,6 +39,14 @@ test.describe('StreetVerse compact iPhone visual evidence', () => {
     expect(canvasBox?.width || 0).toBeGreaterThan(250);
     expect(canvasBox?.height || 0).toBeGreaterThan(250);
 
+  await expect(page.getByLabel('StreetVerse analog joystick')).toBeVisible({timeout:20_000});
+  await expect(page.getByRole('button',{name:'Open StreetVerse quick menu'})).toBeVisible({timeout:20_000});
+}
+
+test.describe('StreetVerse compact iPhone visual evidence', () => {
+  test('Circle Park renders with one compact mobile control layer', async ({ page }, testInfo) => {
+    test.setTimeout(90_000);
+    await openStreetVerse(page);
     const joystick = page.getByLabel('StreetVerse analog joystick');
     await expect(joystick).toBeVisible({ timeout: 20_000 });
 
@@ -63,6 +69,39 @@ test.describe('StreetVerse compact iPhone visual evidence', () => {
     const travel=page.getByRole('button',{name:'Travel to Taylor Street UIC Medical District'});
     const stores=page.locator('#sv-retail-open');
     const enterStore=page.locator('#sv-store-open');
+    const world = page.locator('[data-streetverse-world-root]');
+    await expect(world).toHaveAttribute('data-hud-focus', 'true');
+    await expect(travel).toBeHidden();
+    await expect(stores).toBeHidden();
+    await expect(enterStore).toBeHidden();
+    await quickMenu.click();
+    // Verify the real master-test panel lifecycle without forcing any click.
+    const panel=page.getByRole('region',{name:'StreetVerse master system test panel'});
+    const openMaster=page.getByRole('menuitem',{name:/TEST ENTIRE STREETVERSE APP/});
+    await openMaster.click();
+    await expect(panel).toBeVisible();
+    await expect(panel.getByRole('button',{name:/RESTART FULL APP TEST/})).toBeEnabled();
+    const normalBox=await panel.boundingBox();
+    expect(normalBox).not.toBeNull();
+    await panel.getByRole('button',{name:'Maximize master test panel'}).click();
+    await expect(panel.getByRole('button',{name:'Restore master test panel'})).toHaveAttribute('aria-pressed','true');
+    const maxBox=await panel.boundingBox();
+    expect(maxBox).not.toBeNull();
+    expect(maxBox!.width).toBeGreaterThan(normalBox!.width);
+    await panel.getByRole('button',{name:'Restore master test panel'}).click();
+    await expect(panel.getByRole('button',{name:'Maximize master test panel'})).toHaveAttribute('aria-pressed','false');
+    await panel.getByRole('button',{name:'Collapse master test panel'}).click();
+    await expect(panel).toBeHidden();
+    await joystick.click({trial:true});
+    await quickMenu.click();
+    await openMaster.click();
+    await expect(panel).toBeVisible();
+    await panel.getByRole('button',{name:'Minimize master test and return to gameplay'}).click();
+    await expect(panel).toBeHidden();
+    await joystick.click({trial:true});
+    await quickMenu.click();
+    await page.getByRole('menuitem', { name: /SHOW FULL HUD/ }).click();
+    await expect(world).toHaveAttribute('data-hud-focus', 'false');
     await expect(travel).toBeVisible();
     await expect(stores).toBeVisible();
     await expect(enterStore).toBeVisible();
@@ -95,12 +134,12 @@ test.describe('StreetVerse compact iPhone visual evidence', () => {
     await quickMenu.click();
     const menu=page.getByRole('menu',{name:'StreetVerse quick navigation'});
     await expect(menu).toBeVisible();
-    const bjView=page.getByRole('menuitem',{name:/BJ V12 VIEW/});
+    const bjView=page.getByRole('menuitem',{name:/BJ CLOSE-UP/});
     await expect(bjView).toBeVisible();
     await bjView.click();
     await page.waitForTimeout(1400);
     await page.screenshot({
-      path:testInfo.outputPath('streetverse-bj-v12-character-view.png'),
+      path:testInfo.outputPath('streetverse-bj-character-view.png'),
       fullPage:false,
     });
     await quickMenu.click();
@@ -130,6 +169,40 @@ test.describe('StreetVerse compact iPhone visual evidence', () => {
     }
     await quickMenu.click();
     await page.getByRole('menuitem',{name:/LEFT HAND/}).click();
+  });
+
+  test('Pocket Dimension preserves inventory selection and releases joystick on collapse', async ({ page }) => {
+    test.setTimeout(90_000);
+    await openStreetVerse(page);
+    const joystick=page.getByLabel('StreetVerse analog joystick');
+    const quickMenu=page.getByRole('button',{name:'Open StreetVerse quick menu'});
+    // Exercise the actual Pocket Dimension controls and preserve selection across collapse.
+    await quickMenu.click();
+    await page.getByRole('menuitem',{name:/POCKET DIMENSION/}).click();
+    const pocket=page.getByRole('region',{name:'StreetVerse Pocket Dimension'});
+    await expect(pocket).toBeVisible();
+    const assetSearch=pocket.getByRole('textbox',{name:'Search Pocket Dimension'});
+    await assetSearch.fill('Reel Camera');
+    await pocket.getByRole('button',{name:/Reel Camera/}).last().click();
+    await expect(pocket.getByRole('region',{name:'Pocket Dimension item actions'})).toBeVisible();
+    await pocket.getByRole('button',{name:'Maximize Pocket Dimension'}).click();
+    await expect(pocket.getByRole('button',{name:'Restore Pocket Dimension'})).toHaveAttribute('aria-pressed','true');
+    await pocket.getByRole('button',{name:'Restore Pocket Dimension'}).click();
+    await pocket.getByRole('button',{name:'Collapse Pocket Dimension'}).click();
+    await expect(pocket).toBeHidden();
+    await joystick.click({trial:true});
+    await page.getByRole('button',{name:'Expand Pocket Dimension'}).click();
+    await expect(assetSearch).toHaveValue('Reel Camera');
+    await expect(pocket.getByRole('region',{name:'Pocket Dimension item actions'})).toBeVisible();
+    await pocket.getByRole('button',{name:'Close Pocket Dimension'}).click();
+    await expect(pocket).toBeHidden();
+  });
+
+  test('Social, search and stream ticket panels remain usable after collapse', async ({ page }, testInfo) => {
+    test.setTimeout(90_000);
+    await openStreetVerse(page);
+    const joystick=page.getByLabel('StreetVerse analog joystick');
+    const quickMenu=page.getByRole('button',{name:'Open StreetVerse quick menu'});
     // Social shortcuts are intentionally collapsed by default on iPhone. Exercise the
     // real user path instead of requiring another always-visible control layer.
     await quickMenu.click();
@@ -148,6 +221,14 @@ test.describe('StreetVerse compact iPhone visual evidence', () => {
     expect(socialBox?.width||0).toBeLessThanOrEqual(374);
     expect(socialBox?.height||0).toBeLessThanOrEqual(390);
     expect((socialBox?.y||0)+(socialBox?.height||0)).toBeLessThanOrEqual(844);
+    await socialPanel.getByRole('button',{name:'Maximize StreetVerse panel'}).click();
+    await expect(socialPanel.getByRole('button',{name:'Restore StreetVerse panel'})).toHaveAttribute('aria-pressed','true');
+    await socialPanel.getByRole('button',{name:'Restore StreetVerse panel'}).click();
+    await socialPanel.getByRole('button',{name:'Collapse StreetVerse panel'}).click();
+    await expect(socialPanel).toBeHidden();
+    await joystick.click({trial:true});
+    await page.getByRole('button',{name:'Expand StreetVerse panel'}).click();
+    await expect(socialPanel).toBeVisible();
     await socialPanel.screenshot({path:testInfo.outputPath('streetverse-social-panel-iphone.png')});
     await page.getByRole('button',{name:'Close StreetVerse panel'}).click();
 

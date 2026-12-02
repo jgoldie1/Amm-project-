@@ -15,7 +15,7 @@ export default async function handler(req,res){
  const required=['name','email','phone','address1','city','region','postalCode','country']
  const missing=required.filter(k=>!String(registrant?.[k]||'').trim())
  if(missing.length)return res.status(400).json({ok:false,state:'REGISTRANT_INFO_REQUIRED',missing})
- const readiness={provider:provider()||null,configured:configured(),live:live(),paymentVerified:Boolean(req.body?.paymentVerified),hostingTarget:String(req.body?.hostingTarget||process.env.TRYAMM_APP_URL||'https://tryamm.online')}
+ const readiness={provider:provider()||null,configured:configured(),live:live(),paymentVerified:false /* Require server-owned verified paid order before enabling provisioning. */,hostingTarget:String(req.body?.hostingTarget||process.env.TRYAMM_APP_URL||'https://tryamm.online')}
  await audit(user.id,'domain_provision_attempt','info',{domain,siteId,readiness})
  if(!readiness.live)return res.status(423).json({ok:false,state:'DOMAIN_PROVIDER_GATED',readiness,message:'Domain order prepared. Connect a supported registrar API and enable verified production provisioning before TRYAMM can purchase the domain automatically.'})
  if(!readiness.paymentVerified)return res.status(423).json({ok:false,state:'PAYMENT_VERIFICATION_REQUIRED',readiness,message:'Domain registration cannot proceed until the domain payment is verified server-side.'})

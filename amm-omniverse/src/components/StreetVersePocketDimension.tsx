@@ -20,6 +20,8 @@ export default function StreetVersePocketDimension({onClose}:{onClose:()=>void})
  const vehicles=useGameStore(s=>s.vehicles)
  const [external,setExternal]=useState<PocketDimensionAsset[]>([])
  const [selectedId,setSelectedId]=useState<string|null>(null)
+ const [wheelOpen,setWheelOpen]=useState(false)
+ const [panelMode,setPanelMode]=useState<'normal'|'maximized'|'collapsed'>('normal')
  const [query,setQuery]=useState('')
  const [category,setCategory]=useState<'all'|PocketDimensionKind>('all')
  const [favorites,setFavorites]=useState<string[]>(()=>readList(FAV_KEY))
@@ -50,7 +52,7 @@ export default function StreetVersePocketDimension({onClose}:{onClose:()=>void})
 
  const items=useMemo(()=>{
   const map=new Map<string,PocketDimensionAsset>()
-  ;[...SYSTEM_ACCESS,...vehicleAssets,...external].forEach(item=>map.set(item.id,item))
+  ;[...external,...vehicleAssets,...SYSTEM_ACCESS].forEach(item=>map.set(item.id,item))
   return [...map.values()]
  },[vehicleAssets,external])
 
@@ -65,6 +67,11 @@ export default function StreetVersePocketDimension({onClose}:{onClose:()=>void})
  useEffect(()=>{setActionQty(1)},[selectedId])
  const suggested=useMemo(()=>pocketDimensionSuggestions(items.filter(x=>x.quickSlotCompatible),6),[items])
 
+ const wheelAssets=useMemo(()=>{
+  const available=items.filter(x=>x.quickSlotCompatible&&x.quantity>0)
+  const ids=[...new Set([...quick.slice(0,quickLimit),...suggested.map(x=>x.id),...available.map(x=>x.id)])]
+  return ids.map(id=>available.find(x=>x.id===id)).filter((x):x is PocketDimensionAsset=>Boolean(x)).slice(0,quickLimit)
+ },[items,quick,quickLimit,suggested])
  const persist=(key:string,value:string[])=>{try{localStorage.setItem(key,JSON.stringify(value))}catch{}}
  const toggleFavorite=(id:string)=>setFavorites(old=>{const next=old.includes(id)?old.filter(x=>x!==id):[id,...old];persist(FAV_KEY,next);return next})
  const toggleQuick=(id:string)=>setQuick(old=>{
@@ -95,12 +102,37 @@ export default function StreetVersePocketDimension({onClose}:{onClose:()=>void})
   })
  }
 
+ useEffect(()=>{
+  const navigate=(event:Event)=>{
+   if(characterDevelopmentOpen||panelMode==='collapsed')return
+   const action=(event as CustomEvent<string>).detail
+   if(action==='cancel'){onClose();return}
+   if(action==='confirm'){
+    if(!selected||(wheelOpen&&!wheelAssets.some(x=>x.id===selected.id))){setSelectedId((wheelOpen?wheelAssets:filtered)[0]?.id??null);return}
+    if(wheelOpen&&['streetverse-phone','reel-camera','faith-reader'].includes(selected.id)&&selected.source==='system-access'&&actionsFor(selected).includes('use')){
+     requestAction(selected,'use');onClose();return
+    }
+    setNotice('Selected '+selected.name+' • choose an item action explicitly.')
+    return
+   }
+   if(action!=='previous'&&action!=='next')return
+   const choices=wheelOpen?wheelAssets:filtered
+   if(!choices.length)return
+   const index=choices.findIndex(item=>item.id===selectedId)
+   const next=index<0?(action==='next'?0:choices.length-1):(index+(action==='next'?1:choices.length-1))%choices.length
+   setSelectedId(choices[next].id)
+  }
+  window.addEventListener('tryamm:volcano-pocket-navigation',navigate)
+  return()=>window.removeEventListener('tryamm:volcano-pocket-navigation',navigate)
+ },[filtered,selectedId,selected,onClose,characterDevelopmentOpen,wheelOpen,wheelAssets,panelMode])
+
  const categories:Array<'all'|PocketDimensionKind>=['all','vehicle','tool','mission','sports','clothing','gift','collectible','business','media','faith']
 
- return <section aria-label="StreetVerse Pocket Dimension" style={{position:'fixed',inset:0,zIndex:48500,overflow:'auto',padding:'max(12px,env(safe-area-inset-top)) 12px max(28px,env(safe-area-inset-bottom))',background:'linear-gradient(180deg,#071018 0%,#08131d 55%,#03070b 100%)',color:'#fff',fontFamily:'Inter,system-ui,sans-serif'}}>
+ if(panelMode==='collapsed')return <button type="button" aria-label="Expand Pocket Dimension" aria-expanded={false} onClick={()=>setPanelMode('normal')} style={{...btn,position:'fixed',top:'calc(env(safe-area-inset-top) + 64px)',left:12,zIndex:48500,maxWidth:'42vw'}}>＋ POCKET</button>
+ return <section data-volcano-pocket-menu="open" aria-label="StreetVerse Pocket Dimension" style={{position:'fixed',top:panelMode==='maximized'?'calc(env(safe-area-inset-top) + 64px)':'calc(env(safe-area-inset-top) + 84px)',bottom:'calc(env(safe-area-inset-bottom) + 176px)',left:'50%',transform:'translateX(-50%)',width:panelMode==='maximized'?'min(96vw,960px)':'min(88vw,560px)',boxSizing:'border-box',borderRadius:16,zIndex:48500,overflow:'auto',padding:'max(12px,env(safe-area-inset-top)) 12px max(28px,env(safe-area-inset-bottom))',background:'linear-gradient(180deg,#071018 0%,#08131d 55%,#03070b 100%)',color:'#fff',fontFamily:'Inter,system-ui,sans-serif'}}>
   <header style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:10,position:'sticky',top:0,zIndex:2,padding:'8px 0 10px',background:'#071018ee',backdropFilter:'blur(9px)'}}>
    <div><small style={{color:'#7be9ff',fontWeight:950,letterSpacing:2}}>STREETVERSE • PERSONAL ASSET SPACE</small><h1 style={{margin:'2px 0',fontSize:26}}>♾️ POCKET DIMENSION</h1><div style={{fontSize:10,color:'#9fb3c4'}}>{items.length} accessible assets • {quickLimit} quick slots • ownership authority preserved</div></div>
-   <button onClick={onClose} aria-label="Close Pocket Dimension" style={circleBtn}>×</button>
+   <div style={{display:'flex',gap:6,flexWrap:'wrap',justifyContent:'flex-end'}}><button type="button" aria-label={panelMode==='maximized'?'Restore Pocket Dimension':'Maximize Pocket Dimension'} aria-pressed={panelMode==='maximized'} style={circleBtn} onClick={()=>setPanelMode(v=>v==='maximized'?'normal':'maximized')}>{panelMode==='maximized'?'↙':'↗'}</button><button type="button" aria-label="Collapse Pocket Dimension" aria-expanded={true} style={circleBtn} onClick={()=>{setCharacterDevelopmentOpen(false);setPanelMode('collapsed')}}>−</button><button onClick={onClose} aria-label="Close Pocket Dimension" style={circleBtn}>×</button></div>
   </header>
 
   {characterDevelopmentOpen&&<StreetVerseCharacterDevelopmentPanel onClose={()=>setCharacterDevelopmentOpen(false)}/>}
@@ -117,6 +149,14 @@ export default function StreetVersePocketDimension({onClose}:{onClose:()=>void})
 
   <section aria-label="Suggested quick access" style={panel}>
    <div style={sectionTitle}>SUGGESTED QUICK ACCESS</div>
+   <button type="button" aria-expanded={wheelOpen} onClick={()=>setWheelOpen(v=>!v)} style={{...btn,width:'100%',marginBottom:8}}>{wheelOpen?'CLOSE EQUIPMENT WHEEL':'OPEN QUANTUM EQUIPMENT WHEEL'}</button>
+   {wheelOpen&&<section aria-label="Quantum Equipment Wheel" style={{marginBottom:12}}>
+    <div style={{position:'relative',width:'100%',maxWidth:340,aspectRatio:'1',margin:'auto',borderRadius:'50%',background:'radial-gradient(circle,#132b38 0%,#132b38 24%,#091722 25%,#173342 70%,#091722 71%)'}}>
+     <div aria-live="polite" style={{position:'absolute',left:'50%',top:'50%',transform:'translate(-50%,-50%)',width:'28%',textAlign:'center',fontSize:12,overflowWrap:'anywhere'}}>{selected?.name||'SELECT'}</div>
+     {wheelAssets.map((asset,i)=>{const angle=i*2*Math.PI/wheelAssets.length-Math.PI/2;return <button type="button" key={asset.id} aria-label={'Select '+asset.name} aria-pressed={selectedId===asset.id} onClick={()=>setSelectedId(asset.id)} style={{...btn,position:'absolute',left:(50+35*Math.cos(angle))+'%',top:(50+35*Math.sin(angle))+'%',transform:'translate(-50%,-50%)',width:'20%',minWidth:44,height:'20%',minHeight:44,padding:2,borderRadius:'50%',borderColor:selectedId===asset.id?'#ffe58b':'#456273',background:selectedId===asset.id?'#175266':'#0c1b25',fontSize:24}}>{asset.icon}</button>})}
+    </div>
+    <div style={{fontSize:12,textAlign:'center'}}>A activates selected Holo FON, Reel Camera or Faith Reader. Other assets require an explicit action below.</div>
+   </section>}
    <div style={{display:'grid',gridTemplateColumns:'repeat(4,minmax(0,1fr))',gap:7}}>
     {Array.from({length:quickLimit}).map((_,i)=>{const id=quick[i];const asset=items.find(x=>x.id===id)||suggested.find(x=>!quick.includes(x.id)&&suggested.indexOf(x)===i)
      return <button key={i} onClick={()=>asset&&setSelectedId(asset.id)} style={{minHeight:74,borderRadius:13,border:'1px solid #31566a',background:'#091722',color:'#fff',padding:7,touchAction:'manipulation'}}>{asset?<><span style={{fontSize:26}}>{asset.icon}</span><small style={{display:'block',fontWeight:900,marginTop:3,overflow:'hidden',textOverflow:'ellipsis'}}>{asset.name}</small></>:<span style={{opacity:.45}}>EMPTY</span>}</button>})}
@@ -124,7 +164,7 @@ export default function StreetVersePocketDimension({onClose}:{onClose:()=>void})
   </section>
 
   <section style={{...panel,marginTop:10}}>
-   <div style={sectionTitle}>OWNED / ACCESSIBLE ASSETS</div>
+   <div style={sectionTitle}>OWNED / ACCESSIBLE ASSETS</div><div role="status" style={{marginBottom:8}}>D-pad / LB / RB: browse • A: select • B: close</div>
    <div style={{display:'grid',gridTemplateColumns:'repeat(3,minmax(0,1fr))',gap:8}}>
     {filtered.map(asset=><button key={asset.id} onClick={()=>setSelectedId(asset.id)} style={{minHeight:112,borderRadius:14,border:selectedId===asset.id?'2px solid #7be9ff':'1px solid #2d4756',background:selectedId===asset.id?'#102c39':'#091620',color:'#fff',padding:9,textAlign:'left',position:'relative',touchAction:'manipulation'}}>
      <span style={{position:'absolute',right:7,top:6,fontSize:14}}>{favorites.includes(asset.id)?'★':''}</span>

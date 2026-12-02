@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {danceReferences,edition,originalQuantumRoutine,canPublishDance} from '../src/runtime/streetverseDanceEdition.mjs';
+test('preserves references without claiming rights',()=>{assert.equal(danceReferences.length,11);assert.ok(danceReferences.every(x=>x.rightsReviewRequired));assert.equal(edition.communityAreas,77)});
+test('beat timing and seated alternative',()=>{const a=originalQuantumRoutine({bpm:120,bars:2}),b=originalQuantumRoutine({bpm:120,bars:2,seatedMode:true});assert.equal(a.length,8);assert.equal(a[7].timeSeconds,3.5);assert.equal(b[0].action,'reach-left');assert.throws(()=>originalQuantumRoutine({bpm:0}));});
+test('publication fails closed',()=>{assert.equal(canPublishDance({rightsCleared:true}),false);assert.equal(canPublishDance({rightsCleared:true,rigVerified:true,visualVerified:true,audioRightsCleared:true}),true)});

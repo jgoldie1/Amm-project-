@@ -1,0 +1,1 @@
+export const expandedControllerProfiles:Readonly<Record<string,Readonly<Record<string,string>>>>; export const gameVerseControllerProfiles:typeof expandedControllerProfiles;

@@ -63,8 +63,8 @@ for(const id of ['chicago','greatLakes','caribbean','mediterranean','westAfrica'
 
 const playable=fs.readFileSync(path.resolve('src/components/StreetVersePlayableWorld.tsx'),'utf8')
 assert.match(playable,/StreetVerseWeatherSync/)
-assert.match(playable,/if\(safe\)return <>\<StreetVerseWeatherSync\/>/)
-assert.match(playable,/if\(mobile\)return <>\<StreetVerseWeatherSync\/>/)
+assert.match(playable,/if\(safe&&!forceFull3D&&!character3D\)return <><StreetVerseWeatherSync\/><StreetVerseSafeWorld/)
+assert.match(playable,/return <><StreetVerseWeatherSync\/><StreetVerseWorldBoundary[^>]*><MobileRuntimeGuard/)
 
 const living=fs.readFileSync(path.resolve('src/components/StreetVerseLivingWorld.tsx'),'utf8')
 assert.match(living,/createStreetVerseWeatherRenderer/)

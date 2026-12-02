@@ -384,3 +384,16 @@ body:has([data-streetverse-world-root][data-control-side="right"]) #sv-store-ope
 
   /* Do not remove the exit, menu, HUD-unlock, accessibility or safety dialogs. */
 }
+
+/* Anchor the collapsed mall launcher to its HUD slot. Its panel uses the
+   normal document flow once opened. */
+[data-streetverse-living-stores]:has(> #sv-retail-open[aria-expanded="false"]) {
+  padding: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+
+[data-streetverse-living-stores] > #sv-retail-open[aria-expanded="false"] {
+  position: fixed;
+}

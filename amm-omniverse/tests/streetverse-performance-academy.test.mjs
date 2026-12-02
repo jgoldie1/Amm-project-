@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {performanceReferences,quantumSlideLesson,scoreTiming,formationTimeline,performanceReleaseAllowed} from '../src/runtime/streetversePerformanceAcademy.mjs';
+test('reference collection does not claim licenses',()=>{assert.equal(performanceReferences.length,14);assert.ok(performanceReferences.every(x=>x.status==='reference-only'&&x.musicRightsRequired))});
+test('original lesson supports seated practice',()=>{const l=quantumSlideLesson({seatedMode:true,bpm:120});assert.equal(l.steps.length,16);assert.equal(l.steps[0].action,'reach-left');assert.equal(l.visualCertified,false)});
+test('timing score and invalid input',()=>{assert.equal(scoreTiming([0,1],[0,1.5]),50);assert.throws(()=>scoreTiming([],[]));});
+test('formation timing and bounds',()=>{const steps=quantumSlideLesson().steps;const f=formationTimeline({steps,performers:3});assert.deepEqual(f[0].steps,f[2].steps);assert.throws(()=>formationTimeline({steps,performers:129}));});
+test('release gate requires complete evidence',()=>{assert.equal(performanceReleaseAllowed({music:true}),false);assert.equal(performanceReleaseAllowed({music:true,choreography:true,recording:true,likeness:true,rig:true,visual:true}),true)});

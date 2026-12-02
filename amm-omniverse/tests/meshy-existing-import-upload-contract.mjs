@@ -35,7 +35,18 @@ must(panel.includes("accept=\".glb,model/gltf-binary,application/octet-stream\""
 
 must(manifest.includes('/api/meshy/asset-manifest'),'runtime manifest bridge missing')
 must(hero.includes("resolvePublishedMeshyAsset('sv-bj-stubbs-v6'"),'BJ runtime must resolve durable Meshy manifest asset')
-must(hero.includes("const candidates=[v15PreviewUrl,metaHumanPreviewUrl,published?.url,BJ_MESHY_V6_ASSET.productionUrl,BJ_MESHY_V6_ASSET.legacyProductionUrl,BJ_MESHY_V6_ASSET.url]"),'BJ runtime must preserve explicit previews, then published Meshy, V12, V7 and V6 fallback order')
+// The recovery runtime first tries owner-supplied V15 and local recovered V15 rigs.
+// Verify their priority, plus published Meshy and legacy fallback ordering, without
+// requiring an obsolete hard-coded expression.
+const candidateLine=hero.split('\n').find(line=>line.includes('const candidates='))||''
+const inOrder=['localBJMarker','...v15LocalUrls','v15PreviewUrl','metaHumanPreviewUrl','published?.url','BJ_MESHY_V6_ASSET.productionUrl','BJ_MESHY_V6_ASSET.legacyProductionUrl','BJ_MESHY_V6_ASSET.url']
+let cursor=-1
+for(const candidate of inOrder){
+  const next=candidateLine.indexOf(candidate,cursor+1)
+  must(next>cursor,'BJ runtime candidate order missing or incorrect: '+candidate)
+  cursor=next
+}
+must(hero.includes("readLocalCastAsset('bj-stubbs')"),'BJ runtime must resolve saved owner V15 before legacy fallbacks')
 must(hero.includes("productionUrl:'/tryamm-assets/meshy/characters/SV_HERO_BJ_STUBBS_V12.glb'"),'BJ runtime must expose the owned V12 production fallback')
 must(hero.includes("legacyProductionUrl:'/tryamm-assets/meshy/characters/SV_HERO_BJ_STUBBS_V7.glb'"),'BJ runtime must preserve the owned V7 compatibility fallback')
 must(hero.includes("url:'/tryamm-assets/meshy/characters/SV_HERO_BJ_STUBBS_V6.glb'"),'BJ runtime must preserve the V6 compatibility fallback')

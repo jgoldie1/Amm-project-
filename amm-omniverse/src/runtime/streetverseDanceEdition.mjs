@@ -1,0 +1,6 @@
+export const danceReferences=Object.freeze(['Cha Cha Slide','DLow Cha Cha remix 2026','Cupid Shuffle','Electric Slide','Wobble','Chicago stepping','Chicago footwork','Dame Hombro','Bow Bow Bow','Deck the Halls holiday dance','You Spin Me Around duo'].map((name,i)=>Object.freeze({id:'SV-DANCE-'+String(i+1).padStart(3,'0'),name,status:'reference-only',rightsReviewRequired:true})));
+export const edition=Object.freeze({id:'new-year-2027',communityAreas:77,timezone:'America/Chicago',startsAt:'2026-12-31T18:00:00-06:00',midnight:'2027-01-01T00:00:00-06:00'});
+const standing=['step-left','step-right','clap','hold','step-back','step-forward','arm-wave','hold'];
+const seated=['reach-left','reach-right','clap','hold','shoulder-back','reach-forward','arm-wave','hold'];
+export function originalQuantumRoutine({bpm=112,seatedMode=false,bars=4}={}){if(!Number.isFinite(bpm)||bpm<40||bpm>240||!Number.isInteger(bars)||bars<1||bars>64)throw Error('Invalid choreography timing');const moves=seatedMode?seated:standing;return Array.from({length:bars*4},(_,beat)=>({beat,timeSeconds:beat*60/bpm,action:moves[beat%moves.length]}));}
+export function canPublishDance(asset){return asset?.rightsCleared===true&&asset?.rigVerified===true&&asset?.visualVerified===true&&asset?.audioRightsCleared===true;}
