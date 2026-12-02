@@ -1,0 +1,36 @@
+name: Dependency repair evidence
+on:
+  push:
+    branches: [feature/streetverse-animation-library]
+    paths: ['.github/workflows/dependency-repair-evidence.yml']
+permissions:
+  contents: read
+jobs:
+  candidate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: amm-omniverse
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Generate candidate without lifecycle scripts
+        run: |
+          npm pkg delete overrides.tar
+          npm audit fix --package-lock-only --ignore-scripts --no-fund
+      - name: Verify candidate audit
+        run: npm audit --omit=dev --audit-level=high
+      - name: Upload candidate for review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dependency-repair-candidate
+          path: |
+            amm-omniverse/package.json
+            amm-omniverse/package-lock.json
+          retention-days: 7
