@@ -57,8 +57,9 @@ export default function MiddleverseAIHub({onClose}:Props){
         let fallback:typeof import('jsqr').default|undefined
         stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false})
         if(stopped){stream.getTracks().forEach(t=>t.stop());return}
-        const video=videoRef.current
-        if(!video)throw new Error('Camera preview unavailable')
+        const preview=videoRef.current
+        if(!preview)throw new Error('Camera preview unavailable')
+        const video:HTMLVideoElement=preview
         video.srcObject=stream
         await video.play()
         async function scan(){
