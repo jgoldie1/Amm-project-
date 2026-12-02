@@ -163,6 +163,26 @@ test.describe('StreetVerse compact iPhone visual evidence', () => {
     }
     await quickMenu.click();
     await page.getByRole('menuitem',{name:/LEFT HAND/}).click();
+    // Exercise the actual Pocket Dimension controls and preserve selection across collapse.
+    await quickMenu.click();
+    await page.getByRole('menuitem',{name:/POCKET DIMENSION/}).click();
+    const pocket=page.getByRole('region',{name:'StreetVerse Pocket Dimension'});
+    await expect(pocket).toBeVisible();
+    const assetSearch=pocket.getByRole('textbox',{name:'Search Pocket Dimension'});
+    await assetSearch.fill('Reel Camera');
+    await pocket.getByRole('button',{name:/Reel Camera/}).last().click();
+    await expect(pocket.getByRole('region',{name:'Pocket Dimension item actions'})).toBeVisible();
+    await pocket.getByRole('button',{name:'Maximize Pocket Dimension'}).click();
+    await expect(pocket.getByRole('button',{name:'Restore Pocket Dimension'})).toHaveAttribute('aria-pressed','true');
+    await pocket.getByRole('button',{name:'Restore Pocket Dimension'}).click();
+    await pocket.getByRole('button',{name:'Collapse Pocket Dimension'}).click();
+    await expect(pocket).toBeHidden();
+    await joystick.click({trial:true});
+    await page.getByRole('button',{name:'Expand Pocket Dimension'}).click();
+    await expect(assetSearch).toHaveValue('Reel Camera');
+    await expect(pocket.getByRole('region',{name:'Pocket Dimension item actions'})).toBeVisible();
+    await pocket.getByRole('button',{name:'Close Pocket Dimension'}).click();
+    await expect(pocket).toBeHidden();
     // Social shortcuts are intentionally collapsed by default on iPhone. Exercise the
     // real user path instead of requiring another always-visible control layer.
     await quickMenu.click();
@@ -181,6 +201,14 @@ test.describe('StreetVerse compact iPhone visual evidence', () => {
     expect(socialBox?.width||0).toBeLessThanOrEqual(374);
     expect(socialBox?.height||0).toBeLessThanOrEqual(390);
     expect((socialBox?.y||0)+(socialBox?.height||0)).toBeLessThanOrEqual(844);
+    await socialPanel.getByRole('button',{name:'Maximize StreetVerse panel'}).click();
+    await expect(socialPanel.getByRole('button',{name:'Restore StreetVerse panel'})).toHaveAttribute('aria-pressed','true');
+    await socialPanel.getByRole('button',{name:'Restore StreetVerse panel'}).click();
+    await socialPanel.getByRole('button',{name:'Collapse StreetVerse panel'}).click();
+    await expect(socialPanel).toBeHidden();
+    await joystick.click({trial:true});
+    await page.getByRole('button',{name:'Expand StreetVerse panel'}).click();
+    await expect(socialPanel).toBeVisible();
     await socialPanel.screenshot({path:testInfo.outputPath('streetverse-social-panel-iphone.png')});
     await page.getByRole('button',{name:'Close StreetVerse panel'}).click();
 
