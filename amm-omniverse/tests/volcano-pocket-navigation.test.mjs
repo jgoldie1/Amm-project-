@@ -8,12 +8,16 @@ test('inventory controller routing takes priority over gameplay',()=>{
  for(const token of ['if(pocketMenuOpen&&!characterMenuOpen)','lbPressed&&!volcanoLB','rbPressed&&!volcanoRB','if(!characterMenuOpen&&!pocketMenuOpen)',"new CustomEvent('tryamm:volcano-pocket-navigation'"])assert.ok(world.includes(token),token)
  assert.ok(world.includes('volcanoLB=false;volcanoRB=false;'))
 })
-test('inventory navigation selects without executing asset transactions',()=>{
+test('inventory navigation permits only explicit built-in utility use',()=>{
  const handler=pocket.slice(pocket.indexOf('const navigate=(event:Event)'),pocket.indexOf("window.addEventListener('tryamm:volcano-pocket-navigation'"))
  assert.ok(handler.includes("if(action==='cancel'){onClose();return}"))
  assert.ok(handler.includes('setSelectedId(choices[next].id)'))
  assert.ok(handler.includes('choose an item action explicitly'))
- assert.doesNotMatch(handler,/requestAction\(|fetch\(|location\./)
+ assert.doesNotMatch(handler,/fetch\(|location\./)
+ assert.equal((handler.match(/requestAction\(/g)||[]).length,1)
+ assert.ok(handler.includes("if(wheelOpen&&['streetverse-phone','reel-camera','faith-reader'].includes(selected.id)&&selected.source==='system-access'&&actionsFor(selected).includes('use')){"))
+ assert.ok(handler.includes("requestAction(selected,'use');onClose();return"))
+ assert.doesNotMatch(handler,/requestAction\([^\n]*(?:'give'|'drop'|'buy'|'sell')/)
  assert.ok(pocket.includes("removeEventListener('tryamm:volcano-pocket-navigation',navigate)"))
 })
 
