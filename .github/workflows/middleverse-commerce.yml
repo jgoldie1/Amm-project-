@@ -8,7 +8,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: node --test amm-omniverse/tests/middleverse-commerce-routing.test.mjs
+      - run: node --test amm-omniverse/tests/middleverse-commerce-routing.test.mjs amm-omniverse/tests/business-passport-website.test.mjs
       - name: Verify pinned QR fallback dependency
         run: |
           mkdir -p "$RUNNER_TEMP/qr-check"
