@@ -48,8 +48,11 @@ export default function MiddleverseAIHub({onClose}:Props){
     const stop=()=>{stopped=true;if(timer)clearTimeout(timer);stream?.getTracks().forEach(t=>t.stop())}
     async function start(){
       try{
-        if(!Detector||!navigator.mediaDevices?.getUserMedia)throw new Error('Live QR detection unavailable. Use your device QR reader and paste the result.')
-        const detector=new Detector({formats:['qr_code']})
+        if(!navigator.mediaDevices?.getUserMedia)throw new Error('Live QR detection unavailable. Use your device QR reader and paste the result.')
+        let detector:any;try{if(Detector)detector=new Detector({formats:['qr_code']})}catch{}
+        const canvas=document.createElement('canvas')
+        const context=canvas.getContext('2d',{willReadFrequently:true})
+        let fallback:typeof import('jsqr').default|undefined
         stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false})
         if(stopped){stream.getTracks().forEach(t=>t.stop());return}
         const video=videoRef.current
@@ -59,9 +62,18 @@ export default function MiddleverseAIHub({onClose}:Props){
         async function scan(){
           if(stopped)return
           try{
-            const codes=await detector.detect(video)
+            let raw:string|undefined
+            if(detector){try{raw=(await detector.detect(video))[0]?.rawValue}catch{detector=undefined}}
+            if(!raw&&context&&video.videoWidth&&video.videoHeight){
+              fallback??=(await import('jsqr')).default
+              if(stopped)return
+              const scale=Math.min(1,960/Math.max(video.videoWidth,video.videoHeight))
+              canvas.width=Math.max(1,Math.round(video.videoWidth*scale));canvas.height=Math.max(1,Math.round(video.videoHeight*scale))
+              context.drawImage(video,0,0,canvas.width,canvas.height)
+              raw=fallback(context.getImageData(0,0,canvas.width,canvas.height).data,canvas.width,canvas.height)?.data
+            }
             if(stopped)return
-            if(codes[0]?.rawValue){setQrValue(String(codes[0].rawValue).slice(0,4096));setNotice('QR captured. Review and open the business passport.');stop();setCameraOn(false);return}
+            if(raw){setQrValue(String(raw).slice(0,4096));setNotice('QR captured. Review and open the business passport.');stop();setCameraOn(false);return}
             timer=setTimeout(scan,250)
           }catch{if(!stopped){setNotice('QR detection failed. Use manual entry.');stop();setCameraOn(false)}}
         }
