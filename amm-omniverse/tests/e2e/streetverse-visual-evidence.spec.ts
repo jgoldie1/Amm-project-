@@ -63,10 +63,17 @@ test.describe('StreetVerse compact iPhone visual evidence', () => {
     const travel=page.getByRole('button',{name:'Travel to Taylor Street UIC Medical District'});
     const stores=page.locator('#sv-retail-open');
     const enterStore=page.locator('#sv-store-open');
-    await expect(travel).toBeVisible();
-    await expect(stores).toBeVisible();
-    await expect(enterStore).toBeVisible();
-    const visibleCore=[joystick,quickMenu,page.getByRole('button',{name:'Open Holo FON'}),mission,travel,stores,enterStore];
+    // Optional location launchers are intentionally hidden until relevant in-world.
+    // On compact iPhone the persistent entry point is the accessible quick menu.
+    await quickMenu.click();
+    const navigation=page.getByRole('menu',{name:'StreetVerse quick navigation'});
+    await expect(navigation).toBeVisible();
+    for(const label of [/TAYLOR \/ UIC/,/STORES/,/ENTER STORE/]){
+      await expect(navigation.getByRole('menuitem',{name:label})).toBeVisible();
+    }
+    await quickMenu.click();
+    await expect(navigation).toHaveCount(0);
+    const visibleCore=[joystick,quickMenu,page.getByRole('button',{name:'Open Holo FON'}),mission];
     const boxes:Rect[]=[];
     for(const locator of visibleCore){
       const box=await locator.boundingBox();
@@ -123,10 +130,13 @@ test.describe('StreetVerse compact iPhone visual evidence', () => {
     await expect(page.locator('[data-streetverse-world-root]')).toHaveAttribute('data-control-side','right');
     const rightJoystick=await joystick.boundingBox();
     for(const launcher of [stores,enterStore]){
-      const box=await launcher.boundingBox();
-      expect(box).not.toBeNull();
-      expect(rightJoystick).not.toBeNull();
-      expect(overlaps(box!,rightJoystick!)).toBe(0);
+      // Launchers may not be mounted until a shop is in range.
+      if(await launcher.isVisible()){
+        const box=await launcher.boundingBox();
+        expect(box).not.toBeNull();
+        expect(rightJoystick).not.toBeNull();
+        expect(overlaps(box!,rightJoystick!)).toBe(0);
+      }
     }
     await quickMenu.click();
     await page.getByRole('menuitem',{name:/LEFT HAND/}).click();

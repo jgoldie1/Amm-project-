@@ -37,7 +37,7 @@ assert.ok(world.includes('LIKENESS / REFERENCE PROOF'),'global UI must explain t
 assert.ok(proof.includes("status:'verified-authorized'"),'photo-match proof flow must have a verified authorization state')
 assert.ok(proof.includes('verificationRequiredBeforePhotoMatchedClaim:true'),'project must not call a real person photo-matched before proof verification')
 assert.ok(proof.includes('genericRigNeverEqualsPhotoMatch:true'),'generic city rigs must never count as photo matching')
-assert.ok(mobile.includes("else if(savedPlayable?.assetId&&savedPlayable.assetId!=='sv-bj-stubbs-v6')"),'saved global character must load its generic rig when StreetVerse opens')
+assert.ok(mobile.includes("else if(!requestedRecoveredParam&&savedPlayable?.assetId&&savedPlayable.assetId!=='sv-bj-stubbs-v6')"),'saved global character must load its generic rig unless an explicit recovered-character route takes priority')
 assert.ok(mobile.includes("activateFamilyStandIn(String(savedPlayable.assetId)"),'mobile world must materialize the persisted global character instead of silently resetting to BJ')
 
 console.log('StreetVerse Global city character cast contract: PASS')
