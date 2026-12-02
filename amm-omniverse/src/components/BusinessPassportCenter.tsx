@@ -1,3 +1,4 @@
+import {compileBusinessPreview} from '../commerce/businessPassportWebsite.mjs'
 import {useEffect,useMemo,useRef,useState} from 'react'
 import {
  type BusinessPassport,type CaptureAsset,type CaptureSurface,type ExtractedFact,
@@ -58,6 +59,15 @@ export default function BusinessPassportCenter({onClose}:{onClose:()=>void}){
   if(!businessName.trim()||!authorizedBy.trim()||!authorized){setStatus('Business name and authorized owner/representative consent are required before owner approval.');return}
   setApproved(true);setStorefront(null);setStatus('Owner review marked approved. Publication and merchant-verification gates still apply.')
  }
+ const downloadPreview=()=>{
+  try{
+   const html=compileBusinessPreview(passport)
+   const url=URL.createObjectURL(new Blob([html],{type:'text/html'}))
+   const a=document.createElement('a');a.href=url;a.download='tryamm-business-preview.html';a.click()
+   setTimeout(()=>URL.revokeObjectURL(url),1000)
+   setStatus('Website preview downloaded. Not published.')
+  }catch(e){setStatus(e instanceof Error?e.message:'Preview unavailable')}
+ }
  const buildDraft=()=>{
   const next=buildStreetVerseStorefrontDraft({...passport,status:approved?'approved':passport.status})
   setStorefront(next)
@@ -84,7 +94,7 @@ export default function BusinessPassportCenter({onClose}:{onClose:()=>void}){
     <div style={{display:'grid',gap:6,marginTop:10}}>{ownerApprovedFacts(passport).map((fact,i)=><div key={`${fact.field}-${i}`} style={row}><span><b>{fact.field}</b> • {fact.value}</span><button onClick={()=>{setFacts(current=>current.filter((_,index)=>index!==i));setApproved(false);setStorefront(null)}} style={small}>REMOVE</button></div>)}{!facts.length&&<div style={muted}>No facts yet. This screen does not pretend that AI extraction ran; owner-entered facts are labeled as such.</div>}</div>
    </section>
 
-   <section style={{...card,marginTop:12}}><h3>4. Owner approval → storefront draft</h3><div style={{display:'flex',gap:8,flexWrap:'wrap'}}><button onClick={approve} style={primary}>OWNER APPROVE DRAFT</button><button onClick={buildDraft} disabled={!approved} style={{...btn,opacity:approved?1:.5}}>BUILD STREETVERSE STOREFRONT DRAFT</button></div>
+   <section style={{...card,marginTop:12}}><h3>4. Owner approval → storefront draft</h3><div style={{display:'flex',gap:8,flexWrap:'wrap'}}><button onClick={approve} style={primary}>OWNER APPROVE DRAFT</button><button onClick={buildDraft} disabled={!approved} style={{...btn,opacity:approved?1:.5}}>BUILD STREETVERSE STOREFRONT DRAFT</button><button onClick={downloadPreview} disabled={!approved||!authorized} style={btn}>DOWNLOAD WEBSITE PREVIEW</button></div>
     <div role="status" aria-live="polite" style={{marginTop:10,padding:10,borderRadius:10,background:'#030914',color:'#bfefff',fontSize:12}}>{status}</div>
     <div style={{marginTop:8,fontSize:11,color:publicationGate.ok?'#8effb7':'#e8b944'}}>Passport publication gate: {publicationGate.reason}</div>
     {storefront&&<div style={{marginTop:10,...row,alignItems:'flex-start'}}><div><b>{storefront.storeId}</b><div style={muted}>{storefront.listings.length} draft listings • merchant verification: {storefront.merchant.verification} • state: {storefront.publicationState}</div></div><span style={{fontSize:10,color:'#e8b944'}}>NOT LIVE</span></div>}
