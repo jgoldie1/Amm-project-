@@ -11,8 +11,15 @@ test('inventory controller routing takes priority over gameplay',()=>{
 test('inventory navigation selects without executing asset transactions',()=>{
  const handler=pocket.slice(pocket.indexOf('const navigate=(event:Event)'),pocket.indexOf("window.addEventListener('tryamm:volcano-pocket-navigation'"))
  assert.ok(handler.includes("if(action==='cancel'){onClose();return}"))
- assert.ok(handler.includes('setSelectedId(filtered[next].id)'))
+ assert.ok(handler.includes('setSelectedId(choices[next].id)'))
  assert.ok(handler.includes('choose an item action explicitly'))
  assert.doesNotMatch(handler,/requestAction\(|fetch\(|location\./)
  assert.ok(pocket.includes("removeEventListener('tryamm:volcano-pocket-navigation',navigate)"))
+})
+
+test('radial navigation uses displayed quick slots and preserves inventory fallback',()=>{
+ assert.ok(pocket.includes('const choices=wheelOpen?wheelAssets:filtered'))
+ assert.ok(pocket.includes('wheelAssets.map((asset,i)'))
+ assert.ok(pocket.includes('.slice(0,quickLimit)'))
+ assert.ok(pocket.includes('aria-pressed={selectedId===asset.id}'))
 })
