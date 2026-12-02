@@ -190,7 +190,7 @@ export default function StreetVerseMasterSystemAcceptanceHUD(){
  },[])
  if(!open&&!auto&&!new URLSearchParams(location.search).has('accept'))return null
  // The world already exposes the master test in its quick menu. Do not mount a second overlapping launcher.
- if(!open&&document.querySelector('[data-streetverse-world-root]'))return null
+ if(!open&&location.pathname.replace(/\/$/,'')==='/streetverse')return null
  return <aside style={{position:'fixed',left:'50%',transform:'translateX(-50%)',top:'calc(env(safe-area-inset-top) + 68px)',bottom:'calc(env(safe-area-inset-bottom) + 176px)',zIndex:49000,fontFamily:'system-ui,sans-serif',pointerEvents:'none',width:maximized?'min(96vw,720px)':'min(88vw,420px)'}}>
   <div style={{pointerEvents:'none',display:'grid',gap:8,maxHeight:'100%'}}>
    {!open&&<button style={{...btn,pointerEvents:'auto',minHeight:78,fontSize:20,border:'3px solid #8effb0',background:'#0b5c36',boxShadow:'0 8px 30px #000b'}} onClick={()=>setOpen(true)}>🧪 TEST ENTIRE STREETVERSE APP</button>}
