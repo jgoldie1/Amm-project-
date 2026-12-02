@@ -29,6 +29,7 @@ const tabButton=(active:boolean):React.CSSProperties=>({...button,minHeight:38,c
 
 export default function StreetVerseInGamePanels(){
   const [panel,setPanel]=useState<Panel>(null)
+  const [panelMode,setPanelMode]=useState<'normal'|'maximized'|'collapsed'>('normal')
   const [socialTab,setSocialTab]=useState('SOCIAL')
   const [scope,setScope]=useState<SearchScope>('people')
   const [query,setQuery]=useState('')
@@ -38,9 +39,9 @@ export default function StreetVerseInGamePanels(){
   const [message,setMessage]=useState('')
 
   useEffect(()=>{
-    const openSocial=(e:Event)=>{const d=(e as CustomEvent<{tab?:string}>).detail||{};setPanel('social');setSocialTab(String(d.tab||'social').toUpperCase());setMessage('')}
-    const openPeople=(e:Event)=>{const d=(e as CustomEvent<{scope?:SearchScope[]}>).detail||{};setPanel('people');setScope(d.scope?.[0]||'people');setMessage('')}
-    const openTickets=()=>{setPanel('tickets');setMessage('')}
+    const openSocial=(e:Event)=>{const d=(e as CustomEvent<{tab?:string}>).detail||{};setPanel('social');setPanelMode('normal');setSocialTab(String(d.tab||'social').toUpperCase());setMessage('')}
+    const openPeople=(e:Event)=>{const d=(e as CustomEvent<{scope?:SearchScope[]}>).detail||{};setPanel('people');setPanelMode('normal');setScope(d.scope?.[0]||'people');setMessage('')}
+    const openTickets=()=>{setPanel('tickets');setPanelMode('normal');setMessage('')}
     const searchResults=(e:Event)=>{const d=(e as CustomEvent<{results?:SearchResult[]}>).detail||{};setResults(Array.isArray(d.results)?d.results:[])}
     const ticketResults=(e:Event)=>{const d=(e as CustomEvent<{tickets?:TicketSummary[]}>).detail||{};setTickets(Array.isArray(d.tickets)?d.tickets:[])}
     const capabilities=(e:Event)=>setCaps((e as CustomEvent<TicketCapabilities>).detail||{})
@@ -72,7 +73,11 @@ export default function StreetVerseInGamePanels(){
 
   if(!panel)return null
 
-  const close=<button aria-label="Close StreetVerse panel" onClick={()=>setPanel(null)} style={{...button,width:44,minWidth:44,fontSize:18}}>×</button>
+  if(panelMode==='collapsed')return <button type="button" aria-label="Expand StreetVerse panel" aria-expanded={false} onClick={()=>setPanelMode('normal')} style={{...button,position:'fixed',left:12,top:'calc(env(safe-area-inset-top) + 64px)',zIndex:46850,minHeight:48}}>＋ {panel.toUpperCase()}</button>
+  const panelShell:React.CSSProperties={...shell,boxSizing:'border-box',maxHeight:panelMode==='maximized'?'min(58dvh,calc(100dvh - 270px))':shell.maxHeight,width:panelMode==='maximized'?'min(680px,calc(100vw - 16px))':shell.width}
+  const bodyHeight=panelMode==='maximized'?'calc(min(58dvh,100dvh - 270px) - 82px)':'calc(min(46dvh,390px) - 82px)'
+  const controls=<><button type="button" aria-label={panelMode==='maximized'?'Restore StreetVerse panel':'Maximize StreetVerse panel'} aria-pressed={panelMode==='maximized'} onClick={()=>setPanelMode(v=>v==='maximized'?'normal':'maximized')} style={{...button,minWidth:44,minHeight:44}}>{panelMode==='maximized'?'↙':'↗'}</button><button type="button" aria-label="Collapse StreetVerse panel" aria-expanded={true} onClick={()=>setPanelMode('collapsed')} style={{...button,minWidth:44,minHeight:44}}>−</button></>
+  const close=<button aria-label="Close StreetVerse panel" onClick={()=>{setPanel(null);setPanelMode('normal')}} style={{...button,width:44,minWidth:44,fontSize:18}}>×</button>
 
   if(panel==='social'){
     const socialTabs=['LIVE','PARTY','MISSIONS','SOCIAL']
@@ -80,9 +85,9 @@ export default function StreetVerseInGamePanels(){
       dispatchEvent(new CustomEvent('tryamm:social-quick-action',{detail:{action,source:'streetverse-visible-panel'}}))
       setMessage(action.toUpperCase()+' requested • verified server response required before counts change.')
     }
-    return <section aria-label="StreetVerse social panel" style={shell}>
-      <header style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:8,padding:9,borderBottom:'1px solid #294252'}}><div><b style={{fontSize:12}}>STREETVERSE SOCIAL</b><div style={{fontSize:9,color:'#8effb7'}}>Compact overlay • gameplay stays visible</div></div>{close}</header>
-      <div style={{padding:9,overflowY:'auto',maxHeight:'calc(min(46dvh,390px) - 62px)'}}>
+    return <section aria-label="StreetVerse social panel" style={panelShell}>
+      <header style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:8,padding:9,borderBottom:'1px solid #294252'}}><div><b style={{fontSize:12}}>STREETVERSE SOCIAL</b><div style={{fontSize:9,color:'#8effb7'}}>Compact overlay • gameplay stays visible</div></div><div style={{display:'flex',gap:4,flexShrink:0}}>{controls}{close}</div></header>
+      <div style={{padding:9,overflowY:'auto',maxHeight:bodyHeight}}>
         <div style={{display:'grid',gridTemplateColumns:'repeat(4,1fr)',gap:5}}>{socialTabs.map(t=><button key={t} onClick={()=>setSocialTab(t)} style={tabButton(socialTab===t)}>{t}</button>)}</div>
         <div style={{marginTop:9,padding:10,border:'1px solid #203848',borderRadius:12,background:'#07131c'}}>
           <b style={{fontSize:11}}>{socialTab}</b>
@@ -99,9 +104,9 @@ export default function StreetVerseInGamePanels(){
   }
 
   if(panel==='people'){
-    return <section aria-label="StreetVerse people search panel" style={shell}>
-      <header style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:8,padding:9,borderBottom:'1px solid #294252'}}><div><b style={{fontSize:12}}>FIND PEOPLE & WORLDS</b><div style={{fontSize:9,color:'#9fc8ff'}}>People • LIVE • Families • Agencies • Games</div></div>{close}</header>
-      <div style={{padding:9,overflowY:'auto',maxHeight:'calc(min(46dvh,390px) - 62px)'}}>
+    return <section aria-label="StreetVerse people search panel" style={panelShell}>
+      <header style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:8,padding:9,borderBottom:'1px solid #294252'}}><div><b style={{fontSize:12}}>FIND PEOPLE & WORLDS</b><div style={{fontSize:9,color:'#9fc8ff'}}>People • LIVE • Families • Agencies • Games</div></div><div style={{display:'flex',gap:4,flexShrink:0}}>{controls}{close}</div></header>
+      <div style={{padding:9,overflowY:'auto',maxHeight:bodyHeight}}>
         <input aria-label="Search StreetVerse users and groups" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search name, handle, family, agency or game" style={{boxSizing:'border-box',width:'100%',minHeight:44,borderRadius:12,border:'1px solid #3c6b84',background:'#07131d',color:'#fff',padding:'0 11px',fontSize:12}}/>
         <div style={{display:'grid',gridTemplateColumns:'repeat(5,minmax(0,1fr))',gap:4,marginTop:7}}>{scopes.map(s=><button key={s} onClick={()=>setScope(s)} style={{...tabButton(scope===s),fontSize:8,padding:'6px 3px'}}>{s.toUpperCase()}</button>)}</div>
         <div style={{marginTop:8,display:'grid',gap:6}}>
@@ -115,9 +120,9 @@ export default function StreetVerseInGamePanels(){
     dispatchEvent(new CustomEvent('tryamm:stream-ticket-request',{detail:{kind,source:'streetverse-visible-panel'}}))
     setMessage(kind.toUpperCase()+' request prepared • authoritative server approval is required.')
   }
-  return <section aria-label="StreetVerse stream ticket center" style={shell}>
-    <header style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:8,padding:9,borderBottom:'1px solid #294252'}}><div><b style={{fontSize:12}}>STREAM TICKETS</b><div style={{fontSize:9,color:'#b7ffa2'}}>Server-issued • expiring • revocable</div></div>{close}</header>
-    <div style={{padding:9,overflowY:'auto',maxHeight:'calc(min(46dvh,390px) - 62px)'}}>
+  return <section aria-label="StreetVerse stream ticket center" style={panelShell}>
+    <header style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:8,padding:9,borderBottom:'1px solid #294252'}}><div><b style={{fontSize:12}}>STREAM TICKETS</b><div style={{fontSize:9,color:'#b7ffa2'}}>Server-issued • expiring • revocable</div></div><div style={{display:'flex',gap:4,flexShrink:0}}>{controls}{close}</div></header>
+    <div style={{padding:9,overflowY:'auto',maxHeight:bodyHeight}}>
       <div style={{display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:5}}>
         <button style={tabButton(true)}>MY TICKETS</button>
         {caps.admin&&<button onClick={()=>dispatchEvent(new CustomEvent('tryamm:stream-ticket-admin-open'))} style={tabButton(false)}>ADMIN</button>}
