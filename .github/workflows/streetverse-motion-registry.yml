@@ -13,6 +13,8 @@ on:
       - 'amm-omniverse/tests/quantum-motion-production.test.mjs'
       - 'amm-omniverse/src/runtime/quantumAnimationCompiler.mjs'
       - 'amm-omniverse/tests/quantum-animation-compiler.test.mjs'
+      - 'amm-omniverse/src/runtime/quantumMotionPipeline.mjs'
+      - 'amm-omniverse/tests/quantum-motion-pipeline.test.mjs'
       - '.github/workflows/streetverse-motion-registry.yml'
 permissions:
   contents: read
@@ -24,4 +26,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: node --test amm-omniverse/tests/streetverse-motion-registry.test.mjs amm-omniverse/tests/streetverse-dance-edition.test.mjs amm-omniverse/tests/streetverse-performance-academy.test.mjs amm-omniverse/tests/quantum-motion-production.test.mjs amm-omniverse/tests/quantum-animation-compiler.test.mjs
+      - run: node --test amm-omniverse/tests/streetverse-motion-registry.test.mjs amm-omniverse/tests/streetverse-dance-edition.test.mjs amm-omniverse/tests/streetverse-performance-academy.test.mjs amm-omniverse/tests/quantum-motion-production.test.mjs amm-omniverse/tests/quantum-animation-compiler.test.mjs amm-omniverse/tests/quantum-motion-pipeline.test.mjs
