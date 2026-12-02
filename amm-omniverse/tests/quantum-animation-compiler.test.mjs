@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {compileAnimationGlb} from '../src/runtime/quantumAnimationCompiler.mjs';
+const input={name:'Original wrist wave',joint:'Wrist',frames:[{time:0,rotation:[0,0,0,1]},{time:1,rotation:[0,0,1,1]}]};
+test('writes portable animation GLB',()=>{const b=compileAnimationGlb(input);assert.equal(b.readUInt32LE(0),0x46546c67);assert.equal(b.readUInt32LE(8),b.length);const len=b.readUInt32LE(12),j=JSON.parse(b.subarray(20,20+len));assert.equal(j.animations[0].channels[0].target.path,'rotation');assert.equal(j.accessors[1].count,2);const start=28+len;assert.ok(Math.abs(b.readFloatLE(start+8+24)-Math.SQRT1_2)<1e-6)});
+test('rejects invalid keyframes',()=>{assert.throws(()=>compileAnimationGlb({...input,frames:[input.frames[0],input.frames[0]]}));assert.throws(()=>compileAnimationGlb({...input,frames:[input.frames[0],{time:1,rotation:[0,0,0,0]}]}))});
