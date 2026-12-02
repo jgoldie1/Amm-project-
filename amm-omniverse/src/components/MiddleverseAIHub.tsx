@@ -14,7 +14,7 @@ type Destination={
   icon:string
   title:string
   description:string
-  action?:()=>void
+  action?:()=>boolean|void
   status:'READY'|'RECONNECTING'
 }
 
@@ -61,6 +61,8 @@ export default function MiddleverseAIHub({onClose}:Props){
     {icon:'🧪',title:'Holo Lab / Construct',description:'Open the creation and experiment gateway.',action:()=>openGlobal('__showHoloLab'),status:'READY'},
     {icon:'📦',title:'Global Supply Chain',description:'Supplier-to-order-to-delivery, logistics and freight orchestration gateway.',action:()=>openGlobal('__showLogisticsFreight'),status:'READY'},
     {icon:'🌍',title:'Africa Gateway',description:'Africa business, creator, education, commerce and supply-chain gateway.',status:'RECONNECTING'},
+    {icon:'🏪',title:'HoloServices',description:'Open existing business service and storefront tools.',action:()=>openGlobal('__showHoloServices'),status:'READY'},
+    {icon:'＄',title:'Business Income / Scout Earnings',description:'Open existing income center; only verified transactions may become payable.',action:()=>openGlobal('__showBusinessIncome'),status:'READY'},
     {icon:'▦',title:'Universal Scan',description:'QR / Business Passport gateway for physical-to-digital routing.',status:'RECONNECTING'},
   ],[])
 
@@ -69,8 +71,8 @@ export default function MiddleverseAIHub({onClose}:Props){
       setNotice(`${item.title} is preserved in the Core Shell plan and is being reconnected to its existing implementation.`)
       return
     }
-    item.action()
-    setNotice(`Opening ${item.title}…`)
+    const opened=item.action()
+    setNotice(opened===false?`${item.title} is unavailable in this session. No action was completed.`:`Opening ${item.title}…`)
   }
 
   async function toggleEdge(){
