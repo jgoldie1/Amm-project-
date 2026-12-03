@@ -91,6 +91,28 @@ test('Rapier concurrent installation, simulation, cleanup and reinstall', async(
     // Use an ordinary file module rather than a data URL for the WASM integration harness.
     const modulePath=join(temp,'runtime.mjs')
     writeFileSync(modulePath,executable)
+    // Compare the exact compiled runtime in a fresh Node process, using the
+    // real global object as window rather than a partial browser imitation.
+    const childProgram=`
+      globalThis.window=globalThis;
+      const events=new EventTarget();
+      globalThis.dispatchEvent=events.dispatchEvent.bind(events);
+      const {installStreetVerseRapierPhysics}=await import(${JSON.stringify(pathToFileURL(modulePath).href)});
+      const dispose=await installStreetVerseRapierPhysics();
+      const api=globalThis.__TRYAMM_RAPIER_PHYSICS__;
+      api.addBox({id:'child-box',position:{x:0,y:5,z:0},halfExtents:{x:.5,y:.5,z:.5}});
+      for(let i=0;i<180;i++){
+        try{api.step(1/60)}catch(error){throw new Error('Runtime child step '+i,{cause:error})}
+      }
+      const y=api.getTransform('child-box').position.y;
+      if(!(y>.35&&y<.75))throw new Error('Unexpected runtime landing height '+y);
+      dispose();
+    `;
+    const isolated=spawnSync(process.execPath,['--input-type=module','-e',childProgram],{encoding:'utf8',timeout:30000});
+    // Log the independent runtime result even when the original test fails.
+    console.log('Isolated full runtime status:',isolated.status,isolated.stderr.slice(-2000));
+    assert.ifError(isolated.error);
+    assert.equal(isolated.status,0,isolated.stderr.slice(-4000));
     const {installStreetVerseRapierPhysics}=await import(pathToFileURL(modulePath).href)
     let readyEvents=0
     browser.addEventListener('tryamm:rapier-physics-ready',()=>readyEvents++)
