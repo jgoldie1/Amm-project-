@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 1,
+  "worldId": "streetverse-us-mi-detroit",
+  "name": "StreetVerse Detroit",
+  "status": "development_manifest_not_deployed",
+  "parentWorld": "streetverse-earth",
+  "geo": {
+    "country": "US",
+    "region": "MI",
+    "city": "Detroit",
+    "latitude": 42.3314,
+    "longitude": -83.0458
+  },
+  "worldBounds": {
+    "radiusKm": 15,
+    "coordinateSystem": "local-enu",
+    "originLatitude": 42.3314,
+    "originLongitude": -83.0458
+  },
+  "districts": [
+    {
+      "id": "downtown",
+      "name": "Downtown",
+      "theme": "music-automotive-careers",
+      "status": "planned",
+      "buildPriority": 0
+    },
+    {
+      "id": "midtown",
+      "name": "Midtown",
+      "theme": "music-automotive-careers",
+      "status": "planned",
+      "buildPriority": 1
+    },
+    {
+      "id": "corktown",
+      "name": "Corktown",
+      "theme": "music-automotive-careers",
+      "status": "planned",
+      "buildPriority": 2
+    }
+  ],
+  "landmarks": [],
+  "generation": {
+    "worldForger": {
+      "requested": true,
+      "adapter": "pending_inventory",
+      "tiles": "streamed-by-district",
+      "deterministicSeed": "streetverse-detroit-v1"
+    },
+    "assetForger": {
+      "requested": true,
+      "adapter": "pending_inventory",
+      "assets": [
+        "roads",
+        "walkways",
+        "buildings",
+        "interiors",
+        "trees",
+        "vehicles",
+        "pedestrians",
+        "storefronts"
+      ],
+      "licenseVerificationRequired": true
+    }
+  },
+  "performance": {
+    "mobileFirst": true,
+    "streamingChunks": true,
+    "distanceLod": true,
+    "instancing": true,
+    "fallback2d": true
+  },
+  "globalExpansion": {
+    "worldIndex": "streetverse-earth",
+    "cityManifestFormat": "versioned",
+    "activation": "requires_validation"
+  },
+  "safety": {
+    "noRegression": true,
+    "doNotReplaceExistingCity": true,
+    "productionEnabled": false,
+    "requiresOwnerApproval": true
+  },
+  "buildSequence": [
+    "downtown",
+    "midtown",
+    "corktown"
+  ],
+  "firstPlayableSlice": {
+    "districts": [
+      "downtown"
+    ],
+    "status": "build-jobs-only",
+    "requires": [
+      "reuse-chicago-world-engine",
+      "licensed-geography-and-assets",
+      "roads-and-walkways",
+      "housing",
+      "businesses",
+      "npc-interaction",
+      "airport-and-ground-transport",
+      "universal-avatar",
+      "one-hand-controls",
+      "live-and-reels",
+      "persistence",
+      "collision",
+      "device-acceptance"
+    ]
+  }
+}
