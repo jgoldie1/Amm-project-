@@ -12,6 +12,7 @@ test('Rapier concurrent installation, simulation, cleanup and reinstall', async(
   let cleanup=()=>{}
   let cleanupAgain=()=>{}
   let originalFailure
+  const cleanupErrors=[]
   let stage='load runtime'
   try{
     const source=readFileSync(new URL('../src/runtime/StreetVerseRapierPhysicsRuntime.ts',import.meta.url),'utf8')
@@ -63,16 +64,15 @@ test('Rapier concurrent installation, simulation, cleanup and reinstall', async(
     assert.equal(browser.__TRYAMM_RAPIER_PHYSICS__,next)
   }catch(error){
     originalFailure=new Error('Rapier regression failed during '+stage,{cause:error})
-    throw originalFailure
   }finally{
-    const cleanupErrors=[]
     for(const dispose of [cleanupAgain,cleanup]){
       try{dispose()}catch(error){cleanupErrors.push(error)}
     }
     if(previous)Object.defineProperty(globalThis,'window',previous)
     else delete globalThis.window
-    if(cleanupErrors.length){
-      throw new AggregateError(originalFailure?[originalFailure,...cleanupErrors]:cleanupErrors,'Rapier regression cleanup failed; original stage: '+stage)
-    }
   }
+  if(cleanupErrors.length){
+    throw new AggregateError(originalFailure?[originalFailure,...cleanupErrors]:cleanupErrors,'Rapier regression cleanup failed; original stage: '+stage)
+  }
+  if(originalFailure)throw originalFailure
 })
