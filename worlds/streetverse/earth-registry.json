@@ -36,7 +36,7 @@
       "name": "Detroit",
       "country": "US",
       "status": "development",
-      "manifest": null
+      "manifest": "worlds/streetverse/detroit/world.manifest.json"
     },
     {
       "id": "us-mi-michigan",
@@ -71,7 +71,7 @@
       "name": "Atlanta",
       "country": "US",
       "status": "development",
-      "manifest": null
+      "manifest": "worlds/streetverse/atlanta/world.manifest.json"
     },
     {
       "id": "us-ga-georgia",
@@ -85,14 +85,14 @@
       "name": "Philadelphia",
       "country": "US",
       "status": "development",
-      "manifest": null
+      "manifest": "worlds/streetverse/philadelphia/world.manifest.json"
     },
     {
       "id": "us-ny-new-york-city",
       "name": "New York City",
       "country": "US",
       "status": "development",
-      "manifest": null
+      "manifest": "worlds/streetverse/new-york-city/world.manifest.json"
     },
     {
       "id": "us-ny-new-york-state",
@@ -161,8 +161,8 @@
       "id": "us-ca-los-angeles",
       "name": "Los Angeles",
       "country": "US",
-      "status": "planned",
-      "manifest": null
+      "status": "development",
+      "manifest": "worlds/streetverse/los-angeles/world.manifest.json"
     },
     {
       "id": "us-fl-miami",
@@ -252,15 +252,15 @@
       "id": "us-ca-sacramento",
       "name": "Sacramento",
       "country": "US",
-      "status": "planned",
-      "manifest": null
+      "status": "development",
+      "manifest": "worlds/streetverse/sacramento/world.manifest.json"
     },
     {
       "id": "us-tn-memphis",
       "name": "Memphis",
       "country": "US",
-      "status": "planned",
-      "manifest": null
+      "status": "development",
+      "manifest": "worlds/streetverse/memphis/world.manifest.json"
     }
   ],
   "runtime": {
