@@ -19,6 +19,7 @@ export default function OmniExchangePaperMarket(){
  const [marketQuote,setMarketQuote]=useState<{symbol:string;price:number;asOf:string;source:string;currency:string;quoteType:string}|null>(null)
  const [marketStatus,setMarketStatus]=useState('')
  const [marketBusy,setMarketBusy]=useState(false)
+ const checkConnection=async()=>{setMarketBusy(true);setMarketStatus('Checking configuration…');try{const r=await fetch('/api/intelligence/market-quote',{cache:'no-store'});if(!r.ok||!r.headers.get('content-type')?.includes('application/json'))throw Error('endpoint unavailable');const d=await r.json();const c=d.configuration;if(!c)throw Error('status unavailable');setMarketStatus(d.enabled?'Configured — select a symbol to verify provider connectivity.':('Missing: '+[!c.keyConfigured&&'API key',!c.marketDataEnabled&&'market data enable flag',!c.licenseVerified&&'license verification'].filter(Boolean).join(', ')))}catch{setMarketStatus('Market API endpoint unavailable. Check production deployment.')}finally{setMarketBusy(false)}}
  const loadMarket=async()=>{setMarketBusy(true);setMarketQuote(null);setMarketStatus('Requesting market data…');try{
  const r=await fetch('/api/intelligence/market-quote?symbol='+encodeURIComponent(marketSymbol),{cache:'no-store'})
  const d=await r.json()
@@ -38,6 +39,7 @@ export default function OmniExchangePaperMarket(){
  <h3>Practice holdings</h3>{INSTRUMENTS.map(x=><div key={x.id}>{x.name}: {portfolio.positions[x.id]||0} units</div>)}
  <h3>Order journal</h3><div style={{maxHeight:180,overflowY:'auto'}}>{portfolio.trades.length===0?'No practice orders yet.':portfolio.trades.slice().reverse().map((x,i)=><div key={i}>{x.side.toUpperCase()} {x.units} × {x.id} at ${money(x.price)} · ${money(x.total)}</div>)}</div>
  <h3>World and International Exchange — market data</h3>
+ <button style={button} disabled={marketBusy} onClick={()=>void checkConnection()}>CHECK API CONNECTION</button>
  <p>Read-only provider quotes, not live order execution. Delayed data may apply. The fictional portfolio above remains separate.</p>
  <label>Market symbol <select style={button} value={marketSymbol} disabled={marketBusy} onChange={e=>{setMarketSymbol(e.target.value);setMarketQuote(null);setMarketStatus('')}}>{['AAPL','MSFT','SPY','EURUSD','USDJPY'].map(x=><option key={x}>{x}</option>)}</select></label>
  <button style={button} disabled={marketBusy} onClick={()=>void loadMarket()}>{marketBusy?'LOADING QUOTE':'GET MARKET QUOTE'}</button>
