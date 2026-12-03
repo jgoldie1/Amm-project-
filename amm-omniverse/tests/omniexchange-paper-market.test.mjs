@@ -1,0 +1,7 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {newPortfolio,trade,portfolioValue,fxScenario,dripScenario,INSTRUMENTS} from '../src/runtime/omniExchangePaper.mjs'
+test('buy and sell preserve fixed-price portfolio value and original state',()=>{const a=newPortfolio(),b=trade(a,'DEMO-A','buy',10),c=trade(b,'DEMO-A','sell',4);assert.equal(a.cash,1000000);assert.equal(b.cash,989750);assert.equal(c.positions['DEMO-A'],6);assert.equal(portfolioValue(c),1000000);assert.equal(c.trades.length,2)})
+test('invalid order rejects without mutating portfolio',()=>{const p=newPortfolio();for(const [id,side,qty] of [['BAD','buy',1],['DEMO-A','bad',1],['DEMO-A','buy',0],['DEMO-A','buy',1.5],['DEMO-A','buy',NaN],['DEMO-A','buy',10001],['DEMO-A','buy',10000],['DEMO-A','sell',1]])assert.throws(()=>trade(p,id,side,qty));assert.deepEqual(p,newPortfolio())})
+test('all example instruments conserve virtual funds',()=>{let p=newPortfolio();for(const x of INSTRUMENTS){p=trade(p,x.id,'buy',3);p=trade(p,x.id,'sell',3)}assert.equal(p.cash,1000000);assert.equal(portfolioValue(p),1000000)})
+test('FX and DRIP are bounded hypothetical calculations',()=>{assert.equal(fxScenario(100,.9,2),88.2);assert.throws(()=>fxScenario(100,.9,101));assert.throws(()=>fxScenario(100,NaN,0));assert.deepEqual(dripScenario(100,10,.25),{distribution:25,additionalUnits:2.5});assert.throws(()=>dripScenario(100,0,.25));assert.throws(()=>dripScenario(-1,10,.25))})
