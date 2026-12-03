@@ -42,7 +42,12 @@ const suites = [
   {"id":"release-monitor","file":"release-monitor-probe-contract.mjs","deps":[]},
   {"id":"android","file":"google-play-release-contract.mjs","deps":["shell"]},
   {"id":"inventory","file":"inventory-authority-contract.mjs","deps":["commerce"]},
-  {"id":"stripe","file":"server-authoritative-stripe-contract.mjs","deps":["payout"]}
+  {"id":"stripe","file":"server-authoritative-stripe-contract.mjs","deps":["payout"]},
+  {"id":"aniyah-studio","file":"aniyah-64-track-business-contract.mjs","deps":["commerce","payout"]},
+  {"id":"aniyah-literacy","file":"aniyah-cross-border-literacy-contract.mjs","deps":["shell"]},
+  {"id":"global-payment-routing","file":"global-africa-payment-gateway-contract.mjs","deps":["stripe","fraud"]},
+  {"id":"aniyah-pay","file":"aniyah-pay-contract.mjs","deps":["global-payment-routing","aniyah-literacy"]},
+  {"id":"aniyah-missions","file":"aniyah-combined-missions-contract.mjs","deps":["aniyah-studio","actions"]}
 ]
 const ids = new Set()
 for (const suite of suites) {
