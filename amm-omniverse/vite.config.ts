@@ -20,13 +20,11 @@ function externalRapierWasm(): Plugin {
       const bytes = Buffer.from(match[2], 'base64')
       if (bytes.length < 100000 || bytes.readUInt32LE(0) !== 0x6d736100) this.error('Invalid embedded Rapier WASM')
       const asset = this.emitFile({type: 'asset', name: 'rapier-engine.wasm', source: bytes})
-      // Keep the existing base64 decoder and its call sites intact; the async
-      // initializer will fetch the encoded bytes using the generated asset URL.
-      // A virtual asset URL is replaced by Rollup with the deployment-safe path.
-      const expression = 'await (async()=>{const response=await fetch(import.meta.ROLLUP_FILE_URL_'+asset+');if(!response.ok)throw new Error("Rapier WASM download failed: "+response.status);const bytes=new Uint8Array(await response.arrayBuffer());let text="";for(let i=0;i<bytes.length;i+=8192)text+=String.fromCharCode(...bytes.subarray(i,i+8192));return btoa(text)})()'
-      // The original binary literal must occur in an async initializer.
-      // Rollup parsing/build verification rejects unsupported upstream layouts.
-      return {code: code.slice(0, match.index!) + '(' + expression + ')' + code.slice(match.index! + match[0].length), map: null}
+      // The compatibility decoder is synchronous. Populate its input from a
+      // fetched asset before the exported initializer is invoked. Keep the
+      // original initializer intact, including its generator-based async code.
+      const prefix = 'let __tryammRapierBase64;let __tryammRapierPending;\nexport function __tryammPrepareRapierWasm(){if(!__tryammRapierPending){__tryammRapierPending=(async()=>{const response=await fetch(import.meta.ROLLUP_FILE_URL_'+asset+');if(!response.ok)throw new Error("Rapier WASM download failed: "+response.status);const bytes=new Uint8Array(await response.arrayBuffer());let text="";for(let i=0;i<bytes.length;i+=8192)text+=String.fromCharCode(...bytes.subarray(i,i+8192));__tryammRapierBase64=btoa(text)})().catch(error=>{__tryammRapierPending=undefined;throw error})}return __tryammRapierPending}\n'
+      return {code: prefix + code.slice(0, match.index!) + '__tryammRapierBase64' + code.slice(match.index! + match[0].length), map: null}
     },
   }
 }
