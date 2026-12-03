@@ -29,6 +29,42 @@ for(const extent of [25,2500]){
   })
 }
 
+// Match the integration's material parameters and pre-step transform read
+// independently, without the TypeScript wrapper or synthetic window.
+for(const variant of ['materials','transform','combined']){
+  test('Rapier integration differential: '+variant,()=>{
+    const program=`
+      import RAPIER from '@dimforge/rapier3d-compat';
+      await RAPIER.init();
+      const world=new RAPIER.World({x:0,y:-9.81,z:0});
+      world.timestep=1/60;
+      const ground=world.createRigidBody(RAPIER.RigidBodyDesc.fixed().setTranslation(0,-.25,0));
+      const groundDesc=RAPIER.ColliderDesc.cuboid(2500,.25,2500);
+      const boxDesc=RAPIER.ColliderDesc.cuboid(.5,.5,.5);
+      if('${variant}'!=='transform'){
+        groundDesc.setFriction(1);
+        boxDesc.setRestitution(.05).setFriction(.85);
+      }
+      world.createCollider(groundDesc,ground);
+      const box=world.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setTranslation(0,5,0));
+      world.createCollider(boxDesc,box);
+      if('${variant}'!=='materials'){
+        const p=box.translation(), r=box.rotation();
+        if(!Number.isFinite(p.y)||!Number.isFinite(r.w))throw new Error('Invalid transform');
+      }
+      for(let step=0;step<180;step++){
+        try{world.step()}catch(error){throw new Error('Physics step '+step,{cause:error})}
+      }
+      const y=box.translation().y;
+      if(!(y>.35&&y<.75))throw new Error('Unexpected landing height '+y);
+      world.free();
+    `;
+    const result=spawnSync(process.execPath,['--input-type=module','-e',program],{cwd:new URL('../',import.meta.url),encoding:'utf8',timeout:30000});
+    assert.ifError(result.error);
+    assert.equal(result.status,0,result.stderr.slice(-4000));
+  })
+}
+
 // Execute the actual runtime against the installed Rapier WASM engine.
 // A minimal browser event target supplies only the window API this module uses.
 test('Rapier concurrent installation, simulation, cleanup and reinstall', async()=>{
@@ -63,7 +99,10 @@ test('Rapier concurrent installation, simulation, cleanup and reinstall', async(
     const before=api.getTransform(box.id)
     assert.ok(before)
     stage='gravity and ground collision'
-    for(let i=0;i<180;i++)api.step(1/60)
+    for(let i=0;i<180;i++){
+      stage='gravity and ground collision step '+i
+      api.step(1/60)
+    }
     const after=api.getTransform(box.id)
     assert.ok(after.position.y<before.position.y)
     assert.ok(after.position.y>.35 && after.position.y<.75,'box settles on ground')
