@@ -3,6 +3,7 @@ import {STREETVERSE_GLOBAL_CITIES,getStreetVerseCity} from '../data/StreetVerseG
 import {compileGlobalWorld,GLOBAL_WORLD_COMPILER} from '../data/GlobalWorldCompiler'
 import {getGlobalCityRuntimeEvidence,getGlobalCitySystemsEvidence} from '../runtime/GlobalCityVerseRuntime'
 import {loadPublishedMeshyManifest,type PublishedMeshyAsset} from '../runtime/StreetVerseMeshyAssetManifest'
+import TampaRiverwalkPreview from './TampaRiverwalkPreview'
 import UniversalMissionDirector from './UniversalMissionDirector'
 import {getGlobalCityCharacterCast,type GlobalCharacterProfile} from '../data/StreetVerseGlobalCharacterRegistry'
 import {CHARACTER_REFERENCE_PROOF_REQUIREMENTS} from '../data/StreetVerseCharacterReferenceAuthorization'
@@ -13,6 +14,7 @@ export default function StreetVerseGlobalWorld({onClose,onEnterChicago}:{onClose
  const plan=useMemo(()=>compileGlobalWorld(city.id),[city.id])
  const runtime=useMemo(()=>getGlobalCityRuntimeEvidence(city.id),[city.id])
  const systems=useMemo(()=>getGlobalCitySystemsEvidence(city.id),[city.id])
+ const [tampaPreview,setTampaPreview]=useState(false)
  const [rigPack,setRigPack]=useState<PublishedMeshyAsset[]>([])
  const cast=useMemo(()=>getGlobalCityCharacterCast(city.id),[city.id])
  const [selectedCharacter,setSelectedCharacter]=useState<GlobalCharacterProfile>(()=>getGlobalCityCharacterCast(city.id)[0])
@@ -45,6 +47,7 @@ export default function StreetVerseGlobalWorld({onClose,onEnterChicago}:{onClose
   url.searchParams.set('global','1')
   window.location.assign(url.toString())
  }
+ if(tampaPreview)return <TampaRiverwalkPreview onClose={()=>setTampaPreview(false)}/>
  return <><UniversalMissionDirector defaultWorld="streetverse-global"/><main role="dialog" aria-modal="true" aria-label="StreetVerse Global" style={{position:'fixed',inset:0,zIndex:15950,overflow:'auto',background:'radial-gradient(circle at top,#0b2340,#03050a 48%)',color:'#fff',padding:'14px 14px 32px',fontFamily:'Inter,system-ui,sans-serif'}}>
   <header style={{display:'flex',justifyContent:'space-between',gap:12,alignItems:'center'}}>
    <div><div style={{fontSize:10,fontWeight:900,letterSpacing:2,color:'#58e8ff'}}>STREETVERSE GLOBAL</div><h1 style={{margin:'3px 0',fontSize:26}}>One Passport. Many Cities.</h1></div>
@@ -69,6 +72,7 @@ export default function StreetVerseGlobalWorld({onClose,onEnterChicago}:{onClose
    <div style={{fontSize:11,lineHeight:1.5,marginTop:5}}>Mode: {GLOBAL_WORLD_COMPILER.mode} • {plan.modules.length} shared build stages • {plan.sharedSystems.length} shared platform systems. City-specific work stays in manifests instead of forking separate games.</div>
    <div style={{display:'flex',gap:6,flexWrap:'wrap',marginTop:8}}>{plan.modules.map(m=><span key={m.stage} style={{fontSize:9,padding:'4px 7px',border:'1px solid #443864',borderRadius:999}}>{m.stage.toUpperCase()}</span>)}</div>
   </section>
+  <button onClick={()=>setTampaPreview(true)} style={{...actionBtn,minHeight:52,fontSize:16}}>PLAY TAMPA RIVERWALK • PROTOTYPE</button>
   <h2 style={{fontSize:17,marginTop:18}}>CITY GRID</h2>
   <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(220px,1fr))',gap:10}}>
    {STREETVERSE_GLOBAL_CITIES.map(c=><article key={c.id} style={{border:c.id===city.id?'1px solid #58e8ff':'1px solid #27384c',borderRadius:14,padding:12,background:'#08111b'}}>
