@@ -171,6 +171,19 @@ function makeBJStubbsFallback(){
   chain.rotation.x=Math.PI/2;chain.position.set(0,.01,-.31);p.torso.add(chain);
   const pendant=new T.Mesh(new T.SphereGeometry(.035,10,8),lam(0xd5aa36));
   pendant.position.set(0,-.11,-.33);p.torso.add(pendant);
+  // Keep the approved shirt identity visible on the procedural fallback.
+  const shirtCanvas=document.createElement('canvas');
+  shirtCanvas.width=512;shirtCanvas.height=256;
+  const shirtCtx=shirtCanvas.getContext('2d');
+  if(shirtCtx){
+    shirtCtx.fillStyle='#111111';shirtCtx.fillRect(0,0,512,256);
+    shirtCtx.fillStyle='#ffffff';shirtCtx.textAlign='center';shirtCtx.textBaseline='middle';
+    shirtCtx.font='bold 64px sans-serif';shirtCtx.fillText('ONLY YAHAVAH',256,128,478);
+    const shirtTexture=new T.CanvasTexture(shirtCanvas);
+    const shirtMark=new T.Mesh(new T.PlaneGeometry(.32,.16),new T.MeshBasicMaterial({map:shirtTexture,side:T.DoubleSide}));
+    shirtMark.rotation.y=Math.PI;shirtMark.position.set(0,0,-.38);
+    p.chest.add(shirtMark);
+  }
   p.characterId='bj-stubbs';
   p.displayName='BJ Stubbs';
   p.visualIdentity='bj-v6-fallback';
