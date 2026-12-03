@@ -11,7 +11,7 @@ permissions:
 jobs:
   observe-production:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 12
     steps:
       - name: Probe live TRYAMM surfaces
         shell: bash
@@ -40,9 +40,11 @@ jobs:
               for name,url,want_json in targets:
                   ok=False; status=None; detail=None; final_url=None
                   for attempt in range(3):
+                      delay=3 * (2 ** attempt)
+                      status=None; final_url=None
                       try:
                           req=urllib.request.Request(url,headers={'User-Agent':ua,'Cache-Control':'no-cache'})
-                          with urllib.request.urlopen(req,timeout=45) as r:
+                          with urllib.request.urlopen(req,timeout=12) as r:
                               status=r.status
                               final_url=r.geturl()
                               body=r.read(250000).decode('utf-8','replace')
@@ -54,13 +56,18 @@ jobs:
                       except urllib.error.HTTPError as exc:
                           status=exc.code
                           detail=str(exc)
-                          if exc.code < 500 or attempt == 2:
+                          if exc.code != 429 and exc.code < 500 or attempt == 2:
                               break
+                          retry_after=exc.headers.get('Retry-After','')
+                          if retry_after.isdigit():
+                              delay=max(delay,int(retry_after))
+                              if delay>30:
+                                  break
                       except Exception as exc:
                           detail=str(exc)
                           if attempt == 2:
                               break
-                      time.sleep(1.5 * (attempt + 1))
+                      time.sleep(delay)
                   results.append({'device':device,'gate':name,'url':url,'ok':ok,'status':status,'finalUrl':final_url,'error':detail})
                   if not ok:
                       failures.append(f'{device}:{name}')
