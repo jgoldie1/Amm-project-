@@ -1,4 +1,4 @@
-import RAPIER from '@dimforge/rapier3d-compat'
+import RAPIER, * as RapierModule from '@dimforge/rapier3d-compat'
 
 export type PhysicsBodyKind='dynamic'|'fixed'|'kinematic'
 
@@ -48,6 +48,8 @@ export async function installStreetVerseRapierPhysics(){
 }
 
 async function createPhysicsWorld(){
+  const prepare=(RapierModule as typeof RapierModule & {__tryammPrepareRapierWasm?:()=>Promise<void>}).__tryammPrepareRapierWasm
+  if(prepare)await prepare()
   await RAPIER.init()
   const bodies=new Map<string,RAPIER.RigidBody>()
   const world=new RAPIER.World({x:0,y:-9.81,z:0})
