@@ -10,7 +10,7 @@ import {useGameStore} from '../game/state/useGameStore'
 
 const stops=[{name:'Riverwalk arrival',x:0,z:8},{name:'Waterfront park',x:0,z:-12},{name:'Beauty House virtual entrance',x:0,z:-32},{name:'Channelside gateway',x:0,z:-52}]
 type Move={x:number;z:number}
-type Motion='walk'|'run'|'dance'|'wave'|'sit'
+type Motion='walk'|'run'|'dance'|'wave'|'sit'|'swim'|'climb'|'drive'
 type Style={height:number;width:number;headWidth:number;headHeight:number;eyeSpacing:number;noseWidth:number;lipWidth:number;hair:'short'|'long'|'bald';hairColor:string; pants:string;shirt:string;skin:'dark_brown'|'brown'|'tan'|'light'}
 const defaultStyle:Style={height:1,width:1,headWidth:1,headHeight:1,eyeSpacing:1,noseWidth:1,lipWidth:1,hair:'short',hairColor:'#21140e',pants:'#001133',shirt:'#235c8e',skin:'brown'}
 const styleKey='tryamm.streetverse.tampa.style.v1'
@@ -24,7 +24,7 @@ function loadProgress():Save{
 function Walker({move,onPosition,spawn,base,style,assetMode,onAssetStatus,motion,onMotions,jumpRequest}:{move:React.MutableRefObject<Move>;onPosition:(x:number,z:number)=>void;spawn:Move;base:string;style:Style;assetMode:boolean;onAssetStatus:(s:string)=>void;motion:Motion;onMotions:(m:Motion[])=>void;jumpRequest:number}){
  const player=useRef<THREE.Group>(null)
  const {camera}=useThree()
- const [rig,setRig]=useState<{scene:THREE.Group;mixer:THREE.AnimationMixer;idle:THREE.AnimationClip|undefined;walk:THREE.AnimationClip;run?:THREE.AnimationClip;dance?:THREE.AnimationClip;wave?:THREE.AnimationClip;sit?:THREE.AnimationClip;url:string}|null>(null)
+ const [rig,setRig]=useState<{scene:THREE.Group;mixer:THREE.AnimationMixer;idle:THREE.AnimationClip|undefined;walk:THREE.AnimationClip;run?:THREE.AnimationClip;dance?:THREE.AnimationClip;wave?:THREE.AnimationClip;sit?:THREE.AnimationClip;swim?:THREE.AnimationClip;climb?:THREE.AnimationClip;drive?:THREE.AnimationClip;url:string}|null>(null)
  const lastClip=useRef<THREE.AnimationClip|null>(null)
  const jumpSeen=useRef(jumpRequest)
  const jumpElapsed=useRef(-1)
@@ -47,8 +47,8 @@ function Walker({move,onPosition,spawn,base,style,assetMode,onAssetStatus,motion
    const scale=1.8/h;loaded.scale.multiplyScalar(scale);loaded.position.set(-(box.min.x+box.max.x)*scale/2,-box.min.y*scale,-(box.min.z+box.max.z)*scale/2)
    applyHeroAvatarMorphProfile(loaded,loadHeroAvatarMorphProfile())
    const findClip=(pattern:RegExp)=>gltf.animations.find(a=>pattern.test(a.name)&&a.duration>0&&a.tracks.length>0)
-   const run=findClip(/run|sprint/i),dance=findClip(/dance/i),wave=findClip(/wave|greet/i),sit=findClip(/sitting|seated|sit_idle/i)
-   mixer=new THREE.AnimationMixer(loaded);setRig({scene:loaded,mixer,idle,walk,run,dance,wave,sit,url});onMotions(['walk','run',...(dance?['dance' as const]:[]),...(wave?['wave' as const]:[]),...(sit?['sit' as const]:[])]);onAssetStatus('Textured rig loaded • walk'+(run?' • run':' • faster walk fallback')+(dance?' • dance':'')+(wave?' • wave':''))
+   const run=findClip(/run|sprint/i),dance=findClip(/dance/i),wave=findClip(/wave|greet/i),sit=findClip(/sitting|seated|sit_idle/i),swim=findClip(/swim/i),climb=findClip(/climb/i),drive=findClip(/driving|drive_idle/i)
+   mixer=new THREE.AnimationMixer(loaded);setRig({scene:loaded,mixer,idle,walk,run,dance,wave,sit,swim,climb,drive,url});onMotions(['walk','run',...(dance?['dance' as const]:[]),...(wave?['wave' as const]:[]),...(sit?['sit' as const]:[]),...(swim?['swim' as const]:[]),...(climb?['climb' as const]:[]),...(drive?['drive' as const]:[])]);onAssetStatus('Textured rig loaded • walk'+(run?' • run':' • faster walk fallback')+(dance?' • dance':'')+(wave?' • wave':''))
   },undefined,()=>{if(active)onAssetStatus('Textured asset unavailable; using procedural fallback')})
   return()=>{active=false;mixer?.stopAllAction();if(loaded){mixer?.uncacheRoot(loaded);dispose(loaded)}}
  },[url,onAssetStatus,onMotions])
@@ -80,8 +80,9 @@ function Walker({move,onPosition,spawn,base,style,assetMode,onAssetStatus,motion
  useEffect(()=>()=>{const materials=new Set<THREE.Material>();model.traverse(n=>{if(n instanceof THREE.Mesh){n.geometry.dispose();for(const m of Array.isArray(n.material)?n.material:[n.material])materials.add(m)}});materials.forEach(m=>{if(m instanceof THREE.MeshBasicMaterial)m.map?.dispose();m.dispose()})},[model])
  useFrame((state,dt)=>{
   const g=player.current;if(!g)return
-  const step=Math.min(dt,.05)*(motion==='sit'?0:motion==='run'?20:12)
-  if(jumpSeen.current!==jumpRequest){jumpSeen.current=jumpRequest;if(jumpElapsed.current<0&&motion!=='sit')jumpElapsed.current=0}
+  const stationary=['sit','swim','climb','drive'].includes(motion)
+  const step=Math.min(dt,.05)*(stationary?0:motion==='run'?20:12)
+  if(jumpSeen.current!==jumpRequest){jumpSeen.current=jumpRequest;if(jumpElapsed.current<0&&!stationary)jumpElapsed.current=0}
   if(jumpElapsed.current>=0){jumpElapsed.current+=Math.min(dt,.05);if(jumpElapsed.current>=.75)jumpElapsed.current=-1}
   g.position.y=jumpElapsed.current<0?0:1.0*Math.sin(Math.PI*jumpElapsed.current/.75)
   g.position.x=THREE.MathUtils.clamp(g.position.x+move.current.x*step,-5,5)
@@ -89,9 +90,9 @@ function Walker({move,onPosition,spawn,base,style,assetMode,onAssetStatus,motion
   if(move.current.x||move.current.z)g.rotation.y=Math.atan2(move.current.x,move.current.z)
   camera.position.set(g.position.x,6,g.position.z+12)
   camera.lookAt(g.position.x,1,g.position.z)
-  const moving=motion!=='sit'&&Math.abs(move.current.x)+Math.abs(move.current.z)>.01
+  const moving=!stationary&&Math.abs(move.current.x)+Math.abs(move.current.z)>.01
   if(activeRig){
-   const clip=moving?(motion==='run'?activeRig.run||activeRig.walk:activeRig.walk):motion==='dance'?activeRig.dance||activeRig.idle:motion==='wave'?activeRig.wave||activeRig.idle:motion==='sit'?activeRig.sit||activeRig.idle:activeRig.idle
+   const clip=moving?(motion==='run'?activeRig.run||activeRig.walk:activeRig.walk):motion==='dance'?activeRig.dance||activeRig.idle:motion==='wave'?activeRig.wave||activeRig.idle:motion==='sit'?activeRig.sit||activeRig.idle:motion==='swim'?activeRig.swim||activeRig.idle:motion==='climb'?activeRig.climb||activeRig.idle:motion==='drive'?activeRig.drive||activeRig.idle:activeRig.idle
    if(clip!==lastClip.current){activeRig.mixer.stopAllAction();if(clip)activeRig.mixer.clipAction(clip).reset().play();lastClip.current=clip||null}
    activeRig.mixer.timeScale=moving&&motion==='run'&&!activeRig.run?1.6:1
    activeRig.mixer.update(Math.min(dt,.05))
@@ -168,7 +169,7 @@ export default function TampaRiverwalkPreview({onClose}:{onClose:()=>void}){
    </group>}
    <Walker key={inside?'salon':'riverwalk'} base={base} style={style} assetMode={assetMode} onAssetStatus={setAssetStatus} jumpRequest={jumpRequest} motion={motions.includes(motion)?motion:'walk'} onMotions={setMotions} spawn={position.current} move={move} onPosition={(x,z)=>{position.current={x,z}}}/>
   </Canvas></div>
-  <header style={{position:'absolute',top:12,left:12,right:12,background:'#081827ed',padding:12,borderRadius:12}}><button onClick={()=>{stop();if(!inside)save();onClose()}} style={{minHeight:48}}>Return to city grid</button> <button onClick={()=>setMessage(save()?'Progress saved on this browser.':'Storage unavailable; progress not saved.')} style={{minHeight:48}} disabled={inside}>Save progress</button> <button onClick={inside?exitSalon:enterSalon} style={{minHeight:48}}>{inside?'Exit Beauty House':'Enter Beauty House'}</button><button onClick={()=>{stop();setDraft(style);setStyling(true)}} style={{minHeight:48}}>Manual face and body</button><button onClick={openCreator} style={{minHeight:48}}>Customize avatar / face scan</button><h2 style={{margin:'4px 0'}}>{inside?'Beauty House • virtual salon':'Tampa Riverwalk • 3D prototype'}</h2><div role="status">{inside?salonTask:stage}/{inside?salonStops.length:stops.length} • {inside?(salonStops[salonTask]?.name||'Salon tour complete'):(stops[stage]?.name||'Chapter complete')} • {message}</div><small>Stylized virtual district; generic avatar, no real booking or travel. {assetStatus}</small><button onClick={()=>setAssetMode(v=>!v)} style={{minHeight:48}}>{assetMode?'Use manual procedural avatar':'Try textured rig'}</button><div aria-label="Animation controls" style={{display:'flex',gap:4,flexWrap:'wrap'}}>{motions.map(m=><button key={m} aria-pressed={motion===m} onClick={()=>{stop();setMotion(m)}} style={{minHeight:44}}>{m.toUpperCase()}</button>)}<button disabled={motion==='sit'} onClick={()=>setJumpRequest(n=>n+1)} style={{minHeight:44}}>JUMP</button></div>{inside&&salonTask>=2&&<div><a href="/lateasia-beauty-house.html#beauty-studio" target="_blank" rel="noopener noreferrer" style={{display:'inline-flex',alignItems:'center',minHeight:48,color:'#ffe2a8',fontWeight:800}}>Open existing cosmetic studio (new tab)</a></div>}</header>
+  <header style={{position:'absolute',top:12,left:12,right:12,background:'#081827ed',padding:12,borderRadius:12}}><button onClick={()=>{stop();if(!inside)save();onClose()}} style={{minHeight:48}}>Return to city grid</button> <button onClick={()=>setMessage(save()?'Progress saved on this browser.':'Storage unavailable; progress not saved.')} style={{minHeight:48}} disabled={inside}>Save progress</button> <button onClick={inside?exitSalon:enterSalon} style={{minHeight:48}}>{inside?'Exit Beauty House':'Enter Beauty House'}</button><button onClick={()=>{stop();setDraft(style);setStyling(true)}} style={{minHeight:48}}>Manual face and body</button><button onClick={openCreator} style={{minHeight:48}}>Customize avatar / face scan</button><h2 style={{margin:'4px 0'}}>{inside?'Beauty House • virtual salon':'Tampa Riverwalk • 3D prototype'}</h2><div role="status">{inside?salonTask:stage}/{inside?salonStops.length:stops.length} • {inside?(salonStops[salonTask]?.name||'Salon tour complete'):(stops[stage]?.name||'Chapter complete')} • {message}</div><small>Stylized virtual district; generic avatar, no real booking or travel. {assetStatus}</small><button onClick={()=>setAssetMode(v=>!v)} style={{minHeight:48}}>{assetMode?'Use manual procedural avatar':'Try textured rig'}</button><div aria-label="Animation controls" style={{display:'flex',gap:4,flexWrap:'wrap'}}>{motions.map(m=><button key={m} aria-pressed={motion===m} onClick={()=>{stop();setMotion(m)}} style={{minHeight:44}}>{m.toUpperCase()}{['swim','climb','drive'].includes(m)?' • PREVIEW':''}</button>)}<button disabled={['sit','swim','climb','drive'].includes(motion)} onClick={()=>setJumpRequest(n=>n+1)} style={{minHeight:44}}>JUMP</button></div>{inside&&salonTask>=2&&<div><a href="/lateasia-beauty-house.html#beauty-studio" target="_blank" rel="noopener noreferrer" style={{display:'inline-flex',alignItems:'center',minHeight:48,color:'#ffe2a8',fontWeight:800}}>Open existing cosmetic studio (new tab)</a></div>}</header>
   <div style={{position:'absolute',bottom:18,left:12,display:'grid',gridTemplateColumns:'repeat(2,64px)',gap:6,touchAction:'none'}}>{controls.map(([label,x,z])=><button key={label} aria-label={'Move '+label} style={{minHeight:64,fontSize:24,touchAction:'none'}} onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);move.current={x,z}}} onPointerUp={stop} onPointerCancel={stop} onLostPointerCapture={stop}>{label}</button>)}</div>
   <button onClick={interact} style={{position:'absolute',bottom:18,right:12,minHeight:64,minWidth:100,fontSize:20}}>A • Interact</button>
   {styling&&<section role="dialog" aria-label="Manual avatar customization" style={{position:'absolute',inset:'8px',background:'#081827f5',padding:16,overflow:'auto',zIndex:2}}>
