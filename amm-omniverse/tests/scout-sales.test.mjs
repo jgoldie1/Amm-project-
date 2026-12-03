@@ -1,0 +1,8 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {referralDraft,qualifyLead,proposalDraft,commissionScenario,onboardingReview,salesSnapshot} from '../public/tryamm-scout-sales.mjs'
+test('referral uses fixed destination and cannot verify identity',()=>{const r=referralDraft('SCOUT-123');assert.equal(new URL(r.url).searchParams.get('scout'),'SCOUT-123');assert.equal(r.attributionVerified,false);assert.throws(()=>referralDraft('https://evil.example'))})
+test('qualification and proposals remain drafts',()=>{assert.equal(qualifyLead({business:'Example'}).missing.length,4);assert.equal(proposalDraft({business:'Example',packageId:'preview',referral:'SCOUT-123'}).priceCents,49900);assert.throws(()=>proposalDraft({business:'Example',packageId:'constructor',referral:'SCOUT-123'}))})
+test('refunds reduce commission and no funds become payable',()=>{const r=commissionScenario({grossCents:49900,refundCents:9900,taxCents:0,feeCents:0});assert.equal(r.estimatedScoutCents,4000);assert.equal(r.growthReserveCents,2000);assert.equal(r.platformCents,34000);assert.equal(r.payableCents,0);assert.throws(()=>commissionScenario({grossCents:100,refundCents:101,taxCents:0,feeCents:0}))})
+test('onboarding cannot activate account',()=>assert.equal(onboardingReview({termsReviewed:true,identityReview:true,scopeApproved:true,deliveryReviewed:true,paymentReview:true}).customerActivated,false))
+test('dashboard rejects duplicate records and never reports verified revenue',()=>{const r={id:'A',grossCents:49900,refundCents:0,taxCents:0,feeCents:0};assert.equal(salesSnapshot([r]).verifiedRevenueCents,0);assert.throws(()=>salesSnapshot([r,r]))})
