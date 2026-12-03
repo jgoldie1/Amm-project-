@@ -21,11 +21,21 @@ const SCENARIOS = [
 type Scenario = typeof SCENARIOS[number][0]
 type Actor='BJ Stubbs'|'Jacobie Stubbs'|'LaTeasia Monroe'
 type Progress=Partial<Record<Scenario,number>>
+type Family={babyId:string;age:'newborn'|'infant'|'toddler';visits:number;appointment:'none'|'scheduled'|'checked-in'|'complete'}
+const FAMILY_KEY='tryamm.streetverse.fictional-family.v1'
+function loadFamilies():Partial<Record<Actor,Family>>{try{const raw=JSON.parse(localStorage.getItem(FAMILY_KEY)||'{}');const result:Partial<Record<Actor,Family>>={};for(const actor of ['BJ Stubbs','Jacobie Stubbs','LaTeasia Monroe'] as const){const f=raw?.[actor];if(f&&f.babyId==='baby-'+actor.toLowerCase().replace(/ /g,'-')&&['newborn','infant','toddler'].includes(f.age)&&Number.isInteger(f.visits)&&f.visits>=0&&f.visits<=10000&&['none','scheduled','checked-in','complete'].includes(f.appointment))result[actor]=f}return result}catch{return {}}}
 const button:React.CSSProperties={minHeight:54,borderRadius:12,padding:'10px 12px',fontSize:15,fontWeight:750,color:'#fff',background:'#17465d',border:'1px solid #83c3db',touchAction:'manipulation'}
 export default function StreetVerseMedicalRPPanel(){
  const [open,setOpen]=useState(false)
  const [actor,setActor]=useState<Actor>('LaTeasia Monroe')
  const [scenario,setScenario]=useState<Scenario>('injury')
+ const [families,setFamilies]=useState(loadFamilies)
+ const family=families[actor]
+ const [familySave,setFamilySave]=useState('')
+ useEffect(()=>{try{localStorage.setItem(FAMILY_KEY,JSON.stringify(families));setFamilySave('Saved on this browser')}catch{setFamilySave('Session only — storage unavailable')}},[families])
+ const welcomeBaby=()=>{setFamilies(prev=>prev[actor]?prev:{...prev,[actor]:{babyId:'baby-'+actor.toLowerCase().replace(/ /g,'-'),age:'newborn',visits:0,appointment:'none'}})}
+ const advanceVisit=()=>setFamilies(prev=>{const f=prev[actor];if(!f)return prev;const appointment=f.appointment==='none'||f.appointment==='complete'?'scheduled':f.appointment==='scheduled'?'checked-in':'complete';return {...prev,[actor]:{...f,appointment,visits:Math.min(10000,f.visits+(appointment==='complete'?1:0))}}})
+ const growBaby=()=>setFamilies(prev=>{const f=prev[actor];if(!f||f.age==='toddler')return prev;return {...prev,[actor]:{...f,age:f.age==='newborn'?'infant':'toddler'}}})
  const [progressByActor,setProgressByActor]=useState<Partial<Record<Actor,Progress>>>({})
  const [completedByActor,setCompletedByActor]=useState<Partial<Record<Actor,Scenario[]>>>({})
  const progress=progressByActor[actor]||{}
@@ -41,7 +51,7 @@ export default function StreetVerseMedicalRPPanel(){
  }
  const next=()=>{
    if(stage<3)setProgress(prev=>({...prev,[scenario]:stage+1}))
-   else complete(scenario)
+   else {complete(scenario);if(scenario==='delivery'&&actor==='LaTeasia Monroe')welcomeBaby()}
  }
  const onePush=()=>complete(scenario)
  const persistResult=(payload:any)=>{try{localStorage.setItem('tryamm.streetverse.medical-rp.last-report.v1',JSON.stringify(payload))}catch{};window.dispatchEvent(new CustomEvent('tryamm:streetverse-medical-rp-test-result',{detail:payload}))}
@@ -66,6 +76,7 @@ export default function StreetVerseMedicalRPPanel(){
       <button style={button} onClick={runAll}>PREVIEW ALL {SCENARIOS.length}</button><button style={button} onClick={report}>EXPORT REPORT</button>
      </div>
      <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8}}>{(['A','B','C','D'] as const).map(k=><button key={k} style={button} onClick={()=>setChoice(k)}>{k} · {({A:'Dispatch',B:'NPC',C:'Hospital',D:'Family'})[k]}</button>)}</div>
+     <section aria-label="Fictional family record" style={{display:'grid',gap:8,borderTop:'1px solid #6ca9ba',paddingTop:12}}><strong>Family life • game only</strong>{family?<><div role="status">Baby stage: {family.age} · completed visits: {family.visits} · appointment: {family.appointment}</div><button style={button} onClick={advanceVisit}>{family.appointment==='scheduled'?'Check in to fictional pediatric visit':family.appointment==='checked-in'?'Complete fictional visit':'Schedule fictional baby appointment'}</button><button style={button} disabled={family.age==='toddler'} onClick={growBaby}>Advance fictional age stage</button><small>{familySave}</small></>:<p>Complete LaTeasia’s labor / delivery story using Next Scene to welcome a fictional baby. Preview completion does not create a family record.</p>}</section>
      <p>Movie choice: {choice||'none'} · Completed: {completed.length}/{SCENARIOS.length}. Choices change only this interface's fictional story.</p>
     </div>
    </div>}
