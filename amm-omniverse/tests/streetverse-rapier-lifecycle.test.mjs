@@ -1,10 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {readFileSync} from 'node:fs'
+import {readFileSync,mkdtempSync,writeFileSync,rmSync} from 'node:fs'
 import ts from 'typescript'
 import {spawnSync} from 'node:child_process'
 import {pathToFileURL} from 'node:url'
-import {mkdtempSync,writeFileSync,rmSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 
@@ -75,6 +74,9 @@ test('Rapier concurrent installation, simulation, cleanup and reinstall', async(
   const temp=mkdtempSync(join(tmpdir(),'tryamm-rapier-'))
   const previous=Object.getOwnPropertyDescriptor(globalThis,'window')
   const browser=new EventTarget()
+  // WASM random-number initialization may select window.crypto when window exists.
+  // Match real browsers rather than exposing an incomplete browser global.
+  Object.defineProperty(browser,'crypto',{value:globalThis.crypto})
   Object.defineProperty(globalThis,'window',{configurable:true,writable:true,value:browser})
   let cleanup=()=>{}
   let cleanupAgain=()=>{}
