@@ -247,6 +247,20 @@
       "country": "US",
       "status": "planned",
       "manifest": null
+    },
+    {
+      "id": "us-ca-sacramento",
+      "name": "Sacramento",
+      "country": "US",
+      "status": "planned",
+      "manifest": null
+    },
+    {
+      "id": "us-tn-memphis",
+      "name": "Memphis",
+      "country": "US",
+      "status": "planned",
+      "manifest": null
     }
   ],
   "runtime": {
