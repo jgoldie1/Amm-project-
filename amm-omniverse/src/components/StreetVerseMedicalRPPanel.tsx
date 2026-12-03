@@ -14,6 +14,26 @@ const SCENARIOS = [
  ['postpartum','Postpartum care','Schedule recovery follow-up','Discuss fictional family support','Complete recovery visit'],
  ['newborn','Newborn care','Welcome baby in non-graphic story','Meet newborn care NPC','Family discharge story'],
  ['pediatric','Baby / pediatric appointment','Schedule fictional baby checkup','Check in with pediatric NPC','Complete baby visit'],
+ ['shot','Gunshot injury','Contact fictional care team','NPC hospital intake','Narrated care and recovery'],
+ ['stab','Stabbing injury','Contact fictional care team','NPC hospital intake','Narrated care and recovery'],
+ ['fracture','Suspected fracture','Contact fictional care team','NPC hospital intake','Narrated care and recovery'],
+ ['head-injury','Head injury','Contact fictional care team','NPC hospital intake','Narrated care and recovery'],
+ ['spinal-injury','Spinal injury','Contact fictional care team','NPC hospital intake','Narrated care and recovery'],
+ ['burn','Burn injury','Contact fictional care team','NPC hospital intake','Narrated care and recovery'],
+ ['traffic','Traffic collision','Contact fictional care team','NPC hospital intake','Narrated care and recovery'],
+ ['sports','Sports injury','Contact fictional care team','NPC hospital intake','Narrated care and recovery'],
+ ['chest-pain','Chest pain','Contact fictional care team','NPC hospital intake','Narrated care and recovery'],
+ ['breathing','Breathing difficulty','Contact fictional care team','NPC hospital intake','Narrated care and recovery'],
+ ['asthma','Asthma episode','Contact fictional care team','NPC hospital intake','Narrated care and recovery'],
+ ['seizure','Seizure','Contact fictional care team','NPC hospital intake','Narrated care and recovery'],
+ ['fainting','Fainting','Contact fictional care team','NPC hospital intake','Narrated care and recovery'],
+ ['fever','Fever','Contact fictional care team','NPC hospital intake','Narrated care and recovery'],
+ ['infection','Infection storyline','Contact fictional care team','NPC hospital intake','Narrated care and recovery'],
+ ['abdominal','Abdominal pain','Contact fictional care team','NPC hospital intake','Narrated care and recovery'],
+ ['dehydration','Dehydration','Contact fictional care team','NPC hospital intake','Narrated care and recovery'],
+ ['diabetes','Diabetes care storyline','Contact fictional care team','NPC hospital intake','Narrated care and recovery'],
+ ['bleeding','Bleeding injury','Contact fictional care team','NPC hospital intake','Narrated care and recovery'],
+ ['rehab','Rehabilitation follow-up','Contact fictional care team','NPC hospital intake','Narrated care and recovery'],
  ['triage','Emergency triage','Game intake','Fictional priority dialogue','Responder handoff'],
  ['telehealth','Telehealth access','Ask about online care','Provider authorization explained','No clinical session started'],
  ['telesales','Nonclinical telesales','Customer asks about services','Explain nonmedical offerings','Fictional follow-up']
@@ -21,6 +41,9 @@ const SCENARIOS = [
 type Scenario = typeof SCENARIOS[number][0]
 type Actor='BJ Stubbs'|'Jacobie Stubbs'|'LaTeasia Monroe'
 type Progress=Partial<Record<Scenario,number>>
+const HOSPITAL_STAGES=['Arrival','Registration','Fictional triage handoff','NPC examination','Care storyline','Recovery / follow-up','Discharge'] as const
+const HOSPITAL_CASES=new Set<Scenario>(['injury','allergy','headache','stroke','nosebleed','triage','shot','stab','fracture','head-injury','spinal-injury','burn','traffic','sports','chest-pain','breathing','asthma','seizure','fainting','fever','infection','abdominal','dehydration','diabetes','bleeding','rehab'])
+type HospitalCase={scenario:Scenario;stage:number;closed:boolean}
 type CareAction='feed'|'change'|'comfort'|'rest'|'stroll'
 const CARE_ACTIONS:Record<CareAction,string>={feed:'Feed baby',change:'Change diaper',comfort:'Comfort baby',rest:'Place in crib',stroll:'Stroller walk'}
 const defaultCare=():Record<CareAction,number>=>({feed:0,change:0,comfort:0,rest:0,stroll:0})
@@ -32,6 +55,10 @@ export default function StreetVerseMedicalRPPanel(){
  const [open,setOpen]=useState(false)
  const [actor,setActor]=useState<Actor>('LaTeasia Monroe')
  const [scenario,setScenario]=useState<Scenario>('injury')
+ const [hospitalCases,setHospitalCases]=useState<Partial<Record<Actor,HospitalCase>>>({})
+ const hospitalCase=hospitalCases[actor]
+ const admit=()=>{if(!HOSPITAL_CASES.has(scenario))return;setHospitalCases(prev=>prev[actor]&&!prev[actor]?.closed?prev:{...prev,[actor]:{scenario,stage:0,closed:false}})}
+ const advanceHospital=()=>setHospitalCases(prev=>{const h=prev[actor];if(!h||h.closed)return prev;return {...prev,[actor]:{...h,stage:Math.min(HOSPITAL_STAGES.length-1,h.stage+1),closed:h.stage===HOSPITAL_STAGES.length-1}}})
  const [families,setFamilies]=useState(loadFamilies)
  const family=families[actor]
  const [familySave,setFamilySave]=useState('')
@@ -62,7 +89,7 @@ export default function StreetVerseMedicalRPPanel(){
  const runAll=()=>{const allProgress=Object.fromEntries(SCENARIOS.map(c=>[c[0],3])) as Progress;const allCompleted=SCENARIOS.map(c=>c[0]);setProgress(allProgress);setCompleted(allCompleted);persistResult({schema:'streetverse.medical-rp.live-branch-preview.v1',actor,scenario,progress:allProgress,completed:allCompleted,choice,fictional:true,simulationOnly:true,clinicalServiceActive:false,model3DVerified:false,deviceAcceptanceVerified:false,serverPersisted:false,exportedAt:new Date().toISOString()})}
  useEffect(()=>{const onMaster=()=>runAll();window.addEventListener('tryamm:streetverse-medical-rp-test-all',onMaster);return()=>window.removeEventListener('tryamm:streetverse-medical-rp-test-all',onMaster)},[actor,scenario,choice])
  const report=()=>{
-   const payload={schema:'streetverse.medical-rp.live-branch-preview.v1',actor,scenario,progress,completed,choice,fictional:true,clinicalServiceActive:false,model3DVerified:false,deviceAcceptanceVerified:false,serverPersisted:false,exportedAt:new Date().toISOString()};persistResult(payload)
+   const payload={schema:'streetverse.medical-rp.live-branch-preview.v1',actor,scenario,progress,completed,choice,hospitalCase,fictional:true,clinicalServiceActive:false,model3DVerified:false,deviceAcceptanceVerified:false,serverPersisted:false,exportedAt:new Date().toISOString()};persistResult(payload)
    const url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}))
    const anchor=document.createElement('a');anchor.href=url;anchor.download='StreetVerse_Medical_RP_Branch_Report.json';document.body.appendChild(anchor);anchor.click();anchor.remove();window.setTimeout(()=>URL.revokeObjectURL(url),1000)
  }
@@ -80,6 +107,7 @@ export default function StreetVerseMedicalRPPanel(){
       <button style={button} onClick={runAll}>PREVIEW ALL {SCENARIOS.length}</button><button style={button} onClick={report}>EXPORT REPORT</button>
      </div>
      <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8}}>{(['A','B','C','D'] as const).map(k=><button key={k} style={button} onClick={()=>setChoice(k)}>{k} · {({A:'Dispatch',B:'NPC',C:'Hospital',D:'Family'})[k]}</button>)}</div>
+     <section aria-label="Fictional hospital intake" style={{display:'grid',gap:8,borderTop:'1px solid #6ca9ba',paddingTop:12}}><strong>Hospital intake & triage story</strong><p>Scripted game stages only. No clinical urgency scoring, diagnosis or treatment recommendations.</p><button style={button} disabled={!HOSPITAL_CASES.has(scenario)||Boolean(hospitalCase&&!hospitalCase.closed)} onClick={admit}>Admit selected fictional case</button>{hospitalCase&&<><div role="status">{SCENARIOS.find(c=>c[0]===hospitalCase.scenario)?.[1]} · {hospitalCase.closed?'Discharged':HOSPITAL_STAGES[hospitalCase.stage]} · {hospitalCase.stage+1}/{HOSPITAL_STAGES.length}</div><button style={button} disabled={hospitalCase.closed} onClick={advanceHospital}>{hospitalCase.stage===HOSPITAL_STAGES.length-1?'Complete fictional discharge':'Advance hospital scene'}</button></>}</section>
      <section aria-label="Fictional family record" style={{display:'grid',gap:8,borderTop:'1px solid #6ca9ba',paddingTop:12}}><strong>Family life • game only</strong>{family?<><div role="status">Baby stage: {family.age} · completed visits: {family.visits} · appointment: {family.appointment}</div><button style={button} onClick={advanceVisit}>{family.appointment==='scheduled'?'Check in to fictional pediatric visit':family.appointment==='checked-in'?'Complete fictional visit':'Schedule fictional baby appointment'}</button><button style={button} disabled={family.age==='toddler'} onClick={growBaby}>Advance fictional age stage</button><section aria-label="Virtual nursery"><strong>Nursery & daily care</strong><p>Fictional care activity counters, not real infant care guidance.</p><div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8}}>{(Object.keys(CARE_ACTIONS) as CareAction[]).map(action=><button key={action} style={button} onClick={()=>careForBaby(action)}>{CARE_ACTIONS[action]} · {family.care?.[action]||0}</button>)}</div></section><small>{familySave}</small></>:<p>Complete LaTeasia’s labor / delivery story using Next Scene to welcome a fictional baby. Preview completion does not create a family record.</p>}</section>
      <p>Movie choice: {choice||'none'} · Completed: {completed.length}/{SCENARIOS.length}. Choices change only this interface's fictional story.</p>
     </div>
