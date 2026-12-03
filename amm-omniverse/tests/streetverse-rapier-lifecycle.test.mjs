@@ -77,7 +77,9 @@ test('Rapier concurrent installation, simulation, cleanup and reinstall', async(
   // WASM random-number initialization may select window.crypto when window exists.
   // Match real browsers rather than exposing an incomplete browser global.
   Object.defineProperty(browser,'crypto',{value:globalThis.crypto})
-  Object.defineProperty(globalThis,'window',{configurable:true,writable:true,value:browser})
+  Object.defineProperty(globalThis,'window',{configurable:true,writable:true,value:globalThis})
+  const previousDispatch=Object.getOwnPropertyDescriptor(globalThis,'dispatchEvent')
+  Object.defineProperty(globalThis,'dispatchEvent',{configurable:true,writable:true,value:browser.dispatchEvent.bind(browser)})
   let cleanup=()=>{}
   let cleanupAgain=()=>{}
   let originalFailure
@@ -119,11 +121,11 @@ test('Rapier concurrent installation, simulation, cleanup and reinstall', async(
     stage='concurrent initialization'
     const [owner,duplicate]=await Promise.all([installStreetVerseRapierPhysics(),installStreetVerseRapierPhysics()])
     cleanup=owner
-    const api=browser.__TRYAMM_RAPIER_PHYSICS__
+    const api=globalThis.__TRYAMM_RAPIER_PHYSICS__
     assert.ok(api?.ready)
     assert.equal(readyEvents,1)
     duplicate()
-    assert.equal(browser.__TRYAMM_RAPIER_PHYSICS__,api)
+    assert.equal(globalThis.__TRYAMM_RAPIER_PHYSICS__,api)
     stage='create box'
     const box={id:'regression-box',position:{x:0,y:5,z:0},halfExtents:{x:.5,y:.5,z:.5}}
     assert.equal(api.addBox(box),box.id)
@@ -150,15 +152,15 @@ test('Rapier concurrent installation, simulation, cleanup and reinstall', async(
     owner()
     owner()
     assert.equal(api.ready,false)
-    assert.equal(browser.__TRYAMM_RAPIER_PHYSICS__,undefined)
+    assert.equal(globalThis.__TRYAMM_RAPIER_PHYSICS__,undefined)
     stage='reinstall'
     cleanupAgain=await installStreetVerseRapierPhysics()
-    const next=browser.__TRYAMM_RAPIER_PHYSICS__
+    const next=globalThis.__TRYAMM_RAPIER_PHYSICS__
     assert.notEqual(next,api)
     assert.equal(readyEvents,2)
     assert.equal(next.getTransform(box.id),null)
     owner()
-    assert.equal(browser.__TRYAMM_RAPIER_PHYSICS__,next)
+    assert.equal(globalThis.__TRYAMM_RAPIER_PHYSICS__,next)
   }catch(error){
     originalFailure=new Error('Rapier regression failed during '+stage,{cause:error})
   }finally{
@@ -167,6 +169,8 @@ test('Rapier concurrent installation, simulation, cleanup and reinstall', async(
     }
     if(previous)Object.defineProperty(globalThis,'window',previous)
     else delete globalThis.window
+    if(previousDispatch)Object.defineProperty(globalThis,'dispatchEvent',previousDispatch)
+    else delete globalThis.dispatchEvent
     rmSync(temp,{recursive:true,force:true})
   }
   if(cleanupErrors.length){
