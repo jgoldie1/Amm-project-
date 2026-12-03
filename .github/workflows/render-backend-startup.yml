@@ -8,7 +8,8 @@ on:
       - 'package*.json'
       - 'supabase/migrations/**'
       - 'supabase/audits/**'
-      - 'amm-omniverse/tests/platform-internal-chain-db.mjs'
+      - 'amm-omniverse/tests/**'
+      - 'amm-omniverse/src/**'
       - 'amm-omniverse/package*.json'
       - '.github/workflows/render-backend-startup.yml'
   workflow_dispatch:
@@ -87,5 +88,11 @@ jobs:
       - name: Execute internal blockchain database and authority regressions
         working-directory: amm-omniverse
         run: |
-          node tests/three-layer-blockchain-contract.mjs
-          node tests/web3-ownership-settlement-contract.mjs
+          node tests/quantum-adaptive-regression.mjs
+      - name: Upload Quantum regression evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: quantum-regression-${{ github.run_id }}
+          path: amm-omniverse/quantum-regression-report.json
+          if-no-files-found: error
