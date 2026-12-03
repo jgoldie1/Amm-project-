@@ -8,22 +8,28 @@ import {useGameStore} from '../game/state/useGameStore'
 
 const stops=[{name:'Riverwalk arrival',x:0,z:8},{name:'Waterfront park',x:0,z:-12},{name:'Beauty House virtual entrance',x:0,z:-32},{name:'Channelside gateway',x:0,z:-52}]
 type Move={x:number;z:number}
+type Style={height:number;width:number;headWidth:number;headHeight:number;shirt:string;skin:'dark_brown'|'brown'|'tan'|'light'}
+const defaultStyle:Style={height:1,width:1,headWidth:1,headHeight:1,shirt:'#235c8e',skin:'brown'}
+const styleKey='tryamm.streetverse.tampa.style.v1'
+function loadStyle():Style{try{const s=JSON.parse(localStorage.getItem(styleKey)||'null');if(s&&[s.height,s.width,s.headWidth,s.headHeight].every(v=>Number.isFinite(v)&&v>=.8&&v<=1.2)&&/^#[0-9a-f]{6}$/i.test(s.shirt)&&['dark_brown','brown','tan','light'].includes(s.skin))return s}catch{}return {...defaultStyle}}
 const SAVE_KEY='tryamm.streetverse.tampa.preview.v1'
 type Save={stage:number;x:number;z:number}
 function loadProgress():Save{
  try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(s&&Number.isInteger(s.stage)&&s.stage>=0&&s.stage<=stops.length&&Number.isFinite(s.x)&&Number.isFinite(s.z)&&s.x>=-5&&s.x<=5&&s.z>=-58&&s.z<=14)return s}catch{}
  return {stage:0,x:0,z:12}
 }
-function Walker({move,onPosition,spawn,base}:{move:React.MutableRefObject<Move>;onPosition:(x:number,z:number)=>void;spawn:Move;base:string}){
+function Walker({move,onPosition,spawn,base,style}:{move:React.MutableRefObject<Move>;onPosition:(x:number,z:number)=>void;spawn:Move;base:string;style:Style}){
  const player=useRef<THREE.Group>(null)
  const {camera}=useThree()
  const model=useMemo(()=>{
-  const actor=buildCharacter({role:'player',name:base==='human_female'?'Female avatar':'Male avatar',shirtColor:base==='human_female'?0x954c86:0x235c8e})
+  const actor=buildCharacter({role:'player',name:base==='human_female'?'Female avatar':'Male avatar',skin:style.skin,shirtColor:parseInt(style.shirt.slice(1),16)})
   const head=actor.children.find(n=>n instanceof THREE.Group&&Math.abs(n.position.y-1.48)<.01)
   if(head){const mesh=head.children[0];if(mesh instanceof THREE.Mesh)mesh.name='head'}
   applyHeroAvatarMorphProfile(actor,loadHeroAvatarMorphProfile())
+  actor.scale.set(style.width*(base==='human_female'?.93:1),style.height,style.width)
+  if(head){head.scale.x=style.headWidth;head.scale.y=style.headHeight}
   return actor
- },[base])
+ },[base,style])
  useEffect(()=>()=>{const materials=new Set<THREE.Material>();model.traverse(n=>{if(n instanceof THREE.Mesh){n.geometry.dispose();for(const m of Array.isArray(n.material)?n.material:[n.material])materials.add(m)}});materials.forEach(m=>{if(m instanceof THREE.MeshBasicMaterial)m.map?.dispose();m.dispose()})},[model])
  useFrame((state,dt)=>{
   const g=player.current;if(!g)return
@@ -45,6 +51,9 @@ export default function TampaRiverwalkPreview({onClose}:{onClose:()=>void}){
  const [stage,setStage]=useState(initial.stage)
  const [inside,setInside]=useState(false)
  const [creating,setCreating]=useState(false)
+ const [style,setStyle]=useState(loadStyle)
+ const [styling,setStyling]=useState(false)
+ const [draft,setDraft]=useState(style)
  const base=useGameStore(s=>String(s.player.avatar))
  const resume=useRef({x:initial.x,z:initial.z})
  const openCreator=()=>{stop();resume.current={...position.current};setCreating(true)}
@@ -62,11 +71,11 @@ export default function TampaRiverwalkPreview({onClose}:{onClose:()=>void}){
  const stop=()=>{move.current={x:0,z:0}}
  useEffect(()=>{
   const keys:Record<string,Move>={ArrowUp:{x:0,z:-1},ArrowDown:{x:0,z:1},ArrowLeft:{x:-1,z:0},ArrowRight:{x:1,z:0},w:{x:0,z:-1},s:{x:0,z:1},a:{x:-1,z:0},d:{x:1,z:0}}
-  const down=(e:KeyboardEvent)=>{const next=keys[e.key];if(next&&!creating){e.preventDefault();move.current=next}}
+  const down=(e:KeyboardEvent)=>{const next=keys[e.key];if(next&&!creating&&!styling){e.preventDefault();move.current=next}}
   const up=(e:KeyboardEvent)=>{if(keys[e.key])stop()}
   window.addEventListener('keydown',down);window.addEventListener('keyup',up);window.addEventListener('blur',stop)
   return()=>{window.removeEventListener('keydown',down);window.removeEventListener('keyup',up);window.removeEventListener('blur',stop);stop()}
- },[creating])
+ },[creating,styling])
  const interact=()=>{if(inside){const task=salonTaskRef.current;const target=salonStops[task];if(!target)return;if(Math.hypot(position.current.x,position.current.z-target.z)>4){setMessage('Move closer to '+target.name);return}salonTaskRef.current=task+1;setSalonTask(task+1);setMessage(task===2?'Salon tour complete. Return to Riverwalk.':'Completed '+target.name);return}const current=stageRef.current;const target=stops[current];if(!target)return;if(Math.hypot(position.current.x-target.x,position.current.z-target.z)>4){setMessage('Move closer to '+target.name);return}stageRef.current=current+1;setStage(current+1);save(current+1);setMessage(current===stops.length-1?'Riverwalk chapter complete!':'Reached '+target.name+' • continue to the next beacon.')}
  const controls=[['↑',0,-1],['←',-1,0],['↓',0,1],['→',1,0]] as const
  if(creating)return <main style={{position:'fixed',inset:0,zIndex:33000}}><AvatarCreator onDone={closeCreator}/></main>
@@ -84,10 +93,17 @@ export default function TampaRiverwalkPreview({onClose}:{onClose:()=>void}){
    {Array.from({length:7},(_,i)=><mesh key={i} position={[13,4,-50+i*10]}><boxGeometry args={[8,8,7]}/><meshStandardMaterial color={i%2?'#b58e78':'#d7c8b8'}/></mesh>)}
    {stops.map((s,i)=><mesh key={s.name} position={[s.x,2,s.z]}><cylinderGeometry args={[.22,.22,4,10]}/><meshStandardMaterial color={i<stage?'#51ff83':i===stage?'#ffe15c':'#7795a5'} emissive={i===stage?'#ddad22':'#000000'}/></mesh>)}
    </group>}
-   <Walker key={inside?'salon':'riverwalk'} base={base} spawn={position.current} move={move} onPosition={(x,z)=>{position.current={x,z}}}/>
+   <Walker key={inside?'salon':'riverwalk'} base={base} style={style} spawn={position.current} move={move} onPosition={(x,z)=>{position.current={x,z}}}/>
   </Canvas></div>
-  <header style={{position:'absolute',top:12,left:12,right:12,background:'#081827ed',padding:12,borderRadius:12}}><button onClick={()=>{stop();if(!inside)save();onClose()}} style={{minHeight:48}}>Return to city grid</button> <button onClick={()=>setMessage(save()?'Progress saved on this browser.':'Storage unavailable; progress not saved.')} style={{minHeight:48}} disabled={inside}>Save progress</button> <button onClick={inside?exitSalon:enterSalon} style={{minHeight:48}}>{inside?'Exit Beauty House':'Enter Beauty House'}</button><button onClick={openCreator} style={{minHeight:48}}>Customize avatar / face scan</button><h2 style={{margin:'4px 0'}}>{inside?'Beauty House • virtual salon':'Tampa Riverwalk • 3D prototype'}</h2><div role="status">{inside?salonTask:stage}/{inside?salonStops.length:stops.length} • {inside?(salonStops[salonTask]?.name||'Salon tour complete'):(stops[stage]?.name||'Chapter complete')} • {message}</div><small>Stylized virtual district; generic avatar, no real booking or travel.</small>{inside&&salonTask>=2&&<div><a href="/lateasia-beauty-house.html#beauty-studio" target="_blank" rel="noopener noreferrer" style={{display:'inline-flex',alignItems:'center',minHeight:48,color:'#ffe2a8',fontWeight:800}}>Open existing cosmetic studio (new tab)</a></div>}</header>
+  <header style={{position:'absolute',top:12,left:12,right:12,background:'#081827ed',padding:12,borderRadius:12}}><button onClick={()=>{stop();if(!inside)save();onClose()}} style={{minHeight:48}}>Return to city grid</button> <button onClick={()=>setMessage(save()?'Progress saved on this browser.':'Storage unavailable; progress not saved.')} style={{minHeight:48}} disabled={inside}>Save progress</button> <button onClick={inside?exitSalon:enterSalon} style={{minHeight:48}}>{inside?'Exit Beauty House':'Enter Beauty House'}</button><button onClick={()=>{stop();setDraft(style);setStyling(true)}} style={{minHeight:48}}>Manual face and body</button><button onClick={openCreator} style={{minHeight:48}}>Customize avatar / face scan</button><h2 style={{margin:'4px 0'}}>{inside?'Beauty House • virtual salon':'Tampa Riverwalk • 3D prototype'}</h2><div role="status">{inside?salonTask:stage}/{inside?salonStops.length:stops.length} • {inside?(salonStops[salonTask]?.name||'Salon tour complete'):(stops[stage]?.name||'Chapter complete')} • {message}</div><small>Stylized virtual district; generic avatar, no real booking or travel.</small>{inside&&salonTask>=2&&<div><a href="/lateasia-beauty-house.html#beauty-studio" target="_blank" rel="noopener noreferrer" style={{display:'inline-flex',alignItems:'center',minHeight:48,color:'#ffe2a8',fontWeight:800}}>Open existing cosmetic studio (new tab)</a></div>}</header>
   <div style={{position:'absolute',bottom:18,left:12,display:'grid',gridTemplateColumns:'repeat(2,64px)',gap:6,touchAction:'none'}}>{controls.map(([label,x,z])=><button key={label} aria-label={'Move '+label} style={{minHeight:64,fontSize:24,touchAction:'none'}} onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);move.current={x,z}}} onPointerUp={stop} onPointerCancel={stop} onLostPointerCapture={stop}>{label}</button>)}</div>
   <button onClick={interact} style={{position:'absolute',bottom:18,right:12,minHeight:64,minWidth:100,fontSize:20}}>A • Interact</button>
+  {styling&&<section role="dialog" aria-label="Manual avatar customization" style={{position:'absolute',inset:'8px',background:'#081827f5',padding:16,overflow:'auto',zIndex:2}}>
+   <h2>Customize your avatar</h2><p>Adjust procedural body and head proportions. Face scan is available separately.</p>
+   {(['height','width','headWidth','headHeight'] as const).map(k=><label key={k} style={{display:'block',margin:'12px 0'}}>{k}: {draft[k].toFixed(2)}<input aria-label={k} type="range" min={.8} max={1.2} step={.05} value={draft[k]} onChange={e=>setDraft(s=>({...s,[k]:Number(e.target.value)}))} style={{display:'block',width:'100%',height:44}}/></label>)}
+   <label>Shirt color <input type="color" value={draft.shirt} onChange={e=>setDraft(s=>({...s,shirt:e.target.value}))}/></label>
+   <label style={{display:'block',margin:12}}>Skin tone <select value={draft.skin} onChange={e=>setDraft(s=>({...s,skin:e.target.value as Style['skin']}))}>{['dark_brown','brown','tan','light'].map(v=><option key={v} value={v}>{v.replace('_',' ')}</option>)}</select></label>
+   <button style={{minHeight:48}} onClick={()=>{setStyle(draft);try{localStorage.setItem(styleKey,JSON.stringify(draft));setMessage('Avatar customization saved.')}catch{setMessage('Avatar updated for this session; storage unavailable.')}setStyling(false)}}>Apply and return</button> <button style={{minHeight:48}} onClick={()=>setDraft({...defaultStyle})}>Reset choices</button> <button style={{minHeight:48}} onClick={()=>setStyling(false)}>Cancel</button>
+  </section>}
  </main>
 }
