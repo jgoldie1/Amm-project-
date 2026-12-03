@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { getAniyahCrossborder } from '../services/familyVentures'
+import OmniCashCryptoCenter from './OmniCashCryptoCenter'
 
 type CrossBorderStatus={quotes:any[];transfers:any[];liveTransfersEnabled:boolean;reason:string}
 
@@ -58,6 +59,8 @@ export default function OmniCashLauncher(){
         <div style={card}><div style={eyebrow}>CROSS-BORDER</div><h2 style={heading}>Aniyah Pay</h2><p style={copy}>Quote and transfer architecture with KYC, AML, sanctions screening and explicit user confirmation before real funds move.</p><div style={badge}>{status?.liveTransfersEnabled?'LIVE ADAPTER ENABLED':'SIMULATION / ADAPTER STAGE'}</div></div>
         <div style={card}><div style={eyebrow}>PROTECTION</div><h2 style={heading}>No Silent Money Movement</h2><p style={copy}>This screen never claims a transfer completed unless an approved backend/provider confirms it. Quotes shown below are simulation-only unless live transfer status is enabled.</p></div>
       </section>
+
+      <OmniCashCryptoCenter/>
 
       <section style={{...card,padding:20}}>
         <div style={{display:'flex',justifyContent:'space-between',gap:12,alignItems:'end',flexWrap:'wrap'}}><div><div style={eyebrow}>QUOTE LAB</div><h2 style={heading}>Cross-Border Quote</h2></div><span style={badge}>{status?.liveTransfersEnabled?'PROVIDER READY':'SIMULATION'}</span></div>

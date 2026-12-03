@@ -1,0 +1,30 @@
+name: Quantum post-quantum security lab
+on:
+  pull_request:
+    paths:
+      - 'lib/quantum-release-evidence.js'
+      - 'lib/omnicash-fee-policy.js'
+      - 'test/omnicash-crypto-readiness.test.mjs'
+      - 'amm-omniverse/api/_lib/crypto-checkout-policy.js'
+      - 'lib/quantum-work-proof.js'
+      - 'test/omnicash-quantum-work.test.js'
+      - 'lib/quantum-merkle-evidence.js'
+      - 'test/quantum-merkle-evidence.test.js'
+      - 'test/quantum-release-evidence.test.js'
+      - '.github/workflows/quantum-post-quantum-lab.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  experimental-crypto:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.x'
+      - run: node test/quantum-release-evidence.test.js
+      - run: node test/quantum-merkle-evidence.test.js
+      - run: node test/omnicash-quantum-work.test.js
+      - run: node test/omnicash-crypto-readiness.test.mjs

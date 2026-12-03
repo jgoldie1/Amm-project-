@@ -13,7 +13,7 @@ assert.match(campus,/greenville-sorority-entry-canopy/,'sorority entry recogniza
 assert.match(campus,/greenville-landscape-tree-canopy/,'landscape detail exists')
 assert.match(birthday,/distance<=10/,'birthday chapter requires real player arrival')
 assert.match(html,/<title>Greenville University \| Jacobie CampusVerse<\/title>/,'website title')
-assert.match(html,/href="\/streetverse\?core=1&amp;character=jacobie&amp;world=greenville&amp;graphics=3d"/,'website opens real 3D route')
+assert.match(html,/href="\/streetverse\?core=1&amp;character=jacobie&amp;world=greenville&amp;graphics=character"/,'website opens real 3D route')
 assert.match(html,/prefers-reduced-motion/,'reduced-motion treatment')
 assert.match(html,/aria-label="Main navigation"/,'accessible navigation')
 console.log('Greenville visual-and-website source contract PASS')

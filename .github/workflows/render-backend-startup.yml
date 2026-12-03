@@ -1,0 +1,98 @@
+name: Render backend startup gate
+on:
+  pull_request:
+    paths:
+      - 'render.yaml'
+      - 'server.js'
+      - 'lib/**'
+      - 'package*.json'
+      - 'supabase/migrations/**'
+      - 'supabase/audits/**'
+      - 'amm-omniverse/tests/**'
+      - 'amm-omniverse/src/**'
+      - 'amm-omniverse/package*.json'
+      - '.github/workflows/render-backend-startup.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  production-startup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      NODE_ENV: production
+      PORT: '19123'
+      APP_URL: http://127.0.0.1:19123
+      BLOCKCHAIN_ENABLED: 'false'
+      BLOCKCHAIN_AUDIT_STATUS: NOT_SUBMITTED
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - run: npm install
+      - name: Verify production startup and read-only routes
+        shell: bash
+        run: |
+          set -euo pipefail
+          export DATA_FILE="$RUNNER_TEMP/tryamm-render-smoke.json"
+          npm start > "$RUNNER_TEMP/tryamm-render-startup.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; cat "$RUNNER_TEMP/tryamm-render-startup.log"; rm -f "$DATA_FILE"' EXIT
+          ready=false
+          for attempt in $(seq 1 30); do
+            if curl -fsS --max-time 3 http://127.0.0.1:19123/api/health > "$RUNNER_TEMP/health.json"; then
+              ready=true
+              break
+            fi
+            kill -0 "$pid"
+            sleep 1
+          done
+          test "$ready" = true
+          node -e 'const h=require(process.env.RUNNER_TEMP+"/health.json");if(h.ok!==true)process.exit(1)'
+          curl -fsS --max-time 10 http://127.0.0.1:19123/api/financial-truth/health > "$RUNNER_TEMP/financial-health.json"
+          node -e 'const h=require(process.env.RUNNER_TEMP+"/financial-health.json");console.log(JSON.stringify(h));if(h.ok!==true||h.authority!=="server"||h.movesRealMoney!==false||h.issuesRealOwnership!==false||h.settlementRequired!==true||h.providerSettlementRequired!==true)process.exit(1)'
+          curl -fsS --max-time 10 http://127.0.0.1:19123/api/marketplace/products > "$RUNNER_TEMP/marketplace.json"
+          node -e 'const h=require(process.env.RUNNER_TEMP+"/marketplace.json");if(h.ok!==true||h.authority!=="server"||h.inventoryAuthoritative!==true||h.clientMayMutateInventory!==false||!Array.isArray(h.products))process.exit(1)'
+          for method in POST PUT PATCH DELETE; do
+            for route in financial-truth/health marketplace/products; do
+              code=$(curl -sS --max-time 5 -X "$method" -H 'Content-Type: application/json' -d '{"movesRealMoney":true,"issuesRealOwnership":true,"clientMayMutateInventory":true}' -o /dev/null -w '%{http_code}' "http://127.0.0.1:19123/api/$route")
+              case "$code" in 401|403|404|405) ;; *) echo "Unexpected mutation response: $method $route $code"; exit 1;; esac
+            done
+          done
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:19123/api/nonexistent-render-regression)" = 404
+          echo "Production backend startup and read-only route probes passed."
+  blockchain-integrity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.x'
+      - name: Verify default-disabled blockchain blueprint and financial policy
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          source = Path('render.yaml').read_text()
+          for key, value in [('BLOCKCHAIN_ENABLED', 'false'), ('BLOCKCHAIN_AUDIT_STATUS', 'NOT_SUBMITTED')]:
+              matches = re.findall(r'^\s*- key: '+key+r'\s*\n\s*value:\s*([^\n]+)', source, re.M)
+              assert matches == [value], (key, matches)
+          PY
+          node test/tryamm-compliance-policy.test.js
+          node test/financial-marketplace-no-fake-settlement-smoke.js
+      - name: Install locked Omniverse dependencies
+        working-directory: amm-omniverse
+        run: npm ci
+      - name: Execute internal blockchain database and authority regressions
+        working-directory: amm-omniverse
+        run: |
+          node tests/quantum-adaptive-regression.mjs
+      - name: Upload Quantum regression evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: quantum-regression-${{ github.run_id }}
+          path: amm-omniverse/quantum-regression-report.json
+          if-no-files-found: error
