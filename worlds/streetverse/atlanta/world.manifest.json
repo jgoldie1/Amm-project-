@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 1,
+  "worldId": "streetverse-us-ga-atlanta",
+  "name": "StreetVerse Atlanta",
+  "status": "development_manifest_not_deployed",
+  "parentWorld": "streetverse-earth",
+  "geo": {
+    "country": "US",
+    "region": "GA",
+    "city": "Atlanta",
+    "latitude": 33.749,
+    "longitude": -84.388
+  },
+  "worldBounds": {
+    "radiusKm": 15,
+    "coordinateSystem": "local-enu",
+    "originLatitude": 33.749,
+    "originLongitude": -84.388
+  },
+  "districts": [
+    {
+      "id": "downtown",
+      "name": "Downtown",
+      "theme": "film-music-logistics-business",
+      "status": "planned",
+      "buildPriority": 0
+    },
+    {
+      "id": "midtown",
+      "name": "Midtown",
+      "theme": "film-music-logistics-business",
+      "status": "planned",
+      "buildPriority": 1
+    },
+    {
+      "id": "old-fourth-ward",
+      "name": "Old Fourth Ward",
+      "theme": "film-music-logistics-business",
+      "status": "planned",
+      "buildPriority": 2
+    }
+  ],
+  "landmarks": [],
+  "generation": {
+    "worldForger": {
+      "requested": true,
+      "adapter": "pending_inventory",
+      "tiles": "streamed-by-district",
+      "deterministicSeed": "streetverse-atlanta-v1"
+    },
+    "assetForger": {
+      "requested": true,
+      "adapter": "pending_inventory",
+      "assets": [
+        "roads",
+        "walkways",
+        "buildings",
+        "interiors",
+        "trees",
+        "vehicles",
+        "pedestrians",
+        "storefronts"
+      ],
+      "licenseVerificationRequired": true
+    }
+  },
+  "performance": {
+    "mobileFirst": true,
+    "streamingChunks": true,
+    "distanceLod": true,
+    "instancing": true,
+    "fallback2d": true
+  },
+  "globalExpansion": {
+    "worldIndex": "streetverse-earth",
+    "cityManifestFormat": "versioned",
+    "activation": "requires_validation"
+  },
+  "safety": {
+    "noRegression": true,
+    "doNotReplaceExistingCity": true,
+    "productionEnabled": false,
+    "requiresOwnerApproval": true
+  },
+  "buildSequence": [
+    "downtown",
+    "midtown",
+    "old-fourth-ward"
+  ],
+  "firstPlayableSlice": {
+    "districts": [
+      "downtown"
+    ],
+    "status": "build-jobs-only",
+    "requires": [
+      "reuse-chicago-world-engine",
+      "licensed-geography-and-assets",
+      "roads-and-walkways",
+      "housing",
+      "businesses",
+      "npc-interaction",
+      "airport-and-ground-transport",
+      "universal-avatar",
+      "one-hand-controls",
+      "live-and-reels",
+      "persistence",
+      "collision",
+      "device-acceptance"
+    ]
+  }
+}
