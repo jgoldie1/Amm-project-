@@ -1,0 +1,146 @@
+{
+  "schemaVersion": 1,
+  "status": "development_plan_not_playable",
+  "cityOrder": [
+    {
+      "id": "us-mi-detroit",
+      "name": "Detroit",
+      "region": "MI",
+      "priority": 1,
+      "districts": [
+        "Downtown",
+        "Midtown",
+        "Corktown"
+      ],
+      "theme": "music-automotive-careers",
+      "starterDistrict": "Downtown",
+      "manifest": null,
+      "playable": false
+    },
+    {
+      "id": "us-ca-sacramento",
+      "name": "Sacramento",
+      "region": "CA",
+      "priority": 2,
+      "districts": [
+        "Downtown",
+        "Old Sacramento",
+        "Midtown"
+      ],
+      "theme": "government-riverfront-business",
+      "starterDistrict": "Downtown",
+      "manifest": null,
+      "playable": false
+    },
+    {
+      "id": "us-ca-los-angeles",
+      "name": "Los Angeles",
+      "region": "CA",
+      "priority": 3,
+      "districts": [
+        "Hollywood",
+        "Downtown",
+        "South LA"
+      ],
+      "theme": "film-music-creator-careers",
+      "starterDistrict": "Hollywood",
+      "manifest": null,
+      "playable": false
+    },
+    {
+      "id": "us-ca-san-diego",
+      "name": "San Diego",
+      "region": "CA",
+      "priority": 4,
+      "districts": [
+        "Downtown",
+        "Serra Mesa",
+        "Gaslamp Quarter",
+        "Balboa Park"
+      ],
+      "theme": "sculptify-business-coastal",
+      "starterDistrict": "Downtown",
+      "manifest": "worlds/streetverse/san-diego/world.manifest.json",
+      "playable": false
+    },
+    {
+      "id": "us-ny-new-york-city",
+      "name": "New York City",
+      "region": "NY",
+      "priority": 5,
+      "districts": [
+        "Manhattan",
+        "Brooklyn",
+        "Queens",
+        "The Bronx",
+        "Staten Island"
+      ],
+      "theme": "fashion-media-commerce",
+      "starterDistrict": "Manhattan",
+      "manifest": null,
+      "playable": false
+    },
+    {
+      "id": "us-pa-philadelphia",
+      "name": "Philadelphia",
+      "region": "PA",
+      "priority": 6,
+      "districts": [
+        "Center City",
+        "Old City",
+        "University City"
+      ],
+      "theme": "education-history-creator-careers",
+      "starterDistrict": "Center City",
+      "manifest": null,
+      "playable": false
+    },
+    {
+      "id": "us-tn-memphis",
+      "name": "Memphis",
+      "region": "TN",
+      "priority": 7,
+      "districts": [
+        "Downtown",
+        "Beale Street",
+        "Midtown"
+      ],
+      "theme": "music-logistics-business",
+      "starterDistrict": "Downtown",
+      "manifest": null,
+      "playable": false
+    },
+    {
+      "id": "us-ga-atlanta",
+      "name": "Atlanta",
+      "region": "GA",
+      "priority": 8,
+      "districts": [
+        "Downtown",
+        "Midtown",
+        "Old Fourth Ward"
+      ],
+      "theme": "film-music-logistics-business",
+      "starterDistrict": "Downtown",
+      "manifest": null,
+      "playable": false
+    }
+  ],
+  "sharedRequirements": [
+    "reuse-chicago-world-engine",
+    "licensed-geography-and-assets",
+    "roads-and-walkways",
+    "housing",
+    "businesses",
+    "npc-interaction",
+    "airport-and-ground-transport",
+    "universal-avatar",
+    "one-hand-controls",
+    "live-and-reels",
+    "persistence",
+    "collision",
+    "device-acceptance"
+  ],
+  "activation": "requires-per-city-scene-and-travel-certification",
+  "preserveExistingWorlds": true
+}
