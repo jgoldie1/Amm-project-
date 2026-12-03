@@ -121,7 +121,9 @@ async function createPhysicsWorld(){
 
     step:(dt)=>{
       if(Number.isFinite(dt)&&Number(dt)>0){
-        world.timestep=Math.min(1/20,Math.max(1/240,Number(dt)))
+        const nextTimestep=Math.min(1/20,Math.max(1/240,Number(dt)))
+        // Avoid mutating native integration parameters on every identical frame.
+        if(Math.abs(world.timestep-nextTimestep)>1e-8)world.timestep=nextTimestep
       }
       world.step()
     },
