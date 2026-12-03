@@ -1,7 +1,7 @@
-import { digitalSalesChannels, eligibleForManualListing } from './externalSalesChannels';
-import type { ExternalListingReview } from './externalSalesChannels';
-import { publishingBlockers } from './publishingPolicy';
-import type { DigitalProduct } from './publishingPolicy';
+import { digitalSalesChannels, eligibleForManualListing } from './externalSalesChannels.ts';
+import type { ExternalListingReview } from './externalSalesChannels.ts';
+import { publishingBlockers } from './publishingPolicy.ts';
+import type { DigitalProduct } from './publishingPolicy.ts';
 
 export interface ListingDraft {
   productId: string;
