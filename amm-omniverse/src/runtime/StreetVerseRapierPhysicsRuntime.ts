@@ -29,7 +29,7 @@ declare global{
   }
 }
 
-const bodies=new Map<string,RAPIER.RigidBody>()
+let installing:Promise<()=>void>|null=null
 
 function bodyDesc(kind:PhysicsBodyKind){
   if(kind==='fixed')return RAPIER.RigidBodyDesc.fixed()
@@ -41,8 +41,15 @@ export async function installStreetVerseRapierPhysics(){
   if(typeof window==='undefined')return()=>{}
   if(window.__TRYAMM_RAPIER_PHYSICS__)return()=>{}
 
-  await RAPIER.init()
+  if(installing){await installing;return()=>{}}
+  const pending=createPhysicsWorld()
+  installing=pending
+  try{return await pending}finally{if(installing===pending)installing=null}
+}
 
+async function createPhysicsWorld(){
+  await RAPIER.init()
+  const bodies=new Map<string,RAPIER.RigidBody>()
   const world=new RAPIER.World({x:0,y:-9.81,z:0})
   world.timestep=1/60
 
@@ -132,8 +139,13 @@ export async function installStreetVerseRapierPhysics(){
     version:'1.0.0',
   }}))
 
+  let disposed=false
   return()=>{
+    if(disposed)return
+    disposed=true
+    api.ready=false
     bodies.clear()
-    delete window.__TRYAMM_RAPIER_PHYSICS__
+    if(window.__TRYAMM_RAPIER_PHYSICS__===api)delete window.__TRYAMM_RAPIER_PHYSICS__
+    world.free()
   }
 }
