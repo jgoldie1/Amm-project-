@@ -1,0 +1,211 @@
+{
+  "schemaVersion": 1,
+  "worldId": "streetverse-us-fl-tampa",
+  "name": "StreetVerse Tampa",
+  "status": "development_manifest_not_deployed",
+  "parentWorld": "streetverse-earth",
+  "geo": {
+    "country": "US",
+    "region": "FL",
+    "city": "Tampa",
+    "latitude": 27.9506,
+    "longitude": -82.4572
+  },
+  "worldBounds": {
+    "radiusKm": 15,
+    "coordinateSystem": "local-enu",
+    "originLatitude": 27.9506,
+    "originLongitude": -82.4572
+  },
+  "districts": [
+    {
+      "id": "downtown",
+      "name": "Downtown Tampa — Riverwalk",
+      "theme": "waterfront-business-parks",
+      "status": "planned",
+      "buildPriority": 0
+    },
+    {
+      "id": "channelside",
+      "name": "Channelside",
+      "theme": "housing-shopping-waterfront",
+      "status": "planned",
+      "buildPriority": 1
+    },
+    {
+      "id": "ybor",
+      "name": "Ybor City",
+      "theme": "culture-entertainment",
+      "status": "planned",
+      "buildPriority": 2
+    },
+    {
+      "id": "airport",
+      "name": "Tampa airport arrival",
+      "theme": "simulated-flight-transfer",
+      "status": "planned",
+      "buildPriority": 1
+    }
+  ],
+  "landmarks": [
+    {
+      "id": "beauty-house",
+      "name": "LaTeasia Monroe Beauty House",
+      "districtId": "downtown",
+      "kind": "business-passport",
+      "placement": "fictional_virtual_showcase_not_physical_address",
+      "website": "/lateasia-beauty-house.html",
+      "enabled": false
+    },
+    {
+      "id": "mansion",
+      "name": "LaTeasia Mansion",
+      "districtId": "channelside",
+      "kind": "fictional-residence",
+      "placement": "fictional_virtual_showcase_not_physical_address",
+      "enabled": false
+    },
+    {
+      "id": "fashion",
+      "name": "Jacobie Fashion District",
+      "districtId": "channelside",
+      "kind": "business-passport",
+      "website": "/jacobie-visions.html",
+      "placement": "fictional_virtual_showcase_not_physical_address",
+      "enabled": false
+    }
+  ],
+  "generation": {
+    "worldForger": {
+      "requested": true,
+      "adapter": "pending_inventory",
+      "tiles": "streamed-by-district",
+      "deterministicSeed": "streetverse-tampa-riverwalk-v1"
+    },
+    "assetForger": {
+      "requested": true,
+      "adapter": "pending_inventory",
+      "assets": [
+        "roads",
+        "walkways",
+        "river",
+        "parks",
+        "trees",
+        "buildings",
+        "apartments",
+        "salon",
+        "mansion",
+        "airport",
+        "pedestrians",
+        "vehicles",
+        "boats",
+        "storefronts"
+      ],
+      "licenseVerificationRequired": true
+    }
+  },
+  "performance": {
+    "mobileFirst": true,
+    "streamingChunks": true,
+    "distanceLod": true,
+    "instancing": true,
+    "fallback2d": true
+  },
+  "sharedSystems": [
+    "chicago-movement",
+    "universal-character-factory",
+    "wardrobe",
+    "npc",
+    "vehicle-controls",
+    "collision",
+    "housing",
+    "ride-share",
+    "flight",
+    "live",
+    "holoreel",
+    "missions",
+    "persistence"
+  ],
+  "buildSequence": [
+    "downtown",
+    "airport",
+    "channelside",
+    "ybor"
+  ],
+  "firstPlayableSlice": {
+    "districts": [
+      "downtown",
+      "airport"
+    ],
+    "status": "build-jobs-only",
+    "requires": [
+      "licensed-boundaries",
+      "road-network",
+      "building-assets",
+      "player-spawn",
+      "collision",
+      "mobile-render-proof",
+      "persistence",
+      "flight-handoff",
+      "npc-interaction"
+    ]
+  },
+  "missionChapter": [
+    {
+      "id": "depart-chicago",
+      "order": 1,
+      "status": "planned"
+    },
+    {
+      "id": "fly-to-tampa",
+      "order": 2,
+      "status": "planned"
+    },
+    {
+      "id": "baggage-and-transport",
+      "order": 3,
+      "status": "planned"
+    },
+    {
+      "id": "arrive-riverwalk",
+      "order": 4,
+      "status": "planned"
+    },
+    {
+      "id": "explore-neighborhood",
+      "order": 5,
+      "status": "planned"
+    },
+    {
+      "id": "visit-beauty-house",
+      "order": 6,
+      "status": "planned"
+    },
+    {
+      "id": "customize-avatar",
+      "order": 7,
+      "status": "planned"
+    },
+    {
+      "id": "visit-mansion",
+      "order": 8,
+      "status": "planned"
+    },
+    {
+      "id": "host-live",
+      "order": 9,
+      "status": "planned"
+    },
+    {
+      "id": "capture-holoreel-save",
+      "order": 10,
+      "status": "planned"
+    }
+  ],
+  "safety": {
+    "noRegression": true,
+    "doNotReplaceExistingCity": true,
+    "productionEnabled": false,
+    "requiresOwnerApproval": true
+  }
+}
