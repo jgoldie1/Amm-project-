@@ -58,6 +58,7 @@ function makeResponseHub(){
   g.userData={label:'West Side Emergency Response Hub',services:['fire','ambulance','police'],walkableApron:true}
   return g
 }
+export function buildEmergencyVehiclePreview(kind:Kind){return build(kind)}
 function build(kind:Kind){return kind==='fire'?makeFire():kind==='ambulance'?makeAmbulance():makePolice()}
 const speedFor=(kind:Kind)=>kind==='fire'?14:kind==='ambulance'?16:18
 const spawnFor=(kind:Kind)=>kind==='fire'?{x:-70,z:36}:kind==='ambulance'?{x:-64,z:31}:{x:-58,z:36}
