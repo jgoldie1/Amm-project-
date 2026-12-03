@@ -1,0 +1,6 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {pilots,draftPilot,pilotSavings} from '../public/tryamm-commercial-pilots.mjs'
+test('three distinct business templates, all draft only',()=>{assert.equal(pilots.length,3);assert.equal(new Set(pilots.map(p=>p.sku)).size,3);for(const p of pilots){const d=draftPilot(p.id);assert.equal(d.submitted,false);assert.equal(d.advisoryOnly,true);assert.equal(d.lowMoq,true);assert.equal(d.ndaRequired,true);assert.equal(d.quantity,p.quantity)}assert.throws(()=>draftPilot('unknown'))})
+test('savings and negative savings are scenarios only',()=>{assert.deepEqual(pilotSavings({units:10,baselineCents:1200,alternativeCents:800,additionalCents:500}),{estimatedSavingsCents:3500,actualSavingsVerified:false,actualRevenueVerified:false});assert.equal(pilotSavings({units:1,baselineCents:100,alternativeCents:200,additionalCents:0}).estimatedSavingsCents,-100)})
+test('reject invalid or excessive quantities and money',()=>{const b={units:10,baselineCents:1200,alternativeCents:800,additionalCents:500};for(const x of [{units:0},{units:1.5},{baselineCents:-1},{alternativeCents:Infinity},{units:100000000,baselineCents:100000000,alternativeCents:0}])assert.throws(()=>pilotSavings({...b,...x}))})
