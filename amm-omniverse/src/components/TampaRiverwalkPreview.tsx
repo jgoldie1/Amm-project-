@@ -30,8 +30,15 @@ export default function TampaRiverwalkPreview({onClose}:{onClose:()=>void}){
  const [initial]=useState(loadProgress)
  const position=useRef({x:initial.x,z:initial.z})
  const [stage,setStage]=useState(initial.stage)
+ const [inside,setInside]=useState(false)
+ const [salonTask,setSalonTask]=useState(0)
+ const exterior=useRef({x:initial.x,z:initial.z})
+ const salonStops=[{name:'Reception check-in',z:8},{name:'Styling consultation',z:-12},{name:'Beauty studio tour',z:-32}]
+ const enterSalon=()=>{if(Math.hypot(position.current.x,position.current.z+32)>4){setMessage('Walk to the Beauty House entrance first.');return}stop();save();exterior.current={...position.current};position.current={x:0,z:12};setSalonTask(0);setInside(true);setMessage('Welcome to the virtual Beauty House.')}
+ const exitSalon=()=>{stop();position.current={...exterior.current};setInside(false);setMessage('Returned to Riverwalk.')}
+
  const stageRef=useRef(initial.stage)
- const save=(next=stageRef.current)=>{try{localStorage.setItem(SAVE_KEY,JSON.stringify({stage:next,...position.current}));return true}catch{return false}}
+ const save=(next=stageRef.current)=>{if(inside)return false;try{localStorage.setItem(SAVE_KEY,JSON.stringify({stage:next,...position.current}));return true}catch{return false}}
  const [message,setMessage]=useState('Walk to the glowing checkpoint, then press A.')
  const stop=()=>{move.current={x:0,z:0}}
  useEffect(()=>{
@@ -41,19 +48,25 @@ export default function TampaRiverwalkPreview({onClose}:{onClose:()=>void}){
   window.addEventListener('keydown',down);window.addEventListener('keyup',up);window.addEventListener('blur',stop)
   return()=>{window.removeEventListener('keydown',down);window.removeEventListener('keyup',up);window.removeEventListener('blur',stop);stop()}
  },[])
- const interact=()=>{const current=stageRef.current;const target=stops[current];if(!target)return;if(Math.hypot(position.current.x-target.x,position.current.z-target.z)>4){setMessage('Move closer to '+target.name);return}stageRef.current=current+1;setStage(current+1);save(current+1);setMessage(current===stops.length-1?'Riverwalk chapter complete!':'Reached '+target.name+' • continue to the next beacon.')}
+ const interact=()=>{if(inside){const target=salonStops[salonTask];if(!target)return;if(Math.hypot(position.current.x,position.current.z-target.z)>4){setMessage('Move closer to '+target.name);return}setSalonTask(n=>Math.min(n+1,salonStops.length));setMessage(salonTask===2?'Salon tour complete. Return to Riverwalk.':'Completed '+target.name);return}const current=stageRef.current;const target=stops[current];if(!target)return;if(Math.hypot(position.current.x-target.x,position.current.z-target.z)>4){setMessage('Move closer to '+target.name);return}stageRef.current=current+1;setStage(current+1);save(current+1);setMessage(current===stops.length-1?'Riverwalk chapter complete!':'Reached '+target.name+' • continue to the next beacon.')}
  const controls=[['↑',0,-1],['←',-1,0],['↓',0,1],['→',1,0]] as const
  return <main aria-label="Tampa Riverwalk gameplay preview" style={{position:'fixed',inset:0,zIndex:33000,background:'#081827',color:'white',overflow:'hidden'}}>
   <div style={{position:'absolute',inset:0}}><Canvas dpr={1} camera={{position:[0,6,24],fov:58,far:200}}>
    <color attach="background" args={['#9bc8df']}/><ambientLight intensity={1.3}/><directionalLight position={[20,40,20]} intensity={2}/>
+   {inside?<group>
+    <mesh position={[0,-.15,-22]}><boxGeometry args={[13,.3,80]}/><meshStandardMaterial color="#e7d6cb"/></mesh>
+    {[-7,7].map(x=><mesh key={x} position={[x,2,-22]}><boxGeometry args={[.4,4,80]}/><meshStandardMaterial color="#a97b91"/></mesh>)}
+    {salonStops.map((s,i)=><group key={s.name} position={[0,0,s.z]}><mesh position={[4.8,1.2,0]}><boxGeometry args={[2,2.4,3]}/><meshStandardMaterial color="#c79c68"/></mesh><mesh position={[0,1.5,0]}><cylinderGeometry args={[.2,.2,3,10]}/><meshStandardMaterial color={i<salonTask?'#51ff83':'#ffe15c'}/></mesh></group>)}
+   </group>:<group>
    <mesh position={[0,-.15,-22]}><boxGeometry args={[13,.3,80]}/><meshStandardMaterial color="#bcb5a1"/></mesh>
    <mesh position={[-17,-.3,-22]}><boxGeometry args={[22,.2,90]}/><meshStandardMaterial color="#287e9b"/></mesh>
    <mesh position={[20,-.2,-22]}><boxGeometry args={[27,.3,90]}/><meshStandardMaterial color="#568050"/></mesh>
    {Array.from({length:7},(_,i)=><mesh key={i} position={[13,4,-50+i*10]}><boxGeometry args={[8,8,7]}/><meshStandardMaterial color={i%2?'#b58e78':'#d7c8b8'}/></mesh>)}
    {stops.map((s,i)=><mesh key={s.name} position={[s.x,2,s.z]}><cylinderGeometry args={[.22,.22,4,10]}/><meshStandardMaterial color={i<stage?'#51ff83':i===stage?'#ffe15c':'#7795a5'} emissive={i===stage?'#ddad22':'#000000'}/></mesh>)}
-   <Walker spawn={initial} move={move} onPosition={(x,z)=>{position.current={x,z}}}/>
+   </group>}
+   <Walker key={inside?'salon':'riverwalk'} spawn={inside?{x:0,z:12}:exterior.current} move={move} onPosition={(x,z)=>{position.current={x,z}}}/>
   </Canvas></div>
-  <header style={{position:'absolute',top:12,left:12,right:12,background:'#081827ed',padding:12,borderRadius:12}}><button onClick={()=>{stop();save();onClose()}} style={{minHeight:48}}>Return to city grid</button> <button onClick={()=>setMessage(save()?'Progress saved on this browser.':'Storage unavailable; progress not saved.')} style={{minHeight:48}}>Save progress</button><h2 style={{margin:'4px 0'}}>Tampa Riverwalk • 3D prototype</h2><div role="status">{stage}/{stops.length} • {stops[stage]?.name||'Chapter complete'} • {message}</div><small>Stylized virtual district; generic avatar, no real booking or travel.</small></header>
+  <header style={{position:'absolute',top:12,left:12,right:12,background:'#081827ed',padding:12,borderRadius:12}}><button onClick={()=>{stop();if(!inside)save();onClose()}} style={{minHeight:48}}>Return to city grid</button> <button onClick={()=>setMessage(save()?'Progress saved on this browser.':'Storage unavailable; progress not saved.')} style={{minHeight:48}} disabled={inside}>Save progress</button> <button onClick={inside?exitSalon:enterSalon} style={{minHeight:48}}>{inside?'Exit Beauty House':'Enter Beauty House'}</button><h2 style={{margin:'4px 0'}}>{inside?'Beauty House • virtual salon':'Tampa Riverwalk • 3D prototype'}</h2><div role="status">{inside?salonTask:stage}/{inside?salonStops.length:stops.length} • {inside?(salonStops[salonTask]?.name||'Salon tour complete'):(stops[stage]?.name||'Chapter complete')} • {message}</div><small>Stylized virtual district; generic avatar, no real booking or travel.</small></header>
   <div style={{position:'absolute',bottom:18,left:12,display:'grid',gridTemplateColumns:'repeat(2,64px)',gap:6,touchAction:'none'}}>{controls.map(([label,x,z])=><button key={label} aria-label={'Move '+label} style={{minHeight:64,fontSize:24,touchAction:'none'}} onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);move.current={x,z}}} onPointerUp={stop} onPointerCancel={stop} onLostPointerCapture={stop}>{label}</button>)}</div>
   <button onClick={interact} style={{position:'absolute',bottom:18,right:12,minHeight:64,minWidth:100,fontSize:20}}>A • Interact</button>
  </main>
