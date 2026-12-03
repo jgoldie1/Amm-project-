@@ -2,6 +2,32 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import ts from 'typescript'
+import {spawnSync} from 'node:child_process'
+
+// Separate processes isolate a WASM panic from subsequent cases.
+for(const extent of [25,2500]){
+  test('Independent Rapier ground simulation, half extent '+extent,()=>{
+    const source=`
+      import RAPIER from '@dimforge/rapier3d-compat';
+      await RAPIER.init();
+      const world=new RAPIER.World({x:0,y:-9.81,z:0});
+      world.timestep=1/60;
+      const ground=world.createRigidBody(RAPIER.RigidBodyDesc.fixed().setTranslation(0,-.25,0));
+      world.createCollider(RAPIER.ColliderDesc.cuboid(${extent},.25,${extent}),ground);
+      const box=world.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setTranslation(0,5,0));
+      world.createCollider(RAPIER.ColliderDesc.cuboid(.5,.5,.5),box);
+      for(let step=0;step<180;step++){
+        try{world.step()}catch(error){throw new Error('Physics step '+step,{cause:error})}
+      }
+      const y=box.translation().y;
+      if(!(y>.35&&y<.75))throw new Error('Unexpected landing height '+y);
+      world.free();
+    `;
+    const result=spawnSync(process.execPath,['--input-type=module','-e',source],{cwd:new URL('../',import.meta.url),encoding:'utf8',timeout:30000});
+    assert.ifError(result.error);
+    assert.equal(result.status,0,result.stderr.slice(-4000));
+  })
+}
 
 // Execute the actual runtime against the installed Rapier WASM engine.
 // A minimal browser event target supplies only the window API this module uses.
