@@ -78,6 +78,11 @@
       <p><a href="/demand-pool">Open existing Demand Pool and Supplier RFQ</a> · <a href="/supply-chain-pilot">Open pilot workspace</a></p>
     </section>
 
+    <section class="section" id="quantum-sourcing-studio">
+      <h2>Quantum Sourcing Studio — 12 workflows</h2>
+      <p>Local advisory planning only. Use synthetic or nonconfidential references. No document upload, supplier verification, real orders, disclosure permission, live tariff monitoring or automatic awards.</p>
+      <p>Choose a module, edit assumptions and run the workflow check. Currency inputs labeled cents use 100 cents per dollar.</p>
+    </section>
     <section class="section money">
       <h2>Founder Revenue Model</h2>
       <p style="color:#cbe8d5;font-size:13px;line-height:1.45">Illustrative planning only. These values do not activate charges or represent actual TRYAMM revenue.</p>
@@ -158,5 +163,6 @@
  const dollars=c=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(c/100)
  form.addEventListener('submit',e=>{e.preventDefault();try{const d=new FormData(form);const n=k=>Number(d.get(k));const r=marginScenario({units:n('units'),sellableUnits:n('sellableUnits'),salePriceCents:Math.round(n('price')*100),landedCostCents:Math.round(n('cost')*100),fulfillmentCents:Math.round(n('fulfillment')*100),feeBps:Math.round(n('fee')*100),marginBps:Math.round(n('floor')*100)});out.textContent=(r.marginTargetMet?'TARGET MET':'BELOW TARGET')+' — Revenue '+dollars(r.revenueCents)+'; modeled cost '+dollars(r.totalCostCents)+'; contribution '+dollars(r.contributionCents)+' ('+r.marginPercent.toFixed(2)+'%); minimum modeled unit price '+dollars(r.minimumPriceCents)+'. Excludes unentered overhead and taxes. No order placed.'}catch(e){out.textContent=e instanceof Error?e.message:'Invalid scenario'}})
  </script>
+<script type="module" src="/tryamm-sourcing-studio.mjs"></script>
 </body>
 </html>
