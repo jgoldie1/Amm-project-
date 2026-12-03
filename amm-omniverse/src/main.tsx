@@ -29,6 +29,8 @@ import './accessibility/accessibility.css'
 
 // Entering StreetVerse must not download the entire homepage application first.
 const App=lazy(()=>import('./App'))
+const OmniExchangeEntry=lazy(()=>import('./components/OmniExchangeEntry'))
+const isOmniExchangePath=(path:string)=>['/omniexchange','/financial-academy'].includes(path.replace(/\/$/,''))
 const TryammHoloVerseHome=lazy(()=>import('./components/TryammHoloVerseHome'))
 const StreetVerseGeoSpawnBridge=lazy(()=>import('./components/StreetVerseGeoSpawnBridge'))
 const StreetVerseMobileWorldCore=lazy(()=>import('./components/StreetVerseMobileWorld'))
@@ -172,7 +174,8 @@ try {
     <OmniCashLauncher />
   </>
   
-  if(isRootHome)routeContent=<Suspense fallback={routeFallback}><TryammHoloVerseHome /></Suspense>
+  if(isOmniExchangePath(currentPath))routeContent=<Suspense fallback={routeFallback}><OmniExchangeEntry/></Suspense>
+  else if(isRootHome)routeContent=<Suspense fallback={routeFallback}><TryammHoloVerseHome /></Suspense>
   else if(isLegacyHome)routeContent=mainShell
   else   if(isBJRecovery)routeContent=<Suspense fallback={routeFallback}><BJRecoveryStandalone /></Suspense>
   else if(isReelsHome){window.history.replaceState({},'', '/streetverse?core=1&reel=1');routeContent=<StreetVerseMobileErrorBoundary name="StreetVerse HoloReel"><Suspense fallback={routeFallback}><StreetVerseMobileWorldCore onClose={()=>{window.location.href='/'}}/></Suspense></StreetVerseMobileErrorBoundary>}
@@ -224,7 +227,8 @@ try {
   const fallbackPath=window.location.pathname
   const gameRoute=fallbackPath.startsWith('/streetverse')&&!fallbackPath.startsWith('/streetverse/twin-world')&&!fallbackPath.startsWith('/streetverse/meet-the-stubbs')
   const fallbackParams=new URLSearchParams(window.location.search)
-  if(gameRoute){
+  if(isOmniExchangePath(fallbackPath)){routeContent=<Suspense fallback={<div role="status">Opening OmniExchange…</div>}><OmniExchangeEntry/></Suspense>}
+  else if(gameRoute){
     routeContent=fallbackParams.get('safe')==='1'||fallbackParams.get('mode')==='safe'
       ? <><StreetVerseWeatherSync/><StreetVerseSafeWorld onClose={()=>{window.location.href='/'}} /></>
       : <><Suspense fallback={<div role="status">Opening StreetVerse 3D…</div>}><StreetVerseGeoSpawnBridge onClose={()=>{window.location.href='/'}} /></Suspense><Suspense fallback={null}><StreetVerseCinematicMissions/></Suspense><Suspense fallback={null}><StreetVerseDeviceLiveCertificationHUD/></Suspense></>
