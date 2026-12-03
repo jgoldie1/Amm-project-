@@ -1,7 +1,7 @@
 import { useState, type CSSProperties } from 'react'
 
 export default function OmniCare360CareAccess({ onClose }: { onClose: () => void }) {
-  const [tab, setTab] = useState<'care' | 'insurance' | 'partners' | 'access' | 'readiness'>('care')
+  const [tab, setTab] = useState<'care' | 'insurance' | 'partners' | 'access' | 'readiness' | 'family'>('care')
   const button: CSSProperties = { minHeight: 54, borderRadius: 12, padding: '12px 16px', background: '#183b4a', border: '1px solid #4ebebd', color: 'white', fontSize: 17, fontWeight: 750, cursor: 'pointer' }
   return <section role="dialog" aria-modal="true" aria-label="OmniCare360 care access" style={{ position: 'fixed', inset: 0, zIndex: 2147483550, overflowY: 'auto', padding: 'clamp(16px,4vw,36px)', color: '#fff', background: '#071725' }}>
     <main style={{ maxWidth: 760, margin: '0 auto', display: 'grid', gap: 18 }}>
@@ -14,12 +14,14 @@ export default function OmniCare360CareAccess({ onClose }: { onClose: () => void
         <strong>Clinical services are not active in this interface.</strong> No medical appointments, prescribing, provider credentials, patient records, or insurance transactions are connected or verified. Do not submit personal health information here.
       </div>
       <nav aria-label="OmniCare360 information" style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        <button style={button} aria-pressed={tab==='family'} onClick={() => setTab('family')}>Maternity & baby care</button>
         <button style={button} aria-pressed={tab==='care'} onClick={() => setTab('care')}>Care coordination</button>
         <button style={button} aria-pressed={tab==='insurance'} onClick={() => setTab('insurance')}>Insurance & Raymond</button>
         <button style={button} aria-pressed={tab==='partners'} onClick={() => setTab('partners')}>Telehealth partners</button>
         <button style={button} aria-pressed={tab==='access'} onClick={() => setTab('access')}>Accessibility</button>
         <button style={button} aria-pressed={tab==='readiness'} onClick={() => setTab('readiness')}>Clinical readiness</button>
       </nav>
+      {tab === 'family' && <article><h2>Family care navigation</h2><p>Planned appointment pathways for OB-GYN, prenatal care, labor and delivery, postpartum follow-up, newborn care and pediatric visits. Real appointments must be arranged directly with an authorized healthcare provider. No appointment request, medical record or patient information is collected here.</p><h3>StreetVerse family roleplay</h3><p>Separate fictional maternity and pediatric scenarios are available in the StreetVerse Medical RP interface. Completing a game scenario does not book a medical appointment.</p></article>}
       {tab === 'care' && <article><h2>Care coordination</h2><p>Planned services include accessible appointment navigation, provider directory search, nonclinical resource guidance, and support for caregivers. Any actual booking must be handled by a verified healthcare provider or authorized HIPAA-appropriate system.</p></article>}
       {tab === 'insurance' && <article style={{lineHeight:1.65}}><h2>Raymond Jarreau · Insurance Services</h2><p>The TRYAMM project owner identifies Raymond as the proposed licensed insurance-services lead for OmniCare360. Existing designs cover insurance education, health and life insurance navigation, 401(k) and retirement education, infinite banking concepts, and legacy planning referrals.</p><p>Insurance enrollment, quotes, policy sales, and customer account services remain unavailable until Raymond's active producer license, lines of authority, permitted states, insurer appointments where required, approved disclosures and secured service partners are verified.</p><p>Insurance-services oversight is different from providing clinical telehealth. Clinical video appointments, diagnosis, prescribing and EHR access remain restricted to appropriately authorized healthcare providers and systems.</p></article>}
       {tab === 'partners' && <article><h2>Telehealth partnerships</h2><p>Provider enrollment, licensing verification, secure communications, consent, agreements and healthcare privacy review are required before a clinical visit can be launched. There is no live consultation link in this preview.</p></article>}

@@ -9,14 +9,17 @@ export type CastImportResult={name:string;id:string;size:number;stored:boolean;e
 export const CAST_FILES=STREETVERSE_RECOVERED_THREE_CAST.map(x=>({id:x.id,name:x.name,file:x.url.split('/').pop()!}))
 const CAST_IMPORT_ALIASES:Record<string,string>={
  'LaTeasia_Monroe_Textured_Seven_Motion_Recovery.glb':'lateasia-monroe',
+ 'LaTeasia_Monroe_Preview_Recovered_Candidate.glb':'lateasia-monroe',
 }
 const LATEASIA_TEXTURED_SHA256='e5799b3daf6ebb26cd12c6f7a7f5ba9c4a3c6711d4a6e00eeb9a2263d27762fa'
 async function verifyTexturedRecovery(filename:string,bytes:ArrayBuffer){
- if(filename.split('/').pop()!=='LaTeasia_Monroe_Textured_Seven_Motion_Recovery.glb')return
+ const name=filename.split('/').pop()
+ const expected=name==='LaTeasia_Monroe_Textured_Seven_Motion_Recovery.glb'?LATEASIA_TEXTURED_SHA256:name==='LaTeasia_Monroe_Preview_Recovered_Candidate.glb'?'a5a32028b6698365c5197127f1ea0c6961c77d7db1c990709db381a72f7fecc6':null
+ if(!expected)return
  if(!globalThis.crypto?.subtle)throw Error('Secure browser required to verify the recovery GLB')
  const hash=await crypto.subtle.digest('SHA-256',bytes)
  const hex=Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('')
- if(hex!==LATEASIA_TEXTURED_SHA256)throw Error('Textured LaTeasia file does not match the verified Library recovery')
+ if(hex!==expected)throw Error('Textured LaTeasia file does not match the verified Library recovery')
 }
 function characterForFilename(filename:string){
  const base=filename.split('/').pop()||''
