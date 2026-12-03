@@ -61,6 +61,28 @@
       <div class="result" id="result" aria-live="polite">Scenario ready.</div>
     </section>
 
+    <section class="section" id="quantum-margin-guardian">
+      <h2>Quantum Margin Guardian</h2>
+      <p>Planning scenario: account for unsold inventory, fulfillment and payment fees before accepting a supplier quote. No automatic orders or charges.</p>
+      <form id="margin-form" class="calc">
+        <label>Purchased units<input name="units" type="number" min="1" max="100000" step="1" required value="100"></label>
+        <label>Expected sold units<input name="sellableUnits" type="number" min="1" max="100000" step="1" required value="90"></label>
+        <label>Selling price per unit ($)<input name="price" type="number" min=".01" step=".01" required value="20"></label>
+        <label>Total landed cost ($)<input name="cost" type="number" min="0" step=".01" required value="1000"></label>
+        <label>Fulfillment per sold unit ($)<input name="fulfillment" type="number" min="0" step=".01" required value="1"></label>
+        <label>Payment fee (%)<input name="fee" type="number" min="0" max="99.99" step=".01" required value="3"></label>
+        <label>Target contribution margin (%)<input name="floor" type="number" min="0" max="99.99" step=".01" required value="20"></label>
+        <button type="submit">CHECK PRODUCT MARGIN</button>
+      </form>
+      <div id="margin-result" class="result" role="status" aria-live="polite">Enter assumptions and check the scenario.</div>
+      <p><a href="/demand-pool">Open existing Demand Pool and Supplier RFQ</a> · <a href="/supply-chain-pilot">Open pilot workspace</a></p>
+    </section>
+
+    <section class="section" id="quantum-sourcing-studio">
+      <h2>Quantum Sourcing Studio — 12 workflows</h2>
+      <p>Local advisory planning only. Use synthetic or nonconfidential references. No document upload, supplier verification, real orders, disclosure permission, live tariff monitoring or automatic awards.</p>
+      <p>Choose a module, edit assumptions and run the workflow check. Currency inputs labeled cents use 100 cents per dollar.</p>
+    </section>
     <section class="section money">
       <h2>Founder Revenue Model</h2>
       <p style="color:#cbe8d5;font-size:13px;line-height:1.45">Illustrative planning only. These values do not activate charges or represent actual TRYAMM revenue.</p>
@@ -135,5 +157,12 @@
     modelRevenue.addEventListener('click',runRevenue);runRevenue()
     revenueApi.milestonePlan().forEach(m=>{const el=document.createElement('div');el.className='milestone';el.innerHTML=`<strong>${m.stage} — ${m.goal}</strong><span>${m.focus}</span><span>Proof: ${m.proof}</span>`;milestones.appendChild(el)})
   </script>
+<script type="module">
+ import {marginScenario} from '/tryamm-supply-margin.mjs'
+ const form=document.getElementById('margin-form'),out=document.getElementById('margin-result')
+ const dollars=c=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(c/100)
+ form.addEventListener('submit',e=>{e.preventDefault();try{const d=new FormData(form);const n=k=>Number(d.get(k));const r=marginScenario({units:n('units'),sellableUnits:n('sellableUnits'),salePriceCents:Math.round(n('price')*100),landedCostCents:Math.round(n('cost')*100),fulfillmentCents:Math.round(n('fulfillment')*100),feeBps:Math.round(n('fee')*100),marginBps:Math.round(n('floor')*100)});out.textContent=(r.marginTargetMet?'TARGET MET':'BELOW TARGET')+' — Revenue '+dollars(r.revenueCents)+'; modeled cost '+dollars(r.totalCostCents)+'; contribution '+dollars(r.contributionCents)+' ('+r.marginPercent.toFixed(2)+'%); minimum modeled unit price '+dollars(r.minimumPriceCents)+'. Excludes unentered overhead and taxes. No order placed.'}catch(e){out.textContent=e instanceof Error?e.message:'Invalid scenario'}})
+ </script>
+<script type="module" src="/tryamm-sourcing-studio.mjs"></script>
 </body>
 </html>
