@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 1,
+  "worldId": "streetverse-us-ca-los-angeles",
+  "name": "StreetVerse Los Angeles",
+  "status": "development_manifest_not_deployed",
+  "parentWorld": "streetverse-earth",
+  "geo": {
+    "country": "US",
+    "region": "CA",
+    "city": "Los Angeles",
+    "latitude": 34.0522,
+    "longitude": -118.2437
+  },
+  "worldBounds": {
+    "radiusKm": 15,
+    "coordinateSystem": "local-enu",
+    "originLatitude": 34.0522,
+    "originLongitude": -118.2437
+  },
+  "districts": [
+    {
+      "id": "hollywood",
+      "name": "Hollywood",
+      "theme": "film-music-creator-careers",
+      "status": "planned",
+      "buildPriority": 0
+    },
+    {
+      "id": "downtown",
+      "name": "Downtown",
+      "theme": "film-music-creator-careers",
+      "status": "planned",
+      "buildPriority": 1
+    },
+    {
+      "id": "south-la",
+      "name": "South LA",
+      "theme": "film-music-creator-careers",
+      "status": "planned",
+      "buildPriority": 2
+    }
+  ],
+  "landmarks": [],
+  "generation": {
+    "worldForger": {
+      "requested": true,
+      "adapter": "pending_inventory",
+      "tiles": "streamed-by-district",
+      "deterministicSeed": "streetverse-los-angeles-v1"
+    },
+    "assetForger": {
+      "requested": true,
+      "adapter": "pending_inventory",
+      "assets": [
+        "roads",
+        "walkways",
+        "buildings",
+        "interiors",
+        "trees",
+        "vehicles",
+        "pedestrians",
+        "storefronts"
+      ],
+      "licenseVerificationRequired": true
+    }
+  },
+  "performance": {
+    "mobileFirst": true,
+    "streamingChunks": true,
+    "distanceLod": true,
+    "instancing": true,
+    "fallback2d": true
+  },
+  "globalExpansion": {
+    "worldIndex": "streetverse-earth",
+    "cityManifestFormat": "versioned",
+    "activation": "requires_validation"
+  },
+  "safety": {
+    "noRegression": true,
+    "doNotReplaceExistingCity": true,
+    "productionEnabled": false,
+    "requiresOwnerApproval": true
+  },
+  "buildSequence": [
+    "hollywood",
+    "downtown",
+    "south-la"
+  ],
+  "firstPlayableSlice": {
+    "districts": [
+      "hollywood"
+    ],
+    "status": "build-jobs-only",
+    "requires": [
+      "reuse-chicago-world-engine",
+      "licensed-geography-and-assets",
+      "roads-and-walkways",
+      "housing",
+      "businesses",
+      "npc-interaction",
+      "airport-and-ground-transport",
+      "universal-avatar",
+      "one-hand-controls",
+      "live-and-reels",
+      "persistence",
+      "collision",
+      "device-acceptance"
+    ]
+  }
+}
