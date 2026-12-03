@@ -29,6 +29,15 @@ export const STREETVERSE_GLOBAL_CITIES:StreetVerseCity[]=[
  {id:'seoul',name:'Seoul',country:'South Korea',region:'Seoul',status:'planned',spawn:{x:0,z:0},features:['Asia-Pacific','music','technology','creator economy']},
  {id:'singapore',name:'Singapore',country:'Singapore',region:'Singapore',status:'planned',spawn:{x:0,z:0},features:['Southeast Asia','business','technology','marketplace']},
  {id:'sydney',name:'Sydney',country:'Australia',region:'New South Wales',status:'planned',spawn:{x:0,z:0},features:['Asia-Pacific','media','business','creator economy']},
+ {id:'tampa',name:'Tampa',country:'United States',region:'Florida',status:'planned',spawn:{x:0,z:0},features:['Riverwalk','Beauty House','virtual hospital prototype']},
+ {id:'detroit',name:'Detroit',country:'United States',region:'Michigan',status:'planned',spawn:{x:0,z:0},features:['automotive','music','virtual hospital prototype']},
+ {id:'sacramento',name:'Sacramento',country:'United States',region:'California',status:'planned',spawn:{x:0,z:0},features:['civic district','family life','virtual hospital prototype']},
+ {id:'hollywood',name:'Hollywood',country:'United States',region:'California',status:'planned',spawn:{x:0,z:0},features:['film','studio careers','virtual hospital prototype']},
+ {id:'san-diego',name:'San Diego',country:'United States',region:'California',status:'planned',spawn:{x:0,z:0},features:['coastal district','Sculptify','virtual hospital prototype']},
+ {id:'philadelphia',name:'Philadelphia',country:'United States',region:'Pennsylvania',status:'planned',spawn:{x:0,z:0},features:['history','medical academy','virtual hospital prototype']},
+ {id:'memphis',name:'Memphis',country:'United States',region:'Tennessee',status:'planned',spawn:{x:0,z:0},features:['music','family life','virtual hospital prototype']},
+ {id:'atlanta',name:'Atlanta',country:'United States',region:'Georgia',status:'planned',spawn:{x:0,z:0},features:['film','business','virtual hospital prototype']},
+ {id:'greenville',name:'Greenville',country:'United States',region:'Illinois',status:'planned',spawn:{x:0,z:0},features:['campus life','student services','virtual hospital prototype']},
 ]
 
 export const getStreetVerseCity=(id:string|undefined)=>
