@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 1,
+  "worldId": "streetverse-us-pa-philadelphia",
+  "name": "StreetVerse Philadelphia",
+  "status": "development_manifest_not_deployed",
+  "parentWorld": "streetverse-earth",
+  "geo": {
+    "country": "US",
+    "region": "PA",
+    "city": "Philadelphia",
+    "latitude": 39.9526,
+    "longitude": -75.1636
+  },
+  "worldBounds": {
+    "radiusKm": 15,
+    "coordinateSystem": "local-enu",
+    "originLatitude": 39.9526,
+    "originLongitude": -75.1636
+  },
+  "districts": [
+    {
+      "id": "center-city",
+      "name": "Center City",
+      "theme": "education-history-creator-careers",
+      "status": "planned",
+      "buildPriority": 0
+    },
+    {
+      "id": "old-city",
+      "name": "Old City",
+      "theme": "education-history-creator-careers",
+      "status": "planned",
+      "buildPriority": 1
+    },
+    {
+      "id": "university-city",
+      "name": "University City",
+      "theme": "education-history-creator-careers",
+      "status": "planned",
+      "buildPriority": 2
+    }
+  ],
+  "landmarks": [],
+  "generation": {
+    "worldForger": {
+      "requested": true,
+      "adapter": "pending_inventory",
+      "tiles": "streamed-by-district",
+      "deterministicSeed": "streetverse-philadelphia-v1"
+    },
+    "assetForger": {
+      "requested": true,
+      "adapter": "pending_inventory",
+      "assets": [
+        "roads",
+        "walkways",
+        "buildings",
+        "interiors",
+        "trees",
+        "vehicles",
+        "pedestrians",
+        "storefronts"
+      ],
+      "licenseVerificationRequired": true
+    }
+  },
+  "performance": {
+    "mobileFirst": true,
+    "streamingChunks": true,
+    "distanceLod": true,
+    "instancing": true,
+    "fallback2d": true
+  },
+  "globalExpansion": {
+    "worldIndex": "streetverse-earth",
+    "cityManifestFormat": "versioned",
+    "activation": "requires_validation"
+  },
+  "safety": {
+    "noRegression": true,
+    "doNotReplaceExistingCity": true,
+    "productionEnabled": false,
+    "requiresOwnerApproval": true
+  },
+  "buildSequence": [
+    "center-city",
+    "old-city",
+    "university-city"
+  ],
+  "firstPlayableSlice": {
+    "districts": [
+      "center-city"
+    ],
+    "status": "build-jobs-only",
+    "requires": [
+      "reuse-chicago-world-engine",
+      "licensed-geography-and-assets",
+      "roads-and-walkways",
+      "housing",
+      "businesses",
+      "npc-interaction",
+      "airport-and-ground-transport",
+      "universal-avatar",
+      "one-hand-controls",
+      "live-and-reels",
+      "persistence",
+      "collision",
+      "device-acceptance"
+    ]
+  }
+}
