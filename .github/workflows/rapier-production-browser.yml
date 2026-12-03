@@ -1,0 +1,38 @@
+name: Rapier production browser gate
+on:
+  pull_request:
+    paths:
+      - 'amm-omniverse/vite.config.ts'
+      - 'amm-omniverse/src/runtime/StreetVerseRapierPhysicsRuntime.ts'
+      - 'amm-omniverse/tests/e2e/rapier-external-wasm.spec.ts'
+      - 'amm-omniverse/package*.json'
+      - '.github/workflows/rapier-production-browser.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser-physics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: amm-omniverse
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: amm-omniverse/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test tests/e2e/rapier-external-wasm.spec.ts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rapier-browser-evidence
+          path: |
+            amm-omniverse/playwright-report/
+            amm-omniverse/test-results/
+          if-no-files-found: ignore
