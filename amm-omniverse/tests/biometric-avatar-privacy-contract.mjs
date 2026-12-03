@@ -20,3 +20,12 @@ for(const token of ["FaceMode='skip'|'camera'|'video'|'upload'","accept=\"video/
   if(!creator.includes(token))throw new Error(`Avatar Creator video/side-photo flow missing ${token}`)
 }
 console.log('biometric avatar privacy + video/side-photo contract: GREEN')
+
+const morph=fs.readFileSync(new URL('../src/runtime/StreetVerseHeroAvatarMorphRuntime.ts',import.meta.url),'utf8')
+for(const token of ['saveHeroAvatarMorphProfile(profile)','createHeroAvatarMorphProfile({','deleteHeroAvatarMorphProfile()','if(scanning)return','canProcessAvatarBiometrics(consent).ok']) {
+ if(!creator.includes(token))throw new Error('Avatar confirmation integration missing '+token)
+}
+for(const token of ['validProfile(profile)','validProfile(parsed)','baselineScales','node.scale.copy(baseline)','node.scale.clone()','rawMediaRetained:false,identityTemplate:false','baselineScales.delete(node)']){
+ if(!morph.includes(token))throw new Error('Avatar persistence or repeat-apply guard missing '+token)
+}
+console.log('avatar confirmation and morph reset source contract: GREEN')
