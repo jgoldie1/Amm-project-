@@ -10,6 +10,10 @@ const SCENARIOS = [
  ['nosebleed','Nosebleed','NPC reports bleeding','Fictional responder arrives','Clinic / hospital story'],
  ['pregnancy','Pregnancy','Prenatal care story','Contact maternity team','Support visit'],
  ['delivery','Labor / delivery','Labor story begins','Maternity transfer','Narrated birth and recovery'],
+ ['obgyn','OB-GYN appointment','Schedule fictional prenatal visit','Check in with maternity NPC','Complete prenatal visit'],
+ ['postpartum','Postpartum care','Schedule recovery follow-up','Discuss fictional family support','Complete recovery visit'],
+ ['newborn','Newborn care','Welcome baby in non-graphic story','Meet newborn care NPC','Family discharge story'],
+ ['pediatric','Baby / pediatric appointment','Schedule fictional baby checkup','Check in with pediatric NPC','Complete baby visit'],
  ['triage','Emergency triage','Game intake','Fictional priority dialogue','Responder handoff'],
  ['telehealth','Telehealth access','Ask about online care','Provider authorization explained','No clinical session started'],
  ['telesales','Nonclinical telesales','Customer asks about services','Explain nonmedical offerings','Fictional follow-up']
@@ -22,8 +26,12 @@ export default function StreetVerseMedicalRPPanel(){
  const [open,setOpen]=useState(false)
  const [actor,setActor]=useState<Actor>('LaTeasia Monroe')
  const [scenario,setScenario]=useState<Scenario>('injury')
- const [progress,setProgress]=useState<Progress>({})
- const [completed,setCompleted]=useState<Scenario[]>([])
+ const [progressByActor,setProgressByActor]=useState<Partial<Record<Actor,Progress>>>({})
+ const [completedByActor,setCompletedByActor]=useState<Partial<Record<Actor,Scenario[]>>>({})
+ const progress=progressByActor[actor]||{}
+ const completed=completedByActor[actor]||[]
+ const setProgress=(value:Progress|((prev:Progress)=>Progress))=>setProgressByActor(prev=>({...prev,[actor]:typeof value==='function'?value(prev[actor]||{}):value}))
+ const setCompleted=(value:Scenario[]|((prev:Scenario[])=>Scenario[]))=>setCompletedByActor(prev=>({...prev,[actor]:typeof value==='function'?value(prev[actor]||[]):value}))
  const [choice,setChoice]=useState<string>('')
  const current=SCENARIOS.find(c=>c[0]===scenario)!
  const stage=progress[scenario]||0
@@ -37,7 +45,7 @@ export default function StreetVerseMedicalRPPanel(){
  }
  const onePush=()=>complete(scenario)
  const persistResult=(payload:any)=>{try{localStorage.setItem('tryamm.streetverse.medical-rp.last-report.v1',JSON.stringify(payload))}catch{};window.dispatchEvent(new CustomEvent('tryamm:streetverse-medical-rp-test-result',{detail:payload}))}
- const runAll=()=>{const allProgress=Object.fromEntries(SCENARIOS.map(c=>[c[0],3])) as Progress;const allCompleted=SCENARIOS.map(c=>c[0]);setProgress(allProgress);setCompleted(allCompleted);persistResult({schema:'streetverse.medical-rp.live-branch-preview.v1',actor,scenario,progress:allProgress,completed:allCompleted,choice,fictional:true,clinicalServiceActive:false,model3DVerified:false,deviceAcceptanceVerified:false,serverPersisted:false,exportedAt:new Date().toISOString()})}
+ const runAll=()=>{const allProgress=Object.fromEntries(SCENARIOS.map(c=>[c[0],3])) as Progress;const allCompleted=SCENARIOS.map(c=>c[0]);setProgress(allProgress);setCompleted(allCompleted);persistResult({schema:'streetverse.medical-rp.live-branch-preview.v1',actor,scenario,progress:allProgress,completed:allCompleted,choice,fictional:true,simulationOnly:true,clinicalServiceActive:false,model3DVerified:false,deviceAcceptanceVerified:false,serverPersisted:false,exportedAt:new Date().toISOString()})}
  useEffect(()=>{const onMaster=()=>runAll();window.addEventListener('tryamm:streetverse-medical-rp-test-all',onMaster);return()=>window.removeEventListener('tryamm:streetverse-medical-rp-test-all',onMaster)},[actor,scenario,choice])
  const report=()=>{
    const payload={schema:'streetverse.medical-rp.live-branch-preview.v1',actor,scenario,progress,completed,choice,fictional:true,clinicalServiceActive:false,model3DVerified:false,deviceAcceptanceVerified:false,serverPersisted:false,exportedAt:new Date().toISOString()};persistResult(payload)
@@ -54,11 +62,11 @@ export default function StreetVerseMedicalRPPanel(){
      <label>Scenario<select value={scenario} onChange={e=>{setScenario(e.target.value as Scenario);setChoice('')}} style={{width:'100%',minHeight:48}}>{SCENARIOS.map(c=><option key={c[0]} value={c[0]}>{c[1]}</option>)}</select></label>
      <div role="status" aria-live="polite"><b>{current[1]}</b> · stage {stage+1}/4 {completed.includes(scenario)?'· COMPLETE':''}<p>{stage===0?'Arrival':current[stage+1]}</p></div>
      <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8}}>
-      <button style={button} onClick={next}>NEXT SCENE</button><button style={button} onClick={onePush}>ONE PUSH</button>
-      <button style={button} onClick={runAll}>TEST ALL TEN</button><button style={button} onClick={report}>EXPORT REPORT</button>
+      <button style={button} onClick={next}>NEXT SCENE</button><button style={button} onClick={onePush}>PREVIEW COMPLETE</button>
+      <button style={button} onClick={runAll}>PREVIEW ALL {SCENARIOS.length}</button><button style={button} onClick={report}>EXPORT REPORT</button>
      </div>
      <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8}}>{(['A','B','C','D'] as const).map(k=><button key={k} style={button} onClick={()=>setChoice(k)}>{k} · {({A:'Dispatch',B:'NPC',C:'Hospital',D:'Family'})[k]}</button>)}</div>
-     <p>Movie choice: {choice||'none'} · Completed: {completed.length}/10. Choices change only this interface's fictional story.</p>
+     <p>Movie choice: {choice||'none'} · Completed: {completed.length}/{SCENARIOS.length}. Choices change only this interface's fictional story.</p>
     </div>
    </div>}
  </aside>
