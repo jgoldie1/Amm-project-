@@ -8,10 +8,10 @@ import {useGameStore} from '../game/state/useGameStore'
 
 const stops=[{name:'Riverwalk arrival',x:0,z:8},{name:'Waterfront park',x:0,z:-12},{name:'Beauty House virtual entrance',x:0,z:-32},{name:'Channelside gateway',x:0,z:-52}]
 type Move={x:number;z:number}
-type Style={height:number;width:number;headWidth:number;headHeight:number;shirt:string;skin:'dark_brown'|'brown'|'tan'|'light'}
-const defaultStyle:Style={height:1,width:1,headWidth:1,headHeight:1,shirt:'#235c8e',skin:'brown'}
+type Style={height:number;width:number;headWidth:number;headHeight:number;eyeSpacing:number;noseWidth:number;lipWidth:number;hair:'short'|'long'|'bald';hairColor:string; pants:string;shirt:string;skin:'dark_brown'|'brown'|'tan'|'light'}
+const defaultStyle:Style={height:1,width:1,headWidth:1,headHeight:1,eyeSpacing:1,noseWidth:1,lipWidth:1,hair:'short',hairColor:'#21140e',pants:'#001133',shirt:'#235c8e',skin:'brown'}
 const styleKey='tryamm.streetverse.tampa.style.v1'
-function loadStyle():Style{try{const s=JSON.parse(localStorage.getItem(styleKey)||'null');if(s&&[s.height,s.width,s.headWidth,s.headHeight].every(v=>Number.isFinite(v)&&v>=.8&&v<=1.2)&&/^#[0-9a-f]{6}$/i.test(s.shirt)&&['dark_brown','brown','tan','light'].includes(s.skin))return s}catch{}return {...defaultStyle}}
+function loadStyle():Style{try{const s={...defaultStyle,...JSON.parse(localStorage.getItem(styleKey)||'null')};if([s.height,s.width,s.headWidth,s.headHeight,s.eyeSpacing,s.noseWidth,s.lipWidth].every(v=>Number.isFinite(v)&&v>=.8&&v<=1.2)&&[s.shirt,s.pants,s.hairColor].every(v=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v))&&['short','long','bald'].includes(s.hair)&&['dark_brown','brown','tan','light'].includes(s.skin))return s}catch{}return {...defaultStyle}}
 const SAVE_KEY='tryamm.streetverse.tampa.preview.v1'
 type Save={stage:number;x:number;z:number}
 function loadProgress():Save{
@@ -22,12 +22,27 @@ function Walker({move,onPosition,spawn,base,style}:{move:React.MutableRefObject<
  const player=useRef<THREE.Group>(null)
  const {camera}=useThree()
  const model=useMemo(()=>{
-  const actor=buildCharacter({role:'player',name:base==='human_female'?'Female avatar':'Male avatar',skin:style.skin,shirtColor:parseInt(style.shirt.slice(1),16)})
+  const actor=buildCharacter({role:'player',name:base==='human_female'?'Female avatar':'Male avatar',skin:style.skin,shirtColor:parseInt(style.shirt.slice(1),16),pantsColor:parseInt(style.pants.slice(1),16)})
   const head=actor.children.find(n=>n instanceof THREE.Group&&Math.abs(n.position.y-1.48)<.01)
   if(head){const mesh=head.children[0];if(mesh instanceof THREE.Mesh)mesh.name='head'}
   applyHeroAvatarMorphProfile(actor,loadHeroAvatarMorphProfile())
   actor.scale.set(style.width*(base==='human_female'?.93:1),style.height,style.width)
-  if(head){head.scale.x=style.headWidth;head.scale.y=style.headHeight}
+  if(head){
+   head.scale.x=style.headWidth;head.scale.y=style.headHeight
+   // CharacterBuilder creates the face at these local coordinates.
+   for(const node of head.children){
+    if(!(node instanceof THREE.Mesh))continue
+    const p=node.position
+    if(Math.abs(p.y-.03)<.005&&Math.abs(p.x)>.05)p.x*=style.eyeSpacing
+    if(Math.abs(p.y+.02)<.005&&Math.abs(p.x)<.005)node.scale.x*=style.noseWidth
+    if(Math.abs(p.y+.07)<.005&&Math.abs(p.x)<.005)node.scale.x*=style.lipWidth
+    if(Math.abs(p.y-.04)<.005&&Math.abs(p.x)<.005){node.visible=style.hair!=='bald';if(node.material instanceof THREE.MeshLambertMaterial)node.material.color.set(style.hairColor)}
+   }
+   if(style.hair==='long'){
+    const hair=new THREE.Mesh(new THREE.SphereGeometry(.19,12,10),new THREE.MeshLambertMaterial({color:style.hairColor}))
+    hair.position.set(0,-.1,-.10);hair.scale.set(1,1.7,.7);head.add(hair)
+   }
+  }
   return actor
  },[base,style])
  useEffect(()=>()=>{const materials=new Set<THREE.Material>();model.traverse(n=>{if(n instanceof THREE.Mesh){n.geometry.dispose();for(const m of Array.isArray(n.material)?n.material:[n.material])materials.add(m)}});materials.forEach(m=>{if(m instanceof THREE.MeshBasicMaterial)m.map?.dispose();m.dispose()})},[model])
@@ -100,7 +115,10 @@ export default function TampaRiverwalkPreview({onClose}:{onClose:()=>void}){
   <button onClick={interact} style={{position:'absolute',bottom:18,right:12,minHeight:64,minWidth:100,fontSize:20}}>A • Interact</button>
   {styling&&<section role="dialog" aria-label="Manual avatar customization" style={{position:'absolute',inset:'8px',background:'#081827f5',padding:16,overflow:'auto',zIndex:2}}>
    <h2>Customize your avatar</h2><p>Adjust procedural body and head proportions. Face scan is available separately.</p>
-   {(['height','width','headWidth','headHeight'] as const).map(k=><label key={k} style={{display:'block',margin:'12px 0'}}>{k}: {draft[k].toFixed(2)}<input aria-label={k} type="range" min={.8} max={1.2} step={.05} value={draft[k]} onChange={e=>setDraft(s=>({...s,[k]:Number(e.target.value)}))} style={{display:'block',width:'100%',height:44}}/></label>)}
+   {(['height','width','headWidth','headHeight','eyeSpacing','noseWidth','lipWidth'] as const).map(k=><label key={k} style={{display:'block',margin:'12px 0'}}>{k}: {draft[k].toFixed(2)}<input aria-label={k} type="range" min={.8} max={1.2} step={.05} value={draft[k]} onChange={e=>setDraft(s=>({...s,[k]:Number(e.target.value)}))} style={{display:'block',width:'100%',height:44}}/></label>)}
+   <label style={{display:'block',margin:12}}>Hairstyle <select value={draft.hair} onChange={e=>setDraft(s=>({...s,hair:e.target.value as Style['hair']}))}><option value="short">Short</option><option value="long">Long</option><option value="bald">Bald</option></select></label>
+   <label style={{display:'block'}}>Hair color <input type="color" value={draft.hairColor} onChange={e=>setDraft(s=>({...s,hairColor:e.target.value}))}/></label>
+   <label style={{display:'block'}}>Pants color <input type="color" value={draft.pants} onChange={e=>setDraft(s=>({...s,pants:e.target.value}))}/></label>
    <label>Shirt color <input type="color" value={draft.shirt} onChange={e=>setDraft(s=>({...s,shirt:e.target.value}))}/></label>
    <label style={{display:'block',margin:12}}>Skin tone <select value={draft.skin} onChange={e=>setDraft(s=>({...s,skin:e.target.value as Style['skin']}))}>{['dark_brown','brown','tan','light'].map(v=><option key={v} value={v}>{v.replace('_',' ')}</option>)}</select></label>
    <button style={{minHeight:48}} onClick={()=>{setStyle(draft);try{localStorage.setItem(styleKey,JSON.stringify(draft));setMessage('Avatar customization saved.')}catch{setMessage('Avatar updated for this session; storage unavailable.')}setStyling(false)}}>Apply and return</button> <button style={{minHeight:48}} onClick={()=>setDraft({...defaultStyle})}>Reset choices</button> <button style={{minHeight:48}} onClick={()=>setStyling(false)}>Cancel</button>
