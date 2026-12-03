@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 1,
+  "worldId": "streetverse-us-ny-new-york-city",
+  "name": "StreetVerse New York City",
+  "status": "development_manifest_not_deployed",
+  "parentWorld": "streetverse-earth",
+  "geo": {
+    "country": "US",
+    "region": "NY",
+    "city": "New York City",
+    "latitude": 40.7128,
+    "longitude": -74.006
+  },
+  "worldBounds": {
+    "radiusKm": 15,
+    "coordinateSystem": "local-enu",
+    "originLatitude": 40.7128,
+    "originLongitude": -74.006
+  },
+  "districts": [
+    {
+      "id": "manhattan",
+      "name": "Manhattan",
+      "theme": "fashion-media-commerce",
+      "status": "planned",
+      "buildPriority": 0
+    },
+    {
+      "id": "brooklyn",
+      "name": "Brooklyn",
+      "theme": "fashion-media-commerce",
+      "status": "planned",
+      "buildPriority": 1
+    },
+    {
+      "id": "queens",
+      "name": "Queens",
+      "theme": "fashion-media-commerce",
+      "status": "planned",
+      "buildPriority": 2
+    },
+    {
+      "id": "the-bronx",
+      "name": "The Bronx",
+      "theme": "fashion-media-commerce",
+      "status": "planned",
+      "buildPriority": 3
+    },
+    {
+      "id": "staten-island",
+      "name": "Staten Island",
+      "theme": "fashion-media-commerce",
+      "status": "planned",
+      "buildPriority": 4
+    }
+  ],
+  "landmarks": [],
+  "generation": {
+    "worldForger": {
+      "requested": true,
+      "adapter": "pending_inventory",
+      "tiles": "streamed-by-district",
+      "deterministicSeed": "streetverse-new-york-city-v1"
+    },
+    "assetForger": {
+      "requested": true,
+      "adapter": "pending_inventory",
+      "assets": [
+        "roads",
+        "walkways",
+        "buildings",
+        "interiors",
+        "trees",
+        "vehicles",
+        "pedestrians",
+        "storefronts"
+      ],
+      "licenseVerificationRequired": true
+    }
+  },
+  "performance": {
+    "mobileFirst": true,
+    "streamingChunks": true,
+    "distanceLod": true,
+    "instancing": true,
+    "fallback2d": true
+  },
+  "globalExpansion": {
+    "worldIndex": "streetverse-earth",
+    "cityManifestFormat": "versioned",
+    "activation": "requires_validation"
+  },
+  "safety": {
+    "noRegression": true,
+    "doNotReplaceExistingCity": true,
+    "productionEnabled": false,
+    "requiresOwnerApproval": true
+  },
+  "buildSequence": [
+    "manhattan",
+    "brooklyn",
+    "queens",
+    "the-bronx",
+    "staten-island"
+  ],
+  "firstPlayableSlice": {
+    "districts": [
+      "manhattan"
+    ],
+    "status": "build-jobs-only",
+    "requires": [
+      "reuse-chicago-world-engine",
+      "licensed-geography-and-assets",
+      "roads-and-walkways",
+      "housing",
+      "businesses",
+      "npc-interaction",
+      "airport-and-ground-transport",
+      "universal-avatar",
+      "one-hand-controls",
+      "live-and-reels",
+      "persistence",
+      "collision",
+      "device-acceptance"
+    ]
+  }
+}
