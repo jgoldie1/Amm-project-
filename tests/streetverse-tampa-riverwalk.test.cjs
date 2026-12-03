@@ -1,0 +1,7 @@
+'use strict';
+const test=require('node:test');const assert=require('node:assert/strict');
+const registry=require('../worlds/streetverse/earth-registry.json');
+const tampa=require('../worlds/streetverse/tampa/world.manifest.json');
+const {getExpansionDestinations,planFlight}=require('../lib/streetverse-global-expansion.js');
+test('Tampa manifest registered without modifying Chicago or enabling production',()=>{const entry=registry.regions.find(r=>r.id==='us-fl-tampa');assert.equal(entry.manifest,'worlds/streetverse/tampa/world.manifest.json');assert.equal(entry.status,'development');assert.equal(registry.regions.find(r=>r.id==='us-il-chicago').status,'existing_world_do_not_replace');assert.equal(tampa.buildSequence[0],'riverwalk');assert.equal(tampa.safety.productionEnabled,false);assert.equal(tampa.travel.enabled,false);assert.equal(tampa.commerce.enabled,false);assert.ok(tampa.landmarks.every(l=>l.enabled===false));assert.equal(tampa.missionChapter.length,12)});
+test('Tampa destinations and flight remain planned until scene certification',()=>{const city=getExpansionDestinations().find(r=>r.id==='us-fl-tampa');assert.equal(city.registered,true);assert.equal(city.playable,false);assert.ok(city.starter.includes('Downtown Riverwalk'));assert.ok(city.starter.includes('Ybor City'));assert.ok(city.starter.includes('Channelside'));assert.equal(planFlight('us-il-chicago','us-fl-tampa').travelEnabled,false)});
