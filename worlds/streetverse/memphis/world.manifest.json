@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 1,
+  "worldId": "streetverse-us-tn-memphis",
+  "name": "StreetVerse Memphis",
+  "status": "development_manifest_not_deployed",
+  "parentWorld": "streetverse-earth",
+  "geo": {
+    "country": "US",
+    "region": "TN",
+    "city": "Memphis",
+    "latitude": 35.1495,
+    "longitude": -90.049
+  },
+  "worldBounds": {
+    "radiusKm": 15,
+    "coordinateSystem": "local-enu",
+    "originLatitude": 35.1495,
+    "originLongitude": -90.049
+  },
+  "districts": [
+    {
+      "id": "downtown",
+      "name": "Downtown",
+      "theme": "music-logistics-business",
+      "status": "planned",
+      "buildPriority": 0
+    },
+    {
+      "id": "beale-street",
+      "name": "Beale Street",
+      "theme": "music-logistics-business",
+      "status": "planned",
+      "buildPriority": 1
+    },
+    {
+      "id": "midtown",
+      "name": "Midtown",
+      "theme": "music-logistics-business",
+      "status": "planned",
+      "buildPriority": 2
+    }
+  ],
+  "landmarks": [],
+  "generation": {
+    "worldForger": {
+      "requested": true,
+      "adapter": "pending_inventory",
+      "tiles": "streamed-by-district",
+      "deterministicSeed": "streetverse-memphis-v1"
+    },
+    "assetForger": {
+      "requested": true,
+      "adapter": "pending_inventory",
+      "assets": [
+        "roads",
+        "walkways",
+        "buildings",
+        "interiors",
+        "trees",
+        "vehicles",
+        "pedestrians",
+        "storefronts"
+      ],
+      "licenseVerificationRequired": true
+    }
+  },
+  "performance": {
+    "mobileFirst": true,
+    "streamingChunks": true,
+    "distanceLod": true,
+    "instancing": true,
+    "fallback2d": true
+  },
+  "globalExpansion": {
+    "worldIndex": "streetverse-earth",
+    "cityManifestFormat": "versioned",
+    "activation": "requires_validation"
+  },
+  "safety": {
+    "noRegression": true,
+    "doNotReplaceExistingCity": true,
+    "productionEnabled": false,
+    "requiresOwnerApproval": true
+  },
+  "buildSequence": [
+    "downtown",
+    "beale-street",
+    "midtown"
+  ],
+  "firstPlayableSlice": {
+    "districts": [
+      "downtown"
+    ],
+    "status": "build-jobs-only",
+    "requires": [
+      "reuse-chicago-world-engine",
+      "licensed-geography-and-assets",
+      "roads-and-walkways",
+      "housing",
+      "businesses",
+      "npc-interaction",
+      "airport-and-ground-transport",
+      "universal-avatar",
+      "one-hand-controls",
+      "live-and-reels",
+      "persistence",
+      "collision",
+      "device-acceptance"
+    ]
+  }
+}
