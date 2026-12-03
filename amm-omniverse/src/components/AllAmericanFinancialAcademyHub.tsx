@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import OmniExchangePaperMarket from './OmniExchangePaperMarket'
 
 const lanes=[
  {title:'Kevon Forex & Stock AI',detail:'Previously developed simulated foreign exchange and stock-learning experience. Its current live app route has not been verified.'},
@@ -18,6 +19,7 @@ export default function AllAmericanFinancialAcademyHub({onClose,onOpenUniversity
    </div>
    <label style={{display:'flex',alignItems:'flex-start',gap:12,lineHeight:1.5,fontSize:14}}><input type="checkbox" style={{width:22,height:22,flexShrink:0}} checked={riskAcknowledged} onChange={e=>setRiskAcknowledged(e.target.checked)}/>I understand simulations are educational and do not promise returns or place live trades.</label>
    <button style={{...btn,opacity:riskAcknowledged?1:.5}} disabled={!riskAcknowledged} onClick={onOpenUniversity}>Open existing All American University</button>
+   {riskAcknowledged&&<OmniExchangePaperMarket/>}
    <p style={{fontSize:12,color:'#c2dee3',lineHeight:1.65}}>Finance activity must not receive health records or patient identities from OmniCare360. Investment recommendations or execution require separate regulatory review and authorized providers.</p>
   </main>
  </section>
