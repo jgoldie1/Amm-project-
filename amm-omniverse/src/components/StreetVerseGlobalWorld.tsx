@@ -4,6 +4,7 @@ import {compileGlobalWorld,GLOBAL_WORLD_COMPILER} from '../data/GlobalWorldCompi
 import {getGlobalCityRuntimeEvidence,getGlobalCitySystemsEvidence} from '../runtime/GlobalCityVerseRuntime'
 import {loadPublishedMeshyManifest,type PublishedMeshyAsset} from '../runtime/StreetVerseMeshyAssetManifest'
 import TampaRiverwalkPreview from './TampaRiverwalkPreview'
+import StreetVerseGlobalSafetyDesk from './StreetVerseGlobalSafetyDesk'
 import UniversalMissionDirector from './UniversalMissionDirector'
 import {getGlobalCityCharacterCast,type GlobalCharacterProfile} from '../data/StreetVerseGlobalCharacterRegistry'
 import {CHARACTER_REFERENCE_PROOF_REQUIREMENTS} from '../data/StreetVerseCharacterReferenceAuthorization'
@@ -16,6 +17,7 @@ export default function StreetVerseGlobalWorld({onClose,onEnterChicago}:{onClose
  const systems=useMemo(()=>getGlobalCitySystemsEvidence(city.id),[city.id])
  const [tampaPreview,setTampaPreview]=useState(false)
  const [hospitalCity,setHospitalCity]=useState<{id:string;name:string}|null>(null)
+ const [safetyCity,setSafetyCity]=useState<{id:string;name:string;country:string}|null>(null)
  const [rigPack,setRigPack]=useState<PublishedMeshyAsset[]>([])
  const cast=useMemo(()=>getGlobalCityCharacterCast(city.id),[city.id])
  const [selectedCharacter,setSelectedCharacter]=useState<GlobalCharacterProfile>(()=>getGlobalCityCharacterCast(city.id)[0])
@@ -48,6 +50,7 @@ export default function StreetVerseGlobalWorld({onClose,onEnterChicago}:{onClose
   url.searchParams.set('global','1')
   window.location.assign(url.toString())
  }
+ if(safetyCity)return <StreetVerseGlobalSafetyDesk key={safetyCity.id} city={safetyCity} onClose={()=>setSafetyCity(null)}/>
  if(hospitalCity)return <TampaRiverwalkPreview key={hospitalCity.id} hospitalCity={hospitalCity} onClose={()=>setHospitalCity(null)}/>
  if(tampaPreview)return <TampaRiverwalkPreview onClose={()=>setTampaPreview(false)}/>
  return <><UniversalMissionDirector defaultWorld="streetverse-global"/><main role="dialog" aria-modal="true" aria-label="StreetVerse Global" style={{position:'fixed',inset:0,zIndex:15950,overflow:'auto',background:'radial-gradient(circle at top,#0b2340,#03050a 48%)',color:'#fff',padding:'14px 14px 32px',fontFamily:'Inter,system-ui,sans-serif'}}>
@@ -82,6 +85,7 @@ export default function StreetVerseGlobalWorld({onClose,onEnterChicago}:{onClose
     <div style={{fontSize:11,opacity:.65,marginTop:3}}>{c.region} • {c.country}</div>
     <div style={{fontSize:11,lineHeight:1.45,marginTop:8}}>{c.features.join(' • ')}</div>
     <button onClick={()=>setHospitalCity({id:c.id,name:c.name})} style={{...actionBtn,minHeight:48}}>ENTER VIRTUAL HOSPITAL • PROTOTYPE</button>
+    <button onClick={()=>setSafetyCity({id:c.id,name:c.name,country:c.country})} style={{...actionBtn,minHeight:48}}>PUBLIC SAFETY / EMERGENCY SERVICES</button>
     <button onClick={()=>openCity(c.id)} style={actionBtn}>{c.id==='chicago'?'ENTER CHICAGO':c.status==='building'?'OPEN BUILD':'VIEW CITY PLAN'}</button>
    </article>)}
   </div>
