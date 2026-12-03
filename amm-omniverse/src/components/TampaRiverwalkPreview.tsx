@@ -4,7 +4,13 @@ import * as THREE from 'three'
 
 const stops=[{name:'Riverwalk arrival',x:0,z:8},{name:'Waterfront park',x:0,z:-12},{name:'Beauty House virtual entrance',x:0,z:-32},{name:'Channelside gateway',x:0,z:-52}]
 type Move={x:number;z:number}
-function Walker({move,onPosition}:{move:React.MutableRefObject<Move>;onPosition:(x:number,z:number)=>void}){
+const SAVE_KEY='tryamm.streetverse.tampa.preview.v1'
+type Save={stage:number;x:number;z:number}
+function loadProgress():Save{
+ try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(s&&Number.isInteger(s.stage)&&s.stage>=0&&s.stage<=stops.length&&Number.isFinite(s.x)&&Number.isFinite(s.z)&&s.x>=-5&&s.x<=5&&s.z>=-58&&s.z<=14)return s}catch{}
+ return {stage:0,x:0,z:12}
+}
+function Walker({move,onPosition,spawn}:{move:React.MutableRefObject<Move>;onPosition:(x:number,z:number)=>void;spawn:Move}){
  const player=useRef<THREE.Group>(null)
  const {camera}=useThree()
  useFrame((_,dt)=>{
@@ -17,12 +23,15 @@ function Walker({move,onPosition}:{move:React.MutableRefObject<Move>;onPosition:
   camera.lookAt(g.position.x,1,g.position.z)
   onPosition(g.position.x,g.position.z)
  })
- return <group ref={player} position={[0,0,12]}><mesh position={[0,1,0]}><capsuleGeometry args={[.3,.8,5,10]}/><meshStandardMaterial color="#235c8e"/></mesh><mesh position={[0,1.85,0]}><sphereGeometry args={[.29,12,8]}/><meshStandardMaterial color="#80553d"/></mesh></group>
+ return <group ref={player} position={[spawn.x,0,spawn.z]}><mesh position={[0,1,0]}><capsuleGeometry args={[.3,.8,5,10]}/><meshStandardMaterial color="#235c8e"/></mesh><mesh position={[0,1.85,0]}><sphereGeometry args={[.29,12,8]}/><meshStandardMaterial color="#80553d"/></mesh></group>
 }
 export default function TampaRiverwalkPreview({onClose}:{onClose:()=>void}){
  const move=useRef<Move>({x:0,z:0})
- const position=useRef({x:0,z:12})
- const [stage,setStage]=useState(0)
+ const [initial]=useState(loadProgress)
+ const position=useRef({x:initial.x,z:initial.z})
+ const [stage,setStage]=useState(initial.stage)
+ const stageRef=useRef(initial.stage)
+ const save=(next=stageRef.current)=>{try{localStorage.setItem(SAVE_KEY,JSON.stringify({stage:next,...position.current}));return true}catch{return false}}
  const [message,setMessage]=useState('Walk to the glowing checkpoint, then press A.')
  const stop=()=>{move.current={x:0,z:0}}
  useEffect(()=>{
@@ -32,7 +41,7 @@ export default function TampaRiverwalkPreview({onClose}:{onClose:()=>void}){
   window.addEventListener('keydown',down);window.addEventListener('keyup',up);window.addEventListener('blur',stop)
   return()=>{window.removeEventListener('keydown',down);window.removeEventListener('keyup',up);window.removeEventListener('blur',stop);stop()}
  },[])
- const interact=()=>{const target=stops[stage];if(!target)return;if(Math.hypot(position.current.x-target.x,position.current.z-target.z)>4){setMessage('Move closer to '+target.name);return}setStage(stage+1);setMessage(stage===stops.length-1?'Riverwalk chapter complete!':'Reached '+target.name+' • continue to the next beacon.')}
+ const interact=()=>{const current=stageRef.current;const target=stops[current];if(!target)return;if(Math.hypot(position.current.x-target.x,position.current.z-target.z)>4){setMessage('Move closer to '+target.name);return}stageRef.current=current+1;setStage(current+1);save(current+1);setMessage(current===stops.length-1?'Riverwalk chapter complete!':'Reached '+target.name+' • continue to the next beacon.')}
  const controls=[['↑',0,-1],['←',-1,0],['↓',0,1],['→',1,0]] as const
  return <main aria-label="Tampa Riverwalk gameplay preview" style={{position:'fixed',inset:0,zIndex:33000,background:'#081827',color:'white',overflow:'hidden'}}>
   <div style={{position:'absolute',inset:0}}><Canvas dpr={1} camera={{position:[0,6,24],fov:58,far:200}}>
@@ -42,9 +51,9 @@ export default function TampaRiverwalkPreview({onClose}:{onClose:()=>void}){
    <mesh position={[20,-.2,-22]}><boxGeometry args={[27,.3,90]}/><meshStandardMaterial color="#568050"/></mesh>
    {Array.from({length:7},(_,i)=><mesh key={i} position={[13,4,-50+i*10]}><boxGeometry args={[8,8,7]}/><meshStandardMaterial color={i%2?'#b58e78':'#d7c8b8'}/></mesh>)}
    {stops.map((s,i)=><mesh key={s.name} position={[s.x,2,s.z]}><cylinderGeometry args={[.22,.22,4,10]}/><meshStandardMaterial color={i<stage?'#51ff83':i===stage?'#ffe15c':'#7795a5'} emissive={i===stage?'#ddad22':'#000000'}/></mesh>)}
-   <Walker move={move} onPosition={(x,z)=>{position.current={x,z}}}/>
+   <Walker spawn={initial} move={move} onPosition={(x,z)=>{position.current={x,z}}}/>
   </Canvas></div>
-  <header style={{position:'absolute',top:12,left:12,right:12,background:'#081827ed',padding:12,borderRadius:12}}><button onClick={onClose} style={{minHeight:48}}>Return to city grid</button><h2 style={{margin:'4px 0'}}>Tampa Riverwalk • 3D prototype</h2><div role="status">{stage}/{stops.length} • {stops[stage]?.name||'Chapter complete'} • {message}</div><small>Stylized virtual district; generic avatar, no real booking or travel.</small></header>
+  <header style={{position:'absolute',top:12,left:12,right:12,background:'#081827ed',padding:12,borderRadius:12}}><button onClick={()=>{stop();save();onClose()}} style={{minHeight:48}}>Return to city grid</button> <button onClick={()=>setMessage(save()?'Progress saved on this browser.':'Storage unavailable; progress not saved.')} style={{minHeight:48}}>Save progress</button><h2 style={{margin:'4px 0'}}>Tampa Riverwalk • 3D prototype</h2><div role="status">{stage}/{stops.length} • {stops[stage]?.name||'Chapter complete'} • {message}</div><small>Stylized virtual district; generic avatar, no real booking or travel.</small></header>
   <div style={{position:'absolute',bottom:18,left:12,display:'grid',gridTemplateColumns:'repeat(2,64px)',gap:6,touchAction:'none'}}>{controls.map(([label,x,z])=><button key={label} aria-label={'Move '+label} style={{minHeight:64,fontSize:24,touchAction:'none'}} onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);move.current={x,z}}} onPointerUp={stop} onPointerCancel={stop} onLostPointerCapture={stop}>{label}</button>)}</div>
   <button onClick={interact} style={{position:'absolute',bottom:18,right:12,minHeight:64,minWidth:100,fontSize:20}}>A • Interact</button>
  </main>
