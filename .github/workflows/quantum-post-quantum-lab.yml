@@ -3,6 +3,9 @@ on:
   pull_request:
     paths:
       - 'lib/quantum-release-evidence.js'
+      - 'lib/omnicash-fee-policy.js'
+      - 'lib/quantum-work-proof.js'
+      - 'test/omnicash-quantum-work.test.js'
       - 'lib/quantum-merkle-evidence.js'
       - 'test/quantum-merkle-evidence.test.js'
       - 'test/quantum-release-evidence.test.js'
@@ -21,3 +24,4 @@ jobs:
           node-version: '24.x'
       - run: node test/quantum-release-evidence.test.js
       - run: node test/quantum-merkle-evidence.test.js
+      - run: node test/omnicash-quantum-work.test.js
