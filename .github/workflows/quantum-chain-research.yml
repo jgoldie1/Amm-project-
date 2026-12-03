@@ -1,0 +1,43 @@
+name: Quantum Chain Research Benchmark
+on:
+  pull_request:
+    paths:
+      - 'amm-omniverse/tests/platform-chain-benchmark.mjs'
+      - 'amm-omniverse/tests/quantum-shard-research.mjs'
+      - '.github/workflows/quantum-chain-research.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: amm-omniverse
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --include=dev --no-audit --no-fund
+      - name: Record runner context
+        run: |
+          node --version
+          uname -a
+          lscpu
+      - name: Sequential committed local database baseline
+        run: |
+          set -o pipefail
+          node tests/platform-chain-benchmark.mjs | tee platform-chain-benchmark.json
+      - name: Local shard hashing experiment
+        run: |
+          set -o pipefail
+          node tests/quantum-shard-research.mjs | tee quantum-shard-research.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: quantum-chain-research-results
+          path: |
+            amm-omniverse/platform-chain-benchmark.json
+            amm-omniverse/quantum-shard-research.json
+          if-no-files-found: error
