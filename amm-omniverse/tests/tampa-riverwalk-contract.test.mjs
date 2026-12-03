@@ -15,8 +15,15 @@ test('salon entrance and return preserve exterior position',()=>{
  for(const token of ['Math.hypot(position.current.x,position.current.z+32)>4','exterior.current={...position.current}','position.current={...exterior.current}','salonTaskRef.current=task+1','#beauty-studio'])assert.ok(scene.includes(token),token)
 })
 test('avatar reuse and fallback are explicit',()=>{
- for(const token of ['<AvatarCreator','applyHeroAvatarMorphProfile','sv-black-woman-adult-01','sv-black-man-adult-01','new GLTFLoader()','!bones||!textured||!walk','animateCharacter(model'])assert.ok(scene.includes(token),token)
+ for(const token of ['<AvatarCreator','applyHeroAvatarMorphProfile','sv-black-woman-adult-01','sv-black-man-adult-01','new GLTFLoader()',"!bones||(!textured&&castId!=='lateasia-monroe')||!walk",'animateCharacter(model'])assert.ok(scene.includes(token),token)
 })
 test('storage validation and preview-only animation controls remain explicit',()=>{
  for(const token of ['Number.isInteger(s.stage)','Number.isFinite(s.x)','Number.isFinite(s.z)','tryamm.streetverse.tampa.preview.v1','tryamm.streetverse.tampa.style.v1','PREVIEW','const stationary=','jumpElapsed.current<0&&!stationary'])assert.ok(scene.includes(token),token)
+})
+
+test('every global city card launches shared hospital with isolated progress',()=>{
+ assert.match(launcher,/STREETVERSE_GLOBAL_CITIES\.map\(c=>/)
+ assert.match(launcher,/setHospitalCity\(\{id:c.id,name:c.name\}\)/)
+ assert.match(launcher,/hospitalCity=\{hospitalCity\}/)
+ for(const token of ['tryamm.streetverse.hospital.progress.v1.','hospitalCity?.id','hospitalOnly){onClose()','if(inside||hospital||hospitalOnly)return false','<HospitalInterior stage={hospitalTask}/>','anatomyMode={hospital?anatomyMode:'])assert.ok(scene.includes(token),token)
 })
