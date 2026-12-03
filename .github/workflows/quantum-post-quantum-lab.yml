@@ -4,6 +4,8 @@ on:
     paths:
       - 'lib/quantum-release-evidence.js'
       - 'lib/omnicash-fee-policy.js'
+      - 'test/omnicash-crypto-readiness.test.mjs'
+      - 'amm-omniverse/api/_lib/crypto-checkout-policy.js'
       - 'lib/quantum-work-proof.js'
       - 'test/omnicash-quantum-work.test.js'
       - 'lib/quantum-merkle-evidence.js'
@@ -25,3 +27,4 @@ jobs:
       - run: node test/quantum-release-evidence.test.js
       - run: node test/quantum-merkle-evidence.test.js
       - run: node test/omnicash-quantum-work.test.js
+      - run: node test/omnicash-crypto-readiness.test.mjs
