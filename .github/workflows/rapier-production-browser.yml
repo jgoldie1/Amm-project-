@@ -26,6 +26,8 @@ jobs:
           cache-dependency-path: amm-omniverse/package-lock.json
       - run: npm ci
       - run: npm run build
+      - name: Install isolated browser test runner
+        run: npm install --no-save --package-lock=false --ignore-scripts @playwright/test@1.56.1
       - run: npx playwright install --with-deps chromium
       - run: npx playwright test tests/e2e/rapier-external-wasm.spec.ts
       - uses: actions/upload-artifact@v4
