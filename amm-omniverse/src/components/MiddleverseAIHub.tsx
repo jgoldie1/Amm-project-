@@ -115,6 +115,7 @@ export default function MiddleverseAIHub({onClose}:Props){
     {icon:'🏪',title:'HoloServices',description:'Open existing business service and storefront tools.',action:()=>openGlobal('__showHoloServices'),status:'READY'},
     {icon:'＄',title:'Business Income / Scout Earnings',description:'Open existing income center; only verified transactions may become payable.',action:()=>openGlobal('__showBusinessIncome'),status:'READY'},
     {icon:'✦',title:'Creator Money / Modder Earnings',description:'Open the existing creator income tools; publishing and payouts require verification.',action:()=>openGlobal('__showCreatorMoney'),status:'READY'},
+    {icon:'☎',title:'Remote Agent Practice Desk',description:'Work-from-home call routing and handoff training. No live calls.',action:()=>{window.location.assign('/remote-agent-desk.html');return true},status:'READY'},
     {icon:'🏢',title:'App Scout / Building Capture',description:'Capture authorized business photos, review facts and build a local storefront draft.',action:()=>{setCameraOn(false);setQrOpen(false);setPassportOpen(true);return true},status:'READY'},
     {icon:'▦',title:'Universal Scan',description:'Open the existing Business Passport QR gateway using a scanned or pasted code.',action:()=>{setQrOpen(true);return true},status:'READY'},
   ],[])
