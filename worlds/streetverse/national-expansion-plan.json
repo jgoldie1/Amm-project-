@@ -14,7 +14,7 @@
       ],
       "theme": "music-automotive-careers",
       "starterDistrict": "Downtown",
-      "manifest": null,
+      "manifest": "worlds/streetverse/detroit/world.manifest.json",
       "playable": false
     },
     {
@@ -29,7 +29,7 @@
       ],
       "theme": "government-riverfront-business",
       "starterDistrict": "Downtown",
-      "manifest": null,
+      "manifest": "worlds/streetverse/sacramento/world.manifest.json",
       "playable": false
     },
     {
@@ -44,7 +44,7 @@
       ],
       "theme": "film-music-creator-careers",
       "starterDistrict": "Hollywood",
-      "manifest": null,
+      "manifest": "worlds/streetverse/los-angeles/world.manifest.json",
       "playable": false
     },
     {
@@ -77,7 +77,7 @@
       ],
       "theme": "fashion-media-commerce",
       "starterDistrict": "Manhattan",
-      "manifest": null,
+      "manifest": "worlds/streetverse/new-york-city/world.manifest.json",
       "playable": false
     },
     {
@@ -92,7 +92,7 @@
       ],
       "theme": "education-history-creator-careers",
       "starterDistrict": "Center City",
-      "manifest": null,
+      "manifest": "worlds/streetverse/philadelphia/world.manifest.json",
       "playable": false
     },
     {
@@ -107,7 +107,7 @@
       ],
       "theme": "music-logistics-business",
       "starterDistrict": "Downtown",
-      "manifest": null,
+      "manifest": "worlds/streetverse/memphis/world.manifest.json",
       "playable": false
     },
     {
@@ -122,7 +122,7 @@
       ],
       "theme": "film-music-logistics-business",
       "starterDistrict": "Downtown",
-      "manifest": null,
+      "manifest": "worlds/streetverse/atlanta/world.manifest.json",
       "playable": false
     }
   ],
