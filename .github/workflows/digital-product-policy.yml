@@ -20,4 +20,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: node --test tests/digital-product-publishing.test.mjs tests/digital-sales-channels.test.mjs tests/digital-ip-distribution.test.mjs
+      - run: node --test tests/digital-*.test.mjs
