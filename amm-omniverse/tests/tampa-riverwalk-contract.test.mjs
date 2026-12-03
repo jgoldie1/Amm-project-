@@ -27,3 +27,10 @@ test('every global city card launches shared hospital with isolated progress',()
  assert.match(launcher,/hospitalCity=\{hospitalCity\}/)
  for(const token of ['tryamm.streetverse.hospital.progress.v1.','hospitalCity?.id','hospitalOnly){onClose()','if(inside||hospital||hospitalOnly)return false','<HospitalInterior stage={hospitalTask}/>','anatomyMode={hospital?anatomyMode:'])assert.ok(scene.includes(token),token)
 })
+
+test('global safety desk reuses fleet geometry and keeps response preview isolated',()=>{
+ const safety=readFileSync(new URL('../src/components/StreetVerseGlobalSafetyDesk.tsx',import.meta.url),'utf8')
+ assert.match(launcher,/setSafetyCity\(\{id:c.id,name:c.name,country:c.country\}\)/)
+ for(const token of ['buildEmergencyVehiclePreview(kind)','<ResponseVehicle','THREE.MathUtils.damp','n.geometry.dispose()','No live city route or actual dispatch'])assert.ok(safety.includes(token),token)
+ assert.ok(!safety.includes("dispatchEvent("))
+})
