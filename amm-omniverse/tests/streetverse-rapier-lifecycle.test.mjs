@@ -3,6 +3,10 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import ts from 'typescript'
 import {spawnSync} from 'node:child_process'
+import {pathToFileURL} from 'node:url'
+import {mkdtempSync,writeFileSync,rmSync} from 'node:fs'
+import {tmpdir} from 'node:os'
+import {join} from 'node:path'
 
 // Separate processes isolate a WASM panic from subsequent cases.
 for(const extent of [25,2500]){
@@ -68,6 +72,7 @@ for(const variant of ['materials','transform','combined']){
 // Execute the actual runtime against the installed Rapier WASM engine.
 // A minimal browser event target supplies only the window API this module uses.
 test('Rapier concurrent installation, simulation, cleanup and reinstall', async()=>{
+  const temp=mkdtempSync(join(tmpdir(),'tryamm-rapier-'))
   const previous=Object.getOwnPropertyDescriptor(globalThis,'window')
   const browser=new EventTarget()
   Object.defineProperty(globalThis,'window',{configurable:true,writable:true,value:browser})
@@ -81,7 +86,10 @@ test('Rapier concurrent installation, simulation, cleanup and reinstall', async(
     const compiled=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText
     // Data URL modules cannot resolve bare imports; use the installed package's resolved URL.
     const executable=compiled.replace(/(['"])@dimforge\/rapier3d-compat\1/g,JSON.stringify(import.meta.resolve('@dimforge/rapier3d-compat')))
-    const {installStreetVerseRapierPhysics}=await import('data:text/javascript;base64,'+Buffer.from(executable).toString('base64'))
+    // Use an ordinary file module rather than a data URL for the WASM integration harness.
+    const modulePath=join(temp,'runtime.mjs')
+    writeFileSync(modulePath,executable)
+    const {installStreetVerseRapierPhysics}=await import(pathToFileURL(modulePath).href)
     let readyEvents=0
     browser.addEventListener('tryamm:rapier-physics-ready',()=>readyEvents++)
     stage='concurrent initialization'
@@ -135,6 +143,7 @@ test('Rapier concurrent installation, simulation, cleanup and reinstall', async(
     }
     if(previous)Object.defineProperty(globalThis,'window',previous)
     else delete globalThis.window
+    rmSync(temp,{recursive:true,force:true})
   }
   if(cleanupErrors.length){
     throw new AggregateError(originalFailure?[originalFailure,...cleanupErrors]:cleanupErrors,'Rapier regression cleanup failed; original stage: '+stage)
