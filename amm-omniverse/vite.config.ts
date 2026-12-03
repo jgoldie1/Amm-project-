@@ -1,10 +1,38 @@
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import {assertSafePublicEnv} from './scripts/public-env-guard.mjs'
 import { fileURLToPath, URL } from 'node:url'
 
+// Keep the pinned compatibility package and its JS API, but move its
+// embedded WASM bytes to a content-hashed build asset. Fail closed on upstream
+// packaging changes rather than silently restoring a multi-megabyte JS chunk.
+function externalRapierWasm(): Plugin {
+  return {
+    name: 'tryamm-external-rapier-wasm',
+    apply: 'build',
+    enforce: 'pre',
+    transform(code, id) {
+      if (!/[/\\\\]@dimforge[/\\\\]rapier3d-compat[/\\\\].*rapier\.mjs$/.test(id)) return
+      const pattern = /(["'])(AGFzbQ[A-Za-z0-9+/=]{100000,})\1/g
+      const matches = [...code.matchAll(pattern)]
+      if (matches.length !== 1) this.error('Rapier WASM packaging changed: expected exactly one embedded binary')
+      const match = matches[0]
+      const bytes = Buffer.from(match[2], 'base64')
+      if (bytes.length < 100000 || bytes.readUInt32LE(0) !== 0x6d736100) this.error('Invalid embedded Rapier WASM')
+      const asset = this.emitFile({type: 'asset', name: 'rapier-engine.wasm', source: bytes})
+      // Keep the existing base64 decoder and its call sites intact; the async
+      // initializer will fetch the encoded bytes using the generated asset URL.
+      // A virtual asset URL is replaced by Rollup with the deployment-safe path.
+      const expression = 'await (async()=>{const response=await fetch(import.meta.ROLLUP_FILE_URL_'+asset+');if(!response.ok)throw new Error("Rapier WASM download failed: "+response.status);const bytes=new Uint8Array(await response.arrayBuffer());let text="";for(let i=0;i<bytes.length;i+=8192)text+=String.fromCharCode(...bytes.subarray(i,i+8192));return btoa(text)})()'
+      // The original binary literal must occur in an async initializer.
+      // Rollup parsing/build verification rejects unsupported upstream layouts.
+      return {code: code.slice(0, match.index!) + '(' + expression + ')' + code.slice(match.index! + match[0].length), map: null}
+    },
+  }
+}
+
 export default defineConfig({
-  plugins: [react(), {name:'safe-public-environment',configResolved(config){assertSafePublicEnv({...process.env,...config.env})}}],
+  plugins: [externalRapierWasm(), react(), {name:'safe-public-environment',configResolved(config){assertSafePublicEnv({...process.env,...config.env})}}],
   resolve: {
     alias: [
       {
