@@ -1,0 +1,9 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {marketReady,fetchQuote} from '../api/_lib/omniexchange-quotes.js'
+const env={ALPHA_VANTAGE_API_KEY:'fixture-not-a-real-key',OMNIEXCHANGE_MARKET_DATA_ENABLED:'true',OMNIEXCHANGE_DATA_LICENSE_VERIFIED:'true'}
+const response=raw=>({ok:true,json:async()=>raw})
+test('requires both gates and secret',()=>{assert.equal(marketReady(env),true);for(const k of Object.keys(env))assert.equal(marketReady({...env,[k]:''}),false)})
+test('stock parses normalized quote without exposing key',async()=>{const q=await fetchQuote('AAPL',{env,fetcher:async u=>{assert.equal(u.hostname,'www.alphavantage.co');assert.equal(u.searchParams.get('symbol'),'AAPL');return response({'Global Quote':{'01. symbol':'AAPL','05. price':'123.45','07. latest trading day':'2026-12-01'}})}});assert.equal(q.price,123.45);assert.equal(q.realTrading,false);assert.ok(!JSON.stringify(q).includes(env.ALPHA_VANTAGE_API_KEY))})
+test('FX parses exact pair',async()=>{const q=await fetchQuote('EURUSD',{env,fetcher:async()=>response({'Realtime Currency Exchange Rate':{'1. From_Currency Code':'EUR','3. To_Currency Code':'USD','5. Exchange Rate':'1.12','6. Last Refreshed':'2026-12-01 12:00:00'}})});assert.equal(q.price,1.12)})
+test('rejects unknown symbol, disabled provider, malformed and rate limited quotes',async()=>{const never=async()=>{throw Error('unexpected call')};await assert.rejects(fetchQuote('constructor',{env,fetcher:never}),/unsupported_symbol/);await assert.rejects(fetchQuote('AAPL',{env:{},fetcher:never}),/market_data_disabled/);for(const raw of [{Note:'quota'},{'Global Quote':{'01. symbol':'MSFT','05. price':'1','07. latest trading day':'2026-12-01'}},{'Global Quote':{'01. symbol':'AAPL','05. price':'0','07. latest trading day':'2026-12-01'}}])await assert.rejects(fetchQuote('AAPL',{env,fetcher:async()=>response(raw)}))})
