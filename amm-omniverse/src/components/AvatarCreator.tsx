@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { createHeroAvatarMorphProfile, saveHeroAvatarMorphProfile, deleteHeroAvatarMorphProfile } from '../runtime/StreetVerseHeroAvatarMorphRuntime'
 import { useGameStore } from '../game/state/useGameStore'
 import {
   SPECIES_CATALOG, detectFaceFromImage, sampleFaceColors,
@@ -214,15 +215,31 @@ export default function AvatarCreator({onDone}:{onDone:()=>void}){
   useEffect(()=>()=>{stopCamera();revokeSessionUrls()},[])
 
   const confirm=()=>{
+    if(scanning)return
+    if(faceMode!=='skip'&&(!privacyAccepted||!adultOrGuardianAuthorized||!consent||!canProcessAvatarBiometrics(consent).ok)){
+      store.setNotif('Confirm avatar consent or choose manual creation first.');return
+    }
+    // Save only bounded derived proportions, never images, landmarks or textures.
+    const landmarks=faceMode==='skip'?null:faceData?.landmarks
+    const profile=createHeroAvatarMorphProfile({
+      ...(landmarks??{}),
+      source:landmarks?(faceMode==='upload'?'photo':'video'):'default',
+    })
+    try{
+      saveHeroAvatarMorphProfile(profile)
+    }catch{
+      store.setNotif('Avatar profile could not be saved on this device. Check browser storage and retry.');return
+    }
     store.setPlayer({avatar:selectedSpecies as any});store.earnXp(100)
-    if(consent?.rawPhotoRetention==='session-only'){revokeSessionUrls();requestAvatarBiometricDeletion('raw-captures')}
-    store.setNotif(`✅ ${species.label} avatar ready for StreetVerse!`);onDone()
+    stopCamera();revokeSessionUrls();setPhotos([]);setMeasuredViews([]);setFaceData(null);setPreviewCanvas(null);setConsent(null)
+    requestAvatarBiometricDeletion('raw-captures')
+    store.setNotif(`✅ ${species.label} avatar preferences saved locally. 3D compatibility requires verification.`);onDone()
   }
 
   return <div style={{width:'100%',height:'100%',background:'#020212',color:'#fff',fontFamily:'monospace',display:'flex',flexDirection:'column',overflow:'hidden'}}>
     <div style={{display:'flex',alignItems:'center',gap:12,padding:'12px 20px',borderBottom:'1px solid #00ffcc22'}}>
-      <button onClick={onDone} style={btn('#00ffcc')}>← BACK</button>
-      <b style={{color:'#00ffcc',letterSpacing:3}}>🧬 AVATAR CREATOR</b>
+      <button onClick={()=>{stopCamera();revokeSessionUrls();onDone()}} style={btn('#00ffcc')}>← BACK</button>
+      <b style={{color:'#00ffcc',letterSpacing:3}}>🧬 AVATAR CREATOR</b><button onClick={()=>{try{deleteHeroAvatarMorphProfile();discardCaptures();requestAvatarBiometricDeletion('derived-avatar');store.setNotif('Saved local avatar proportions deleted.')}catch{store.setNotif('Could not delete saved profile. Retry or clear browser site data.')}}} style={btn('#ff6688')}>DELETE SAVED PROFILE</button>
       <span style={{marginLeft:'auto',color:'#666',fontSize:11}}>STEP {step==='species'?1:step==='face'?2:3} / 3</span>
     </div>
     <div style={{flex:1,overflowY:'auto',padding:'16px 20px'}}>
