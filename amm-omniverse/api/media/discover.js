@@ -1,6 +1,6 @@
 const providers = {
   research: q => ['https://api.crossref.org/works?rows=10&query='+encodeURIComponent(q),d=>d.message?.items?.filter(x=>typeof x.DOI==='string').map(x=>({title:x.title?.[0],url:'https://doi.org/'+encodeURI(x.DOI)}))],
-  history: q => ['https://archive.org/wayback/available?url='+encodeURIComponent(q),d=>{const c=d.archived_snapshots?.closest;return c?.available&&typeof c.timestamp==='string'&&/^\d{14}$/.test(c.timestamp)&&typeof c.url==='string'?[{title:'Archived capture '+c.timestamp,url:c.url.replace(/^http:\/\/web\.archive\.org\//,'https://web.archive.org/'),source:'Internet Archive',timestamp:c.timestamp}]:[]}],
+  history: q => ['https://archive.org/wayback/available?url='+encodeURIComponent(q),d=>{const c=d.archived_snapshots?.closest;return c?.available&&typeof c.timestamp==='string'&&/^\d{14}$/.test(c.timestamp)&&typeof c.url==='string'?[{title:'Archived capture '+c.timestamp,url:verifiedCapture(c.url,c.timestamp),source:'Internet Archive',timestamp:c.timestamp}]:[]}],
   commons: q => ['https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=10&format=json&gsrsearch='+encodeURIComponent(q),d=>Object.values(d.query?.pages??{}).filter(x=>Number.isInteger(x.pageid)).map(x=>({title:x.title,url:'https://commons.wikimedia.org/?curid='+x.pageid}))],
   heritage: q => ['https://www.ebi.ac.uk/europepmc/webservices/rest/search?format=json&pageSize=10&query='+encodeURIComponent(q),d=>d.resultList?.result?.filter(x=>x.source&&x.id).map(x=>({title:x.title,url:'https://europepmc.org/article/'+encodeURIComponent(x.source)+'/'+encodeURIComponent(x.id),creator:x.authorString}))],
   radio: q => ['https://de1.api.radio-browser.info/json/stations/search?hidebroken=true&limit=10&name='+encodeURIComponent(q),d=>Array.isArray(d)?d.map(x=>({title:x.name,url:x.homepage,source:x.country})):null],
@@ -11,6 +11,14 @@ const providers = {
   archive: q => ['https://archive.org/advancedsearch.php?output=json&rows=10&fl[]=identifier&fl[]=title&q='+encodeURIComponent('mediatype:movies AND title:"'+q.replace(/["\\]/g,'')+'"'),d=>d.response?.docs?.map(x=>({title:x.title,url:'https://archive.org/details/'+encodeURIComponent(x.identifier)}))],
   science: q => ['https://images-api.nasa.gov/search?media_type=video&page_size=10&q='+encodeURIComponent(q),d=>d.collection?.items?.map(x=>({title:x.data?.[0]?.title,url:'https://images.nasa.gov/details/'+encodeURIComponent(x.data?.[0]?.nasa_id||'')}))]
 };
+function verifiedCapture(value,timestamp){
+  try{
+    const u=new URL(value);
+    if(!['http:','https:'].includes(u.protocol)||u.hostname!=='web.archive.org'||u.port||u.username||u.password||!u.pathname.startsWith('/web/'+timestamp+'/'))return '';
+    u.protocol='https:';
+    return u.href;
+  }catch{return '';}
+}
 function safeLink(value){
   if(typeof value!=='string') return false;
   try{const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password;}catch{return false;}
