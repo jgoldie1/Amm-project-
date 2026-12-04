@@ -41,3 +41,11 @@ test('homepage exposes lazy media search and catalog calls gateway',async()=>{
  assert.ok(panel.includes('Rights review required'));
  assert.ok(panel.includes('noopener noreferrer'));
 });
+
+test('external links reject insecure, malformed and credential-bearing URLs',async()=>{
+ const original=globalThis.fetch;
+ try{
+ globalThis.fetch=async()=>({ok:true,json:async()=>({articles:['http://example.org','https://','https://user:pass@example.org','javascript:alert(1)','https://example.org/safe'].map(url=>({title:'News',url}))})});
+ const r=await call({provider:'news'});assert.equal(r.status,200);assert.deepEqual(r.body.items.map(x=>x.url),['https://example.org/safe']);
+ }finally{globalThis.fetch=original}
+});
