@@ -22,7 +22,7 @@ test('all eleven adapters normalize discovery and deny broadcasting',async()=>{
  audio:{results:[{title:'Song',foreign_landing_url:'https://example.org/song',license:'cc0'}]}
  };
  try{for(const [provider,fixture] of Object.entries(fixtures)){
- globalThis.fetch=async(url,opts)=>{assert.equal(new URL(url).protocol,'https:');assert.equal(opts.redirect,'error');return {ok:true,json:async()=>fixture}};
+ globalThis.fetch=async(url,opts)=>{assert.equal(new URL(url).protocol,'https:');assert.equal(opts.redirect,'error');return Response.json(fixture)};
  const r=await call({provider,q:'history'});assert.equal(r.status,200);assert.equal(r.body.items.length,1);if(provider==='library')assert.equal(r.body.items[0].url,'https://www.loc.gov/item/1');assert.equal(r.body.items[0].broadcastAllowed,false);assert.equal(r.body.mode,'discovery-only');assert.equal(r.body.items[0].rightsStatus,'review-required');
  }}finally{globalThis.fetch=original}
 });
@@ -49,17 +49,24 @@ test('homepage exposes lazy media search and catalog calls gateway',async()=>{
 test('external links reject insecure, malformed and credential-bearing URLs',async()=>{
  const original=globalThis.fetch;
  try{
- globalThis.fetch=async()=>({ok:true,json:async()=>({articles:['http://example.org','https://','https://user:pass@example.org','javascript:alert(1)','https://example.org/safe'].map(url=>({title:'News',url}))})});
+ globalThis.fetch=async()=>Response.json({articles:['http://example.org','https://','https://user:pass@example.org','javascript:alert(1)','https://example.org/safe'].map(url=>({title:'News',url}))});
  const r=await call({provider:'news'});assert.equal(r.status,200);assert.deepEqual(r.body.items.map(x=>x.url),['https://example.org/safe']);
  }finally{globalThis.fetch=original}
 });
 
 test('search responses are never shared-cacheable',async()=>{
  const original=globalThis.fetch;
- try{globalThis.fetch=async()=>({ok:true,json:async()=>({articles:[]})});
+ try{globalThis.fetch=async()=>Response.json({articles:[]});
  assert.equal((await call({provider:'news',q:'private search'})).headers['Cache-Control'],'private, no-store');
  assert.equal((await call({provider:'unknown'})).headers['Cache-Control'],'no-store');
  globalThis.fetch=async()=>{throw Error('upstream')};
  assert.equal((await call({provider:'news'})).headers['Cache-Control'],'no-store');
+ }finally{globalThis.fetch=original}
+});
+
+test('rejects oversized streamed bodies even without content length',async()=>{
+ const original=globalThis.fetch;
+ try{globalThis.fetch=async()=>new Response(new Uint8Array(2000001));assert.equal((await call({provider:'news'})).status,502);
+ globalThis.fetch=async()=>new Response('{}',{headers:{'content-length':'2000001'}});assert.equal((await call({provider:'news'})).status,502);
  }finally{globalThis.fetch=original}
 });
