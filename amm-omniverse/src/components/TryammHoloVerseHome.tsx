@@ -64,6 +64,21 @@ export default function TryammHoloVerseHome(){
     <p style={{margin:0,color:'#c6d4ff',fontWeight:800}}>Play • Create • Learn • Earn • Live • Global</p>
    </header>
 
+   <section aria-label="Quantum Living Interface" style={{display:'grid',gap:8}}>
+    <h2 style={{margin:0}}>Quantum Living Interface</h2>
+    <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(145px,1fr))',gap:8}}>
+     {[
+      ['Holographic Carousel','/legacy?open=carousel'],
+      ['Sparrow Map','/legacy?open=sparrow'],
+      ['Living Worlds','/legacy?open=holoverse'],
+      ['Marketplace','/marketplace'],
+      ['Ask HoloGPT','/legacy?open=hologpt'],
+      ['Accessibility','/accessibility'],
+      ['Business Funding','/business-app'],
+     ].map(([label,href])=><a key={label} href={href} style={{...button,display:'grid',placeItems:'center',textAlign:'center',textDecoration:'none'}}>{label}</a>)}
+    </div>
+   </section>
+
    <nav aria-label="TRYAMM primary actions" style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(120px,1fr))',gap:8}}>
     {(Object.keys(modes) as Mode[]).map(key=><button key={key} type="button" aria-pressed={mode===key} onClick={()=>setMode(key)}
      style={{...button,background:mode===key?'linear-gradient(135deg,#263ca0,#7028a5)':'#0a1730',borderColor:mode===key?'#d4c1ff':'#465676'}}>{key}</button>)}
