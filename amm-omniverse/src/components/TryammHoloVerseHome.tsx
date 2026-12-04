@@ -1,4 +1,5 @@
-import {useMemo,useState} from 'react'
+import {useMemo,useState,lazy,Suspense} from 'react'
+const QuantumMediaDiscovery=lazy(()=>import('./QuantumMediaDiscovery'))
 
 type Mode='PLAY'|'CREATE'|'LIVE'|'EARN'|'LEARN'|'DISCOVER'|'MY WORLD'
 const modes:Record<Mode,{tagline:string;items:Array<[string,string,string]>}>={
@@ -54,6 +55,7 @@ const button:React.CSSProperties={minHeight:54,borderRadius:14,border:'1px solid
 
 export default function TryammHoloVerseHome(){
  const [mode,setMode]=useState<Mode>('PLAY')
+ const [mediaOpen,setMediaOpen]=useState(false)
  const [age,setAge]=useState<'K-12'|'TEEN'|'ADULT'>('ADULT')
  const current=useMemo(()=>modes[mode],[mode])
  return <main data-tryamm-holoverse-home="level-200k-v1" style={shell}>
@@ -79,6 +81,7 @@ export default function TryammHoloVerseHome(){
     </div>
    </section>
 
+   <section aria-label="Media catalog launcher"><button type="button" style={{...button,width:'100%'}} aria-expanded={mediaOpen} onClick={()=>setMediaOpen(v=>!v)}>{mediaOpen?'Close media discovery':'OPEN QUANTUM MEDIA DISCOVERY'}</button>{mediaOpen&&age==='ADULT'&&<Suspense fallback={<p role="status">Loading media catalog…</p>}><QuantumMediaDiscovery/></Suspense>}{mediaOpen&&age!=='ADULT'&&<p>Curated youth media is not yet available. Access mode is a display preference, not verified age authorization.</p>}</section>
    <nav aria-label="TRYAMM primary actions" style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(120px,1fr))',gap:8}}>
     {(Object.keys(modes) as Mode[]).map(key=><button key={key} type="button" aria-pressed={mode===key} onClick={()=>setMode(key)}
      style={{...button,background:mode===key?'linear-gradient(135deg,#263ca0,#7028a5)':'#0a1730',borderColor:mode===key?'#d4c1ff':'#465676'}}>{key}</button>)}
