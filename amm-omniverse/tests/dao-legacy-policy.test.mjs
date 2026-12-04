@@ -1,0 +1,9 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {assessDaoProposal} from '../src/blockchain/daoGovernancePolicy.mjs';
+import {validateLegacyEvidence} from '../src/commerce/legacyEvidence.mjs';
+import {validateEvolutionProposal} from '../src/blockchain/yahavahEvolutionPolicy.mjs';
+const hash='a'.repeat(64);
+test('DAO never authorizes execution and rejects protected changes',()=>{const p={mode:'simulation',kind:'research',proposalHash:hash,constitutionHash:hash,simulationHash:hash,transfersAssets:false,changesOwnership:false,movesRealFunds:false,changesProtectedRights:false};assert.equal(assessDaoProposal(p).eligibleForReview,true);for(const k of ['transfersAssets','changesOwnership','movesRealFunds','changesProtectedRights'])for(const v of [true,undefined,null,0])assert.equal(assessDaoProposal({...p,[k]:v}).eligibleForReview,false);assert.equal(assessDaoProposal(p).executionAuthorized,false)});
+test('legacy metadata cannot establish title',()=>{const p={assetId:'example',sourceReference:'private-source',rightsReviewReference:'review',sha256:hash,authorship:'mixed',visibility:'private'};const r=validateLegacyEvidence(p);assert.equal(r.eligibleForReview,true);assert.equal(r.ownershipVerified,false);assert.equal(r.transferAuthorized,false);assert.equal(validateLegacyEvidence({...p,visibility:'public'}).eligibleForReview,false)});
+test('evolution cannot execute or change protected state',()=>{const p={currentHash:hash,candidateHash:'b'.repeat(64),simulationHash:hash,invariantReportHash:hash,mode:'simulation',changesBalances:false,changesPermissions:false,changesConsensus:false};assert.equal(validateEvolutionProposal(p).eligibleForReview,true);assert.equal(validateEvolutionProposal(p).executionAllowed,false);for(const k of ['changesBalances','changesPermissions','changesConsensus'])assert.equal(validateEvolutionProposal({...p,[k]:true}).eligibleForReview,false)});
