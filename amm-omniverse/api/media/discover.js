@@ -1,0 +1,21 @@
+const providers = {
+  library: q => ['https://www.loc.gov/film-and-videos/?fo=json&c=10&q='+encodeURIComponent(q), d=>d.results?.map(x=>({title:x.title,url:x.id}))],
+  archive: q => ['https://archive.org/advancedsearch.php?output=json&rows=10&fl[]=identifier&fl[]=title&q='+encodeURIComponent('mediatype:movies AND title:"'+q.replace(/["\\]/g,'')+'"'),d=>d.response?.docs?.map(x=>({title:x.title,url:'https://archive.org/details/'+encodeURIComponent(x.identifier)}))],
+  science: q => ['https://images-api.nasa.gov/search?media_type=video&page_size=10&q='+encodeURIComponent(q),d=>d.collection?.items?.map(x=>({title:x.data?.[0]?.title,url:'https://images.nasa.gov/details/'+encodeURIComponent(x.data?.[0]?.nasa_id||'')}))]
+};
+export default async function handler(req,res){
+  res.setHeader('Cache-Control','no-store');
+  if(req.method!=='GET') return res.status(405).json({error:'GET required'});
+  const {provider='library',q='history'}=req.query||{};
+  if(typeof provider!=='string'||!Object.hasOwn(providers,provider)||typeof q!=='string'||!q.trim()||q.length>100) return res.status(400).json({error:'Invalid provider or query'});
+  try{
+    const [url,parse]=providers[provider](q.trim());
+    const response=await fetch(url,{signal:AbortSignal.timeout(8000),redirect:'error',headers:{Accept:'application/json','User-Agent':'TRYAMM-MediaDiscovery/1.0'}});
+    if(!response.ok) throw Error('upstream');
+    const rows=parse(await response.json());
+    if(!Array.isArray(rows)) throw Error('invalid response');
+    const items=rows.filter(x=>typeof x.title==='string'&&typeof x.url==='string'&&/^https?:\/\//.test(x.url)).slice(0,10).map(x=>({...x,rightsStatus:'review-required',broadcastAllowed:false}));
+    res.setHeader('Cache-Control','public, s-maxage=120, stale-while-revalidate=60');
+    return res.status(200).json({provider,items,mode:'discovery-only'});
+  }catch{return res.status(502).json({error:'Media provider unavailable'});}
+}
