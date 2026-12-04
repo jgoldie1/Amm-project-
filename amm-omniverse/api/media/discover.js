@@ -1,4 +1,6 @@
 const providers = {
+  commons: q => ['https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=10&format=json&gsrsearch='+encodeURIComponent(q),d=>Object.values(d.query?.pages??{}).filter(x=>Number.isInteger(x.pageid)).map(x=>({title:x.title,url:'https://commons.wikimedia.org/?curid='+x.pageid}))],
+  heritage: q => ['https://www.ebi.ac.uk/europepmc/webservices/rest/search?format=json&pageSize=10&query='+encodeURIComponent(q),d=>d.resultList?.result?.filter(x=>x.source&&x.id).map(x=>({title:x.title,url:'https://europepmc.org/article/'+encodeURIComponent(x.source)+'/'+encodeURIComponent(x.id),creator:x.authorString}))],
   radio: q => ['https://de1.api.radio-browser.info/json/stations/search?hidebroken=true&limit=10&name='+encodeURIComponent(q),d=>Array.isArray(d)?d.map(x=>({title:x.name,url:x.homepage,source:x.country})):null],
   books: q => ['https://openlibrary.org/search.json?limit=10&fields=key,title,author_name&q='+encodeURIComponent(q),d=>d.docs?.filter(x=>typeof x.key==='string'&&x.key.startsWith('/works/')).map(x=>({title:x.title,url:'https://openlibrary.org'+x.key,creator:x.author_name?.join(', ')}))],
   news: q => ['https://api.gdeltproject.org/api/v2/doc/doc?mode=ArtList&format=json&maxrecords=10&timespan=7d&query='+encodeURIComponent(q),d=>d.articles?.map(x=>({title:x.title,url:x.url,source:x.domain}))],
