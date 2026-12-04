@@ -5,6 +5,8 @@ on:
       - 'amm-omniverse/api/media/**'
       - 'amm-omniverse/tests/media-discovery.test.mjs'
       - '.github/workflows/media-discovery.yml'
+  push:
+    branches: ['fix/public-home-routing']
   workflow_dispatch:
 permissions:
   contents: read
