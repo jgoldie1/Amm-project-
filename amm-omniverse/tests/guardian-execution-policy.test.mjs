@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {guardianPreflight} from '../src/security/guardianExecution.mjs';
+const capability='training.plan';
+const authority={mode:'enabled',epoch:1,allowedCapabilities:[capability]};
+const grant={epoch:1,expiresAt:100,capabilities:[capability]};
+const check=(readAuthority,g=grant,clock=()=>1)=>guardianPreflight({readAuthority,grant:g,capability,clock});
+test('valid preflight returns epoch and expiry',async()=>assert.deepEqual(await check(async()=>authority),{allowed:true,epoch:1,capability,expiresAt:100}));
+test('authority outage and clock errors deny',async()=>{assert.deepEqual(await check(async()=>{throw Error('unavailable')}),{allowed:false});assert.deepEqual(await check(async()=>authority,grant,()=>{throw Error('clock')}),{allowed:false});});
+test('1000 stale grants and disabled states deny',async()=>{for(let i=1;i<=1000;i++){assert.equal((await check(async()=>({...authority,epoch:i+1}),{...grant,epoch:i})).allowed,false);assert.equal((await check(async()=>({...authority,mode:'disabled'}))).allowed,false);}});
+test('expiry during authority retrieval denies',async()=>assert.equal((await check(async()=>authority,grant,()=>100)).allowed,false));
