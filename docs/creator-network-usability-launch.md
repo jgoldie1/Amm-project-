@@ -11,3 +11,21 @@ Proposed 70/30 eligible revenue split, not a live payment configuration. Start w
 
 ## Acceptance
 Public homepage opens correct shell; carousel visibly opens; map reachable; home returns; record a playable StreetVerse clip; export and manually publish with permission; host and viewer connect; reconnect and stop; moderation works; sandbox tip reconciles exactly once; accessible keyboard and touch controls; no overlay blocks gameplay. Track evidence and cost per broadcast. Do not label untested features operational.
+
+## Interactive broadcasting expansion
+- Creator-owned virtual studios and storefronts: reusable studio templates, owner permissions, product links and booking.
+- Watch-to-world: consent-based deep links from broadcasts to verified StreetVerse destinations, with safe spawn and return to stream.
+- Holographic gifts and interactive entertainment: moderated animations, polls and audience interactions; sandbox gifts first, no unverified cash balances.
+- Sponsored StreetVerse locations and events: disclosed sponsorship placements, campaign approval, impression reporting and contracts.
+- Virtual concerts and original music sales: artist rights verification, ticketing, accessible playback and licensed downloads.
+- Accessible broadcasting: keyboard and one-handed controls, captions, adjustable panels, reduced motion and low-bandwidth mode.
+- Diversified creator earnings: tips, subscriptions, sponsorships, digital goods, services, tickets and storefront sales, subject to verified payment and payout support.
+
+## Immediate commercial milestone (all five required)
+1. One playable StreetVerse experience with device acceptance evidence.
+2. One successfully exported and replayed reel with rights-cleared content.
+3. One successful live broadcast with independent viewer, reconnect and stop evidence.
+4. One verified creator tip: sandbox reconciliation first, then authorized real payment and ledger reconciliation after compliance checks.
+5. One paying business customer: consented order, successful payment, receipt and delivered service. No fabricated transactions or customer claims.
+
+Each milestone requires dated evidence, owner-visible status, and a clear failure reason. Do not substitute source checks for real device or transaction evidence.
