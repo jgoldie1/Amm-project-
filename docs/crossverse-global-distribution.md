@@ -1,0 +1,8 @@
+# CrossVerse Platform
+Canonical name: CrossVerse Platform. No separate CrossVerse C product.
+Recover existing Asian/Chinese app assets and CrossVerse implementations before replacement.
+Destination candidates: TikTok, YouTube, Instagram, Facebook, BIGO LIVE, Twitch, WeChat, Douyin, Kuaishou, Bilibili, LINE, KakaoTalk, Weibo, RedNote, Telegram, WhatsApp, X, TRYAMM. No implied active integration.
+Use approved OAuth scopes and official publishing APIs where available; otherwise native share sheet, authorized deep links or manual export. Never bypass regional restrictions, platform eligibility or review. Separate mainland China provider credentials and compliance review.
+Language pipeline: original source preservation, user-selected BCP47 locale, supported-language capability negotiation, Simplified/Traditional Chinese, Japanese, Korean, Vietnamese, Thai, Indonesian, Malay, Filipino, Hindi, Bengali, Arabic, English, Spanish, French, Portuguese, Swahili and other supported languages. Preserve dialect and original audio; captions, RTL layout, human review and consent for dubbing. Unsupported language falls back to original. No claim of universal accuracy or all languages.
+Reuse Quantum API Vault, Rights Guardian, Cost Guardian, Speed Engine, Lag Buster, Regression, Global Time Machine and existing creator rights workflows.
+Distribution jobs require explicit destination approval, rights, audience age suitability, idempotency, quota limits, receipts, failure reporting and retry only when safe. No minor public publishing or cross-platform private data transfer without appropriate authorization. Test mock and authorized live publishing separately. No new provider purchases or public posting without authorization.
