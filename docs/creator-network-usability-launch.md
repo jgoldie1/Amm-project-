@@ -29,3 +29,23 @@ Public homepage opens correct shell; carousel visibly opens; map reachable; home
 5. One paying business customer: consented order, successful payment, receipt and delivered service. No fabricated transactions or customer claims.
 
 Each milestone requires dated evidence, owner-visible status, and a clear failure reason. Do not substitute source checks for real device or transaction evidence.
+
+## Additional broadcasting modules
+Reuse existing implementations before creating replacements. Register each module with purpose, launch route, tutorial, readiness, dependencies and acceptance evidence.
+- Holo Battle LIVE: opt-in competitions, moderated voting, no wagering.
+- Quantum Co-Host: invitation, consent, audio controls, reconnect and removal.
+- Virtual Red Carpet: interviews, premieres, accessible event entry.
+- Quantum Sports Network: StreetVerse sports, commentary and rights-cleared highlights.
+- LIVE Auction House: approved goods, transparent bids, seller verification and refund rules; no regulated goods.
+- Holo Shopping Network: product demonstrations, verified checkout links and disclosure.
+- Creator Booking Agency: talent profiles, availability, contracts and booking requests.
+- Quantum Talent Academy: guided onboarding, practice broadcasts and creator safety.
+- Holo News Network: source attribution, corrections, editorial review and AI-content disclosure.
+- Quantum Syndication: rights and destination authorization checks, manual export fallback.
+- AI Highlight Director: suggest clips, human approval, captions and export.
+- Quantum Broadcast Scheduler: timezone-aware schedules, conflict detection and reminders.
+- Creator Affiliate Engine: disclosed referrals, verified attribution, anti-fraud and reconciliation.
+- Virtual Event Center: ticketed or free conferences, fashion shows, exhibitions and accessible entry.
+
+## Release sequence
+P0: homepage, visible carousel, accessible navigation, system inventory and five commercial milestones. P1: co-host, replay, clip director, calendar, talent academy and creator studios. P2: sponsorship, shopping, bookings, concerts, syndication and verified payouts. P3: competitions, auctions, sports, news and event expansion. No new provider charges, agency contracts, real transactions or public broadcasts without owner authorization. Preserve original assets and existing routes. Each phase requires browser acceptance, failure recovery and operating-cost evidence.
