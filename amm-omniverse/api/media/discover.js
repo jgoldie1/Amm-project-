@@ -27,7 +27,7 @@ export default async function handler(req,res){
     const rows=parse(await response.json());
     if(!Array.isArray(rows)) throw Error('invalid response');
     const items=rows.filter(x=>typeof x.title==='string'&&safeLink(x.url)).slice(0,10).map(x=>({...x,rightsStatus:'review-required',broadcastAllowed:false}));
-    res.setHeader('Cache-Control','public, s-maxage=120, stale-while-revalidate=60');
+    res.setHeader('Cache-Control','private, no-store');
     return res.status(200).json({provider,items,mode:'discovery-only'});
   }catch{return res.status(502).json({error:'Media provider unavailable'});}
 }
