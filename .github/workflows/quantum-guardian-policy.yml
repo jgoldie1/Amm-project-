@@ -7,6 +7,8 @@ on:
       - 'amm-omniverse/tests/guardian-execution-policy.test.mjs'
       - 'amm-omniverse/src/infrastructure/omnivaultCapacity.mjs'
       - 'amm-omniverse/tests/omnivault-capacity-policy.test.mjs'
+      - 'amm-omniverse/src/infrastructure/omnivaultWaterBalance.mjs'
+      - 'amm-omniverse/tests/omnivault-water-policy.test.mjs'
       - '.github/workflows/quantum-guardian-policy.yml'
   push:
     branches: [fix/security-scan-classification, main]
@@ -28,3 +30,6 @@ jobs:
 
       - name: OmniVault capacity regression
         run: node --test amm-omniverse/tests/omnivault-capacity-policy.test.mjs
+
+      - name: OmniVault water regression
+        run: node --test amm-omniverse/tests/omnivault-water-policy.test.mjs
