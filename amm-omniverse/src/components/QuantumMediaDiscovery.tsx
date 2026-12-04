@@ -1,5 +1,5 @@
 import {useState,useRef,useEffect} from 'react'
-const providers=[['library','Historical films'],['archive','Archive movies'],['science','NASA science'],['news','Global news'],['audio','Open audio'],['radio','Radio stations'],['books','Books']] as const
+const providers=[['library','Historical films'],['archive','Archive movies'],['science','NASA science'],['news','Global news'],['audio','Open audio'],['radio','Radio stations'],['books','Books'],['commons','Wikimedia media'],['heritage','Scientific research']] as const
 type Item={title:string;url:string;rightsStatus:string}
 export default function QuantumMediaDiscovery(){
  const [provider,setProvider]=useState('library'),[query,setQuery]=useState('history'),[items,setItems]=useState<Item[]>([]),[status,setStatus]=useState('Search external catalogs. Results are not approved for broadcasting.'),[busy,setBusy]=useState(false)
