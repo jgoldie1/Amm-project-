@@ -1,0 +1,20 @@
+name: Quantum Commercial Governance Gate
+on:
+  push:
+    branches: [fix/public-home-routing, main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: amm-omniverse
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test tests/dao-legacy-policy.test.mjs tests/quantum-revenue-policy.test.mjs tests/yahavah-inventory-policy.test.mjs tests/blockchain-consensus-policy.test.mjs tests/space-science.test.mjs
