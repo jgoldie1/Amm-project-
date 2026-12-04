@@ -1,4 +1,6 @@
 const providers = {
+  radio: q => ['https://de1.api.radio-browser.info/json/stations/search?hidebroken=true&limit=10&name='+encodeURIComponent(q),d=>Array.isArray(d)?d.map(x=>({title:x.name,url:x.homepage,source:x.country})):null],
+  books: q => ['https://openlibrary.org/search.json?limit=10&fields=key,title,author_name&q='+encodeURIComponent(q),d=>d.docs?.filter(x=>typeof x.key==='string'&&x.key.startsWith('/works/')).map(x=>({title:x.title,url:'https://openlibrary.org'+x.key,creator:x.author_name?.join(', ')}))],
   news: q => ['https://api.gdeltproject.org/api/v2/doc/doc?mode=ArtList&format=json&maxrecords=10&timespan=7d&query='+encodeURIComponent(q),d=>d.articles?.map(x=>({title:x.title,url:x.url,source:x.domain}))],
   audio: q => ['https://api.openverse.org/v1/audio/?page_size=10&mature=false&q='+encodeURIComponent(q),d=>d.results?.map(x=>({title:x.title,url:x.foreign_landing_url,license:x.license,creator:x.creator}))],
   library: q => ['https://www.loc.gov/film-and-videos/?fo=json&c=10&q='+encodeURIComponent(q), d=>d.results?.map(x=>({title:x.title,url:x.id}))],
