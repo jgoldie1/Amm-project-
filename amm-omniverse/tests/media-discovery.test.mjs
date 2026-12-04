@@ -6,9 +6,11 @@ async function call(query,method='GET'){
  await handler({query,method},{setHeader(k,v){out.headers[k]=v},status(n){out.status=n;return this},json(v){out.body=v;return this}});
  return out;
 }
-test('all seven adapters normalize discovery and deny broadcasting',async()=>{
+test('all nine adapters normalize discovery and deny broadcasting',async()=>{
  const original=globalThis.fetch;
  const fixtures={
+ commons:{query:{pages:{1:{pageid:1,title:'Historical image'}}}},
+ heritage:{resultList:{result:[{source:'MED',id:'123',title:'Research article',authorString:'Author'}]}},
  radio:[{name:'Station',homepage:'https://example.org/radio',country:'US'}],
  books:{docs:[{key:'/works/OL1W',title:'Book',author_name:['Author']}]},
  library:{results:[{title:'Film',id:'https://loc.gov/item/1'}]},
