@@ -4,6 +4,7 @@ on:
     paths:
       - 'amm-omniverse/src/security/**'
       - 'amm-omniverse/tests/guardian-policy.test.mjs'
+      - 'amm-omniverse/tests/guardian-execution-policy.test.mjs'
       - '.github/workflows/quantum-guardian-policy.yml'
   push:
     branches: [fix/security-scan-classification, main]
@@ -21,4 +22,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: node --test amm-omniverse/tests/guardian-policy.test.mjs
+      - run: node --test amm-omniverse/tests/guardian-policy.test.mjs amm-omniverse/tests/guardian-execution-policy.test.mjs
