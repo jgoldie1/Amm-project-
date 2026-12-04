@@ -30,3 +30,14 @@ test('provider errors fail safely',async()=>{
  const original=globalThis.fetch;
  try{globalThis.fetch=async()=>{throw Error('private upstream detail')};const r=await call({provider:'news'});assert.equal(r.status,502);assert.equal(r.body.error,'Media provider unavailable');}finally{globalThis.fetch=original}
 });
+
+test('homepage exposes lazy media search and catalog calls gateway',async()=>{
+ const {readFileSync}=await import('node:fs');
+ const home=readFileSync(new URL('../src/components/TryammHoloVerseHome.tsx',import.meta.url),'utf8');
+ const panel=readFileSync(new URL('../src/components/QuantumMediaDiscovery.tsx',import.meta.url),'utf8');
+ assert.match(home,/OPEN QUANTUM MEDIA DISCOVERY/);
+ assert.match(home,/lazy\(\(\)=>import\('\.\/QuantumMediaDiscovery'\)\)/);
+ assert.ok(panel.includes('/api/media/discover?'));
+ assert.ok(panel.includes('Rights review required'));
+ assert.ok(panel.includes('noopener noreferrer'));
+});
