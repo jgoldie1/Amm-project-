@@ -1,0 +1,30 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import handler from '../api/media/discover.js'
+async function call(query,method='GET'){
+ const out={headers:{}};
+ await handler({query,method},{setHeader(k,v){out.headers[k]=v},status(n){out.status=n;return this},json(v){out.body=v;return this}});
+ return out;
+}
+test('all five adapters normalize discovery and deny broadcasting',async()=>{
+ const original=globalThis.fetch;
+ const fixtures={
+ library:{results:[{title:'Film',id:'https://loc.gov/item/1'}]},
+ archive:{response:{docs:[{title:'Film',identifier:'film'}]}},
+ science:{collection:{items:[{data:[{title:'Space',nasa_id:'abc'}]}]}},
+ news:{articles:[{title:'News',url:'https://example.org/news',domain:'example.org'}]},
+ audio:{results:[{title:'Song',foreign_landing_url:'https://example.org/song',license:'cc0'}]}
+ };
+ try{for(const [provider,fixture] of Object.entries(fixtures)){
+ globalThis.fetch=async(url,opts)=>{assert.equal(new URL(url).protocol,'https:');assert.equal(opts.redirect,'error');return {ok:true,json:async()=>fixture}};
+ const r=await call({provider,q:'history'});assert.equal(r.status,200);assert.equal(r.body.items.length,1);assert.equal(r.body.items[0].broadcastAllowed,false);assert.equal(r.body.items[0].rightsStatus,'review-required');
+ }}finally{globalThis.fetch=original}
+});
+test('rejects unsupported inputs without network access',async()=>{
+ for(const query of [{provider:'constructor'},{provider:'unknown'},{q:''},{q:['x']},{q:'a'.repeat(101)}])assert.equal((await call(query)).status,400);
+ assert.equal((await call({},'POST')).status,405);
+});
+test('provider errors fail safely',async()=>{
+ const original=globalThis.fetch;
+ try{globalThis.fetch=async()=>{throw Error('private upstream detail')};const r=await call({provider:'news'});assert.equal(r.status,502);assert.equal(r.body.error,'Media provider unavailable');}finally{globalThis.fetch=original}
+});
