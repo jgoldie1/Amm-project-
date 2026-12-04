@@ -32,6 +32,8 @@ export default async function handler(req,res){
     const [url,parse]=providers[provider](q.trim());
     const response=await fetch(url,{signal:AbortSignal.timeout(8000),redirect:'error',headers:{Accept:'application/json','User-Agent':'TRYAMM-MediaDiscovery/1.0'}});
     if(!response.ok) throw Error('upstream');
+    const length=response.headers?.get('content-length');
+    if(length&&Number(length)>2000000) throw Error('oversized response');
     const rows=parse(await response.json());
     if(!Array.isArray(rows)) throw Error('invalid response');
     const items=rows.filter(x=>typeof x.title==='string'&&safeLink(x.url)).slice(0,10).map(x=>({...x,rightsStatus:'review-required',broadcastAllowed:false}));
