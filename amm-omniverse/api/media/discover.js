@@ -23,6 +23,12 @@ function safeLink(value){
   if(typeof value!=='string') return false;
   try{const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password;}catch{return false;}
 }
+async function boundedJson(response){
+  const reader=response.body?.getReader();
+  if(!reader) throw Error('missing response stream');
+  const decoder=new TextDecoder();let size=0;let raw='';
+  try{while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>2000000){await reader.cancel();throw Error('oversized response');}raw+=decoder.decode(value,{stream:true});}raw+=decoder.decode();return JSON.parse(raw);}finally{reader.releaseLock();}
+}
 export default async function handler(req,res){
   res.setHeader('Cache-Control','no-store');
   if(req.method!=='GET') return res.status(405).json({error:'GET required'});
@@ -34,7 +40,7 @@ export default async function handler(req,res){
     if(!response.ok) throw Error('upstream');
     const length=response.headers?.get('content-length');
     if(length&&Number(length)>2000000) throw Error('oversized response');
-    const rows=parse(await response.json());
+    const rows=parse(await boundedJson(response));
     if(!Array.isArray(rows)) throw Error('invalid response');
     const items=rows.filter(x=>typeof x.title==='string'&&safeLink(x.url)).slice(0,10).map(x=>({...x,rightsStatus:'review-required',broadcastAllowed:false}));
     res.setHeader('Cache-Control','private, no-store');
