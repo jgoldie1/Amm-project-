@@ -7,7 +7,7 @@ const providers = {
   books: q => ['https://openlibrary.org/search.json?limit=10&fields=key,title,author_name&q='+encodeURIComponent(q),d=>d.docs?.filter(x=>typeof x.key==='string'&&x.key.startsWith('/works/')).map(x=>({title:x.title,url:'https://openlibrary.org'+x.key,creator:x.author_name?.join(', ')}))],
   news: q => ['https://api.gdeltproject.org/api/v2/doc/doc?mode=ArtList&format=json&maxrecords=10&timespan=7d&query='+encodeURIComponent(q),d=>d.articles?.map(x=>({title:x.title,url:x.url,source:x.domain}))],
   audio: q => ['https://api.openverse.org/v1/audio/?page_size=10&mature=false&q='+encodeURIComponent(q),d=>d.results?.map(x=>({title:x.title,url:x.foreign_landing_url,license:x.license,creator:x.creator}))],
-  library: q => ['https://www.loc.gov/film-and-videos/?fo=json&c=10&q='+encodeURIComponent(q), d=>d.results?.map(x=>({title:x.title,url:x.id}))],
+  library: q => ['https://www.loc.gov/film-and-videos/?fo=json&c=10&q='+encodeURIComponent(q), d=>d.results?.map(x=>({title:x.title,url:typeof x.id==='string'?x.id.replace(/^http:\/\/www\.loc\.gov\//,'https://www.loc.gov/'):x.id}))],
   archive: q => ['https://archive.org/advancedsearch.php?output=json&rows=10&fl[]=identifier&fl[]=title&q='+encodeURIComponent('mediatype:movies AND title:"'+q.replace(/["\\]/g,'')+'"'),d=>d.response?.docs?.map(x=>({title:x.title,url:'https://archive.org/details/'+encodeURIComponent(x.identifier)}))],
   science: q => ['https://images-api.nasa.gov/search?media_type=video&page_size=10&q='+encodeURIComponent(q),d=>d.collection?.items?.map(x=>({title:x.data?.[0]?.title,url:'https://images.nasa.gov/details/'+encodeURIComponent(x.data?.[0]?.nasa_id||'')}))]
 };
