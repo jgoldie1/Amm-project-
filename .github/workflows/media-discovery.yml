@@ -4,6 +4,10 @@ on:
     paths:
       - 'amm-omniverse/api/media/**'
       - 'amm-omniverse/tests/media-discovery.test.mjs'
+      - 'amm-omniverse/tests/quantum-media-regression.test.mjs'
+      - 'amm-omniverse/vercel.json'
+      - 'amm-omniverse/src/components/QuantumMediaDiscovery.tsx'
+      - 'amm-omniverse/src/components/TryammHoloVerseHome.tsx'
       - '.github/workflows/media-discovery.yml'
   push:
     branches: ['fix/public-home-routing']
@@ -18,5 +22,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: node --test tests/media-discovery.test.mjs
+      - run: node --test tests/media-discovery.test.mjs tests/quantum-media-regression.test.mjs
         working-directory: amm-omniverse
