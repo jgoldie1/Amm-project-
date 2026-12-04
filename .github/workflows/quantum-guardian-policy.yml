@@ -5,6 +5,8 @@ on:
       - 'amm-omniverse/src/security/**'
       - 'amm-omniverse/tests/guardian-policy.test.mjs'
       - 'amm-omniverse/tests/guardian-execution-policy.test.mjs'
+      - 'amm-omniverse/src/infrastructure/omnivaultCapacity.mjs'
+      - 'amm-omniverse/tests/omnivault-capacity-policy.test.mjs'
       - '.github/workflows/quantum-guardian-policy.yml'
   push:
     branches: [fix/security-scan-classification, main]
@@ -23,3 +25,6 @@ jobs:
         with:
           node-version: '24'
       - run: node --test amm-omniverse/tests/guardian-policy.test.mjs amm-omniverse/tests/guardian-execution-policy.test.mjs
+
+      - name: OmniVault capacity regression
+        run: node --test amm-omniverse/tests/omnivault-capacity-policy.test.mjs
