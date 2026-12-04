@@ -53,3 +53,13 @@ test('external links reject insecure, malformed and credential-bearing URLs',asy
  const r=await call({provider:'news'});assert.equal(r.status,200);assert.deepEqual(r.body.items.map(x=>x.url),['https://example.org/safe']);
  }finally{globalThis.fetch=original}
 });
+
+test('search responses are never shared-cacheable',async()=>{
+ const original=globalThis.fetch;
+ try{globalThis.fetch=async()=>({ok:true,json:async()=>({articles:[]})});
+ assert.equal((await call({provider:'news',q:'private search'})).headers['Cache-Control'],'private, no-store');
+ assert.equal((await call({provider:'unknown'})).headers['Cache-Control'],'no-store');
+ globalThis.fetch=async()=>{throw Error('upstream')};
+ assert.equal((await call({provider:'news'})).headers['Cache-Control'],'no-store');
+ }finally{globalThis.fetch=original}
+});
