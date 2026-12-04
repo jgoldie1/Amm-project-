@@ -6,14 +6,16 @@ async function call(query,method='GET'){
  await handler({query,method},{setHeader(k,v){out.headers[k]=v},status(n){out.status=n;return this},json(v){out.body=v;return this}});
  return out;
 }
-test('all nine adapters normalize discovery and deny broadcasting',async()=>{
+test('all eleven adapters normalize discovery and deny broadcasting',async()=>{
  const original=globalThis.fetch;
  const fixtures={
+ history:{archived_snapshots:{closest:{available:true,timestamp:'20000101000000',url:'http://web.archive.org/web/20000101000000/https://example.org'}}},
+ research:{message:{items:[{DOI:'10.1234/example',title:['Research']}]}} ,
  commons:{query:{pages:{1:{pageid:1,title:'Historical image'}}}},
  heritage:{resultList:{result:[{source:'MED',id:'123',title:'Research article',authorString:'Author'}]}},
  radio:[{name:'Station',homepage:'https://example.org/radio',country:'US'}],
  books:{docs:[{key:'/works/OL1W',title:'Book',author_name:['Author']}]},
- library:{results:[{title:'Film',id:'https://loc.gov/item/1'}]},
+ library:{results:[{title:'Film',id:'http://www.loc.gov/item/1'}]},
  archive:{response:{docs:[{title:'Film',identifier:'film'}]}},
  science:{collection:{items:[{data:[{title:'Space',nasa_id:'abc'}]}]}},
  news:{articles:[{title:'News',url:'https://example.org/news',domain:'example.org'}]},
@@ -21,7 +23,7 @@ test('all nine adapters normalize discovery and deny broadcasting',async()=>{
  };
  try{for(const [provider,fixture] of Object.entries(fixtures)){
  globalThis.fetch=async(url,opts)=>{assert.equal(new URL(url).protocol,'https:');assert.equal(opts.redirect,'error');return {ok:true,json:async()=>fixture}};
- const r=await call({provider,q:'history'});assert.equal(r.status,200);assert.equal(r.body.items.length,1);assert.equal(r.body.items[0].broadcastAllowed,false);assert.equal(r.body.mode,'discovery-only');assert.equal(r.body.items[0].rightsStatus,'review-required');
+ const r=await call({provider,q:'history'});assert.equal(r.status,200);assert.equal(r.body.items.length,1);if(provider==='library')assert.equal(r.body.items[0].url,'https://www.loc.gov/item/1');assert.equal(r.body.items[0].broadcastAllowed,false);assert.equal(r.body.mode,'discovery-only');assert.equal(r.body.items[0].rightsStatus,'review-required');
  }}finally{globalThis.fetch=original}
 });
 test('rejects unsupported inputs without network access',async()=>{
