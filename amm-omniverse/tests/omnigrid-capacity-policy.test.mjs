@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {estimateStorage} from '../src/infrastructure/omniGridCapacity.mjs';
+import {heatWatts} from '../src/infrastructure/omnivaultCooling.mjs';
+test('100 hour reference',()=>{const r=estimateStorage({loadKw:100,hours:100,efficiency:.9,usableFraction:.8});assert.equal(r.deliveredKwh,10000);assert.ok(Math.abs(r.nominalKwh-13888.8888889)<1e-6);assert.equal(r.hardwareValidated,false);});
+test('1000 storage accounting scenarios',()=>{for(let i=1;i<=1000;i++){const r=estimateStorage({loadKw:i,hours:100,efficiency:.9,usableFraction:.8});assert.ok(Math.abs(r.nominalKwh*.9*.8-r.deliveredKwh)<1e-7);assert.ok(r.allowanceKwh>=0);}});
+test('invalid assumptions',()=>{for(const efficiency of [0,-1,1.1,NaN,Infinity])assert.throws(()=>estimateStorage({loadKw:100,hours:100,efficiency,usableFraction:.8}));});
+test('original cooling trial and scaling',()=>{assert.equal(heatWatts(2,20,23),418);assert.equal(heatWatts(4,20,23),836);assert.equal(heatWatts(2,20,20),0);assert.equal(heatWatts(2,23,20),-418);});
+test('1000 cooling scenarios',()=>{for(let i=1;i<=1000;i++)assert.ok(Math.abs(heatWatts(i/100,20,23)-i/100*209)<1e-9);});
+test('invalid cooling readings',()=>{for(const flow of [0,-1,NaN,Infinity])assert.throws(()=>heatWatts(flow,20,23));assert.throws(()=>heatWatts(2,NaN,23));});
