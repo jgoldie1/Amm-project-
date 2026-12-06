@@ -1,0 +1,30 @@
+name: Targeted repair regression
+on:
+  pull_request:
+    paths:
+      - 'amm-omniverse/amm-backend/**'
+      - 'amm-omniverse/api/support/**'
+      - 'amm-omniverse/api/_lib/**'
+      - 'amm-omniverse/tests/support-*.mjs'
+      - '.github/workflows/targeted-repair-regression.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  targeted:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install backend dependencies
+        working-directory: amm-omniverse/amm-backend
+        run: npm ci --ignore-scripts
+      - name: Verify financial health and protected capital
+        working-directory: amm-omniverse/amm-backend
+        run: npm run test:financial
+      - name: Verify support request and operator authorization
+        working-directory: amm-omniverse
+        run: node --test tests/support-tickets.test.mjs tests/support-authority.test.mjs
