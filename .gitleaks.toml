@@ -81,3 +81,11 @@ targetRules = ["generic-api-key"]
 regexTarget = "secret"
 paths = ['(?:^|/)amm-omniverse/src/runtime/TryammBroadcastOSRuntime\.ts$']
 regexes = ['^tryamm\.broadcast-os\.v1$']
+
+[[allowlists]]
+description = "Descriptive security architecture label, not a credential"
+condition = "AND"
+targetRules = ["generic-api-key"]
+regexTarget = "line"
+paths = ['(?:^|/)amm-omniverse/src/security/JacobieQuantumShield\.ts$']
+regexes = ['^\s*supplyChain:\[\x27lockfiles\x27,\x27dependency audit\x27,\x27secret scan\x27,\x27malware/exfiltration scan\x27,\x27SBOM\x27,\x27artifact SHA-256 manifest\x27\],\s*$']
