@@ -92,3 +92,22 @@ test('senior agent may resolve an assigned routine ticket',async()=>{
  }})
  const res=response();await h({method:'PATCH',body:{ticketId:id,status:'resolved'}},res);assert.equal(res.code,200)
 })
+
+
+test('authorized queue returns advisory routing without granting payment or assignment authority',async()=>{
+ const h=createTicketHandler({enabled:()=>true,userFor:async()=>({id:'staff',app_metadata:{role:'support'}}),rest:async()=>[{id,category:'billing',status:'open',description:'Private issue'}]})
+ const res=response();await h({method:'GET',query:{queue:'1'}},res)
+ assert.equal(res.code,200);const t=res.data.tickets[0].triage
+ assert.equal(t.queue,'financial-human-review');assert.equal(t.priority,'sensitive');assert.equal(t.humanReviewRequired,true);assert.equal(t.automaticAssignment,false);assert.equal(t.paymentAuthority,false);assert.equal(t.advisoryOnly,true)
+})
+test('customer history does not expose internal triage or operator-only description',async()=>{
+ const h=createTicketHandler({enabled:()=>true,userFor:async()=>({id:'owner'}),rest:async()=>[{id,category:'technical',description:'Private issue',status:'open'}]})
+ const res=response();await h({method:'GET'},res);assert.equal(res.code,200);assert.equal(res.data.tickets[0].triage,undefined);assert.equal(res.data.tickets[0].description,undefined)
+})
+test('unclassified requests default to human review',async()=>{
+ const {adviseSupportTriage}=await import('../api/_lib/support-triage.js')
+ assert.equal(adviseSupportTriage('unknown').queue,'human-review')
+ for(const category of ['website-setup','technical','accessibility','billing','other']){
+  const t=adviseSupportTriage(category);assert.equal(t.humanReviewRequired,true);assert.equal(t.automaticAssignment,false);assert.equal(t.paymentAuthority,false)
+ }
+})
