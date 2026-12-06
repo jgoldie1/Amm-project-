@@ -1,0 +1,10 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {classifyDigitalVariant} from '../api/_lib/quantum-variant-radar.js'
+const now=1800000000000,tenantId='tenant-a',applicationId='app-a',revision='a'.repeat(40)
+const fixture=()=>({tenantId,applicationId,revision,now,taxonomy:{version:'v1',families:[{familyId:'authorization',requiredSignals:['access-denied'],variants:[{variantId:'original',signals:['access-denied','policy-mismatch']}]}]},observation:{tenantId,applicationId,revision,evidenceDigest:'b'.repeat(64),observedAt:now-1000,signals:['access-denied','policy-mismatch']}})
+test('exact reviewed pattern recognized without claiming verified protection',()=>{const f=fixture(),r=classifyDigitalVariant(f);assert.equal(r.state,'known-pattern');assert.equal(r.protectionVerified,false);assert.equal(r.automaticContainment,false);f.observation.signals.reverse();assert.equal(classifyDigitalVariant(f).patternId,r.patternId)})
+test('related new variants and unknown patterns remain unverified',()=>{const f=fixture();f.observation.signals.push('new-symptom');assert.equal(classifyDigitalVariant(f).state,'related-unverified-variant');f.observation.signals=['unrelated'];assert.equal(classifyDigitalVariant(f).state,'unknown-pattern')})
+test('overlapping taxonomy is ambiguous rather than falsely classified',()=>{const f=fixture();f.taxonomy.families.push({familyId:'dependency',requiredSignals:['policy-mismatch'],variants:[]});assert.equal(classifyDigitalVariant(f).state,'ambiguous-pattern')})
+test('stale, cross-tenant and wrong revision observations rejected',()=>{for(const patch of [{tenantId:'tenant-b'},{revision:'c'.repeat(40)},{observedAt:now-300001}]){const f=fixture();Object.assign(f.observation,patch);assert.equal(classifyDigitalVariant(f).state,'unknown-evidence')}})
+test('duplicate family or malformed variant taxonomy rejected',()=>{const f=fixture();f.taxonomy.families.push(f.taxonomy.families[0]);assert.throws(()=>classifyDigitalVariant(f),TypeError);const g=fixture();g.taxonomy.families[0].variants[0].signals=['unrelated'];assert.throws(()=>classifyDigitalVariant(g),TypeError)})
