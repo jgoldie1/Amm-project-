@@ -6,7 +6,7 @@ const clean=(value,max)=>String(value??'').trim().slice(0,max);
 const numberOrNull=value=>{const n=Number(value);return Number.isFinite(n)&&n>=0?n:null};
 const validEmail=email=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)&&email.length<=MAX.email;
 const publicUrl=()=>process.env.VITE_SUPABASE_URL||process.env.NEXT_PUBLIC_SUPABASE_URL||'https://fxluchtdfpediivhoksl.supabase.co';
-const publicKey=()=>process.env.VITE_SUPABASE_ANON_KEY||process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY||'sb_publishable_y2OadDy1zy8QlWy-YAcdlg_uzAYMLzj';
+const publicKey=()=>process.env.VITE_SUPABASE_ANON_KEY||process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY||'';
 const publicReady=()=>Boolean(publicUrl()&&publicKey());
 
 async function publicInsert(payload){

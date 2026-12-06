@@ -1,10 +1,6 @@
 (()=>{
   const host=document.querySelector('.hero');if(!host)return
-  const SUPABASE_URL='https://fxluchtdfpediivhoksl.supabase.co'
-  const SUPABASE_PUBLISHABLE_KEY='sb_publishable_y2OadDy1zy8QlWy-YAcdlg_uzAYMLzj'
-  const DIRECT_TABLE=`${SUPABASE_URL}/rest/v1/global_trade_partner_intakes`
   const clean=(value,max)=>String(value??'').trim().slice(0,max)
-  const optionalNumber=value=>{const text=String(value??'').trim();if(!text)return null;const n=Number(text);return Number.isFinite(n)&&n>=0?n:null}
   const makeRef=()=>`GT-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2,7).toUpperCase()}`
   const style=document.createElement('style');style.textContent=`
   .startdeal{margin-top:16px;padding:18px;border:1px solid #6d8cff;border-radius:18px;background:linear-gradient(180deg,#111b42d9,#07131cd9)}
@@ -44,34 +40,6 @@
   host.insertAdjacentElement('afterend',wrap)
   const form=wrap.querySelector('form'),status=wrap.querySelector('#tryammDealStatus'),button=form.querySelector('button[type="submit"]')
 
-  async function serverReady(){
-    try{const r=await fetch('/api/trade/intake',{headers:{accept:'application/json'},cache:'no-store'});const d=await r.json();return Boolean(r.ok&&d?.providerReady)}catch{return false}
-  }
-  async function saveDirect(payload,submissionRef){
-    const record={
-      role:payload.role,
-      company_name:payload.companyName,
-      contact_name:payload.contactName,
-      email:payload.email,
-      phone:payload.phone||null,
-      country_code:payload.countryCode||null,
-      website:payload.website||null,
-      deal_type:payload.dealType||'general',
-      product_or_service:payload.productOrService||null,
-      estimated_monthly_volume:optionalNumber(payload.estimatedMonthlyVolume),
-      target_moq:optionalNumber(payload.targetMoq),
-      message:payload.message||null,
-      source:'global-supply-chain',
-      status:'new',
-      consent_to_business_contact:true,
-      nda_requested:Boolean(payload.ndaRequested),
-      low_moq_requested:Boolean(payload.lowMoqRequested),
-      metadata:{submissionRef,submittedFrom:'tryamm.online/global-supply-chain',via:'supabase-data-api'}
-    }
-    const response=await fetch(DIRECT_TABLE,{method:'POST',headers:{apikey:SUPABASE_PUBLISHABLE_KEY,'content-type':'application/json',prefer:'return=minimal'},body:JSON.stringify(record)})
-    if(!response.ok){let detail='';try{detail=(await response.json())?.message||''}catch{}throw new Error(detail||`Storage rejected request (${response.status})`)}
-    return {ok:true,intakeId:submissionRef,state:'INTAKE_SAVED_RLS'}
-  }
   async function saveViaServer(payload){
     const response=await fetch('/api/trade/intake',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload)})
     const data=await response.json().catch(()=>({}))
@@ -89,7 +57,7 @@
     if(!payload.role||payload.companyName.length<2||payload.contactName.length<2||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email)||!payload.consentToBusinessContact){status.textContent='Please complete the required business contact fields.';button.disabled=false;return}
     const submissionRef=makeRef()
     try{
-      const data=(await serverReady())?await saveViaServer({...payload,submissionRef}):await saveDirect(payload,submissionRef)
+      const data=await saveViaServer({...payload,submissionRef})
       status.textContent=`Received. Deal Desk reference: ${data.intakeId||submissionRef}. TRYAMM will review the request before any quote, supplier introduction or payment step.`
       form.reset()
     }catch(error){status.textContent=`Not saved: ${String(error?.message||error)}.`}

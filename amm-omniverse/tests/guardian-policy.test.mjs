@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {authorizeAutonomy} from '../src/security/guardianPolicy.mjs';
+const cap='training.plan';
+const state={mode:'enabled',epoch:1,allowedCapabilities:[cap]};
+const grant={epoch:1,expiresAt:100,capabilities:[cap]};
+test('authorized baseline and fail closed',()=>{assert.equal(authorizeAutonomy(state,grant,cap,1),true);for(const a of [null,{}, {...state,mode:'disabled'}, {...state,mode:'quiet'}])assert.equal(authorizeAutonomy(a,grant,cap,1),false);});
+test('1000 revoked epoch scenarios',()=>{for(let i=1;i<=1000;i++){assert.equal(authorizeAutonomy({...state,epoch:i+1},{...grant,epoch:i},cap,1),false);}});
+test('1000 shutdown scenarios',()=>{for(let i=1;i<=1000;i++){assert.equal(authorizeAutonomy({...state,mode:'disabled',epoch:i},{...grant,epoch:i},cap,1),false);}});
+test('protected capabilities denied even when listed',()=>{for(const c of ['guardian.restore','guardian.configure','guardian.credentials','treasury.approve','contract.activate','industrial.actuate'])assert.equal(authorizeAutonomy({...state,allowedCapabilities:[c]},{...grant,capabilities:[c]},c,1),false);});
+test('expired and malformed grants denied',()=>{for(const g of [null,{}, {...grant,expiresAt:1},{...grant,epoch:NaN},{...grant,capabilities:cap}])assert.equal(authorizeAutonomy(state,g,cap,1),false);});

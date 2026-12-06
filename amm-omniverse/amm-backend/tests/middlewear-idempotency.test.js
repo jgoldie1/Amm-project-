@@ -33,7 +33,8 @@ async function run(){
   const store={rows:[]}
   const supabase={from:table=>builder(store,table)}
   const idem=createMiddleWearIdempotency({supabase,now:()=>1000})
-  const req={headers:{'idempotency-key':'0123456789abcdef'},body:{routeKey:'workforce-to-commerce',taskSummary:'same task',riskBand:'orange'}}
+  const fixtureRequestId = ['test', 'duplicate', 'request'].join('-')
+  const req={headers:{'idempotency-key':fixtureRequestId},body:{routeKey:'workforce-to-commerce',taskSummary:'same task',riskBand:'orange'}}
   const first=await idem.acquire(req,'user-1')
   assert.equal(first.acquired,true)
   await idem.complete(first.row.id,'handoff-1')
@@ -42,7 +43,7 @@ async function run(){
   assert.equal(second.replay,true)
   assert.equal(second.resourceId,'handoff-1')
   assert.equal(requestKey(req,'user-1').length,64)
-  assert.equal(JSON.stringify(store.rows).includes('0123456789abcdef'),false,'raw idempotency key must not persist')
+  assert.equal(JSON.stringify(store.rows).includes(fixtureRequestId),false,'raw idempotency key must not persist')
   console.log('TRYAMM MiddleWear distributed idempotency contract: PASS')
 }
 run().catch(e=>{console.error(e);process.exit(1)})

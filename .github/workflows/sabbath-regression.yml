@@ -1,0 +1,35 @@
+name: Sabbath Regression
+on:
+  workflow_dispatch:
+  push:
+    branches: [fix/security-scan-classification]
+    paths:
+      - 'amm-omniverse/src/**'
+      - 'amm-omniverse/tests/**'
+      - '.github/workflows/sabbath-regression.yml'
+permissions:
+  contents: read
+concurrency:
+  group: sabbath-regression-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  policy-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Guardian regression
+        run: node --test amm-omniverse/tests/guardian-policy.test.mjs
+      - name: Discover and execute existing standalone policy regressions
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -d '' tests < <(find amm-omniverse/tests -maxdepth 1 -type f \( -name '*policy.test.mjs' -o -name '*consensus*.test.mjs' -o -name 'quantum-media-regression.test.mjs' \) ! -name 'guardian-policy.test.mjs' -print0)
+          if (( ${#tests[@]} == 0 )); then echo 'No additional standalone policy tests found'; exit 1; fi
+          printf 'Selected test: %s\n' "${tests[@]}"
+          node --test "${tests[@]}"
