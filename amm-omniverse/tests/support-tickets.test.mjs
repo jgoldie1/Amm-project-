@@ -111,3 +111,10 @@ test('unclassified requests default to human review',async()=>{
   const t=adviseSupportTriage(category);assert.equal(t.humanReviewRequired,true);assert.equal(t.automaticAssignment,false);assert.equal(t.paymentAuthority,false)
  }
 })
+
+test('adversarial category names always fail closed to human review',async()=>{
+ const {adviseSupportTriage}=await import('../api/_lib/support-triage.js')
+ for(const category of ['__proto__','constructor','toString','hasOwnProperty',null,{},['billing']]){
+  const result=adviseSupportTriage(category);assert.equal(result.queue,'human-review');assert.equal(result.humanReviewRequired,true);assert.equal(result.paymentAuthority,false)
+ }
+})
