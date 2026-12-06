@@ -38,3 +38,83 @@ test('operator queue receives descriptions only after authorization',async()=>{
 test('authorized operator update records actor and returns confirmed reply',async()=>{
  let bodySaved;const h=createTicketHandler({enabled:()=>true,userFor:async()=>({id:'staff',app_metadata:{role:'support'}}),rest:async(_table,options)=>{bodySaved=options.body;return [{...options.body,id}]}});const res=response();await h({method:'PATCH',body:{ticketId:id,status:'waiting_customer',reply:'Please confirm your domain.'}},res);assert.equal(res.code,200);assert.equal(bodySaved.updated_by,'staff');assert.equal(res.data.ticket.reply,'Please confirm your domain.')
 })
+
+
+test('concurrent duplicate insert returns existing ticket as replay',async()=>{
+ let reads=0,inserts=0;
+ const row={id,...body,status:'open'};
+ const h=createTicketHandler({enabled:()=>true,userFor:async()=>({id:'owner'}),rest:async(_table,options)=>{
+  if(options.method==='POST'){inserts++;throw Object.assign(new Error('duplicate'),{details:{code:'23505'}})}
+  reads++;assert.equal(options.query.user_id,'eq.owner');assert.equal(options.query.client_request_id,'eq.'+id);return reads===1?[]:[row]
+ }});
+ const res=response();await h({method:'POST',body},res);
+ assert.equal(res.code,200);assert.equal(res.data.replayed,true);assert.equal(res.data.ticket.reference,'TRY-'+id);assert.equal(inserts,1);assert.equal(reads,2)
+})
+test('concurrent conflicting content is rejected without confirming submission',async()=>{
+ let reads=0;
+ const h=createTicketHandler({enabled:()=>true,userFor:async()=>({id:'owner'}),rest:async(_table,options)=>{
+  if(options.method==='POST')throw Object.assign(new Error('duplicate'),{details:{code:'23505'}});
+  return ++reads===1?[]:[{id,...body,subject:'Different'}]
+ }});
+ const res=response();await h({method:'POST',body},res);
+ assert.equal(res.code,409);assert.equal(res.data.ticket,undefined)
+})
+
+
+const delegatedUser=(role='ticket-agent',aal='aal2',assigned=[id])=>({id:'delegated-staff',app_metadata:{role,routine_support_ticket_ids:assigned},__security:{aal}})
+test('delegated queue requires MFA and server-managed assignments',async()=>{
+ for(const user of [delegatedUser('ticket-agent','aal1'),delegatedUser('ticket-agent','aal2',[]),{id:'staff',user_metadata:{role:'ticket-agent',routine_support_ticket_ids:[id]},__security:{aal:'aal2'}}]){
+  const h=createTicketHandler({enabled:()=>true,userFor:async()=>user,rest:()=>assert.fail('must not query private tickets')})
+  const res=response();await h({method:'GET',query:{queue:'1'}},res);assert.equal(res.code,403)
+ }
+})
+test('delegated queue is restricted to explicitly assigned routine ticket IDs',async()=>{
+ const h=createTicketHandler({enabled:()=>true,userFor:async()=>delegatedUser(),rest:async(_table,{query})=>{
+  assert.equal(query.id,'in.('+id+')');assert.equal(query.category,'in.(website-setup,technical,accessibility)');return []
+ }})
+ const res=response();await h({method:'GET',query:{queue:'1',category:'billing'}},res);assert.equal(res.code,200)
+})
+test('junior agent cannot resolve or update an unassigned ticket',async()=>{
+ const h=createTicketHandler({enabled:()=>true,userFor:async()=>delegatedUser(),rest:()=>assert.fail('must not write')})
+ for(const body of [{ticketId:id,status:'resolved'},{ticketId:'22222222-2222-4222-8222-222222222222',status:'waiting_customer'}]){
+  const res=response();await h({method:'PATCH',body},res);assert.equal(res.code,403)
+ }
+})
+test('delegated update enforces category and current status in database query',async()=>{
+ const h=createTicketHandler({enabled:()=>true,userFor:async()=>delegatedUser(),rest:async(_table,{query,body})=>{
+  assert.equal(query.id,'eq.'+id);assert.equal(query.category,'in.(website-setup,technical,accessibility)');assert.equal(query.status,'in.(open,in_review,waiting_customer)');assert.equal(body.updated_by,'delegated-staff');return []
+ }})
+ const res=response();await h({method:'PATCH',body:{ticketId:id,status:'waiting_customer',reply:'Please clarify.'}},res);assert.equal(res.code,404)
+})
+test('senior agent may resolve an assigned routine ticket',async()=>{
+ const h=createTicketHandler({enabled:()=>true,userFor:async()=>delegatedUser('senior-ticket-agent'),rest:async(_table,{query,body})=>{
+  assert.equal(query.category,'in.(website-setup,technical,accessibility)');assert.equal(body.status,'resolved');return [{id,...body}]
+ }})
+ const res=response();await h({method:'PATCH',body:{ticketId:id,status:'resolved'}},res);assert.equal(res.code,200)
+})
+
+
+test('authorized queue returns advisory routing without granting payment or assignment authority',async()=>{
+ const h=createTicketHandler({enabled:()=>true,userFor:async()=>({id:'staff',app_metadata:{role:'support'}}),rest:async()=>[{id,category:'billing',status:'open',description:'Private issue'}]})
+ const res=response();await h({method:'GET',query:{queue:'1'}},res)
+ assert.equal(res.code,200);const t=res.data.tickets[0].triage
+ assert.equal(t.queue,'financial-human-review');assert.equal(t.priority,'sensitive');assert.equal(t.humanReviewRequired,true);assert.equal(t.automaticAssignment,false);assert.equal(t.paymentAuthority,false);assert.equal(t.advisoryOnly,true)
+})
+test('customer history does not expose internal triage or operator-only description',async()=>{
+ const h=createTicketHandler({enabled:()=>true,userFor:async()=>({id:'owner'}),rest:async()=>[{id,category:'technical',description:'Private issue',status:'open'}]})
+ const res=response();await h({method:'GET'},res);assert.equal(res.code,200);assert.equal(res.data.tickets[0].triage,undefined);assert.equal(res.data.tickets[0].description,undefined)
+})
+test('unclassified requests default to human review',async()=>{
+ const {adviseSupportTriage}=await import('../api/_lib/support-triage.js')
+ assert.equal(adviseSupportTriage('unknown').queue,'human-review')
+ for(const category of ['website-setup','technical','accessibility','billing','other']){
+  const t=adviseSupportTriage(category);assert.equal(t.humanReviewRequired,true);assert.equal(t.automaticAssignment,false);assert.equal(t.paymentAuthority,false)
+ }
+})
+
+test('adversarial category names always fail closed to human review',async()=>{
+ const {adviseSupportTriage}=await import('../api/_lib/support-triage.js')
+ for(const category of ['__proto__','constructor','toString','hasOwnProperty',null,{},['billing']]){
+  const result=adviseSupportTriage(category);assert.equal(result.queue,'human-review');assert.equal(result.humanReviewRequired,true);assert.equal(result.paymentAuthority,false)
+ }
+})
