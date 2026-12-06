@@ -1,4 +1,4 @@
-name: Targeted repair regression
+name: Super Quantum Regression
 on:
   pull_request:
     paths:
@@ -7,13 +7,15 @@ on:
       - 'amm-omniverse/api/_lib/**'
       - 'amm-omniverse/tests/support-*.mjs'
       - '.github/workflows/targeted-repair-regression.yml'
+      - 'amm-omniverse/tests/**'
+      - 'amm-omniverse/src/runtime/**'
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   targeted:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -28,3 +30,22 @@ jobs:
       - name: Verify support request and operator authorization
         working-directory: amm-omniverse
         run: node --test tests/support-tickets.test.mjs tests/support-authority.test.mjs
+      - name: Verify backend defensive controls
+        working-directory: amm-omniverse/amm-backend
+        run: |
+          npm run test:jacobie-security
+          npm run test:red-hat
+          npm run test:swarm-shield
+          npm run test:middlewear-security
+          npm run test:middlewear-resilience
+          npm run test:middlewear-idempotency
+          npm run test:provider-resilience
+          npm run test:economic
+      - name: Verify delegated administration and quantum security contracts
+        working-directory: amm-omniverse
+        run: |
+          node tests/ticket-admin-operations-contract.mjs
+          node tests/jacobie-quantum-shield-contract.mjs
+          node tests/red-hat-sentinel-contract.mjs
+          node tests/tryamm-edge-ddos-contract.mjs
+          node tests/tryamm-industry-resilience-contract.mjs
