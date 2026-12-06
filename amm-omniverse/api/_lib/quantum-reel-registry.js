@@ -1,5 +1,5 @@
 import {createHash} from 'node:crypto'
-export const REEL_CHANNELS=Object.freeze(["el-saturn","hologpt","holoreel","mini-drama","streetverse","omnilive","starverse","holomusic","faithverse","sportsverse","beautyverse","crossverse","marketplace","holo-ads","all-american-records","isaiah-ai-tv"])
+export const REEL_CHANNELS=Object.freeze(["el-saturn","hologpt","holoreel","mini-drama","streetverse","omnilive","starverse","holomusic","faithverse","sportsverse","beautyverse","crossverse","marketplace","holo-ads","all-american-records","isaiah-ai-tv","holosoap"])
 const id=v=>typeof v==='string'&&/^[a-zA-Z0-9_-]{1,80}$/.test(v)
 const hash=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v)
 // Shared metadata contract; no media upload, rendering, payment or publishing.
