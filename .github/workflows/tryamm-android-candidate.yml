@@ -13,6 +13,10 @@ on:
       - 'amm-omniverse/**'
       - '.github/workflows/tryamm-android-candidate.yml'
 
+concurrency:
+  group: tryamm-android-candidate-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   android-candidate:
     runs-on: ubuntu-latest
@@ -30,6 +34,9 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
       - name: Install Android 16 SDK
         run: |
           ANDROID_SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
@@ -57,9 +64,9 @@ jobs:
           grep -F 'android.permission.CAMERA' android/app/src/main/AndroidManifest.xml
           grep -F 'android.permission.RECORD_AUDIO' android/app/src/main/AndroidManifest.xml
       - name: Build debug APK
-        run: cd android && ./gradlew assembleDebug
+        run: bash scripts/gradle-provider-retry.sh assembleDebug
       - name: Build release bundle
-        run: cd android && ./gradlew bundleRelease
+        run: bash scripts/gradle-provider-retry.sh bundleRelease
       - name: Sign release bundle when Play upload key is configured
         id: sign_bundle
         env:
