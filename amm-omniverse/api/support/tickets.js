@@ -38,6 +38,7 @@ export function createTicketHandler({rest=adminRest,userFor=requireUser,enabled=
     if(error?.details?.code!=='23505')throw error
     row=(await rest('tryamm_support_tickets',{query}))?.[0]
     if(!row||!same(row))return json(res,409,{error:'Ticket request conflict. Refresh your ticket history before retrying.'})
+    return json(res,200,{ok:true,ticket:visible(row),replayed:true})
    }
    if(!row)throw new Error('ticket_not_saved')
    return json(res,201,{ok:true,ticket:visible(row)})
