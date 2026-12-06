@@ -57,3 +57,7 @@ jobs:
       - name: Verify Quantum Mutation Laboratory
         working-directory: amm-omniverse
         run: node scripts/quantum-mutation-lab.mjs
+
+      - name: Verify Universal Reel Registry
+        working-directory: amm-omniverse
+        run: node --test tests/quantum-reel-registry.test.mjs
