@@ -1,0 +1,8 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {classifyHistoricalFindings as inspect} from '../api/_lib/quantum-secret-remediation.js'
+const revision='a'.repeat(40),h='b'.repeat(64),opts={nowMs:1000}
+const fixture=()=>({revision,currentScan:{revision,count:0,evidenceDigest:h},findings:[{rule:'github-oauth',commit:revision,path:'example/config',line:1},{rule:'private-key',commit:revision,path:'example/test',line:2}]})
+test('clean checkout does not close historical findings',()=>{const r=inspect(fixture(),opts);assert.equal(r.currentFindings,0);assert.equal(r.unreviewed,2);assert.equal(r.releaseAuthorized,false);assert.equal(r.historyClean,false)})
+test('revocation references never claim actual revocation or authorize release',()=>{const f=fixture(),r=inspect(f,opts),findingId=r.records.find(x=>x.rule==='github-oauth').findingId;f.decisions=[{findingId,disposition:'provider-revocation',evidenceDigest:h,reviewerDigest:h,reviewedMs:500}];const after=inspect(f,opts);assert.equal(after.evidenceReferences,1);assert.equal(after.credentialsRevoked,false);assert.equal(after.releaseAuthorized,false);f.decisions[0].disposition='verified-placeholder';assert.throws(()=>inspect(f,opts),TypeError)})
+test('reject duplicate finding, future review and mismatched checkout revision',()=>{const f=fixture();f.findings.push(f.findings[0]);assert.throws(()=>inspect(f,opts),TypeError);const g=fixture();g.currentScan.revision='c'.repeat(40);assert.throws(()=>inspect(g,opts),TypeError);const q=fixture();q.decisions=[{findingId:inspect(q,opts).records[0].findingId,disposition:'provider-revocation',evidenceDigest:h,reviewerDigest:h,reviewedMs:1001}];assert.throws(()=>inspect(q,opts),TypeError)})
