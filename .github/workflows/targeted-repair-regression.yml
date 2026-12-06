@@ -60,4 +60,4 @@ jobs:
 
       - name: Verify Universal Reel Registry
         working-directory: amm-omniverse
-        run: node --test tests/quantum-reel-registry.test.mjs
+        run: node --test tests/quantum-reel-registry.test.mjs tests/quantum-holosoap.test.mjs
