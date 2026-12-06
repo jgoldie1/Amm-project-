@@ -49,3 +49,6 @@ jobs:
           node tests/red-hat-sentinel-contract.mjs
           node tests/tryamm-edge-ddos-contract.mjs
           node tests/tryamm-industry-resilience-contract.mjs
+      - name: Verify Quantum Emergency Test Buster
+        working-directory: amm-omniverse
+        run: node --test tests/quantum-emergency-test-buster.test.mjs
