@@ -13,6 +13,8 @@ on:
       - 'amm-omniverse/scripts/quantum-reel-render.mjs'
       - 'amm-omniverse/scripts/quantum-audio-mixer.mjs'
       - 'amm-omniverse/scripts/quantum-cinematic-master.mjs'
+      - 'amm-omniverse/scripts/quantum-digital-fx.mjs'
+      - 'amm-omniverse/scripts/quantum-film-assembly.mjs'
   workflow_dispatch:
 permissions:
   contents: read
@@ -69,4 +71,4 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - name: Verify real offline media rendering
         working-directory: amm-omniverse
-        run: node --test tests/quantum-reel-render.test.mjs tests/quantum-audio-mixer.test.mjs tests/quantum-cinematic-master.test.mjs
+        run: node --test tests/quantum-reel-render.test.mjs tests/quantum-audio-mixer.test.mjs tests/quantum-cinematic-master.test.mjs tests/quantum-production-expansion.test.mjs
