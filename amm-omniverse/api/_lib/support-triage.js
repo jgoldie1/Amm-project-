@@ -7,5 +7,5 @@ export function adviseSupportTriage(category){
   billing:{queue:'financial-human-review',priority:'sensitive',role:'support-admin'},
   other:{queue:'human-review',priority:'unclassified',role:'ticket-supervisor'}
  }
- return {...(routing[category]||routing.other),advisoryOnly:true,humanReviewRequired:true,automaticAssignment:false,paymentAuthority:false}
+ return {...((typeof category==='string'&&Object.hasOwn(routing,category)?routing[category]:routing.other)),advisoryOnly:true,humanReviewRequired:true,automaticAssignment:false,paymentAuthority:false}
 }
