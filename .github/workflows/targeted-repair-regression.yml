@@ -51,4 +51,4 @@ jobs:
           node tests/tryamm-industry-resilience-contract.mjs
       - name: Verify Quantum Emergency Test Buster
         working-directory: amm-omniverse
-        run: node --test tests/quantum-emergency-test-buster.test.mjs tests/quantum-incident-identity.test.mjs tests/quantum-app-doctor.test.mjs tests/quantum-app-surgeon.test.mjs tests/quantum-rehabilitation.test.mjs tests/quantum-digital-weather.test.mjs
+        run: node --test tests/quantum-emergency-test-buster.test.mjs tests/quantum-incident-identity.test.mjs tests/quantum-app-doctor.test.mjs tests/quantum-app-surgeon.test.mjs tests/quantum-rehabilitation.test.mjs tests/quantum-digital-weather.test.mjs tests/quantum-emergency-broadcast.test.mjs
