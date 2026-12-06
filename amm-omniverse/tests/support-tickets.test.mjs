@@ -59,3 +59,36 @@ test('concurrent conflicting content is rejected without confirming submission',
  const res=response();await h({method:'POST',body},res);
  assert.equal(res.code,409);assert.equal(res.data.ticket,undefined)
 })
+
+
+const delegatedUser=(role='ticket-agent',aal='aal2',assigned=[id])=>({id:'delegated-staff',app_metadata:{role,routine_support_ticket_ids:assigned},__security:{aal}})
+test('delegated queue requires MFA and server-managed assignments',async()=>{
+ for(const user of [delegatedUser('ticket-agent','aal1'),delegatedUser('ticket-agent','aal2',[]),{id:'staff',user_metadata:{role:'ticket-agent',routine_support_ticket_ids:[id]},__security:{aal:'aal2'}}]){
+  const h=createTicketHandler({enabled:()=>true,userFor:async()=>user,rest:()=>assert.fail('must not query private tickets')})
+  const res=response();await h({method:'GET',query:{queue:'1'}},res);assert.equal(res.code,403)
+ }
+})
+test('delegated queue is restricted to explicitly assigned routine ticket IDs',async()=>{
+ const h=createTicketHandler({enabled:()=>true,userFor:async()=>delegatedUser(),rest:async(_table,{query})=>{
+  assert.equal(query.id,'in.('+id+')');assert.equal(query.category,'in.(website-setup,technical,accessibility)');return []
+ }})
+ const res=response();await h({method:'GET',query:{queue:'1',category:'billing'}},res);assert.equal(res.code,200)
+})
+test('junior agent cannot resolve or update an unassigned ticket',async()=>{
+ const h=createTicketHandler({enabled:()=>true,userFor:async()=>delegatedUser(),rest:()=>assert.fail('must not write')})
+ for(const body of [{ticketId:id,status:'resolved'},{ticketId:'22222222-2222-4222-8222-222222222222',status:'waiting_customer'}]){
+  const res=response();await h({method:'PATCH',body},res);assert.equal(res.code,403)
+ }
+})
+test('delegated update enforces category and current status in database query',async()=>{
+ const h=createTicketHandler({enabled:()=>true,userFor:async()=>delegatedUser(),rest:async(_table,{query,body})=>{
+  assert.equal(query.id,'eq.'+id);assert.equal(query.category,'in.(website-setup,technical,accessibility)');assert.equal(query.status,'in.(open,in_review,waiting_customer)');assert.equal(body.updated_by,'delegated-staff');return []
+ }})
+ const res=response();await h({method:'PATCH',body:{ticketId:id,status:'waiting_customer',reply:'Please clarify.'}},res);assert.equal(res.code,404)
+})
+test('senior agent may resolve an assigned routine ticket',async()=>{
+ const h=createTicketHandler({enabled:()=>true,userFor:async()=>delegatedUser('senior-ticket-agent'),rest:async(_table,{query,body})=>{
+  assert.equal(query.category,'in.(website-setup,technical,accessibility)');assert.equal(body.status,'resolved');return [{id,...body}]
+ }})
+ const res=response();await h({method:'PATCH',body:{ticketId:id,status:'resolved'}},res);assert.equal(res.code,200)
+})
