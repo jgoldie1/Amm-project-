@@ -65,7 +65,7 @@ jobs:
 
       - name: Verify Universal Reel Registry
         working-directory: amm-omniverse
-        run: node --test tests/quantum-reel-registry.test.mjs tests/quantum-holosoap.test.mjs tests/quantum-feature-film.test.mjs
+        run: node --test tests/quantum-reel-registry.test.mjs tests/quantum-holosoap.test.mjs tests/quantum-feature-film.test.mjs tests/quantum-reality-compiler.test.mjs
 
       - name: Install media validation tools
         run: sudo apt-get update && sudo apt-get install -y ffmpeg
