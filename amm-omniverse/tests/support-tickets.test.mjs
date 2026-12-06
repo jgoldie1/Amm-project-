@@ -38,3 +38,24 @@ test('operator queue receives descriptions only after authorization',async()=>{
 test('authorized operator update records actor and returns confirmed reply',async()=>{
  let bodySaved;const h=createTicketHandler({enabled:()=>true,userFor:async()=>({id:'staff',app_metadata:{role:'support'}}),rest:async(_table,options)=>{bodySaved=options.body;return [{...options.body,id}]}});const res=response();await h({method:'PATCH',body:{ticketId:id,status:'waiting_customer',reply:'Please confirm your domain.'}},res);assert.equal(res.code,200);assert.equal(bodySaved.updated_by,'staff');assert.equal(res.data.ticket.reply,'Please confirm your domain.')
 })
+
+
+test('concurrent duplicate insert returns existing ticket as replay',async()=>{
+ let reads=0,inserts=0;
+ const row={id,...body,status:'open'};
+ const h=createTicketHandler({enabled:()=>true,userFor:async()=>({id:'owner'}),rest:async(_table,options)=>{
+  if(options.method==='POST'){inserts++;throw Object.assign(new Error('duplicate'),{details:{code:'23505'}})}
+  reads++;assert.equal(options.query.user_id,'eq.owner');assert.equal(options.query.client_request_id,'eq.'+id);return reads===1?[]:[row]
+ }});
+ const res=response();await h({method:'POST',body},res);
+ assert.equal(res.code,200);assert.equal(res.data.replayed,true);assert.equal(res.data.ticket.reference,'TRY-'+id);assert.equal(inserts,1);assert.equal(reads,2)
+})
+test('concurrent conflicting content is rejected without confirming submission',async()=>{
+ let reads=0;
+ const h=createTicketHandler({enabled:()=>true,userFor:async()=>({id:'owner'}),rest:async(_table,options)=>{
+  if(options.method==='POST')throw Object.assign(new Error('duplicate'),{details:{code:'23505'}});
+  return ++reads===1?[]:[{id,...body,subject:'Different'}]
+ }});
+ const res=response();await h({method:'POST',body},res);
+ assert.equal(res.code,409);assert.equal(res.data.ticket,undefined)
+})
