@@ -1,5 +1,6 @@
 import {adminRest,json} from '../_lib/supabase-admin.js'
 import {requireUser} from '../_lib/security.js'
+import {adviseSupportTriage} from '../_lib/support-triage.js'
 import {hasSupportAuthority,delegatedSupportScope} from '../_lib/support-authority.js'
 const CATEGORIES=new Set(['website-setup','technical','accessibility','billing','other'])
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
@@ -27,7 +28,7 @@ export function createTicketHandler({rest=adminRest,userFor=requireUser,enabled=
     const queue=String(req.query?.queue||'')==='1'
     if(queue&&!fullOperator&&!delegated)return json(res,403,{error:'Support operator access required.'})
     const rows=await rest('tryamm_support_tickets',{query:{...(queue?(delegated?{id:'in.('+delegated.ticketIds.join(',')+')',category:delegated.category}:{}):{user_id:'eq.'+user.id}),order:'created_at.desc',limit:50}})
-    return json(res,200,{ok:true,tickets:(rows||[]).map(row=>queue?{...visible(row),description:row.description}:visible(row))})
+    return json(res,200,{ok:true,tickets:(rows||[]).map(row=>queue?{...visible(row),description:row.description,triage:adviseSupportTriage(row.category)}:visible(row))})
    }
    const requestId=clean(req.body?.requestId,80),subject=clean(req.body?.subject,160),description=clean(req.body?.description,5000),category=clean(req.body?.category,40)
    if(!UUID.test(requestId)||subject.length<3||description.length<10||!CATEGORIES.has(category))return json(res,400,{error:'A valid request ID, category, subject and description are required.'})
