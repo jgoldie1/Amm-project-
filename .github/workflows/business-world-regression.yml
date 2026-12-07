@@ -4,6 +4,8 @@ on:
     paths:
       - 'amm-omniverse/api/_lib/business-world-builder.js'
       - 'amm-omniverse/tests/business-world-builder.test.mjs'
+      - 'amm-omniverse/tests/bj-creator-mansion-interactions.test.mjs'
+      - 'amm-omniverse/public/bj-frances-creator-mansion.html'
       - 'amm-omniverse/api/_lib/business-world-navigation.js'
       - 'amm-omniverse/tests/business-world-navigation.test.mjs'
       - 'amm-omniverse/scripts/export-business-world-glb.mjs'
@@ -24,7 +26,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: node --test tests/business-world-builder.test.mjs tests/business-world-navigation.test.mjs
+      - run: node --test tests/business-world-builder.test.mjs tests/business-world-navigation.test.mjs tests/bj-creator-mansion-interactions.test.mjs
       - run: node scripts/export-business-world-glb.mjs all "${RUNNER_TEMP}/tryamm-world-export"
       - uses: actions/upload-artifact@v4
         with:
