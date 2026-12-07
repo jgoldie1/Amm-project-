@@ -97,6 +97,24 @@ export function buildBusinessWorldGltf(plan){
    prop('refrigerator',-3,1,-2.4,0.8,2,0.9,4);
    prop('oven housing',2.6,0.45,-2.9,0.7,0.9,0.7,4);
   }
+  if(['Streaming studio','Recording studio','Video production studio','Podcast studio','Creator academy','Character creation lab','Game creation lab','Business administration'].includes(r.label)){
+   prop('production desk',-2.6,0.72,-2.6,1.7,0.12,0.8);
+   prop('desk pedestal',-2.6,0.32,-2.6,0.5,0.64,0.65);
+   prop('production monitor',-2.6,1.15,-2.9,1.05,0.55,0.1,2);
+   prop('operator seat',-2.6,0.35,-1.55,0.65,0.7,0.65,4);
+   if(['Recording studio','Podcast studio'].includes(r.label)){
+    prop('microphone stand',-1.8,0.95,-2.55,0.08,0.45,0.08);
+    prop('microphone capsule',-1.8,1.22,-2.55,0.16,0.18,0.16);
+   }
+  }
+  if(r.label==='Online store'){
+   for(const x of [-2.5,0,2.5])prop('merchandise display '+x,x,0.65,-2.8,1.45,1.3,0.65);
+   prop('service counter',2.65,0.5,2.4,1.5,1,0.7);
+  }
+  if(r.label==='Formal dining room'){
+   prop('dining table',0,0.76,-2.4,3,0.14,1.1);
+   for(const x of [-1,0,1])prop('dining seat '+x,x,0.35,-1.4,0.55,0.7,0.55,4);
+  }
   if(['Private cinema','Gaming lounge','Guest lounge'].includes(r.label)){
    prop('media screen',0,1.7,-3.3,4,1.8,0.12,2);
    for(const x of [-1.6,0,1.6])prop('seat '+x,x,0.45,1.6,1.2,0.9,0.9,4);
