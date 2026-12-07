@@ -19,7 +19,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: npm ci
+      - run: npm ci --include=dev
+      - name: Install pinned browser test runner if absent
+        run: |
+          if ! node --input-type=module -e "await import('@playwright/test')"; then
+            npm install --no-save --package-lock=false --ignore-scripts @playwright/test@1.58.2
+          fi
+          node --input-type=module -e "await import('@playwright/test')"
+      - name: Initialize evidence directory
+        run: |
+          mkdir -p acceptance-evidence
+          printf '%s\n' '{"targetPerProfile":500,"status":"not_started","fullPlatformCertified":false}' > acceptance-evidence/startup.json
       - run: npx playwright install --with-deps chromium
       - name: Test static practice application
         run: |
@@ -30,12 +40,14 @@ jobs:
             if curl -fsS http://127.0.0.1:4173/soul-ascension-games.html > /dev/null; then break; fi
             sleep 1
           done
+          curl -fsS http://127.0.0.1:4173/soul-ascension-games.html > /dev/null
           TRYAMM_BASE_URL=http://127.0.0.1:4173 npx playwright test tests/e2e/soul-ascension-500-buttons.spec.ts --retries=0
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: soul-ascension-button-evidence
           path: |
+            amm-omniverse/acceptance-evidence/
             amm-omniverse/test-results/
             amm-omniverse/playwright-report/
           if-no-files-found: warn
