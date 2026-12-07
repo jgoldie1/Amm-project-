@@ -20,7 +20,7 @@ const PROFILES=Object.freeze({
  farm:['Reception','Farm education','Virtual greenhouse','Produce showroom'],
  unconfirmed:['Reception','Owner review']
 });
-const REGIONS=new Set(['unassigned','sherman-oaks','hollywood','los-angeles','beverly-hills','studio-city','san-diego','tampa','greenville']);
+const REGIONS=new Set(['unassigned','sherman-oaks','hollywood','los-angeles','beverly-hills','studio-city','san-diego','tampa','greenville','detroit']);
 const SOUTHERN=['sherman-oaks','hollywood','los-angeles','beverly-hills','studio-city','san-diego'];
 const ID=/^[a-z0-9][a-z0-9-]{0,79}$/;
 function requireId(v){if(typeof v!=='string'||!ID.test(v))throw new Error('invalid_world_id');return v;}
@@ -32,7 +32,8 @@ export function compileBusinessWorld(entry,packageId='digital-twin'){
  if(!REGIONS.has(entry.region))throw new Error('unknown_region');
  if(!['website','experience','digital-twin','immersive-custom','business-pass'].includes(packageId))throw new Error('unknown_package');
  const enabled=['experience','digital-twin','immersive-custom'].includes(packageId);
- const rooms=enabled?PROFILES[entry.sector].map((label,i)=>({id:'room-'+(i+1),label,x:i*8,z:0,width:8,depth:8,height:3,accessibleRoutePlanned:true,conceptual:true})): [];
+ const labels=businessId==='bj-frances'?['Grand lobby','Streaming studio','Recording studio','Video production studio','Creator academy','Character creation lab','Game creation lab','Holographic showroom','Virtual performance stage']:PROFILES[entry.sector];
+ const rooms=enabled?labels.map((label,i)=>({id:'room-'+(i+1),label,x:i*8,z:0,width:8,depth:8,height:3,accessibleRoutePlanned:true,conceptual:true})): [];
  const portals=rooms.slice(1).map((r,i)=>({from:rooms[i].id,to:r.id,bidirectional:true,width:1.5}));
  const travel=enabled&&SOUTHERN.includes(entry.region)?SOUTHERN.filter(r=>r!==entry.region).map(region=>({region,mode:'planned-virtual-transfer',verified:false})):[];
  const characters=enabled?rooms.map((r,i)=>({id:'npc-'+(i+1),roomId:r.id,role:i===0?'reception':'virtual-guide',synthetic:true,realLikeness:false})):[];
@@ -76,4 +77,19 @@ export function buildBusinessWorldGltf(plan){
  bufferViews:[{buffer:0,byteOffset:0,byteLength:positions.length*4,target:34962},{buffer:0,byteOffset:positions.length*4,byteLength:indices.length*2,target:34963}],
  accessors:[{bufferView:0,componentType:5126,count:8,type:'VEC3',min:[-0.5,-0.5,-0.5],max:[0.5,0.5,0.5]},{bufferView:1,componentType:5123,count:36,type:'SCALAR',min:[0],max:[7]}],
  extras:{manifestDigest:claimed,conceptual:true,clinicalServicesEnabled:false,published:false}};
+}
+
+/** Export the native glTF as a self-contained binary GLB v2. */
+export function buildBusinessWorldGlb(plan){
+ const gltf=buildBusinessWorldGltf(plan);
+ const binary=Buffer.from(gltf.buffers[0].uri.split(',')[1],'base64');
+ delete gltf.buffers[0].uri;
+ const raw=Buffer.from(JSON.stringify(gltf),'utf8');
+ const json=Buffer.alloc(Math.ceil(raw.length/4)*4,0x20);raw.copy(json);
+ const bin=Buffer.alloc(Math.ceil(binary.length/4)*4);binary.copy(bin);
+ const out=Buffer.alloc(12+8+json.length+8+bin.length);
+ out.writeUInt32LE(0x46546c67,0);out.writeUInt32LE(2,4);out.writeUInt32LE(out.length,8);
+ out.writeUInt32LE(json.length,12);out.writeUInt32LE(0x4e4f534a,16);json.copy(out,20);
+ const offset=20+json.length;out.writeUInt32LE(bin.length,offset);out.writeUInt32LE(0x004e4942,offset+4);bin.copy(out,offset+8);
+ return out;
 }
