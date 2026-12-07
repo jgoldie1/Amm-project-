@@ -195,9 +195,33 @@
     },
     {
       "id": "bj-frances",
-      "name": "BJ Frances",
-      "sector": "unconfirmed",
-      "region": "unassigned"
+      "name": "BJ Frances Creator Mansion",
+      "sector": "studio",
+      "region": "detroit",
+      "scope": "Streamer, influencer, artist and creator academy",
+      "ownerApproved": false,
+      "connectedConcepts": [
+        "MusicVerse",
+        "Aniyah 64-Track Studio",
+        "Isaiah AI TV",
+        "Detroit School of the Arts-inspired roleplay campus",
+        "HoloVerse",
+        "HoloReel",
+        "Mini Reel",
+        "Universal Character Factory"
+      ],
+      "mansionRooms": [
+        "Grand lobby",
+        "Streaming studio",
+        "Recording studio",
+        "Video production studio",
+        "Creator academy",
+        "Character creation lab",
+        "Game creation lab",
+        "Holographic showroom",
+        "Virtual performance stage"
+      ],
+      "schoolAffiliationVerified": false
     },
     {
       "id": "raymond-jarreau",
