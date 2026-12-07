@@ -83,6 +83,7 @@ export default function TryammHoloVerseHome(){
     </div>
    </section>
 
+   <a href="/holohuman.html" style={{...button,display:'grid',placeItems:'center',textDecoration:'none',minHeight:64,borderColor:'#9ceeff'}}>HOLOHUMAN • DIGITAL WORKFORCE & ACADEMY</a>
    <section aria-label="TRYAMM creation and testing command center" style={{display:'grid',gap:8,padding:12,border:'2px solid #73e8ff',borderRadius:16,background:'#091829'}}>
     <h2 style={{margin:0,color:'#a9f4ff'}}>CREATE • PLAY • TEST</h2>
     <p style={{margin:0,color:'#c6d4ff'}}>Open existing tools directly. Practice experiences and unfinished production features are not certified commercial services.</p>
