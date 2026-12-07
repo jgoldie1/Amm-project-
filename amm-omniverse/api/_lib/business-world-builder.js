@@ -70,9 +70,15 @@ export function buildBusinessWorldGltf(plan){
    box('Partition front',r.x+4,1.5,2.375,0.2,3,3.25);
   }
  }
+ if(plan.businessId==='bj-frances'&&plan.rooms.length){
+ for(const r of plan.rooms){
+  box(r.label+' luminous header',r.x,2.8,3.65,3,0.12,0.15,2);
+  box(r.label+' holographic display',r.x,1.5,-3.5,2.8,1.5,0.08,2);
+ }
+ }
  return {asset:{version:'2.0',generator:'TRYAMM Native Business World Builder'},scene:0,scenes:[{nodes:nodes.map((_,i)=>i)}],nodes,
- meshes:[0,1].map(material=>({primitives:[{attributes:{POSITION:0},indices:1,material}]})),
- materials:[{pbrMetallicRoughness:{baseColorFactor:[0.55,0.45,0.6,1],metallicFactor:0,roughnessFactor:1},doubleSided:true},{pbrMetallicRoughness:{baseColorFactor:[0.75,0.69,0.58,1],metallicFactor:0,roughnessFactor:1},doubleSided:true}],
+ meshes:[0,1,2].map(material=>({primitives:[{attributes:{POSITION:0},indices:1,material}]})),
+ materials:[{pbrMetallicRoughness:{baseColorFactor:[0.55,0.45,0.6,1],metallicFactor:0,roughnessFactor:1},doubleSided:true},{pbrMetallicRoughness:{baseColorFactor:[0.75,0.69,0.58,1],metallicFactor:0,roughnessFactor:1},doubleSided:true},{pbrMetallicRoughness:{baseColorFactor:[0.12,0.85,1,0.55],metallicFactor:0,roughnessFactor:0.3},emissiveFactor:[0.12,0.7,1],alphaMode:'BLEND',doubleSided:true}],
  buffers:[{byteLength:bytes.length,uri:'data:application/octet-stream;base64,'+bytes.toString('base64')}],
  bufferViews:[{buffer:0,byteOffset:0,byteLength:positions.length*4,target:34962},{buffer:0,byteOffset:positions.length*4,byteLength:indices.length*2,target:34963}],
  accessors:[{bufferView:0,componentType:5126,count:8,type:'VEC3',min:[-0.5,-0.5,-0.5],max:[0.5,0.5,0.5]},{bufferView:1,componentType:5123,count:36,type:'SCALAR',min:[0],max:[7]}],
