@@ -32,7 +32,7 @@ export function compileBusinessWorld(entry,packageId='digital-twin'){
  if(!REGIONS.has(entry.region))throw new Error('unknown_region');
  if(!['website','experience','digital-twin','immersive-custom','business-pass'].includes(packageId))throw new Error('unknown_package');
  const enabled=['experience','digital-twin','immersive-custom'].includes(packageId);
- const labels=businessId==='bj-frances'?['Grand lobby','Streaming studio','Recording studio','Video production studio','Creator academy','Character creation lab','Game creation lab','Holographic showroom','Virtual performance stage']:PROFILES[entry.sector];
+ const labels=businessId==='bj-frances'?['Grand lobby','Streaming studio','Recording studio','Video production studio','Creator academy','Character creation lab','Game creation lab','Holographic showroom','Virtual performance stage','Podcast studio','Online store']:PROFILES[entry.sector];
  const rooms=enabled?labels.map((label,i)=>({id:'room-'+(i+1),label,x:i*8,z:0,width:8,depth:8,height:3,accessibleRoutePlanned:true,conceptual:true})): [];
  const portals=rooms.slice(1).map((r,i)=>({from:rooms[i].id,to:r.id,bidirectional:true,width:1.5}));
  const travel=enabled&&SOUTHERN.includes(entry.region)?SOUTHERN.filter(r=>r!==entry.region).map(region=>({region,mode:'planned-virtual-transfer',verified:false})):[];
