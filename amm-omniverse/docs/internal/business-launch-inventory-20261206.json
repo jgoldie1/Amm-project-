@@ -292,7 +292,8 @@
     "Holographic FarmVerse",
     "Rebecca Jameson (name and business unverified)",
     "Nusisto Care 360",
-    "TRYAMM public gateway"
+    "TRYAMM public gateway",
+    "BJ Frances business (industry, approved name and original source unverified)"
   ],
   "releaseGates": [
     "owner approval",
@@ -1080,5 +1081,65 @@
     "Isaiah AI TV",
     "Raymond Jarreau Financial Solutions",
     "OmniCare 360"
-  ]
+  ],
+  "repositoryRecovery": {
+    "observedAt": "2026-12-06",
+    "owner": "jgoldie1",
+    "primary": "Amm-project-",
+    "candidates": [
+      {
+        "repo": "marchandlewis",
+        "scope": "staffing"
+      },
+      {
+        "repo": "jarvis-2.0-memory-vault",
+        "scope": "memory"
+      },
+      {
+        "repo": "jarvis_os-",
+        "scope": "AI operating system"
+      },
+      {
+        "repo": "qse-ecosystem",
+        "scope": "speed engine"
+      },
+      {
+        "repo": "amm-core-clean",
+        "scope": "core recovery"
+      },
+      {
+        "repo": "omnicare-route-fix",
+        "scope": "healthcare routing"
+      },
+      {
+        "repo": "middleverse-os",
+        "scope": "MiddleVerse"
+      },
+      {
+        "repo": "amm-platform",
+        "scope": "platform recovery"
+      },
+      {
+        "repo": "-holoverse-core-mvp",
+        "scope": "immersive world"
+      },
+      {
+        "repo": "omniverse-platform",
+        "scope": "platform recovery"
+      },
+      {
+        "repo": "tryammplatform-",
+        "scope": "platform recovery"
+      },
+      {
+        "repo": "Sculptify-Wellness-Hub",
+        "scope": "Sculptify"
+      },
+      {
+        "repo": "Sculptify-Wellness-hubs",
+        "scope": "Sculptify"
+      }
+    ],
+    "policy": "Repository names observed, scope hypotheses only; source, ownership, visibility, license, security and overlap must be verified before integration. Never publish private source. No new repository created."
+  }
 }
