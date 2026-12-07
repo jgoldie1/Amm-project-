@@ -11,8 +11,9 @@ function load(storage=new Map()){
   const n=nodes.get(m[1]);n.options=[...m[2].matchAll(/<option>([^<]+)<\/option>/g)].map(x=>({text:x[1]}));n.selectedIndex=0;
   Object.defineProperty(n,'value',{get(){return this.options[this.selectedIndex]?.text}});
  }
+ nodes.get('floor-map').children=[];nodes.get('floor-map').appendChild=function(b){this.children.push(b)};
  const localStorage={setItem:(k,v)=>storage.set(k,v),getItem:k=>storage.get(k)??null};
- runInNewContext(script,{document:{getElementById:id=>nodes.get(id)},localStorage},{timeout:1000});
+ runInNewContext(script,{document:{getElementById:id=>nodes.get(id),createElement:()=>({style:{},attributes:{},setAttribute(k,v){this.attributes[k]=v}})},localStorage},{timeout:1000});
  return {nodes,storage,click:id=>nodes.get(id).onclick(),select:(id,i)=>{nodes.get(id).selectedIndex=i},status:id=>nodes.get(id).textContent};
 }
 test('website room catalog matches geometry catalog and all rooms traverse',()=>{
@@ -39,3 +40,5 @@ test('podcast, avatar, campus and sample cart execute without actual transaction
  assert.equal(a.status('cart-status').split('\n').length,21);
  a.click('store-clear');assert.match(a.status('cart-status'),/empty/);
 });
+
+test('interactive floorplan selects rooms and stays synchronized',()=>{const a=load();const buttons=a.nodes.get('floor-map').children;assert.equal(buttons.length,53);assert.equal(buttons[0].attributes['aria-pressed'],'true');buttons[25].onclick();assert.equal(a.nodes.get('room').selectedIndex,25);assert.equal(buttons[25].attributes['aria-pressed'],'true');a.click('room-next');assert.equal(buttons[25].attributes['aria-pressed'],'false');assert.equal(buttons[26].attributes['aria-pressed'],'true');});
