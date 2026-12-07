@@ -1,0 +1,40 @@
+name: Universal Business World Regression
+on:
+  pull_request:
+    paths:
+      - 'amm-omniverse/api/_lib/business-world-builder.js'
+      - 'amm-omniverse/tests/business-world-builder.test.mjs'
+      - 'amm-omniverse/api/_lib/business-world-movement.js'
+      - 'amm-omniverse/tests/business-world-movement.test.mjs'
+      - 'amm-omniverse/tests/native-world-viewer.test.mjs'
+      - 'amm-omniverse/public/tryamm-native-world-viewer.html'
+      - 'amm-omniverse/tests/bj-creator-mansion-interactions.test.mjs'
+      - 'amm-omniverse/public/bj-frances-creator-mansion.html'
+      - 'amm-omniverse/api/_lib/business-world-navigation.js'
+      - 'amm-omniverse/tests/business-world-navigation.test.mjs'
+      - 'amm-omniverse/scripts/export-business-world-glb.mjs'
+      - 'amm-omniverse/docs/internal/business-world-catalog.json'
+      - '.github/workflows/business-world-regression.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  world-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: amm-omniverse
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test tests/business-world-builder.test.mjs tests/business-world-navigation.test.mjs tests/bj-creator-mansion-interactions.test.mjs tests/native-world-viewer.test.mjs tests/business-world-movement.test.mjs
+      - run: node scripts/export-business-world-glb.mjs all "${RUNNER_TEMP}/tryamm-world-export"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: conceptual-business-worlds
+          path: ${{ runner.temp }}/tryamm-world-export/
+          if-no-files-found: error
+          retention-days: 7

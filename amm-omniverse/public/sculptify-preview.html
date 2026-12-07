@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#151016">
+<title>SculptifyLTD — Wellness, Academy, Staffing & Store</title>
+<style>
+:root {
+  --bg:#0e0a0f; --panel:#171118; --panel2:#211724; --line:#3b2b3c;
+  --text:#fff8fb; --muted:#bfaeba; --accent:#d895ff; --accent2:#ff8fb8;
+  --gold:#e5c795; --ok:#7ee2a8; --shadow:0 18px 60px rgba(0,0,0,.35);
+  --radius:22px;
+}
+*{box-sizing:border-box} html{scroll-behavior:smooth}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.55}
+a{color:inherit} button,input,select,textarea{font:inherit}
+.container{width:min(1180px,calc(100% - 28px));margin:auto}
+.topbar{background:#0a070b;border-bottom:1px solid var(--line);font-size:.82rem;color:var(--muted)}
+.topbar .container{display:flex;gap:14px;justify-content:space-between;padding:8px 0;overflow:auto;white-space:nowrap}
+.header{position:sticky;top:0;z-index:30;background:rgba(14,10,15,.93);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+.head{min-height:70px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none}
+.logo{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-weight:900;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 8px 30px rgba(216,149,255,.25)}
+.brand b{display:block;font-size:1.02rem} .brand small{display:block;color:var(--muted);font-size:.7rem}
+.nav{display:flex;align-items:center;gap:15px} .nav a{text-decoration:none;color:#e2d6df;font-size:.9rem}
+.btn{border:1px solid transparent;border-radius:12px;min-height:44px;padding:10px 17px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;gap:8px}
+.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#170d17}
+.outline{background:transparent;color:var(--text);border-color:#8d6d8c}
+.ghost{background:#201724;color:#f7e9f6;border-color:#3b2b3c}
+.hero{padding:72px 0 44px;background:
+ radial-gradient(circle at 85% 15%,rgba(216,149,255,.18),transparent 28%),
+ radial-gradient(circle at 8% 20%,rgba(255,143,184,.11),transparent 26%)}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:34px;align-items:center}
+.kicker{display:inline-flex;padding:7px 11px;border:1px solid #5b405c;border-radius:999px;color:#efdafa;font-weight:800;font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;background:#171018}
+h1{font-size:clamp(2.7rem,6.6vw,5.7rem);line-height:.94;letter-spacing:-.045em;margin:15px 0 18px}
+.hero p{color:var(--muted);font-size:1.05rem;max-width:690px}
+.hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+.hero-media{position:relative;min-height:510px}
+.hero-main{position:absolute;inset:0 18% 9% 0;border-radius:28px;overflow:hidden;border:1px solid #493249;box-shadow:var(--shadow)}
+.hero-main img{width:100%;height:100%;object-fit:cover}
+.hero-float{position:absolute;right:0;bottom:0;width:45%;background:rgba(21,15,23,.93);backdrop-filter:blur(12px);border:1px solid #523b54;border-radius:22px;padding:18px;box-shadow:var(--shadow)}
+.hero-float b{display:block;font-size:1.08rem} .hero-float span{color:var(--muted);font-size:.82rem}
+.mini-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:26px}
+.stat{background:#171118;border:1px solid #352638;border-radius:15px;padding:14px} .stat b{display:block;font-size:1.2rem} .stat small{color:var(--muted)}
+.section{padding:62px 0} .alt{background:#130e14;border-top:1px solid #261b27;border-bottom:1px solid #261b27}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:22px;margin-bottom:24px}
+.section-head h2{font-size:clamp(2rem,4vw,3.2rem);margin:6px 0} .section-head p{color:var(--muted);max-width:650px;margin:0}
+.scroller-wrap{position:relative} .scroller{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(280px,32%);gap:16px;overflow-x:auto;padding:3px 3px 18px;scroll-snap-type:x mandatory;scrollbar-color:var(--accent) #241826;scrollbar-width:auto}
+.scroller::-webkit-scrollbar{height:12px} .scroller::-webkit-scrollbar-track{background:#241826;border-radius:999px} .scroller::-webkit-scrollbar-thumb{background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:999px;border:2px solid #241826}
+.tile{scroll-snap-align:start;border:1px solid #3b2b3d;border-radius:20px;overflow:hidden;background:#191219;min-height:100%;box-shadow:0 12px 35px rgba(0,0,0,.16)}
+.tile img{width:100%;height:200px;object-fit:cover;display:block} .tile-body{padding:18px}
+.tag{display:inline-flex;padding:5px 9px;border-radius:999px;background:#2a1d2b;color:#efcffa;font-size:.72rem;font-weight:800}
+.tile h3{margin:10px 0 6px;font-size:1.2rem} .tile p{color:var(--muted);margin:0 0 14px;font-size:.91rem}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0} .meta span{font-size:.74rem;color:#d9c8d6;border:1px solid #4b384d;border-radius:999px;padding:5px 8px}
+.card-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{background:linear-gradient(180deg,#1b131d,#151017);border:1px solid #38293b;border-radius:20px;padding:22px}
+.card h3{margin:7px 0 9px} .card p{color:var(--muted);margin:0 0 14px}
+.icon{font-size:1.9rem}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:22px} .flow div{padding:15px;border:1px solid #3f2e42;background:#171118;border-radius:16px} .flow b{display:block} .flow small{color:var(--muted)}
+.split{display:grid;grid-template-columns:.9fr 1.1fr;gap:26px;align-items:start}
+.ai-panel{background:radial-gradient(circle at top right,rgba(216,149,255,.13),transparent 35%),#171118;border:1px solid #4b354f;border-radius:24px;overflow:hidden}
+.ai-head{padding:18px 20px;border-bottom:1px solid #3b2b3d;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.ai-head span{font-size:.8rem;color:var(--ok)} .messages{height:300px;overflow:auto;padding:18px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:86%;padding:10px 12px;border-radius:14px;font-size:.91rem} .msg.bot{background:#2a1e2d} .msg.user{align-self:flex-end;background:linear-gradient(135deg,#9f6ec0,#e27aa4)}
+.chips{display:flex;gap:7px;overflow:auto;padding:0 16px 12px} .chip{white-space:nowrap;background:#201622;border:1px solid #4d3850;color:#eddff0;border-radius:999px;padding:7px 10px;cursor:pointer;font-size:.76rem}
+.ai-input{display:flex;border-top:1px solid #3b2b3d} .ai-input input{flex:1;background:transparent;border:0;color:white;padding:15px;outline:none;font-size:16px} .ai-input button{border-radius:0}
+.form{display:grid;gap:11px} .form input,.form select,.form textarea{width:100%;background:#100c11;border:1px solid #443047;color:white;border-radius:12px;padding:13px;outline:none} .form input:focus,.form select:focus,.form textarea:focus{border-color:var(--accent)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.store-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px} .product{background:#171118;border:1px solid #362739;border-radius:18px;overflow:hidden} .product .ph{height:140px;display:grid;place-items:center;font-size:2.6rem;background:linear-gradient(135deg,#2c1d30,#18121a)} .product div:last-child{padding:15px} .product p{color:var(--muted);font-size:.84rem}
+.staff-card{display:grid;grid-template-columns:78px 1fr;gap:14px;align-items:center} .avatar{width:78px;height:78px;border-radius:18px;display:grid;place-items:center;font-size:2rem;background:linear-gradient(135deg,#5d3e68,#33213a)} .staff-card p{margin:0;color:var(--muted);font-size:.84rem}
+.owner-toggle{position:fixed;right:16px;bottom:16px;z-index:50;border:1px solid #694d6c;background:#211724;color:white;border-radius:999px;padding:12px 16px;font-weight:900;box-shadow:var(--shadow);cursor:pointer}
+.drawer{position:fixed;top:0;right:-430px;width:min(430px,94vw);height:100dvh;background:#110d12;border-left:1px solid #49354d;z-index:60;transition:.25s ease;padding:20px;overflow:auto;box-shadow:-20px 0 60px rgba(0,0,0,.4)} .drawer.open{right:0} .drawer-head{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:-20px;background:#110d12;padding:12px 0;z-index:2} .drawer h3{margin:0} .close{background:#241826;border:1px solid #4e3952;color:white;border-radius:10px;padding:7px 11px;cursor:pointer}
+.notice{font-size:.8rem;color:#c8b7c5;background:#1b141d;border:1px dashed #57405a;padding:11px;border-radius:12px}
+.footer{padding:34px 0;border-top:1px solid #302233;background:#0a080b} .footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:22px} .footer p,.footer a{color:#ad9bab;font-size:.87rem;text-decoration:none}
+@media(max-width:900px){.nav a:not(.btn){display:none}.hero-grid,.split{grid-template-columns:1fr}.hero-media{min-height:440px}.mini-stats{grid-template-columns:1fr 1fr}.scroller{grid-auto-columns:minmax(275px,78%)}.card-grid{grid-template-columns:1fr 1fr}.flow{grid-template-columns:1fr 1fr}.store-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.container{width:min(100% - 20px,1180px)}.topbar .container{justify-content:flex-start}.brand small{display:none}.hero{padding-top:48px}.hero-media{min-height:355px}.hero-main{inset:0 14% 11% 0}.hero-float{width:54%;padding:13px}.card-grid,.store-grid{grid-template-columns:1fr}.section{padding:48px 0}.section-head{align-items:start;flex-direction:column}.two{grid-template-columns:1fr}.footer-grid{grid-template-columns:1fr}.owner-toggle{right:10px;bottom:10px}}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #fff;outline-offset:3px}.btn,.chip,.close,.owner-toggle{min-height:48px}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}</style>
+</head>
+<body><div role="status" style="padding:14px;background:#35253e;color:white;text-align:center">Owner-review preview. No live bookings, sales, certification, staffing placement or AI service. <a href="/" style="color:white">Return to TRYAMM</a></div>
+<div class="topbar">
+  <div class="container">
+    <span>✨ Holistic wellness • Body sculpting • Massage • Reiki</span>
+    <span id="contactLine">Business phone & email are editable in Owner Studio</span>
+  </div>
+</div>
+
+<header class="header">
+  <div class="container head">
+    <a class="brand" href="#top"><span class="logo">S</span><span><b id="brandName">SculptifyLTD</b><small>Wellness • Academy • Staffing • Store</small></span></a>
+    <nav class="nav">
+      <a href="#services">Services</a><a href="#academy">Academy</a><a href="#staffing">Staffing</a><a href="#store">Store</a>
+      <a class="btn primary" href="#booking">Book Now</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+<section class="hero">
+  <div class="container hero-grid">
+    <div>
+      <span class="kicker">Powered by Stubbs AI</span>
+      <h1 id="heroTitle">Beauty, wellness, training and opportunity — in one place.</h1>
+      <p id="heroCopy">Book professional wellness services, learn body sculpting, build a provider profile, get hired through the staffing network, and shop products from one mobile-first platform.</p>
+      <div class="hero-actions">
+        <a class="btn primary" href="#booking">Book a Session</a>
+        <a class="btn outline" href="#academy">Get Certified</a>
+        <a class="btn ghost" href="#staffing">Find Work / Hire</a>
+      </div>
+      <div class="mini-stats">
+        <div class="stat"><b>6</b><small>Wellness lanes</small></div>
+        <div class="stat"><b>1</b><small>Academy hub</small></div>
+        <div class="stat"><b>1</b><small>Staffing pipeline</small></div>
+        <div class="stat"><b>24/7</b><small>Stubbs AI guide</small></div>
+      </div>
+    </div>
+    <div class="hero-media">
+      <div class="hero-main"><div role="img" aria-label="Original image awaiting publication approval" style="min-height:120px;display:grid;place-items:center;background:#251a2a;color:#eac9ef">SculptifyLTD</div></div>
+      <div class="hero-float"><b>Professional booking flow</b><span>Services → Bio → Availability → Booking → Follow-up</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="services">
+  <div class="container">
+    <div class="section-head"><div><span class="kicker">Browse like a professional directory</span><h2>Services & booking</h2></div><p>Swipe or drag the horizontal bar to browse treatment thumbnails, descriptions, service details and booking actions.</p></div>
+    <div class="scroller-wrap">
+      <div class="scroller">
+        <article class="tile"><div role="img" aria-label="Original image awaiting publication approval" style="min-height:120px;display:grid;place-items:center;background:#251a2a;color:#eac9ef">SculptifyLTD</div><div class="tile-body"><span class="tag">Body wellness</span><h3>Cupping & Recovery</h3><p>Relaxation and recovery-focused service listing with room for provider credentials, session notes and pricing.</p><div class="meta"><span>Provider bio</span><span>Availability</span><span>Book online</span></div><a class="btn primary" href="#booking" data-service="Cupping & Recovery">Book</a></div></article>
+        <article class="tile"><div role="img" aria-label="Original image awaiting publication approval" style="min-height:120px;display:grid;place-items:center;background:#251a2a;color:#eac9ef">SculptifyLTD</div><div class="tile-body"><span class="tag">Massage</span><h3>Hot Stone Massage</h3><p>Premium massage listing with practitioner profile, treatment duration, add-ons and booking information.</p><div class="meta"><span>Massage</span><span>Relaxation</span><span>Profile</span></div><a class="btn primary" href="#booking" data-service="Massage Therapy">Book</a></div></article>
+        <article class="tile"><div role="img" aria-label="Original image awaiting publication approval" style="min-height:120px;display:grid;place-items:center;background:#251a2a;color:#eac9ef">SculptifyLTD</div><div class="tile-body"><span class="tag">Body sculpting</span><h3>Body Sculpting</h3><p>Contouring and body-confidence services with consultation intake, package options and aftercare guidance.</p><div class="meta"><span>Consultation</span><span>Packages</span><span>Aftercare</span></div><a class="btn primary" href="#booking" data-service="Body Sculpting">Book</a></div></article>
+        <article class="tile"><div role="img" aria-label="Original image awaiting publication approval" style="min-height:120px;display:grid;place-items:center;background:#251a2a;color:#eac9ef">SculptifyLTD</div><div class="tile-body"><span class="tag">Mobile booking</span><h3>Online Appointments</h3><p>Customers can browse, choose a provider, select service, request a time and receive follow-up from the business.</p><div class="meta"><span>Phone friendly</span><span>Fast booking</span><span>Client intake</span></div><a class="btn outline" href="#booking">Open booking</a></div></article>
+        <article class="tile"><div style="height:200px;display:grid;place-items:center;font-size:4rem;background:linear-gradient(135deg,#402c47,#1d151f)">🫶🏾</div><div class="tile-body"><span class="tag">Energy wellness</span><h3>Reiki</h3><p>Relaxation and mindfulness-oriented Reiki service with practitioner biography and session information.</p><div class="meta"><span>In person</span><span>Virtual when suitable</span></div><a class="btn primary" href="#booking" data-service="Reiki">Book</a></div></article>
+        <article class="tile"><div style="height:200px;display:grid;place-items:center;font-size:4rem;background:linear-gradient(135deg,#3a2e26,#211716)">🌿</div><div class="tile-body"><span class="tag">Holistic wellness</span><h3>Whole-Person Wellness</h3><p>Wellness education, self-care planning and complementary services without replacing licensed medical care.</p><div class="meta"><span>Wellness plan</span><span>Education</span></div><a class="btn primary" href="#booking" data-service="Holistic Wellness">Book</a></div></article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section alt" id="academy">
+  <div class="container">
+    <div class="section-head"><div><span class="kicker">Sculptify Academy</span><h2>Learn → certify → earn</h2></div><p>Turn the business into a school as well as a service company. Students can enroll, complete training, build a profile and enter the staffing network.</p></div>
+    <div class="card-grid">
+      <div class="card"><span class="icon">🎓</span><h3>Body Sculpting Certification</h3><p>Structured body sculpting education with lessons, quizzes, practical requirements, progress tracking and certificate workflow.</p><button class="btn primary" onclick="demoAction('Body Sculpting Certification enrollment')">Enroll</button></div>
+      <div class="card"><span class="icon">🧠</span><h3>Stubbs AI Study Coach</h3><p>Interactive study help, course navigation, practice questions, reminders and business-readiness guidance.</p><a class="btn outline" href="#ai">Ask Stubbs AI</a></div>
+      <div class="card"><span class="icon">💼</span><h3>Graduate Business Launch</h3><p>Profile setup, pricing templates, intake forms, customer service training, marketing and job-placement readiness.</p><button class="btn ghost" onclick="demoAction('Graduate business launch pathway')">Start Pathway</button></div>
+    </div>
+    <div class="flow"><div><b>1. Enroll</b><small>Choose a certification track</small></div><div><b>2. Train</b><small>Complete lessons and practical work</small></div><div><b>3. Profile</b><small>Create verified graduate profile</small></div><div><b>4. Earn</b><small>Get hired or build clientele</small></div></div>
+  </div>
+</section>
+
+<section class="section" id="staffing">
+  <div class="container">
+    <div class="section-head"><div><span class="kicker">Sculptify Staffing</span><h2>Train people and place them into work</h2></div><p>A staffing layer lets the academy create a talent pipeline. Employers can browse graduate profiles; graduates can apply for jobs; Sculptify can earn placement, recruiting or subscription revenue where lawful.</p></div>
+    <div class="scroller">
+      <article class="tile"><div class="tile-body staff-card"><div class="avatar">👩🏾‍🎓</div><div><span class="tag">Graduate profile</span><h3>Body Sculpting Specialist</h3><p>Certification • Portfolio • Availability • Service area • Hire button</p></div></div></article>
+      <article class="tile"><div class="tile-body staff-card"><div class="avatar">💆🏾‍♀️</div><div><span class="tag">Provider profile</span><h3>Massage Professional</h3><p>Bio • Credentials • Schedule • Services • Direct booking</p></div></div></article>
+      <article class="tile"><div class="tile-body staff-card"><div class="avatar">🏢</div><div><span class="tag">Employer</span><h3>Spa / Wellness Employer</h3><p>Post jobs • Browse talent • Interview • Hire • Manage placements</p></div></div></article>
+      <article class="tile"><div class="tile-body staff-card"><div class="avatar">📣</div><div><span class="tag">Advertising</span><h3>Featured Provider Listing</h3><p>Boost profile visibility, promote services and advertise classes or products.</p></div></div></article>
+    </div>
+    <div class="hero-actions"><button class="btn primary" onclick="demoAction('Job seeker profile')">I Need Work</button><button class="btn outline" onclick="demoAction('Employer hiring request')">I Want to Hire</button><button class="btn ghost" onclick="demoAction('Featured advertising')">Advertise</button></div>
+  </div>
+</section>
+
+<section class="section alt" id="store">
+  <div class="container">
+    <div class="section-head"><div><span class="kicker">Sculptify Store</span><h2>Retail + dropshipping ready</h2></div><p>Sell owned inventory or supplier-fulfilled products. The store is designed for categories, product pages, cart, checkout, student kits and service add-ons.</p></div>
+    <div class="store-grid">
+      <article class="product"><div class="ph">🧴</div><div><span class="tag">Retail</span><h3>Aftercare</h3><p>Add oils, creams, recovery and aftercare products.</p><button class="btn outline" onclick="demoAction('Aftercare catalog')">Browse</button></div></article>
+      <article class="product"><div class="ph">🧰</div><div><span class="tag">Student kit</span><h3>Training Supplies</h3><p>Bundle supplies for certification students and new graduates.</p><button class="btn outline" onclick="demoAction('Student kits')">Browse</button></div></article>
+      <article class="product"><div class="ph">🛍️</div><div><span class="tag">Dropshipping</span><h3>Wellness Products</h3><p>Supplier-backed products can be added without holding every item locally.</p><button class="btn outline" onclick="demoAction('Dropshipping catalog')">Browse</button></div></article>
+      <article class="product"><div class="ph">🎁</div><div><span class="tag">Revenue</span><h3>Gift Cards & Packages</h3><p>Sell service bundles, class packages, memberships and gift certificates.</p><button class="btn outline" onclick="demoAction('Gift cards and packages')">Browse</button></div></article>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="ai">
+  <div class="container split">
+    <div>
+      <span class="kicker">Intelligent concierge</span>
+      <h2>Stubbs AI runs the front door.</h2>
+      <p>It can route people to booking, certification, staffing, shopping and advertising. In production it should connect to your real booking, course, store and staffing APIs. It is designed as an intelligent agent workflow — not a claim of human-level AGI.</p>
+      <div class="card-grid" style="grid-template-columns:1fr 1fr">
+        <div class="card"><b>Client</b><p>“Help me choose a service and book.”</p></div>
+        <div class="card"><b>Student</b><p>“Enroll me in body sculpting certification.”</p></div>
+        <div class="card"><b>Graduate</b><p>“Build my profile and show jobs.”</p></div>
+        <div class="card"><b>Owner</b><p>“Show bookings, sales, students and staffing.”</p></div>
+      </div>
+    </div>
+    <div class="ai-panel">
+      <div class="ai-head"><strong>Stubbs AI Concierge</strong><span>● Local routing demonstration</span></div>
+      <div class="messages" id="messages"></div>
+      <div class="chips">
+        <button class="chip" data-q="I want to book body sculpting">Book</button>
+        <button class="chip" data-q="I want body sculpting certification">Certification</button>
+        <button class="chip" data-q="I need a job">Find work</button>
+        <button class="chip" data-q="I want to hire graduates">Hire</button>
+        <button class="chip" data-q="Show me the store">Store</button>
+      </div>
+      <div class="ai-input"><input id="aiInput" placeholder="Ask Sculptify / Stubbs AI…"><button class="btn primary" id="sendAI">Send</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="section alt" id="booking">
+  <div class="container split">
+    <div>
+      <span class="kicker">Booking + client intake</span>
+      <h2>Request a session</h2>
+      <p>Professional mobile form with service, preferred date, session type and client contact information. The production version can connect to calendars, deposits, reminders and provider availability.</p>
+      <div class="notice">Wellness services are complementary and do not replace diagnosis, emergency care or treatment from licensed medical professionals.</div>
+    </div>
+    <form class="card form" id="bookingForm"><p>Use fictional demonstration details only. No appointment is sent. Do not enter personal or medical information.</p>
+      <div class="two"><input required placeholder="Full name"><input required type="email" placeholder="Email"></div>
+      <div class="two"><input required type="tel" placeholder="Phone"><select id="serviceSelect" required><option value="">Choose service</option><option>Body Sculpting</option><option>Massage Therapy</option><option>Cupping & Recovery</option><option>Reiki</option><option>Holistic Wellness</option><option>Acupuncture</option><option>Acupressure</option></select></div>
+      <div class="two"><select required><option value="">Session type</option><option>In person</option><option>Virtual where appropriate</option></select><input required type="date"></div>
+      <textarea rows="4" placeholder="Goals, questions or booking notes"></textarea>
+      <button class="btn primary" type="submit">Simulate appointment request</button>
+      <div id="bookStatus" style="color:var(--ok);font-size:.85rem"></div>
+    </form>
+  </div>
+</section>
+</main>
+
+<footer class="footer">
+  <div class="container footer-grid">
+    <div><b id="footerBrand">SculptifyLTD</b><p>Holistic wellness, body sculpting, education, staffing and commerce — powered by Stubbs AI.</p></div>
+    <div><b>Business</b><p id="phoneDisplay">Phone: add in Owner Studio</p><p id="emailDisplay">Email: add in Owner Studio</p></div>
+    <div><b>Explore</b><p><a href="#services">Services</a></p><p><a href="#academy">Academy</a></p><p><a href="#staffing">Staffing</a></p><p><a href="#store">Store</a></p></div>
+  </div>
+</footer>
+
+<button class="owner-toggle" id="ownerToggle">⚙️ Owner Studio</button>
+<aside class="drawer" id="drawer">
+  <div class="drawer-head"><div><small style="color:var(--muted)">FULLY CUSTOMIZABLE</small><h3>Sculptify Owner Studio</h3></div><button class="close" id="closeDrawer">Close</button></div>
+  <p class="notice">Demo settings only; do not enter real contact information. Changes save on this device. A production admin dashboard would save them to the database and control the live site.</p>
+  <div class="form">
+    <label>Business name<input id="setBrand" value="SculptifyLTD"></label>
+    <label>Business email<input id="setEmail" placeholder="Add business email"></label>
+    <label>Business phone<input id="setPhone" placeholder="Add business phone"></label>
+    <label>Hero headline<textarea id="setHero" rows="3">Beauty, wellness, training and opportunity — in one place.</textarea></label>
+    <label>Accent color<input id="setAccent" type="color" value="#d895ff"></label>
+    <label>Second accent<input id="setAccent2" type="color" value="#ff8fb8"></label>
+    <button class="btn primary" id="saveSettings">Save Website Settings</button>
+    <button class="btn outline" id="resetSettings" type="button">Reset Preview</button>
+  </div>
+  <hr style="border:0;border-top:1px solid var(--line);margin:24px 0">
+  <h3>Owner command center</h3>
+  <div class="card-grid" style="grid-template-columns:1fr 1fr">
+    <button class="btn ghost" onclick="demoAction('Bookings dashboard')">Bookings</button>
+    <button class="btn ghost" onclick="demoAction('Students dashboard')">Students</button>
+    <button class="btn ghost" onclick="demoAction('Staffing dashboard')">Staffing</button>
+    <button class="btn ghost" onclick="demoAction('Store dashboard')">Store</button>
+    <button class="btn ghost" onclick="demoAction('Advertising dashboard')">Ads</button>
+    <button class="btn ghost" onclick="demoAction('Revenue dashboard')">Revenue</button>
+  </div>
+</aside>
+
+<script>
+const qs=s=>document.querySelector(s), qsa=s=>[...document.querySelectorAll(s)];
+function bot(text){const d=document.createElement('div');d.className='msg bot';d.textContent=text;qs('#messages').appendChild(d);qs('#messages').scrollTop=qs('#messages').scrollHeight}
+function user(text){const d=document.createElement('div');d.className='msg user';d.textContent=text;qs('#messages').appendChild(d);qs('#messages').scrollTop=qs('#messages').scrollHeight}
+function routeAI(q){
+  const t=q.toLowerCase();
+  if(t.includes('certif')||t.includes('school')||t.includes('course')||t.includes('learn')) return 'I can route you to Sculptify Academy. Start with Body Sculpting Certification, then build a graduate profile for the staffing network.';
+  if(t.includes('job')||t.includes('work')||t.includes('hire me')) return 'I can start a graduate or job-seeker profile, collect credentials and availability, then match you with employer listings in Sculptify Staffing.';
+  if(t.includes('hire')||t.includes('staff')) return 'I can open the employer workflow: post a role, choose qualifications, browse graduate profiles and manage applicants.';
+  if(t.includes('store')||t.includes('product')||t.includes('shop')) return 'I can route you to the Sculptify Store for retail, student kits, dropshipping products, gift cards and service packages.';
+  if(t.includes('advert')||t.includes('promot')||t.includes('boost')) return 'Sculptify can offer promoted provider profiles, featured job listings, sponsored classes and product placements.';
+  if(t.includes('book')||t.includes('massage')||t.includes('reiki')||t.includes('sculpt')||t.includes('cupping')) return 'I can help you choose a service and move directly to booking. For medical symptoms or emergencies, use a licensed medical professional rather than this wellness guide.';
+  return 'I can help with services, bookings, certification, staffing, store products, advertising and the owner dashboard. Tell me what you want to do.';
+}
+function sendAI(){
+  const i=qs('#aiInput'), q=i.value.trim(); if(!q)return; user(q); i.value=''; setTimeout(()=>bot(routeAI(q)),180);
+}
+qs('#sendAI').onclick=sendAI; qs('#aiInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendAI()});
+qsa('.chip').forEach(b=>b.onclick=()=>{user(b.dataset.q);setTimeout(()=>bot(routeAI(b.dataset.q)),160)});
+bot('Welcome to SculptifyLTD. I’m the Stubbs AI Concierge. I can route you to services, certification, staffing, shopping, advertising or owner tools.');
+
+qsa('[data-service]').forEach(a=>a.addEventListener('click',()=>{qs('#serviceSelect').value=a.dataset.service||''}));
+qs('#bookingForm').addEventListener('submit',e=>{e.preventDefault();qs('#bookStatus').textContent='Demonstration only. No appointment was submitted or saved.'});
+
+window.demoAction=function(name){bot(name+' is part of the upgraded Sculptify workflow. In production this button connects to its live dashboard or checkout.');location.hash='ai'}
+
+const drawer=qs('#drawer'); qs('#ownerToggle').onclick=()=>drawer.classList.add('open'); qs('#closeDrawer').onclick=()=>drawer.classList.remove('open');
+function applySettings(s){
+  if(s.brand){qs('#brandName').textContent=s.brand;qs('#footerBrand').textContent=s.brand;qs('#setBrand').value=s.brand}
+  if(s.email){qs('#emailDisplay').textContent='Email: '+s.email;qs('#setEmail').value=s.email}
+  if(s.phone){qs('#phoneDisplay').textContent='Phone: '+s.phone;qs('#setPhone').value=s.phone}
+  if(s.email||s.phone) qs('#contactLine').textContent=[s.phone,s.email].filter(Boolean).join(' • ');
+  if(s.hero){qs('#heroTitle').textContent=s.hero;qs('#setHero').value=s.hero}
+  if(s.accent){document.documentElement.style.setProperty('--accent',s.accent);qs('#setAccent').value=s.accent}
+  if(s.accent2){document.documentElement.style.setProperty('--accent2',s.accent2);qs('#setAccent2').value=s.accent2}
+}
+try{const saved=JSON.parse(localStorage.getItem('sculptify-settings')||'{}');applySettings(saved)}catch(e){}
+qs('#saveSettings').onclick=()=>{const s={brand:qs('#setBrand').value.trim(),email:qs('#setEmail').value.trim(),phone:qs('#setPhone').value.trim(),hero:qs('#setHero').value.trim(),accent:qs('#setAccent').value,accent2:qs('#setAccent2').value};localStorage.setItem('sculptify-settings',JSON.stringify(s));applySettings(s);drawer.classList.remove('open');};
+qs('#resetSettings').onclick=()=>{localStorage.removeItem('sculptify-settings');location.reload()};
+</script>
+</body></html>
