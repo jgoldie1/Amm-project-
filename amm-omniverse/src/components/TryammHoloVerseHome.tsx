@@ -79,6 +79,24 @@ export default function TryammHoloVerseHome(){
     </div>
    </section>
 
+   <section aria-label="TRYAMM creation and testing command center" style={{display:'grid',gap:8,padding:12,border:'2px solid #73e8ff',borderRadius:16,background:'#091829'}}>
+    <h2 style={{margin:0,color:'#a9f4ff'}}>CREATE • PLAY • TEST</h2>
+    <p style={{margin:0,color:'#c6d4ff'}}>Open existing tools directly. Practice experiences and unfinished production features are not certified commercial services.</p>
+    <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(145px,1fr))',gap:8}}>
+     {[
+      ['PLAY STREETVERSE','/streetverse?core=1'],
+      ['SOUL ASCENSION GAMES','/soul-ascension-games.html'],
+      ['HOLOLAB CREATION','/holo-lab'],
+      ['ANIYAH STUDIO','/aniyah-studio'],
+      ['GUARDIAN CENTER','/guardian'],
+      ['OMNI WORKSTATION','/workstation'],
+      ['OMNIBOX','/omni-box'],
+      ['LIVE CENTER','/live'],
+      ['REGRESSION EVIDENCE','https://github.com/jgoldie1/Amm-project-/pull/825/checks'],
+     ].map(([label,href])=><a key={label} href={href} style={{...button,minHeight:64,display:'grid',placeItems:'center',textAlign:'center',textDecoration:'none'}}>{label}</a>)}
+    </div>
+   </section>
+
    <nav aria-label="TRYAMM primary actions" style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(120px,1fr))',gap:8}}>
     {(Object.keys(modes) as Mode[]).map(key=><button key={key} type="button" aria-pressed={mode===key} onClick={()=>setMode(key)}
      style={{...button,background:mode===key?'linear-gradient(135deg,#263ca0,#7028a5)':'#0a1730',borderColor:mode===key?'#d4c1ff':'#465676'}}>{key}</button>)}
