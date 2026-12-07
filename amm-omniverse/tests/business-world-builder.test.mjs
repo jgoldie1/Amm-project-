@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {compileBusinessWorld,buildBusinessWorldGltf} from '../api/_lib/business-world-builder.js';
+import {compileBusinessWorld,buildBusinessWorldGltf,buildBusinessWorldGlb} from '../api/_lib/business-world-builder.js';
 const catalog=JSON.parse(readFileSync(new URL('../docs/internal/business-world-catalog.json',import.meta.url),'utf8'));
 test('all catalog entries generate deterministic conceptual worlds with unique identifiers',()=>{
  const ids=new Set();
@@ -52,4 +52,23 @@ test('invalid or modified plans fail closed',()=>{
  const p=compileBusinessWorld(entry);
  p.rooms[0].width=100;
  assert.throws(()=>buildBusinessWorldGltf(p),/plan_digest_mismatch/);
+});
+
+test('BJ Frances mansion exports nine rooms as a validly framed binary GLB',()=>{
+ const entry=catalog.entries.find(x=>x.id==='bj-frances');
+ const plan=compileBusinessWorld(entry);
+ assert.equal(plan.region,'detroit');assert.equal(plan.rooms.length,9);
+ assert.equal(plan.portals.length,8);
+ const glb=buildBusinessWorldGlb(plan);
+ assert.equal(glb.readUInt32LE(0),0x46546c67);
+ assert.equal(glb.readUInt32LE(4),2);
+ assert.equal(glb.readUInt32LE(8),glb.length);
+ const len=glb.readUInt32LE(12);assert.equal(len%4,0);
+ assert.equal(glb.readUInt32LE(16),0x4e4f534a);
+ const doc=JSON.parse(glb.subarray(20,20+len).toString('utf8'));
+ assert.equal(doc.asset.version,'2.0');assert.equal(doc.buffers[0].uri,undefined);
+ const offset=20+len;assert.equal(glb.readUInt32LE(offset+4),0x004e4942);
+ assert.equal(glb.readUInt32LE(offset)+offset+8,glb.length);
+ assert.ok(doc.buffers[0].byteLength<=glb.readUInt32LE(offset));
+ assert.equal(doc.extras.published,false);
 });
