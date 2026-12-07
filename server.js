@@ -71,6 +71,7 @@ async function faithverseAuth(req,res,next){
 }
 registerFaithVerseCommerce({app,auth:faithverseAuth,getStore:()=>store,saveStore});
 
+if(process.env.HOLOCONNECT_PILOT==='true') require('./lib/holoconnect-signaling').registerHoloConnect(io,{authenticate:socket=>userFromToken(socket.handshake.auth?.token||'')});
 io.use((socket,next)=>{const user=userFromToken(socket.handshake.auth?.token||'');if(!user)return next(new Error('unauthorized'));socket.user=user;next()});
 // FaithVerse co-op is a separate account-authenticated namespace, disabled until age-policy review.
 require('./lib/faithverse-realtime-room').registerFaithVerseRealtime(io,{authenticate:socket=>userFromToken(socket.handshake.auth?.token||'')});
