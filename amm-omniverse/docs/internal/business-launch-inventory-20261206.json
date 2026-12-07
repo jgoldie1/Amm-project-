@@ -1,0 +1,306 @@
+{
+  "schemaVersion": 1,
+  "source": "TRYAMM-business-pages-and-flyers.html",
+  "access": "internal-review-only",
+  "note": "Inventory metadata only. Not a public directory, owner approval or launch certification. Do not import into public frontend or publish client information without consent.",
+  "entries": [
+    {
+      "id": 1,
+      "name": "Jacobie Visions",
+      "originalScope": "Creative services",
+      "sourceStatus": "Existing website preview",
+      "ownerApproved": false,
+      "publicReleaseVerified": false,
+      "requestedExpansion": null
+    },
+    {
+      "id": 2,
+      "name": "LaTeasia Monroe Beauty House",
+      "originalScope": "Beauty and salon",
+      "sourceStatus": "Existing website preview",
+      "ownerApproved": false,
+      "publicReleaseVerified": false,
+      "requestedExpansion": null
+    },
+    {
+      "id": 3,
+      "name": "Sculptify Ltd",
+      "originalScope": "San Diego wellness",
+      "sourceStatus": "Draft for owner review",
+      "ownerApproved": false,
+      "publicReleaseVerified": false,
+      "requestedExpansion": null
+    },
+    {
+      "id": 4,
+      "name": "BJ Stubbs — Newumerica Flagship",
+      "originalScope": "original holographic playing decks",
+      "sourceStatus": "Existing website preview",
+      "ownerApproved": false,
+      "publicReleaseVerified": false,
+      "requestedExpansion": null
+    },
+    {
+      "id": 5,
+      "name": "Aniyah 64-Track Studio",
+      "originalScope": "64-track recording studio",
+      "sourceStatus": "Draft for owner review",
+      "ownerApproved": false,
+      "publicReleaseVerified": false,
+      "requestedExpansion": null
+    },
+    {
+      "id": 6,
+      "name": "Afonso Gregory",
+      "originalScope": "CNA/home-care agency",
+      "sourceStatus": "Draft for owner review",
+      "ownerApproved": false,
+      "publicReleaseVerified": false,
+      "requestedExpansion": "CNA staffing and home care; Nusisto monitoring concept"
+    },
+    {
+      "id": 7,
+      "name": "Kim Lucii",
+      "originalScope": "fashion designer business",
+      "sourceStatus": "Draft for owner review",
+      "ownerApproved": false,
+      "publicReleaseVerified": false,
+      "requestedExpansion": null
+    },
+    {
+      "id": 8,
+      "name": "Jasmine Dilland",
+      "originalScope": "makeup line for Black women",
+      "sourceStatus": "Draft for owner review",
+      "ownerApproved": false,
+      "publicReleaseVerified": false,
+      "requestedExpansion": null
+    },
+    {
+      "id": 9,
+      "name": "Latasha Johnson",
+      "originalScope": "meal prep",
+      "sourceStatus": "Draft for owner review",
+      "ownerApproved": false,
+      "publicReleaseVerified": false,
+      "requestedExpansion": null
+    },
+    {
+      "id": 10,
+      "name": "Alton Kevon Stubbs",
+      "originalScope": "video production",
+      "sourceStatus": "Draft for owner review",
+      "ownerApproved": false,
+      "publicReleaseVerified": false,
+      "requestedExpansion": null
+    },
+    {
+      "id": 11,
+      "name": "Don Cario Stubbs",
+      "originalScope": "Pathway to Business",
+      "sourceStatus": "Draft for owner review",
+      "ownerApproved": false,
+      "publicReleaseVerified": false,
+      "requestedExpansion": null
+    },
+    {
+      "id": 12,
+      "name": "Kenneth P",
+      "originalScope": "Pathway to Business",
+      "sourceStatus": "Draft for owner review",
+      "ownerApproved": false,
+      "publicReleaseVerified": false,
+      "requestedExpansion": null
+    },
+    {
+      "id": 13,
+      "name": "Mike P",
+      "originalScope": "Pathway to Business",
+      "sourceStatus": "Draft for owner review",
+      "ownerApproved": false,
+      "publicReleaseVerified": false,
+      "requestedExpansion": null
+    },
+    {
+      "id": 14,
+      "name": "C Von Thornton",
+      "originalScope": "barber business",
+      "sourceStatus": "Draft for owner review",
+      "ownerApproved": false,
+      "publicReleaseVerified": false,
+      "requestedExpansion": null
+    },
+    {
+      "id": 15,
+      "name": "Micky Von's wife",
+      "originalScope": "Turo business",
+      "sourceStatus": "Draft for owner review",
+      "ownerApproved": false,
+      "publicReleaseVerified": false,
+      "requestedExpansion": null
+    },
+    {
+      "id": 16,
+      "name": "David Castner",
+      "originalScope": "transmission/automotive business",
+      "sourceStatus": "Draft for owner review",
+      "ownerApproved": false,
+      "publicReleaseVerified": false,
+      "requestedExpansion": null
+    },
+    {
+      "id": 17,
+      "name": "Michael Castner",
+      "originalScope": "business profile recovery",
+      "sourceStatus": "Draft for owner review",
+      "ownerApproved": false,
+      "publicReleaseVerified": false,
+      "requestedExpansion": "Catering, meal preparation and delivery"
+    },
+    {
+      "id": 18,
+      "name": "Mikey Castner",
+      "originalScope": "business pathway",
+      "sourceStatus": "Draft for owner review",
+      "ownerApproved": false,
+      "publicReleaseVerified": false,
+      "requestedExpansion": null
+    },
+    {
+      "id": 19,
+      "name": "Brielle Ryan",
+      "originalScope": "fitness training",
+      "sourceStatus": "Draft for owner review",
+      "ownerApproved": false,
+      "publicReleaseVerified": false,
+      "requestedExpansion": "E-fitness"
+    },
+    {
+      "id": 20,
+      "name": "Alyssa",
+      "originalScope": "fitness app",
+      "sourceStatus": "Draft for owner review",
+      "ownerApproved": false,
+      "publicReleaseVerified": false,
+      "requestedExpansion": null
+    },
+    {
+      "id": 21,
+      "name": "Alyssa Robinson",
+      "originalScope": "aesthetics",
+      "sourceStatus": "Draft for owner review",
+      "ownerApproved": false,
+      "publicReleaseVerified": false,
+      "requestedExpansion": null
+    },
+    {
+      "id": 22,
+      "name": "Ashley Grander",
+      "originalScope": "business profile recovery",
+      "sourceStatus": "Draft for owner review",
+      "ownerApproved": false,
+      "publicReleaseVerified": false,
+      "requestedExpansion": null
+    },
+    {
+      "id": 23,
+      "name": "Gina",
+      "originalScope": "business profile recovery",
+      "sourceStatus": "Draft for owner review",
+      "ownerApproved": false,
+      "publicReleaseVerified": false,
+      "requestedExpansion": null
+    },
+    {
+      "id": 24,
+      "name": "Brittany",
+      "originalScope": "business profile recovery",
+      "sourceStatus": "Draft for owner review",
+      "ownerApproved": false,
+      "publicReleaseVerified": false,
+      "requestedExpansion": null
+    },
+    {
+      "id": 25,
+      "name": "Sarah Laur",
+      "originalScope": "business profile recovery",
+      "sourceStatus": "Draft for owner review",
+      "ownerApproved": false,
+      "publicReleaseVerified": false,
+      "requestedExpansion": "Nonprofit social work and home services"
+    },
+    {
+      "id": 26,
+      "name": "Eric Kirkland",
+      "originalScope": "record label",
+      "sourceStatus": "Draft for owner review",
+      "ownerApproved": false,
+      "publicReleaseVerified": false,
+      "requestedExpansion": null
+    },
+    {
+      "id": 27,
+      "name": "Nikki Frances",
+      "originalScope": "business profile recovery",
+      "sourceStatus": "Draft for owner review",
+      "ownerApproved": false,
+      "publicReleaseVerified": false,
+      "requestedExpansion": "HR logistics and load board"
+    },
+    {
+      "id": 28,
+      "name": "Golden Ma",
+      "originalScope": "Pathway to Business",
+      "sourceStatus": "Draft for owner review",
+      "ownerApproved": false,
+      "publicReleaseVerified": false,
+      "requestedExpansion": null
+    },
+    {
+      "id": 29,
+      "name": "Tasha Ash Family",
+      "originalScope": "family business pathway",
+      "sourceStatus": "Draft for owner review",
+      "ownerApproved": false,
+      "publicReleaseVerified": false,
+      "requestedExpansion": null
+    },
+    {
+      "id": 30,
+      "name": "Al AI Security & Conceal-to-Carry",
+      "originalScope": "lawful security services",
+      "sourceStatus": "Draft for owner review",
+      "ownerApproved": false,
+      "publicReleaseVerified": false,
+      "requestedExpansion": "Stubbs Security & Training"
+    },
+    {
+      "id": 31,
+      "name": "Stubbs Mobility",
+      "originalScope": "Accessible mobility, footwear and business inquiries",
+      "sourceStatus": "Existing website preview",
+      "ownerApproved": false,
+      "publicReleaseVerified": false,
+      "requestedExpansion": null
+    }
+  ],
+  "additionalRecovery": [
+    "Raymond Jarreau Financial Solutions",
+    "OmniCare 360",
+    "PropertyVerse short-term rentals",
+    "Section 8 housing resource gateway",
+    "Holographic FarmVerse",
+    "Rebecca Jameson (name and business unverified)",
+    "Nusisto Care 360",
+    "TRYAMM public gateway"
+  ],
+  "releaseGates": [
+    "owner approval",
+    "approved branding and contact",
+    "applicable licensing and privacy",
+    "working routes",
+    "device accessibility",
+    "authorized checkout and fulfillment if offered",
+    "security and deployment acceptance"
+  ]
+}
