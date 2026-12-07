@@ -208,7 +208,12 @@
         "HoloVerse",
         "HoloReel",
         "Mini Reel",
-        "Universal Character Factory"
+        "Universal Character Factory",
+        "Quantum Audio Mixer",
+        "Podcast production",
+        "TRYAMM storefront",
+        "Creator merchandise",
+        "OmniCash (pending verified commerce)"
       ],
       "mansionRooms": [
         "Grand lobby",
@@ -219,7 +224,9 @@
         "Character creation lab",
         "Game creation lab",
         "Holographic showroom",
-        "Virtual performance stage"
+        "Virtual performance stage",
+        "Podcast studio",
+        "Online store"
       ],
       "schoolAffiliationVerified": false
     },
