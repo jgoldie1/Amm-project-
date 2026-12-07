@@ -1,0 +1,79 @@
+import {createHash} from 'node:crypto';
+
+const PROFILES=Object.freeze({
+ creative:['Reception','Creative studio','Gallery','Project review'],
+ beauty:['Reception','Consultation','Esthetics studio','Wellness room','Product shop'],
+ wellness:['Reception','Wellness studio','Education room','Product shop'],
+ telecom:['Reception','Device showroom','Connectivity lab','Support desk'],
+ studio:['Reception','Recording studio','Production booth','Screening room'],
+ care:['Reception','Resource navigation','Simulated care room','Staff coordination'],
+ retail:['Reception','Showroom','Fitting room','Inventory'],
+ food:['Reception','Menu showroom','Simulated kitchen','Dispatch'],
+ enterprise:['Reception','Business studio','Meeting room','Training room'],
+ mobility:['Reception','Showroom','Accessible practice area','Support desk'],
+ fitness:['Reception','Training studio','Equipment room','Recovery lounge'],
+ community:['Reception','Community hall','Learning room','Resource desk'],
+ logistics:['Reception','Dispatch office','Simulated loading bay','Training room'],
+ security:['Reception','Safety education','Staff coordination','Equipment showroom'],
+ finance:['Reception','Education room','Consultation room','Resource library'],
+ property:['Reception','Property showroom','Virtual residence','Resource desk'],
+ farm:['Reception','Farm education','Virtual greenhouse','Produce showroom'],
+ unconfirmed:['Reception','Owner review']
+});
+const REGIONS=new Set(['unassigned','sherman-oaks','hollywood','los-angeles','beverly-hills','studio-city','san-diego','tampa','greenville']);
+const SOUTHERN=['sherman-oaks','hollywood','los-angeles','beverly-hills','studio-city','san-diego'];
+const ID=/^[a-z0-9][a-z0-9-]{0,79}$/;
+function requireId(v){if(typeof v!=='string'||!ID.test(v))throw new Error('invalid_world_id');return v;}
+function digest(v){return createHash('sha256').update(JSON.stringify(v)).digest('hex');}
+export function compileBusinessWorld(entry,packageId='digital-twin'){
+ if(!entry||typeof entry.name!=='string'||!entry.name.trim()||entry.name.length>180)throw new Error('invalid_business_name');
+ const businessId=requireId(entry.id);
+ if(!Object.hasOwn(PROFILES,entry.sector))throw new Error('unknown_sector');
+ if(!REGIONS.has(entry.region))throw new Error('unknown_region');
+ if(!['website','experience','digital-twin','immersive-custom','business-pass'].includes(packageId))throw new Error('unknown_package');
+ const enabled=['experience','digital-twin','immersive-custom'].includes(packageId);
+ const rooms=enabled?PROFILES[entry.sector].map((label,i)=>({id:'room-'+(i+1),label,x:i*8,z:0,width:8,depth:8,height:3,accessibleRoutePlanned:true,conceptual:true})): [];
+ const portals=rooms.slice(1).map((r,i)=>({from:rooms[i].id,to:r.id,bidirectional:true,width:1.5}));
+ const travel=enabled&&SOUTHERN.includes(entry.region)?SOUTHERN.filter(r=>r!==entry.region).map(region=>({region,mode:'planned-virtual-transfer',verified:false})):[];
+ const characters=enabled?rooms.map((r,i)=>({id:'npc-'+(i+1),roomId:r.id,role:i===0?'reception':'virtual-guide',synthetic:true,realLikeness:false})):[];
+ const model={schema:'tryamm.business-world.v1',businessId,name:entry.name,sector:entry.sector,region:entry.region,packageId,rooms,portals,travel,characters,spawn:rooms.length?{roomId:rooms[0].id,x:0,z:0}:null,
+  assetPolicy:{proceduralOnly:true,privateInteriors:false,realLikeness:false,paidGeneration:false},
+  integrations:['StreetVerseWorldForger','QuantumAssetForgeOrchestrator','ReusableWorldExecution','UniversalCharacterFactory','HoloGPT','Mycelium','QOCB','OmniCash','CrossVerse','HoloReel'].map(adapter=>({adapter,verified:false})),
+  actualServicesEnabled:false,clinicalServicesEnabled:false,checkoutEnabled:false,published:false,certified:false,requiresIndependentRuntimeVerification:true};
+ return {...model,digest:digest(model)};
+}
+/** Native, dependency-free conceptual geometry. Cube mesh shared by every node.
+ * Scene units are meters, Y up. Not CAD, collision mesh, or a certified accessible route.
+ */
+export function buildBusinessWorldGltf(plan){
+ if(!plan||plan.schema!=='tryamm.business-world.v1'||!Array.isArray(plan.rooms)||plan.rooms.length>20)throw new Error('invalid_plan');
+ const {digest:claimed,...body}=plan;
+ if(digest(body)!==claimed)throw new Error('plan_digest_mismatch');
+ const positions=[-0.5,-0.5,-0.5,0.5,-0.5,-0.5,0.5,0.5,-0.5,-0.5,0.5,-0.5,-0.5,-0.5,0.5,0.5,-0.5,0.5,0.5,0.5,0.5,-0.5,0.5,0.5];
+ const indices=[0,2,1,0,3,2,4,5,6,4,6,7,0,1,5,0,5,4,3,7,6,3,6,2,0,4,7,0,7,3,1,2,6,1,6,5];
+ const bytes=Buffer.alloc(positions.length*4+indices.length*2);
+ positions.forEach((v,i)=>bytes.writeFloatLE(v,i*4));
+ indices.forEach((v,i)=>bytes.writeUInt16LE(v,positions.length*4+i*2));
+ const nodes=[];
+ function box(name,x,y,z,w,h,d,mesh=0){nodes.push({name,mesh,translation:[x,y,z],scale:[w,h,d]});}
+ for(const [i,r] of plan.rooms.entries()){
+  if(![r.x,r.z,r.width,r.depth,r.height].every(Number.isFinite)||r.width!==8||r.depth!==8||r.height!==3||r.x!==i*8||r.z!==0)throw new Error('invalid_room_geometry');
+  box(r.label+' floor',r.x,-0.1,r.z,8,0.2,8,1);
+  box(r.label+' back wall',r.x,1.5,-3.9,8,3,0.2);
+  box(r.label+' front wall left',r.x-2.6,1.5,3.9,2.8,3,0.2);
+  box(r.label+' front wall right',r.x+2.6,1.5,3.9,2.8,3,0.2);
+  if(i===0)box('Exterior left wall',r.x-3.9,1.5,0,0.2,3,8);
+  if(i===plan.rooms.length-1)box('Exterior right wall',r.x+3.9,1.5,0,0.2,3,8);
+  if(i<plan.rooms.length-1){
+   box('Partition back',r.x+4,1.5,-2.375,0.2,3,3.25);
+   box('Partition front',r.x+4,1.5,2.375,0.2,3,3.25);
+  }
+ }
+ return {asset:{version:'2.0',generator:'TRYAMM Native Business World Builder'},scene:0,scenes:[{nodes:nodes.map((_,i)=>i)}],nodes,
+ meshes:[0,1].map(material=>({primitives:[{attributes:{POSITION:0},indices:1,material}]})),
+ materials:[{pbrMetallicRoughness:{baseColorFactor:[0.55,0.45,0.6,1],metallicFactor:0,roughnessFactor:1},doubleSided:true},{pbrMetallicRoughness:{baseColorFactor:[0.75,0.69,0.58,1],metallicFactor:0,roughnessFactor:1},doubleSided:true}],
+ buffers:[{byteLength:bytes.length,uri:'data:application/octet-stream;base64,'+bytes.toString('base64')}],
+ bufferViews:[{buffer:0,byteOffset:0,byteLength:positions.length*4,target:34962},{buffer:0,byteOffset:positions.length*4,byteLength:indices.length*2,target:34963}],
+ accessors:[{bufferView:0,componentType:5126,count:8,type:'VEC3',min:[-0.5,-0.5,-0.5],max:[0.5,0.5,0.5]},{bufferView:1,componentType:5123,count:36,type:'SCALAR',min:[0],max:[7]}],
+ extras:{manifestDigest:claimed,conceptual:true,clinicalServicesEnabled:false,published:false}};
+}
