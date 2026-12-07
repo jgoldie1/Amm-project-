@@ -1,0 +1,293 @@
+{
+  "schema": "tryamm.business-world-catalog.v1",
+  "entries": [
+    {
+      "id": "business-1",
+      "name": "Jacobie Visions",
+      "sector": "creative",
+      "region": "greenville"
+    },
+    {
+      "id": "business-2",
+      "name": "LaTeasia Monroe Beauty House",
+      "sector": "beauty",
+      "region": "tampa"
+    },
+    {
+      "id": "business-3",
+      "name": "Sculptify Ltd",
+      "sector": "wellness",
+      "region": "san-diego"
+    },
+    {
+      "id": "business-4",
+      "name": "BJ Stubbs — Newumerica Flagship",
+      "sector": "telecom",
+      "region": "unassigned"
+    },
+    {
+      "id": "business-5",
+      "name": "Aniyah 64-Track Studio",
+      "sector": "studio",
+      "region": "unassigned"
+    },
+    {
+      "id": "business-6",
+      "name": "Afonso Gregory",
+      "sector": "care",
+      "region": "unassigned"
+    },
+    {
+      "id": "business-7",
+      "name": "Kim Lucii",
+      "sector": "retail",
+      "region": "unassigned"
+    },
+    {
+      "id": "business-8",
+      "name": "Jasmine Dilland",
+      "sector": "beauty",
+      "region": "unassigned"
+    },
+    {
+      "id": "business-9",
+      "name": "Latasha Johnson",
+      "sector": "food",
+      "region": "unassigned"
+    },
+    {
+      "id": "business-10",
+      "name": "Alton Kevon Stubbs",
+      "sector": "studio",
+      "region": "unassigned"
+    },
+    {
+      "id": "business-11",
+      "name": "Don Cario Stubbs",
+      "sector": "enterprise",
+      "region": "unassigned"
+    },
+    {
+      "id": "business-12",
+      "name": "Kenneth P",
+      "sector": "enterprise",
+      "region": "unassigned"
+    },
+    {
+      "id": "business-13",
+      "name": "Mike P",
+      "sector": "enterprise",
+      "region": "unassigned"
+    },
+    {
+      "id": "business-14",
+      "name": "C Von Thornton",
+      "sector": "beauty",
+      "region": "unassigned"
+    },
+    {
+      "id": "business-15",
+      "name": "Micky Von's wife",
+      "sector": "mobility",
+      "region": "unassigned"
+    },
+    {
+      "id": "business-16",
+      "name": "David Castner",
+      "sector": "mobility",
+      "region": "unassigned"
+    },
+    {
+      "id": "business-17",
+      "name": "Michael Castner",
+      "sector": "food",
+      "region": "unassigned"
+    },
+    {
+      "id": "business-18",
+      "name": "Mikey Castner",
+      "sector": "enterprise",
+      "region": "unassigned"
+    },
+    {
+      "id": "business-19",
+      "name": "Brielle Ryan",
+      "sector": "fitness",
+      "region": "unassigned"
+    },
+    {
+      "id": "business-20",
+      "name": "Alyssa",
+      "sector": "fitness",
+      "region": "unassigned"
+    },
+    {
+      "id": "business-21",
+      "name": "Alyssa Robinson",
+      "sector": "beauty",
+      "region": "unassigned"
+    },
+    {
+      "id": "business-22",
+      "name": "Ashley Grander",
+      "sector": "unconfirmed",
+      "region": "unassigned"
+    },
+    {
+      "id": "business-23",
+      "name": "Gina",
+      "sector": "unconfirmed",
+      "region": "unassigned"
+    },
+    {
+      "id": "business-24",
+      "name": "Brittany",
+      "sector": "unconfirmed",
+      "region": "unassigned"
+    },
+    {
+      "id": "business-25",
+      "name": "Sarah Laur",
+      "sector": "community",
+      "region": "unassigned"
+    },
+    {
+      "id": "business-26",
+      "name": "Eric Kirkland",
+      "sector": "studio",
+      "region": "unassigned"
+    },
+    {
+      "id": "business-27",
+      "name": "Nikki Frances",
+      "sector": "logistics",
+      "region": "unassigned"
+    },
+    {
+      "id": "business-28",
+      "name": "Golden Ma",
+      "sector": "enterprise",
+      "region": "unassigned"
+    },
+    {
+      "id": "business-29",
+      "name": "Tasha Ash Family",
+      "sector": "enterprise",
+      "region": "unassigned"
+    },
+    {
+      "id": "business-30",
+      "name": "Al AI Security & Conceal-to-Carry",
+      "sector": "security",
+      "region": "unassigned"
+    },
+    {
+      "id": "business-31",
+      "name": "Stubbs Mobility",
+      "sector": "mobility",
+      "region": "unassigned"
+    },
+    {
+      "id": "rebecca-jameson",
+      "name": "Rebecca Jameson Aesthetics & Wellness",
+      "sector": "beauty",
+      "region": "sherman-oaks"
+    },
+    {
+      "id": "bj-frances",
+      "name": "BJ Frances",
+      "sector": "unconfirmed",
+      "region": "unassigned"
+    },
+    {
+      "id": "raymond-jarreau",
+      "name": "Raymond Jarreau Financial Solutions",
+      "sector": "finance",
+      "region": "unassigned"
+    },
+    {
+      "id": "omnicare",
+      "name": "OmniCare 360",
+      "sector": "care",
+      "region": "unassigned"
+    },
+    {
+      "id": "propertyverse",
+      "name": "PropertyVerse",
+      "sector": "property",
+      "region": "unassigned"
+    },
+    {
+      "id": "housing-resources",
+      "name": "Section 8 housing resource gateway",
+      "sector": "property",
+      "region": "unassigned"
+    },
+    {
+      "id": "vacation-rentals",
+      "name": "Vacation rentals",
+      "sector": "property",
+      "region": "unassigned"
+    },
+    {
+      "id": "farmverse",
+      "name": "Holographic FarmVerse",
+      "sector": "farm",
+      "region": "unassigned"
+    },
+    {
+      "id": "nusisto",
+      "name": "Nusisto Care 360",
+      "sector": "care",
+      "region": "unassigned"
+    },
+    {
+      "id": "tryamm",
+      "name": "TRYAMM",
+      "sector": "enterprise",
+      "region": "unassigned"
+    },
+    {
+      "id": "servants-of-christ",
+      "name": "Servants of Christ",
+      "sector": "community",
+      "region": "unassigned"
+    },
+    {
+      "id": "isaiah-ai-tv",
+      "name": "Isaiah AI TV",
+      "sector": "studio",
+      "region": "unassigned"
+    }
+  ],
+  "packages": [
+    {
+      "id": "website",
+      "priceUSD": 499,
+      "world": false
+    },
+    {
+      "id": "experience",
+      "priceUSD": 1250,
+      "world": true
+    },
+    {
+      "id": "digital-twin",
+      "priceUSD": 2500,
+      "world": true
+    },
+    {
+      "id": "immersive-custom",
+      "priceUSD": 5000,
+      "world": true,
+      "startingAt": true
+    },
+    {
+      "id": "business-pass",
+      "priceUSD": 149,
+      "recurrence": "monthly",
+      "world": false
+    }
+  ],
+  "status": "proposed owner review; not an offer or proof of completed worlds"
+}
