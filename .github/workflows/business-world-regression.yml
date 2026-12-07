@@ -4,6 +4,7 @@ on:
     paths:
       - 'amm-omniverse/api/_lib/business-world-builder.js'
       - 'amm-omniverse/tests/business-world-builder.test.mjs'
+      - 'amm-omniverse/scripts/export-business-world-glb.mjs'
       - 'amm-omniverse/docs/internal/business-world-catalog.json'
       - '.github/workflows/business-world-regression.yml'
   workflow_dispatch:
@@ -22,3 +23,10 @@ jobs:
         with:
           node-version: '24'
       - run: node --test tests/business-world-builder.test.mjs
+      - run: node scripts/export-business-world-glb.mjs all "${RUNNER_TEMP}/tryamm-world-export"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: conceptual-business-worlds
+          path: ${{ runner.temp }}/tryamm-world-export/
+          if-no-files-found: error
+          retention-days: 7
