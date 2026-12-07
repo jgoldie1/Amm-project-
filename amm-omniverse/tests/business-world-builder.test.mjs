@@ -54,11 +54,11 @@ test('invalid or modified plans fail closed',()=>{
  assert.throws(()=>buildBusinessWorldGltf(p),/plan_digest_mismatch/);
 });
 
-test('BJ Frances mansion exports eleven rooms as a validly framed binary GLB',()=>{
+test('BJ Frances mansion exports 53 rooms as a validly framed binary GLB',()=>{
  const entry=catalog.entries.find(x=>x.id==='bj-frances');
  const plan=compileBusinessWorld(entry);
- assert.equal(plan.region,'detroit');assert.equal(plan.rooms.length,11);
- assert.equal(plan.portals.length,10);
+ assert.equal(plan.region,'detroit');assert.equal(plan.rooms.length,53);
+ assert.equal(plan.portals.length,52);
  const glb=buildBusinessWorldGlb(plan);
  assert.equal(glb.readUInt32LE(0),0x46546c67);
  assert.equal(glb.readUInt32LE(4),2);
@@ -73,17 +73,19 @@ test('BJ Frances mansion exports eleven rooms as a validly framed binary GLB',()
  assert.equal(doc.extras.published,false);
 });
 
-test('BJ creator mansion exports eleven rooms and holographic GLB v2',()=>{
+test('BJ creator mansion exports 53 rooms and holographic GLB v2',()=>{
  const p=compileBusinessWorld(catalog.entries.find(e=>e.id==='bj-frances'));
- assert.equal(p.region,'detroit');assert.equal(p.rooms.length,11);
+ assert.equal(p.region,'detroit');assert.equal(p.rooms.length,53);
  const b=buildBusinessWorldGlb(p);
  assert.equal(b.readUInt32LE(0),0x46546c67);assert.equal(b.readUInt32LE(4),2);
  assert.equal(b.readUInt32LE(8),b.length);
  const j=JSON.parse(b.subarray(20,20+b.readUInt32LE(12)).toString('utf8'));
  assert.equal(j.materials[2].alphaMode,'BLEND');
- assert.equal(j.nodes.filter(n=>n.name.endsWith('holographic display')).length,11);
+ assert.equal(j.nodes.filter(n=>n.name.endsWith('holographic display')).length,53);
  assert.ok(j.nodes.every(n=>n.mesh<j.meshes.length));
  assert.equal(j.extras.published,false);
 });
 
 test('podcast and store wings agree with catalog and never activate checkout',()=>{const e=catalog.entries.find(x=>x.id==='bj-frances');const p=compileBusinessWorld(e);assert.deepEqual(p.rooms.map(r=>r.label),e.mansionRooms);assert.ok(p.rooms.some(r=>r.label==='Podcast studio'));assert.ok(p.rooms.some(r=>r.label==='Online store'));assert.equal(p.checkoutEnabled,false);});
+
+test('luxury mansion preserves creator facilities and includes fifteen bedroom suites and bathrooms',()=>{const p=compileBusinessWorld(catalog.entries.find(e=>e.id==='bj-frances'));assert.equal(p.rooms.filter(r=>r.label.startsWith('Bedroom suite ')).length,15);assert.equal(p.rooms.filter(r=>r.label.startsWith('Suite bathroom ')).length,15);for(const label of ['Main kitchen','Catering kitchen','Private cinema','Luxury garage','Business administration'])assert.ok(p.rooms.some(r=>r.label===label));});
