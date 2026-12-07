@@ -229,7 +229,7 @@
         "Virtual performance stage",
         "Podcast studio",
         "Online store",
-        "Bedroom suite 1",
+        "BJ private master bedroom",
         "Bedroom suite 2",
         "Bedroom suite 3",
         "Bedroom suite 4",
@@ -244,7 +244,7 @@
         "Bedroom suite 13",
         "Bedroom suite 14",
         "Bedroom suite 15",
-        "Suite bathroom 1",
+        "BJ master ensuite bathroom",
         "Suite bathroom 2",
         "Suite bathroom 3",
         "Suite bathroom 4",
@@ -285,7 +285,14 @@
       "residentialConcept": {
         "bedrooms": 15,
         "suiteBathrooms": 15,
-        "conceptual": true
+        "conceptual": true,
+        "masterSuite": {
+          "bedroom": "BJ private master bedroom",
+          "bathroom": "BJ master ensuite bathroom",
+          "assignedTo": "BJ Francie",
+          "virtualOnly": true,
+          "accessControlImplemented": false
+        }
       },
       "commercialConcepts": [
         "Podcast production",
