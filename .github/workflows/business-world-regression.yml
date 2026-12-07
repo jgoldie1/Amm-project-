@@ -1,0 +1,24 @@
+name: Universal Business World Regression
+on:
+  pull_request:
+    paths:
+      - 'amm-omniverse/api/_lib/business-world-builder.js'
+      - 'amm-omniverse/tests/business-world-builder.test.mjs'
+      - 'amm-omniverse/docs/internal/business-world-catalog.json'
+      - '.github/workflows/business-world-regression.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  world-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: amm-omniverse
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test tests/business-world-builder.test.mjs
