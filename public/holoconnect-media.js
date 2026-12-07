@@ -6,7 +6,7 @@
     const capture=root.createHoloCapture();
     const socket=root.io('/holoconnect',{auth:{token},autoConnect:false,reconnection:false});
     const peers=new Map();
-    let stream=null, active=false, starting=false;
+    let stream=null, active=false, starting=false, generation=0, cancelConnect=null;
     function request(event,...args){
       return new Promise((resolve,reject)=>socket.timeout(10000).emit(event,...args,(err,result)=>{
         if(err || !result?.ok) reject(new Error('Call request failed: '+event));else resolve(result);
@@ -18,7 +18,8 @@
       peers.delete(id);state.pc.close();onRemove(id);
     }
     function stop(){
-      active=false;starting=false;
+      generation+=1;active=false;starting=false;
+      if(cancelConnect)cancelConnect(new Error('Call cancelled'));
       for(const id of peers.keys())remove(id);
       socket.disconnect();capture.stop();stream=null;onLocal(null);onStatus('ended');
     }
@@ -66,22 +67,25 @@
     async function begin({consent=false,audio=true,invite=null}={}){
       if(starting || active)throw new Error('Call already active');
       starting=true;
+      const attempt=++generation;
       try{
-        stream=await capture.start({consent,audio});
-        if(!starting)throw new Error('Call cancelled');
+        const acquired=await capture.start({consent,audio});
+        if(attempt!==generation){acquired.getTracks().forEach(t=>t.stop());throw new Error('Call cancelled');}
+        stream=acquired;
         onLocal(stream);
         await new Promise((resolve,reject)=>{
           const timer=setTimeout(()=>finish(new Error('Connection timed out')),10000);
-          function finish(err){clearTimeout(timer);socket.off('connect',ready);socket.off('connect_error',finish);err?reject(err):resolve();}
+          function finish(err){clearTimeout(timer);socket.off('connect',ready);socket.off('connect_error',finish);if(cancelConnect===finish)cancelConnect=null;err?reject(err):resolve();}
+          cancelConnect=finish;
           function ready(){finish();}
           socket.once('connect',ready);socket.once('connect_error',finish);socket.connect();
         });
-        if(!starting)throw new Error('Call cancelled');
+        if(attempt!==generation)throw new Error('Call cancelled');
         active=true;
         const result=invite?await request('holo:join',invite):await request('holo:create');
-        if(!active)throw new Error('Call cancelled');
+        if(!active||attempt!==generation)throw new Error('Call cancelled');
         starting=false;onStatus('room-ready');return result;
-      }catch(e){stop();throw e;}
+      }catch(e){if(attempt===generation)stop();throw e;}
     }
     function mute(kind,muted){if(!['audio','video'].includes(kind))throw new Error('Invalid media kind');for(const track of stream?.getTracks()||[])if(track.kind===kind)track.enabled=!muted;}
     return Object.freeze({begin,stop,mute});
