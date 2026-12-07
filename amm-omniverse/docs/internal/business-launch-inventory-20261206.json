@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "source": "TRYAMM-business-pages-and-flyers.html",
   "access": "internal-review-only",
   "note": "Inventory metadata only. Not a public directory, owner approval or launch certification. Do not import into public frontend or publish client information without consent.",
@@ -302,5 +302,464 @@
     "device accessibility",
     "authorized checkout and fulfillment if offered",
     "security and deployment acceptance"
-  ]
+  ],
+  "platformGroups": [
+    {
+      "division": "commerce",
+      "systems": [
+        {
+          "name": "TRYAMM Business Factory",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Website OS",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "111-industry template catalog",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Branding Studio",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "All American Marketplace",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "All American Store",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Grubs",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Yahavah Grocery",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Business Vault",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Independent Sales Ambassador Program",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        }
+      ]
+    },
+    {
+      "division": "care",
+      "systems": [
+        {
+          "name": "OmniCare 360",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Nusisto Care 360",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Prescription Drug Discount Club",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Stubbs Mobility 360",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Sarah Laur nonprofit home services",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Alphonso Gregory CNA staffing",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        }
+      ]
+    },
+    {
+      "division": "property",
+      "systems": [
+        {
+          "name": "PropertyVerse",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Short-term rental platform",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Section 8 Housing Gateway",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Holographic FarmVerse",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Quantum Property Twin",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        }
+      ]
+    },
+    {
+      "division": "finance",
+      "systems": [
+        {
+          "name": "Raymond Jarreau Financial Solutions",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Auto insurance",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "OmniCash",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Aniyah Pay",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "OmniExchange",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "QOCB",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        }
+      ]
+    },
+    {
+      "division": "intelligence",
+      "systems": [
+        {
+          "name": "HoloGPT",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Benny",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Mycelium",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Googolplex Memory",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "AI PASS",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "MiddleVerse AI",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Quantum Speed Engine",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Quantum AppCare 360",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Universal Creation and Execution Engine",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        }
+      ]
+    },
+    {
+      "division": "media",
+      "systems": [
+        {
+          "name": "OmniBox",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "HoloDrama",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "HoloSoap",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "HoloReel",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "HoloMusic",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Isaiah AI TV",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "All American Network",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "All American Records",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "El Saturn Records",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "OmniLive",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Holo Ads",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "CrossVerse",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        }
+      ]
+    },
+    {
+      "division": "worlds",
+      "systems": [
+        {
+          "name": "StreetVerse",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "CampusVerse",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "FaithVerse",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "SportsVerse",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "BeautyVerse",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "StarVerse",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Universal Character Factory",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Animation Factory",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "World Builder",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Asset Forger",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Reality Compiler",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        }
+      ]
+    },
+    {
+      "division": "telecom",
+      "systems": [
+        {
+          "name": "NuMerica",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "HoloFon",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "HoloFon Plus",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "HoloFon Pro",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        }
+      ]
+    },
+    {
+      "division": "industrial",
+      "systems": [
+        {
+          "name": "Quantum Industrial Ecosystem",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Quantum Energy and Data Center Infrastructure",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Quantum MicroGrid",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Predictive Energy",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Tariff Optimizer",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Battery Guardian",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "WaterLoop",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Blue Energy",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Power Quality",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Predictive Maintenance",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        }
+      ]
+    },
+    {
+      "division": "security",
+      "systems": [
+        {
+          "name": "Quantum Security Guardian",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "IP Guardian",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Quantum Credential Lifecycle Guardian",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Super Quantum Regression",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "VQuantum Energy Regression",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        }
+      ]
+    }
+  ],
+  "sharedCapabilities": [
+    "Accessible website and QR branding",
+    "Authorized customer inquiry",
+    "Booking and checkout with verified providers",
+    "Subscription and fulfillment",
+    "Consent-scoped customer records",
+    "Multilingual content",
+    "Virtual storefront and approved promotional reels",
+    "Audit and recovery",
+    "Per-tenant authorization and isolation"
+  ],
+  "releasePolicy": {
+    "default": "preview or disabled until individually verified",
+    "regulated": "No real clinical, financial, insurance, pharmacy, housing eligibility or emergency operation without applicable authorization and acceptance",
+    "privateInventory": "Do not publish private business profiles without approval",
+    "security": "Historical scan failure blocks unrestricted release"
+  }
 }
