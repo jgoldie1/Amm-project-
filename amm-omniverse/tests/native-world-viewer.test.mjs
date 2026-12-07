@@ -31,3 +31,5 @@ test('stale asynchronous load cannot overwrite newer successful load',async()=>{
  const v=load();let finish;v.nodes.get('file').files=[{size:buffer.length,arrayBuffer:()=>new Promise(r=>{finish=r})}];const pending=v.nodes.get('file').onchange();
  await v.open(buffer);v.click('next');finish(ab(buffer));await pending;assert.match(v.status(),/2 of 53/);
 });
+
+test('one-handed walker crosses the lobby doorway, blocks exterior escape and resets',async()=>{const v=load();await v.open(buffer);assert.match(v.nodes.get('walk-status').textContent,/Position reset/);for(let i=0;i<13;i++)v.click('walk-east');assert.match(v.status(),/2 of 53/);v.click('walk-spawn');assert.match(v.status(),/1 of 53/);for(let i=0;i<20;i++)v.click('walk-west');assert.match(v.nodes.get('walk-status').textContent,/Blocked/);assert.match(v.status(),/1 of 53/);});
