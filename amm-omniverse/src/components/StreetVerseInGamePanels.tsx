@@ -14,7 +14,7 @@ const shell:React.CSSProperties={
   zIndex:46850,
   margin:'0 auto',
   width:'min(370px,calc(100vw - 16px))',
-  maxHeight:'max(0px,min(46dvh,390px,calc(100dvh - 270px)))',
+  maxHeight:'min(46dvh,390px)',
   overflow:'hidden',
   border:'1px solid #5be7ff88',
   borderRadius:18,
@@ -77,7 +77,7 @@ export default function StreetVerseInGamePanels(){
   if(!panel)return null
 
   if(panelMode==='collapsed')return <button type="button" aria-label="Expand StreetVerse panel" aria-expanded={false} onClick={()=>setPanelMode('normal')} style={{...button,position:'fixed',left:12,top:'calc(env(safe-area-inset-top) + 64px)',zIndex:46850,minHeight:48}}>＋ {panel.toUpperCase()}</button>
-  const panelShell:React.CSSProperties={...shell,boxSizing:'border-box',maxHeight:panelMode==='maximized'?'max(0px,min(58dvh,calc(100dvh - 270px)))':shell.maxHeight,width:panelMode==='maximized'?'min(680px,calc(100vw - 16px))':shell.width}
+  const panelShell:React.CSSProperties={...shell,boxSizing:'border-box',maxHeight:panelMode==='maximized'?'max(0px,min(58dvh,calc(100dvh - 270px)))':'max(0px,min(46dvh,390px,calc(100dvh - 270px)))',width:panelMode==='maximized'?'min(680px,calc(100vw - 16px))':shell.width}
   const bodyHeight=panelMode==='maximized'?'max(0px,calc(min(58dvh,100dvh - 270px) - 82px))':'max(0px,calc(min(46dvh,390px,100dvh - 270px) - 82px))'
   const controls=<><button type="button" aria-label={panelMode==='maximized'?'Restore StreetVerse panel':'Maximize StreetVerse panel'} aria-pressed={panelMode==='maximized'} onClick={()=>setPanelMode(v=>v==='maximized'?'normal':'maximized')} style={{...button,minWidth:44,minHeight:44}}>{panelMode==='maximized'?'↙':'↗'}</button><button type="button" aria-label="Collapse StreetVerse panel" aria-expanded={true} onClick={()=>setPanelMode('collapsed')} style={{...button,minWidth:44,minHeight:44}}>−</button></>
   const close=<button aria-label="Close StreetVerse panel" onClick={()=>{setPanel(null);setPanelMode('normal')}} style={{...button,width:44,minWidth:44,fontSize:18}}>×</button>
