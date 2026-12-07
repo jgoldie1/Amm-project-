@@ -213,7 +213,9 @@
         "Podcast production",
         "TRYAMM storefront",
         "Creator merchandise",
-        "OmniCash (pending verified commerce)"
+        "OmniCash (pending verified commerce)",
+        "Detroit StreetVerse open-world arts district",
+        "Independent fictional student arts campus"
       ],
       "mansionRooms": [
         "Grand lobby",
@@ -228,7 +230,16 @@
         "Podcast studio",
         "Online store"
       ],
-      "schoolAffiliationVerified": false
+      "schoolAffiliationVerified": false,
+      "educationLandmark": {
+        "name": "Detroit School of Arts",
+        "city": "Detroit",
+        "region": "detroit",
+        "publicReference": "https://dsa.detroitk12.org/",
+        "affiliationVerified": false,
+        "attendanceVerified": false,
+        "representation": "Public landmark reference only; fictional arts campus, no real student identities or private interior replication"
+      }
     },
     {
       "id": "raymond-jarreau",
