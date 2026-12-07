@@ -1,0 +1,48 @@
+name: TRYAMM Command Center Acceptance
+on:
+  pull_request:
+    paths:
+      - 'amm-omniverse/src/components/TryammHoloVerseHome.tsx'
+      - 'amm-omniverse/src/main.tsx'
+      - 'amm-omniverse/public/soul-ascension-*'
+      - 'amm-omniverse/tests/e2e/tryamm-command-center.spec.ts'
+      - '.github/workflows/tryamm-command-center-acceptance.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  homepage:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: amm-omniverse
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --include=dev
+      - name: Prepare browser test dependencies
+        run: |
+          if ! node --input-type=module -e "await import('@playwright/test')"; then
+            npm install --no-save --package-lock=false --ignore-scripts @playwright/test@1.58.2
+          fi
+          node --input-type=module -e "await import('@playwright/test')"
+          npx playwright install --with-deps chromium
+      - name: Build release candidate
+        run: npm run build
+      - name: Verify homepage command center on desktop and mobile
+        run: npx playwright test tests/e2e/tryamm-command-center.spec.ts --retries=0
+      - name: Export browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tryamm-command-center-evidence
+          path: |
+            amm-omniverse/test-results/
+            amm-omniverse/playwright-report/
+          retention-days: 14
+          if-no-files-found: warn

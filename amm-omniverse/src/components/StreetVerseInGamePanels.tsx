@@ -46,6 +46,7 @@ export default function StreetVerseInGamePanels(){
     const ticketResults=(e:Event)=>{const d=(e as CustomEvent<{tickets?:TicketSummary[]}>).detail||{};setTickets(Array.isArray(d.tickets)?d.tickets:[])}
     const capabilities=(e:Event)=>setCaps((e as CustomEvent<TicketCapabilities>).detail||{})
     const key=(e:KeyboardEvent)=>{if(e.key==='Escape')setPanel(null)}
+    const clearHUD=()=>setPanelMode('collapsed')
     addEventListener('tryamm:mini-panel-open',openSocial)
     addEventListener('tryamm:user-search-open',openPeople)
     addEventListener('tryamm:stream-ticket-center-open',openTickets)
@@ -53,6 +54,7 @@ export default function StreetVerseInGamePanels(){
     addEventListener('tryamm:stream-ticket-results',ticketResults)
     addEventListener('tryamm:stream-ticket-capabilities',capabilities)
     addEventListener('keydown',key)
+    addEventListener('tryamm:streetverse-clear-hud',clearHUD)
     return()=>{
       removeEventListener('tryamm:mini-panel-open',openSocial)
       removeEventListener('tryamm:user-search-open',openPeople)
@@ -61,6 +63,7 @@ export default function StreetVerseInGamePanels(){
       removeEventListener('tryamm:stream-ticket-results',ticketResults)
       removeEventListener('tryamm:stream-ticket-capabilities',capabilities)
       removeEventListener('keydown',key)
+      removeEventListener('tryamm:streetverse-clear-hud',clearHUD)
     }
   },[])
 
@@ -74,8 +77,8 @@ export default function StreetVerseInGamePanels(){
   if(!panel)return null
 
   if(panelMode==='collapsed')return <button type="button" aria-label="Expand StreetVerse panel" aria-expanded={false} onClick={()=>setPanelMode('normal')} style={{...button,position:'fixed',left:12,top:'calc(env(safe-area-inset-top) + 64px)',zIndex:46850,minHeight:48}}>＋ {panel.toUpperCase()}</button>
-  const panelShell:React.CSSProperties={...shell,boxSizing:'border-box',maxHeight:panelMode==='maximized'?'min(58dvh,calc(100dvh - 270px))':shell.maxHeight,width:panelMode==='maximized'?'min(680px,calc(100vw - 16px))':shell.width}
-  const bodyHeight=panelMode==='maximized'?'calc(min(58dvh,100dvh - 270px) - 82px)':'calc(min(46dvh,390px) - 82px)'
+  const panelShell:React.CSSProperties={...shell,boxSizing:'border-box',maxHeight:panelMode==='maximized'?'max(0px,min(58dvh,calc(100dvh - 270px)))':'max(0px,min(46dvh,390px,calc(100dvh - 270px)))',width:panelMode==='maximized'?'min(680px,calc(100vw - 16px))':shell.width}
+  const bodyHeight=panelMode==='maximized'?'max(0px,calc(min(58dvh,100dvh - 270px) - 82px))':'max(0px,calc(min(46dvh,390px,100dvh - 270px) - 82px))'
   const controls=<><button type="button" aria-label={panelMode==='maximized'?'Restore StreetVerse panel':'Maximize StreetVerse panel'} aria-pressed={panelMode==='maximized'} onClick={()=>setPanelMode(v=>v==='maximized'?'normal':'maximized')} style={{...button,minWidth:44,minHeight:44}}>{panelMode==='maximized'?'↙':'↗'}</button><button type="button" aria-label="Collapse StreetVerse panel" aria-expanded={true} onClick={()=>setPanelMode('collapsed')} style={{...button,minWidth:44,minHeight:44}}>−</button></>
   const close=<button aria-label="Close StreetVerse panel" onClick={()=>{setPanel(null);setPanelMode('normal')}} style={{...button,width:44,minWidth:44,fontSize:18}}>×</button>
 

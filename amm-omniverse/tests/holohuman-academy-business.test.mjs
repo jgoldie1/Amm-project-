@@ -1,0 +1,8 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {lessons,scoreLesson,courseProgress,secretaryDraft} from '../public/holohuman-academy-core.mjs';
+import {roles,plans,prepareServiceRequest,estimateMonthlyCents} from '../public/holohuman-business-core.mjs';
+test('all five lessons and duplicate-safe progress',()=>{for(const l of lessons){assert.equal(scoreLesson(l.id,l.answer).correct,true);assert.equal(scoreLesson(l.id,(l.answer+1)%l.choices.length).correct,false)}const ids=lessons.map(l=>l.id);assert.deepEqual(courseProgress([...ids,...ids]),{count:5,total:5,complete:true,accredited:false});assert.throws(()=>scoreLesson('bad',0));assert.throws(()=>courseProgress(['bad']))});
+test('secretary drafts never imply confirmed booking or delivery',()=>{const r=secretaryDraft({name:'Example',request:'Book a practice session',kind:'appointment'});assert.equal(r.sent,false);assert.equal(r.appointmentConfirmed,false);assert.equal(r.requiresHumanReview,true);assert.throws(()=>secretaryDraft({request:''}))});
+test('all twelve roles and three packages generate unpaid local drafts',()=>{assert.equal(roles.length,12);for(const role of roles)for(const p of plans){const r=prepareServiceRequest({plan:p.id,role,objective:'Practice customer intake'});assert.equal(r.submitted,false);assert.equal(r.paid,false);assert.equal(r.subscriptionActive,false)}assert.throws(()=>prepareServiceRequest({plan:'fake',role:roles[0],objective:'test'}))});
+test('pricing uses integer cents and rejects invalid quantities',()=>{assert.equal(estimateMonthlyCents({academy:100,secretary:110,suite:10}),1878000);assert.throws(()=>estimateMonthlyCents({academy:-1}));assert.throws(()=>estimateMonthlyCents({secretary:1.5}))});
