@@ -1,0 +1,42 @@
+name: Soul Ascension 500 Button Acceptance
+on:
+  pull_request:
+    paths:
+      - 'amm-omniverse/public/soul-ascension-*'
+      - 'amm-omniverse/tests/e2e/soul-ascension-500-buttons.spec.ts'
+      - '.github/workflows/soul-ascension-button-acceptance.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  buttons:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: amm-omniverse
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Test static practice application
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory public > /tmp/soul-server.log 2>&1 &
+          SERVER=$!
+          trap 'kill "$SERVER" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4173/soul-ascension-games.html > /dev/null; then break; fi
+            sleep 1
+          done
+          TRYAMM_BASE_URL=http://127.0.0.1:4173 npx playwright test tests/e2e/soul-ascension-500-buttons.spec.ts --retries=0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: soul-ascension-button-evidence
+          path: |
+            amm-omniverse/test-results/
+            amm-omniverse/playwright-report/
+          if-no-files-found: warn
+          retention-days: 14
