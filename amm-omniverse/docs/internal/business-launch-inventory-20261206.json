@@ -356,6 +356,51 @@
           "name": "Independent Sales Ambassador Program",
           "implementationStatus": "requires individual source and release verification",
           "publicReleaseVerified": false
+        },
+        {
+          "name": "TRYAMM public gateway",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Business Pass",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "MiddleVerse Jobs",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Michael Castner catering and meal delivery",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Nikki HR Logistics",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "QR Business Passport",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "AI Café",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Customer relationship management",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Business template sales and fulfillment",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
         }
       ]
     },
@@ -391,6 +436,36 @@
           "name": "Alphonso Gregory CNA staffing",
           "implementationStatus": "requires individual source and release verification",
           "publicReleaseVerified": false
+        },
+        {
+          "name": "Nusisto NurseCall",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Nusisto VitalWatch",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Nusisto CareTeam",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Nusisto Facility Manager",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Prescription management",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Nonprofit volunteer and grant management",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
         }
       ]
     },
@@ -419,6 +494,21 @@
         },
         {
           "name": "Quantum Property Twin",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Property management engine",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Virtual Construction",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "FarmVerse Marketplace",
           "implementationStatus": "requires individual source and release verification",
           "publicReleaseVerified": false
         }
@@ -454,6 +544,26 @@
         },
         {
           "name": "QOCB",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "El Saturn FinBank",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Stubbs Pay",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Insurance education and referral gateway",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Crypto payment integration",
           "implementationStatus": "requires individual source and release verification",
           "publicReleaseVerified": false
         }
@@ -504,6 +614,61 @@
         },
         {
           "name": "Universal Creation and Execution Engine",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Quantum Idea-to-Business Engine",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Universal Construct Cursor",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Universal Asset DNA",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Intent Compiler",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Production Memory",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Resource Intelligence",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Universal Migration",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Innovation Laboratory",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "HoloLab",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "HoloCube",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "HoloPASS",
           "implementationStatus": "requires individual source and release verification",
           "publicReleaseVerified": false
         }
@@ -571,6 +736,41 @@
           "name": "CrossVerse",
           "implementationStatus": "requires individual source and release verification",
           "publicReleaseVerified": false
+        },
+        {
+          "name": "HoloBox",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "OmniBox feature film production",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Kingdom Press",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Anyone Can Be a Star",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Global Entertainment Supply Network",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Spectra Entertainment",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Aniyah 64-Track Studio",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
         }
       ]
     },
@@ -631,6 +831,36 @@
           "name": "Reality Compiler",
           "implementationStatus": "requires individual source and release verification",
           "publicReleaseVerified": false
+        },
+        {
+          "name": "FitnessVerse",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Living City",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Greenville University",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Universal game foundry",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Holographic console",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Quantum Wardrobe",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
         }
       ]
     },
@@ -654,6 +884,21 @@
         },
         {
           "name": "HoloFon Pro",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Quantum Email",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Global translation and communications",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "HoloFon reseller operations",
           "implementationStatus": "requires individual source and release verification",
           "publicReleaseVerified": false
         }
@@ -711,6 +956,31 @@
           "name": "Predictive Maintenance",
           "implementationStatus": "requires individual source and release verification",
           "publicReleaseVerified": false
+        },
+        {
+          "name": "Quantum Grid",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Hybrid Energy Ledger",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Ambient Energy Harvesting",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Energy Intelligence",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Quantum industrial manufacturing simulation",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
         }
       ]
     },
@@ -741,6 +1011,36 @@
           "name": "VQuantum Energy Regression",
           "implementationStatus": "requires individual source and release verification",
           "publicReleaseVerified": false
+        },
+        {
+          "name": "Quantum IP Vault",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Verified Security Release Gate",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Quantum Secret Remediation",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Quantum Digital Immune System",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Quantum Recovery",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
+        },
+        {
+          "name": "Post-quantum security",
+          "implementationStatus": "requires individual source and release verification",
+          "publicReleaseVerified": false
         }
       ]
     }
@@ -754,12 +1054,31 @@
     "Multilingual content",
     "Virtual storefront and approved promotional reels",
     "Audit and recovery",
-    "Per-tenant authorization and isolation"
+    "Per-tenant authorization and isolation",
+    "Owner-approved contact and branding",
+    "Large one-handed controls",
+    "Customer support and accessibility",
+    "Human-reviewed AI reception and translation",
+    "Authorized social distribution",
+    "Refund and delivery reconciliation",
+    "Independent evidence and source provenance",
+    "Credential and provider verification",
+    "Patient and financial data excluded from public inventory",
+    "Recover original implementation before replacement"
   ],
   "releasePolicy": {
     "default": "preview or disabled until individually verified",
     "regulated": "No real clinical, financial, insurance, pharmacy, housing eligibility or emergency operation without applicable authorization and acceptance",
     "privateInventory": "Do not publish private business profiles without approval",
-    "security": "Historical scan failure blocks unrestricted release"
-  }
+    "security": "Historical scan failure blocks unrestricted release",
+    "manualChecklist": "User-selected checklist is a reported review; independent evidence per website and revision is required before marking release verified."
+  },
+  "additionalBusinessRecovery": [
+    "Rebecca Jameson (identity and business scope unverified)",
+    "Servants of Christ",
+    "Marion Stubbs construction",
+    "Isaiah AI TV",
+    "Raymond Jarreau Financial Solutions",
+    "OmniCare 360"
+  ]
 }
