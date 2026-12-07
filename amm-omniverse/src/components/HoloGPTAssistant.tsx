@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { getAccessToken } from '../services/supabaseClient'
+import { resolveJarvisNavigation } from '../runtime/jarvisNavigation.mjs'
 
 type Msg={role:'user'|'assistant';content:string;provider?:string}
 type SourceMode='auto'|'holo'|'oracle'|'old-web'|'historical'
@@ -132,6 +133,7 @@ export default function HoloGPTAssistant({showLauncher=true,openOnMount=false,on
   const [open,setOpen]=useState(openOnMount)
   const [messages,setMessages]=useState<Msg[]>(loadHistory)
   const [input,setInput]=useState(openOnMount && new URLSearchParams(window.location.search).get('context')==='mobility360'?'Help me explore the Stubbs Mobility 360 accessibility marketplace. I understand products are not approved for sale yet.':'')
+  const [pendingNavigation,setPendingNavigation]=useState<{route:string;label:string}|null>(null)
   const [voiceStatus,setVoiceStatus]=useState('Microphone off')
   const [listening,setListening]=useState(false)
   const recognition=useRef<any>(null)
@@ -180,6 +182,9 @@ export default function HoloGPTAssistant({showLauncher=true,openOnMount=false,on
   async function send(){
     const question=input.trim();if(!question||busy)return
     setInput('');setMessages(m=>[...m,{role:'user',content:question}])
+    setPendingNavigation(null)
+    const navigation=resolveJarvisNavigation(question)
+    if(navigation){setPendingNavigation({route:navigation.route,label:navigation.label});setMessages(m=>[...m,{role:'assistant',content:'Jarvis is ready to open '+navigation.label+'. Select OPEN TOOL to continue. No external action has been executed.',provider:'jarvis-navigation'}]);return}
     const action=localIntent(question)
     if(action){setMessages(m=>[...m,{role:'assistant',content:`${action}\n\nNavigation is active. Consequential actions such as payments, physical rides, deliveries and drones still remain behind their safety and verification gates.`,provider:'holo-router'}]);return}
     setBusy(true)
@@ -231,6 +236,7 @@ export default function HoloGPTAssistant({showLauncher=true,openOnMount=false,on
           </div><span role="status" style={{color:'#b8cfda',fontSize:12}}>{voiceStatus}</span>
           <small style={{color:'#b8cfda'}}>Voice recognition may use your browser provider. Review the transcript before sending.</small>
         </section>
+        {pendingNavigation&&<section aria-label="Jarvis pending navigation" style={{padding:10,display:'grid',gap:6}}><span style={{color:'#dffaff'}}>Ready to open {pendingNavigation.label}</span><button type="button" style={{minHeight:48,borderRadius:10,background:'#153f6d',color:'#fff'}} onClick={()=>{window.location.assign(pendingNavigation.route)}}>OPEN TOOL</button><button type="button" style={{minHeight:44,borderRadius:10,background:'#111e2c',color:'#fff'}} onClick={()=>setPendingNavigation(null)}>CANCEL NAVIGATION</button></section>}
         {health?.degraded&&<div style={{margin:'10px 12px 0',padding:'9px 10px',border:'1px solid #e8b94455',borderRadius:11,background:'#e8b9440d',fontSize:10,color:'#ffe281',lineHeight:1.45}}>Generative AI is not connected on this deployment yet. Holo navigation remains usable and HoloGPT now fails softly instead of showing a raw runtime-error message.</div>}
         <div style={{display:'grid',gridTemplateColumns:'repeat(5,minmax(0,1fr))',gap:5,padding:'9px 12px 0'}}>
           {([['auto','AUTO'],['holo','HOLO'],['oracle','ORACLE'],['old-web','OLD WEB'],['historical','HISTORY']] as const).map(([id,label])=><button key={id} onClick={()=>setSourceMode(id)} style={{minHeight:34,borderRadius:9,border:sourceMode===id?'1px solid #4fe3ff':'1px solid #253647',background:sourceMode===id?'#0d3043':'#091019',color:'#dffaff',fontSize:8,fontWeight:950}}>{label}</button>)}
