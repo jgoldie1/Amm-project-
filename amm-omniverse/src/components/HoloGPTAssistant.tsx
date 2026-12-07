@@ -4,7 +4,7 @@ import { getAccessToken } from '../services/supabaseClient'
 type Msg={role:'user'|'assistant';content:string;provider?:string}
 type SourceMode='auto'|'holo'|'oracle'|'old-web'|'historical'
 type RetrievalItem={title?:string;headline?:string;summary?:string;sourceName?:string;sourceUrl?:string|null;verification?:string;kind?:string;city?:string;representation?:string}
-type Props={showLauncher?:boolean;openOnMount?:boolean}
+type Props={showLauncher?:boolean;openOnMount?:boolean;onClose?:()=>void}
 type Health={ok:boolean;provider?:string;model?:string;error?:string;degraded?:boolean}
 const KEY='tryamm_hologpt_history_v1'
 
@@ -128,10 +128,30 @@ function compactRetrieval(items:RetrievalItem[],limit=8){
   }))
 }
 
-export default function HoloGPTAssistant({showLauncher=true,openOnMount=false}:Props){
+export default function HoloGPTAssistant({showLauncher=true,openOnMount=false,onClose}:Props){
   const [open,setOpen]=useState(openOnMount)
   const [messages,setMessages]=useState<Msg[]>(loadHistory)
   const [input,setInput]=useState(openOnMount && new URLSearchParams(window.location.search).get('context')==='mobility360'?'Help me explore the Stubbs Mobility 360 accessibility marketplace. I understand products are not approved for sale yet.':'')
+  const [voiceStatus,setVoiceStatus]=useState('Microphone off')
+  const [listening,setListening]=useState(false)
+  const recognition=useRef<any>(null)
+  const speech=useRef<SpeechSynthesisUtterance|null>(null)
+  const closeAssistant=()=>{const r=recognition.current;recognition.current=null;r?.abort();if(speech.current)window.speechSynthesis?.cancel();speech.current=null;setListening(false);setOpen(false);onClose?.()}
+  useEffect(()=>()=>{const r=recognition.current;recognition.current=null;r?.abort();if(speech.current)window.speechSynthesis?.cancel()},[])
+  function startVoice(){
+    if(recognition.current||busy)return
+    const browser=window as any;const Recognition=browser.SpeechRecognition||browser.webkitSpeechRecognition
+    if(!Recognition){setVoiceStatus('Speech input unavailable. Use typing or device dictation.');return}
+    try{const r=new Recognition();recognition.current=r;r.lang=navigator.language||'en-US';r.continuous=false;r.interimResults=false;
+      r.onstart=()=>{if(recognition.current===r){setListening(true);setVoiceStatus('Listening…')}}
+      r.onresult=(event:any)=>{if(recognition.current!==r)return;const transcript=String(event.results?.[0]?.[0]?.transcript||'').trim();if(transcript){setInput(transcript.slice(0,4000));setVoiceStatus('Review your words, then press SEND.')}}
+      r.onerror=()=>{if(recognition.current===r)setVoiceStatus('Microphone unavailable or permission denied. Type instead.');}
+      r.onend=()=>{if(recognition.current===r){recognition.current=null;setListening(false);setVoiceStatus(s=>s==='Listening…'?'Listening ended.':s)}}
+      r.start()
+    }catch{recognition.current=null;setListening(false);setVoiceStatus('Unable to start microphone. Type instead.')}
+  }
+  function stopVoice(){const r=recognition.current;recognition.current=null;r?.abort();setListening(false);setVoiceStatus('Microphone off')}
+  function readReply(){const answer=[...messages].reverse().find(m=>m.role==='assistant');if(!answer||!window.speechSynthesis||typeof SpeechSynthesisUtterance==='undefined'){setVoiceStatus('Spoken reply unavailable. Read the text instead.');return}window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(answer.content.slice(0,4000));speech.current=u;u.lang=navigator.language||'en-US';u.onerror=()=>setVoiceStatus('Speech playback unavailable.');window.speechSynthesis.speak(u)}
   const [busy,setBusy]=useState(false)
   const [health,setHealth]=useState<Health|null>(null)
   const [sourceMode,setSourceMode]=useState<SourceMode>('auto')
@@ -200,9 +220,17 @@ export default function HoloGPTAssistant({showLauncher=true,openOnMount=false}:P
   const statusColor=health?.ok?'#78ffb4':'#e8b944'
   return <>
     {showLauncher&&<button aria-label="Open HoloGPT" onClick={()=>setOpen(true)} style={{position:'fixed',right:12,bottom:18,zIndex:10030,border:'1px solid #4fe3ffaa',borderRadius:999,padding:'12px 16px',background:'linear-gradient(135deg,#061c29,#171128)',color:'#4fe3ff',fontFamily:'monospace',fontWeight:950,fontSize:11,cursor:'pointer',boxShadow:'0 0 28px #4fe3ff33'}}>◈ HOLOGPT</button>}
-    {open&&<div role="dialog" aria-label="HoloGPT" style={{position:'fixed',inset:0,zIndex:12000,background:'rgba(1,3,10,.82)',backdropFilter:'blur(8px)',display:'flex',alignItems:'flex-end',justifyContent:'flex-end',padding:12}} onClick={()=>setOpen(false)}>
+    {open&&<div role="dialog" aria-label="HoloGPT" style={{position:'fixed',inset:0,zIndex:12000,background:'rgba(1,3,10,.82)',backdropFilter:'blur(8px)',display:'flex',alignItems:'flex-end',justifyContent:'flex-end',padding:12}} onClick={closeAssistant}>
       <div onClick={e=>e.stopPropagation()} style={{width:'min(96vw,460px)',height:'min(82vh,690px)',background:'linear-gradient(160deg,#06101a,#080615)',border:'1px solid #4fe3ff77',borderRadius:22,display:'flex',flexDirection:'column',overflow:'hidden',boxShadow:'0 28px 90px #000d'}}>
-        <header style={{padding:'14px 16px',borderBottom:'1px solid #4fe3ff22',display:'flex',alignItems:'center',gap:10}}><div style={{fontSize:27}}>◈</div><div style={{flex:1}}><div style={{color:'#fff',fontWeight:950}}>HoloGPT</div><div style={{fontSize:9,color:statusColor,fontFamily:'monospace'}}>{status}{health?.provider?` · ${health.provider}`:''}</div></div><button aria-label="Close HoloGPT" onClick={()=>setOpen(false)} style={{background:'transparent',border:'1px solid #334',color:'#fff',borderRadius:'50%',width:34,height:34,cursor:'pointer'}}>×</button></header>
+        <header style={{padding:'14px 16px',borderBottom:'1px solid #4fe3ff22',display:'flex',alignItems:'center',gap:10}}><div style={{fontSize:27}}>◈</div><div style={{flex:1}}><div style={{color:'#fff',fontWeight:950}}>HoloGPT</div><div style={{fontSize:9,color:statusColor,fontFamily:'monospace'}}>{status}{health?.provider?` · ${health.provider}`:''}</div></div><button aria-label="Close HoloGPT" onClick={closeAssistant} style={{background:'transparent',border:'1px solid #334',color:'#fff',borderRadius:'50%',width:34,height:34,cursor:'pointer'}}>×</button></header>
+        <section aria-label="Jarvis voice controls" style={{padding:10,display:'grid',gap:6}}>
+          <div style={{display:'flex',gap:6,flexWrap:'wrap'}}>
+            <button type="button" disabled={busy} onClick={listening?stopVoice:startVoice} style={{minHeight:48,flex:1,color:'#fff',background:'#153f6d',borderRadius:10}}>{listening?'STOP LISTENING':'START MICROPHONE'}</button>
+            <button type="button" onClick={readReply} style={{minHeight:48,flex:1,color:'#fff',background:'#153f6d',borderRadius:10}}>READ LAST REPLY</button>
+            <button type="button" onClick={()=>{window.speechSynthesis?.cancel();speech.current=null}} style={{minHeight:48,color:'#fff',background:'#153f6d',borderRadius:10}}>STOP AUDIO</button>
+          </div><span role="status" style={{color:'#b8cfda',fontSize:12}}>{voiceStatus}</span>
+          <small style={{color:'#b8cfda'}}>Voice recognition may use your browser provider. Review the transcript before sending.</small>
+        </section>
         {health?.degraded&&<div style={{margin:'10px 12px 0',padding:'9px 10px',border:'1px solid #e8b94455',borderRadius:11,background:'#e8b9440d',fontSize:10,color:'#ffe281',lineHeight:1.45}}>Generative AI is not connected on this deployment yet. Holo navigation remains usable and HoloGPT now fails softly instead of showing a raw runtime-error message.</div>}
         <div style={{display:'grid',gridTemplateColumns:'repeat(5,minmax(0,1fr))',gap:5,padding:'9px 12px 0'}}>
           {([['auto','AUTO'],['holo','HOLO'],['oracle','ORACLE'],['old-web','OLD WEB'],['historical','HISTORY']] as const).map(([id,label])=><button key={id} onClick={()=>setSourceMode(id)} style={{minHeight:34,borderRadius:9,border:sourceMode===id?'1px solid #4fe3ff':'1px solid #253647',background:sourceMode===id?'#0d3043':'#091019',color:'#dffaff',fontSize:8,fontWeight:950}}>{label}</button>)}
@@ -228,7 +256,7 @@ export default function HoloGPTAssistant({showLauncher=true,openOnMount=false}:P
           {messages.map((m,i)=><div key={i} style={{display:'flex',justifyContent:m.role==='user'?'flex-end':'flex-start',margin:'10px 0'}}><div style={{maxWidth:'88%',whiteSpace:'pre-wrap',lineHeight:1.55,fontSize:12,padding:'10px 12px',borderRadius:14,background:m.role==='user'?'#e8b94418':'#4fe3ff12',border:`1px solid ${m.role==='user'?'#e8b94444':'#4fe3ff33'}`,color:m.role==='user'?'#ffe7a0':'#e8faff'}}>{m.content}{m.provider&&<div style={{marginTop:7,fontSize:8,color:'#6f8d9e',fontFamily:'monospace'}}>{m.provider}</div>}</div></div>)}
           {busy&&<div style={{color:'#4fe3ff',fontFamily:'monospace',fontSize:11}}>HOLOGPT IS THINKING…</div>}<div ref={end}/>
         </div>
-        <div style={{padding:12,borderTop:'1px solid #4fe3ff22',display:'flex',gap:8}}><textarea aria-label="Message HoloGPT" value={input} onChange={e=>setInput(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}}} placeholder="Ask HoloGPT or say open Holoverse…" rows={2} style={{flex:1,resize:'none',borderRadius:12,border:'1px solid #334b5b',background:'#050912',color:'#fff',padding:10,fontFamily:'inherit'}}/><button onClick={send} disabled={disabled} style={{border:0,borderRadius:12,padding:'0 15px',background:'#4fe3ff',color:'#041018',fontWeight:950,cursor:disabled?'not-allowed':'pointer',opacity:disabled?.55:1}}>SEND</button></div>
+        <div style={{padding:12,borderTop:'1px solid #4fe3ff22',display:'flex',gap:8}}><textarea aria-label="Message HoloGPT" value={input} onChange={e=>setInput(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}}} placeholder="Ask HoloGPT or say open Holoverse…" rows={2} style={{flex:1,resize:'none',borderRadius:12,border:'1px solid #334b5b',background:'#050912',color:'#fff',padding:10,fontFamily:'inherit'}}/><button onClick={()=>void send()} disabled={disabled} style={{border:0,borderRadius:12,padding:'0 15px',background:'#4fe3ff',color:'#041018',fontWeight:950,cursor:disabled?'not-allowed':'pointer',opacity:disabled?.55:1}}>SEND</button></div>
       </div>
     </div>}
   </>
