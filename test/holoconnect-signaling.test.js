@@ -18,20 +18,26 @@ function setup() {
 test('reject unauthenticated socket', () => {
   const {connect}=setup(); assert.ok(connect('x',false).error);
 });
-test('private two-person signaling and cleanup', () => {
-  const {connect,call}=setup(), a=connect('a'), b=connect('b'), c=connect('c');
+test('three-person room, targeted signaling and cleanup', () => {
+  const {connect,call}=setup(), a=connect('a'), b=connect('b'), c=connect('c'), d=connect('d');
   const {roomId}=call(a,'holo:create');
   assert.match(roomId,/^[a-f0-9]{48}$/);
-  assert.equal(call(c,'holo:join','invalid').ok,false);
-  assert.equal(call(b,'holo:join',roomId).ok,true);
-  assert.equal(call(c,'holo:join',roomId).ok,false);
-  const offer={type:'offer',payload:{type:'offer',sdp:'test'}};
-  assert.equal(call(c,'holo:signal',offer).ok,false);
+  assert.equal(call(d,'holo:join','invalid').ok,false);
+  assert.deepEqual(call(b,'holo:join',roomId),{ok:true,peers:['a']});
+  assert.deepEqual(call(c,'holo:join',roomId),{ok:true,peers:['a','b']});
+  assert.equal(call(d,'holo:join',roomId).ok,false);
+  assert.deepEqual(a.received.at(-1),['holo:peer-ready',{peerId:'c'}]);
+  const offer={type:'offer',payload:{type:'offer',sdp:'test'},to:'b'};
+  const before=c.received.length;
+  assert.equal(call(d,'holo:signal',offer).ok,false);
+  assert.equal(call(a,'holo:signal',{...offer,to:'d'}).ok,false);
+  assert.equal(call(a,'holo:signal',{...offer,to:'a'}).ok,false);
   assert.equal(call(a,'holo:signal',offer).ok,true);
-  assert.deepEqual(b.received.at(-1),['holo:signal',offer]);
-  assert.equal(c.received.length,0);
-  assert.equal(call(a,'holo:signal',{type:'unknown',payload:{}}).ok,false);
+  assert.deepEqual(b.received.at(-1),['holo:signal',{type:offer.type,payload:offer.payload,from:'a'}]);
+  assert.equal(c.received.length,before);
+  assert.equal(call(a,'holo:signal',{...offer,type:'unknown'}).ok,false);
   b.handlers.disconnect();
-  assert.deepEqual(a.received.at(-1),['holo:peer-left']);
+  assert.deepEqual(a.received.at(-1),['holo:peer-left',{peerId:'b'}]);
   assert.equal(call(a,'holo:signal',offer).ok,false);
+  assert.equal(call(a,'holo:signal',{...offer,to:'c'}).ok,true);
 });
