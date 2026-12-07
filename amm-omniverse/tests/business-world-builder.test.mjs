@@ -72,3 +72,16 @@ test('BJ Frances mansion exports nine rooms as a validly framed binary GLB',()=>
  assert.ok(doc.buffers[0].byteLength<=glb.readUInt32LE(offset));
  assert.equal(doc.extras.published,false);
 });
+
+test('BJ creator mansion exports nine rooms and holographic GLB v2',()=>{
+ const p=compileBusinessWorld(catalog.entries.find(e=>e.id==='bj-frances'));
+ assert.equal(p.region,'detroit');assert.equal(p.rooms.length,9);
+ const b=buildBusinessWorldGlb(p);
+ assert.equal(b.readUInt32LE(0),0x46546c67);assert.equal(b.readUInt32LE(4),2);
+ assert.equal(b.readUInt32LE(8),b.length);
+ const j=JSON.parse(b.subarray(20,20+b.readUInt32LE(12)).toString('utf8'));
+ assert.equal(j.materials[2].alphaMode,'BLEND');
+ assert.equal(j.nodes.filter(n=>n.name.endsWith('holographic display')).length,9);
+ assert.ok(j.nodes.every(n=>n.mesh<j.meshes.length));
+ assert.equal(j.extras.published,false);
+});
