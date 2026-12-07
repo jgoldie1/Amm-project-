@@ -1,0 +1,31 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TRYAMM Native World Viewer</title><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><style>body{font:18px system-ui;background:#101329;color:#fff;margin:0;padding:16px}main{max-width:1100px;margin:auto}button,a,input{font:inherit}button,a{display:inline-flex;align-items:center;min-height:52px;padding:8px 16px;background:#a3ebff;color:#101329;border:0;border-radius:8px;cursor:pointer;margin:4px}button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid gold}canvas{width:100%;height:clamp(280px,60vh,620px);background:#202544;border-radius:12px}label{display:block;margin:12px 0}p{line-height:1.5}</style></head><body><main><a href="/bj-frances-creator-mansion.html">Return to BJ mansion</a><h1>Native GLB inspection viewer</h1><p>Open a TRYAMM-generated GLB file locally. Nothing is uploaded. This lightweight perspective viewer displays the native box geometry, not general animated glTF models or a playable physics environment.</p><label for="file">Choose exported GLB</label><input id="file" type="file" accept=".glb,model/gltf-binary"><p id="status" role="status">No asset loaded.</p><canvas id="view" width="1000" height="600" aria-label="Perspective model preview"></canvas><div><button id="prev">Previous room</button><button id="next">Next room</button><button id="left">Rotate left</button><button id="right">Rotate right</button><button id="reset">Reset view</button></div></main><script>
+'use strict';
+const el=id=>document.getElementById(id),canvas=el('view'),ctx=canvas.getContext('2d');
+let model=null,rooms=[],room=0,angle=0.65;
+function parse(buffer){
+ if(buffer.byteLength<28||buffer.byteLength>5000000)throw Error('Unsupported file size');
+ const v=new DataView(buffer);if(v.getUint32(0,true)!==0x46546c67||v.getUint32(4,true)!==2||v.getUint32(8,true)!==buffer.byteLength)throw Error('Invalid GLB header');
+ const len=v.getUint32(12,true),end=20+len;
+ if(len%4||end+8>buffer.byteLength||v.getUint32(16,true)!==0x4e4f534a||v.getUint32(end+4,true)!==0x004e4942||end+8+v.getUint32(end,true)!==buffer.byteLength)throw Error('Invalid chunks');
+ const g=JSON.parse(new TextDecoder().decode(new Uint8Array(buffer,20,len)));
+ if(g.asset?.generator!=='TRYAMM Native Business World Builder'||!Array.isArray(g.nodes)||g.nodes.length>5000||!Array.isArray(g.materials)||!Array.isArray(g.meshes))throw Error('Only native business-world GLBs supported');
+ for(const n of g.nodes){if(typeof n.name!=='string'||!Array.isArray(n.translation)||n.translation.length!==3||!n.translation.every(x=>Number.isFinite(x)&&Math.abs(x)<10000)||!Array.isArray(n.scale)||n.scale.length!==3||!n.scale.every(x=>Number.isFinite(x)&&x>0&&x<=100)||!Number.isInteger(n.mesh)||!g.meshes[n.mesh])throw Error('Invalid native geometry');}
+ return g;
+}
+function draw(){
+ ctx.clearRect(0,0,1000,600);if(!model||!rooms.length)return;
+ const origin=rooms[room].translation[0],c=Math.cos(angle),s=Math.sin(angle);
+ function project(p){const x=p[0]-origin,z=p[2],rx=x*c-z*s,rz=x*s+z*c;return [500+rx*55,330+(rz*0.47-p[1])*55,rz+p[1]*0.47]}
+ const faces=[],corners=[[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]],quads=[[0,1,2,3],[4,7,6,5],[0,4,5,1],[3,2,6,7],[0,3,7,4],[1,5,6,2]];
+ for(const n of model.nodes){if(Math.abs(n.translation[0]-origin)>4.01||n.name.includes('front wall')||n.name.startsWith('Partition')||n.name.startsWith('Exterior'))continue;
+ const color=model.materials[model.meshes[n.mesh].primitives?.[0]?.material]?.pbrMetallicRoughness?.baseColorFactor||[0.6,0.6,0.6,1];
+ const points=corners.map(p=>project(p.map((k,i)=>n.translation[i]+k*n.scale[i]/2)));
+ quads.forEach((q,i)=>{const pts=q.map(k=>points[k]);faces.push({pts,depth:pts.reduce((a,p)=>a+p[2],0)/4,color,shade:[.72,.92,.65,1,.8,.86][i]})});
+ }
+ faces.sort((a,b)=>a.depth-b.depth);
+ for(const f of faces){ctx.beginPath();f.pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fillStyle='rgba('+f.color.slice(0,3).map(x=>Math.round(Math.max(0,Math.min(1,x))*255*f.shade)).join(',')+','+Math.max(.2,Math.min(1,f.color[3]??1))+')';ctx.fill();ctx.strokeStyle='#101329';ctx.stroke();}
+ el('status').textContent=rooms[room].name.replace(/ floor$/,'')+' — room '+(room+1)+' of '+rooms.length;el('prev').disabled=room===0;el('next').disabled=room===rooms.length-1;
+}
+el('file').onchange=async()=>{model=null;rooms=[];ctx.clearRect(0,0,1000,600);try{const file=el('file').files[0];if(!file||file.size>5000000)throw Error('Choose a native GLB under 5 MB');model=parse(await file.arrayBuffer());rooms=model.nodes.filter(n=>n.name.endsWith(' floor')).sort((a,b)=>a.translation[0]-b.translation[0]);if(!rooms.length)throw Error('No rooms found');room=0;draw()}catch(e){model=null;rooms=[];el('status').textContent='Unable to display: '+e.message}};
+el('prev').onclick=()=>{if(room>0){room--;draw()}};el('next').onclick=()=>{if(room+1<rooms.length){room++;draw()}};el('left').onclick=()=>{angle-=.25;draw()};el('right').onclick=()=>{angle+=.25;draw()};el('reset').onclick=()=>{angle=.65;draw()};
+</script></body></html>
