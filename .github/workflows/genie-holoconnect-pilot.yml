@@ -1,0 +1,29 @@
+name: Genie and HoloConnect pilot regression
+on:
+  push:
+    branches: [feature/holofon-spatial-call-pilot]
+  pull_request:
+    paths:
+      - 'lib/genie-*.js'
+      - 'lib/holoconnect-signaling.js'
+      - 'test/genie-*.js'
+      - 'test/holoconnect-signaling.test.js'
+      - 'test/holoconnect-media.test.js'
+      - 'public/holoconnect-media.js'
+      - 'public/holofon-pilot*'
+      - 'public/holocapture-engine.js'
+      - 'amm-omniverse/scripts/genie-*.mjs'
+      - 'amm-omniverse/test/genie-*.mjs'
+      - '.github/workflows/genie-holoconnect-pilot.yml'
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test test/genie-rig-preview.test.js amm-omniverse/test/genie-gltf-inventory.test.mjs test/holoconnect-signaling.test.js test/holoconnect-media.test.js

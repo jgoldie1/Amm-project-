@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>HoloFon call pilot</title>
+<style>body{font:18px system-ui;background:#101827;color:#fff;max-width:1000px;margin:auto;padding:16px}button,input{font:inherit;min-height:48px;margin:5px;padding:8px;max-width:95%;box-sizing:border-box}button{cursor:pointer}label{display:block;margin:12px 0}video{width:100%;max-width:460px;background:#000;border-radius:12px}#videos{display:flex;flex-wrap:wrap;gap:12px}button:focus-visible,input:focus-visible{outline:3px solid cyan}button:disabled{opacity:.5}</style></head>
+<body><h1>HoloFon call pilot</h1><p>Experimental private three-person video calling. Sign in to TRYAMM first. No recording or holographic rendering.</p>
+<div><button id="start">Create call</button><button id="join">Join call</button><button id="end" disabled>End call</button><button id="mic" disabled>Mute mic</button><button id="cam" disabled>Disable camera</button></div>
+<label><input type="checkbox" id="consent"> I agree to share my camera and microphone with invited callers.</label>
+<label for="invite">Private invitation code</label><input id="invite" maxlength="48" autocomplete="off" spellcheck="false"><button id="copy" disabled>Copy invitation</button>
+<p role="status" id="status" aria-live="polite">Ready for an authenticated pilot call.</p><h2>Your camera</h2><video id="local" muted autoplay playsinline></video><h2>Remote callers</h2><div id="videos"></div>
+<script src="/socket.io/socket.io.js"></script><script src="/holocapture-engine.js"></script><script src="/holoconnect-media.js"></script><script src="/holofon-pilot-ui.js"></script></body></html>
