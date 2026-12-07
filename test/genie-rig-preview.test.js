@@ -1,0 +1,13 @@
+'use strict';
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const {previewRigMotion}=require('../lib/genie-rig-preview');
+const input={consent:true,target:'digital-avatar',action:'wave'};
+const rig={rigId:'test-rig',jointCount:19,clips:[{name:'wave',durationSeconds:2,trackCount:4}]};
+test('requires consent',()=>assert.equal(previewRigMotion({...input,consent:false},rig).reason,'CONSENT_REQUIRED'));
+test('rejects physical targets',()=>assert.equal(previewRigMotion({...input,target:'physical'},rig).reason,'DIGITAL_ONLY'));
+test('rejects unsupported actions',()=>assert.equal(previewRigMotion({...input,action:'constructor'},rig).reason,'UNSUPPORTED_ACTION'));
+test('requires inventory',()=>assert.equal(previewRigMotion(input,null).reason,'RIG_INVENTORY_REQUIRED'));
+test('rejects missing and duplicate clips',()=>{for(const clips of [[],[rig.clips[0],rig.clips[0]]])assert.equal(previewRigMotion(input,{...rig,clips}).reason,'CLIP_MISSING_OR_AMBIGUOUS');});
+test('rejects invalid metadata',()=>assert.equal(previewRigMotion(input,{...rig,clips:[{...rig.clips[0],durationSeconds:NaN}]}).reason,'INVALID_CLIP_METADATA'));
+test('matches clip but never authorizes execution',()=>{const p=previewRigMotion(input,rig);assert.equal(p.ok,true);assert.equal(p.motion.durationMs,2000);assert.equal(p.executionAuthorized,false);assert.equal(p.requiresRigValidation,true);});
