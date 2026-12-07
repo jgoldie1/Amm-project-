@@ -7,7 +7,7 @@ const output=resolve(root,'super-regression-evidence');
 mkdirSync(output,{recursive:true});
 const pkg=JSON.parse(readFileSync(resolve(root,'package.json'),'utf8'));
 const raw=pkg.scripts.smoke.split(' && ');
-const additional=['quantum-animation-recovery','quantum-rp-animation-factory','soul-ascension-dance-factory','soul-ascension-game-show','soul-ascension-arena','soul-ascension-studio-director','soul-ascension-studio-os','holo-studio-production-core','quantum-guardian-core'].map(name=>'node --test tests/'+name+'.test.mjs');
+const additional=['quantum-animation-recovery','quantum-rp-animation-factory','soul-ascension-dance-factory','soul-ascension-game-show','soul-ascension-arena','soul-ascension-studio-director','soul-ascension-studio-os','holo-studio-production-core','quantum-guardian-core','jarvis-navigation'].map(name=>'node --test tests/'+name+'.test.mjs');
 const commands=[...new Set([...raw,...additional])];
 const records=[];
 const allowed=/^node (?:--test )?(?:tests|test)\/[a-zA-Z0-9_.-]+\.mjs(?: (?:tests|test)\/[a-zA-Z0-9_.-]+\.mjs)*$/;
