@@ -1,4 +1,5 @@
-import {useMemo,useState} from 'react'
+import {lazy,Suspense,useMemo,useState} from 'react'
+const HoloGPTAssistant=lazy(()=>import('./HoloGPTAssistant'))
 
 type Mode='PLAY'|'CREATE'|'LIVE'|'EARN'|'LEARN'|'DISCOVER'|'MY WORLD'
 const modes:Record<Mode,{tagline:string;items:Array<[string,string,string]>}>={
@@ -53,6 +54,7 @@ const shell:React.CSSProperties={minHeight:'100dvh',background:'radial-gradient(
 const button:React.CSSProperties={minHeight:54,borderRadius:14,border:'1px solid #546a9b',background:'#0a1730',color:'#fff',fontWeight:950,fontSize:13,padding:'10px 12px',touchAction:'manipulation'}
 
 export default function TryammHoloVerseHome(){
+ const [jarvisOpen,setJarvisOpen]=useState(false)
  const [mode,setMode]=useState<Mode>('PLAY')
  const [age,setAge]=useState<'K-12'|'TEEN'|'ADULT'>('ADULT')
  const current=useMemo(()=>modes[mode],[mode])
@@ -64,6 +66,8 @@ export default function TryammHoloVerseHome(){
     <p style={{margin:0,color:'#c6d4ff',fontWeight:800}}>Play • Create • Learn • Earn • Live • Global</p>
    </header>
 
+   <button type="button" onClick={()=>setJarvisOpen(true)} style={{...button,minHeight:76,fontSize:22,background:'linear-gradient(135deg,#164969,#343286)',border:'2px solid #a9f4ff'}}>TALK TO JARVIS</button>
+   {jarvisOpen&&<Suspense fallback={<p role="status">Opening HoloGPT…</p>}><HoloGPTAssistant showLauncher={false} openOnMount onClose={()=>setJarvisOpen(false)}/></Suspense>}
    <section aria-label="Quantum Living Interface" style={{display:'grid',gap:8}}>
     <h2 style={{margin:0}}>Quantum Living Interface</h2>
     <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(145px,1fr))',gap:8}}>
