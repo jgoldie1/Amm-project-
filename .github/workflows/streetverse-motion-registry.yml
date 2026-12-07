@@ -19,6 +19,8 @@ on:
       - 'amm-omniverse/src/runtime/soulAscensionGameShow.mjs'
       - 'amm-omniverse/src/runtime/soulAscensionArena.mjs'
       - 'amm-omniverse/src/runtime/soulAscensionStudioDirector.mjs'
+      - 'amm-omniverse/src/runtime/soulAscensionStudioOS.mjs'
+      - 'amm-omniverse/tests/soul-ascension-studio-os.test.mjs'
       - 'amm-omniverse/tests/soul-ascension-studio-director.test.mjs'
       - 'amm-omniverse/tests/soul-ascension-arena.test.mjs'
       - 'amm-omniverse/public/soul-ascension-*'
@@ -51,4 +53,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: node --test amm-omniverse/tests/streetverse-motion-registry.test.mjs amm-omniverse/tests/streetverse-dance-edition.test.mjs amm-omniverse/tests/streetverse-performance-academy.test.mjs amm-omniverse/tests/quantum-motion-production.test.mjs amm-omniverse/tests/quantum-animation-compiler.test.mjs amm-omniverse/tests/quantum-animation-recovery.test.mjs amm-omniverse/tests/quantum-rp-animation-factory.test.mjs amm-omniverse/tests/soul-ascension-dance-factory.test.mjs amm-omniverse/tests/soul-ascension-game-show.test.mjs amm-omniverse/tests/soul-ascension-arena.test.mjs amm-omniverse/tests/soul-ascension-studio-director.test.mjs amm-omniverse/tests/quantum-motion-pipeline.test.mjs amm-omniverse/tests/quantum-rig-binding.test.mjs amm-omniverse/tests/gameverse-immersive-bridge.test.mjs amm-omniverse/tests/volcano-character-menu-contract.test.mjs amm-omniverse/tests/volcano-pocket-navigation.test.mjs amm-omniverse/tests/gameverse-expanded-controls.test.mjs
+      - run: node --test amm-omniverse/tests/streetverse-motion-registry.test.mjs amm-omniverse/tests/streetverse-dance-edition.test.mjs amm-omniverse/tests/streetverse-performance-academy.test.mjs amm-omniverse/tests/quantum-motion-production.test.mjs amm-omniverse/tests/quantum-animation-compiler.test.mjs amm-omniverse/tests/quantum-animation-recovery.test.mjs amm-omniverse/tests/quantum-rp-animation-factory.test.mjs amm-omniverse/tests/soul-ascension-dance-factory.test.mjs amm-omniverse/tests/soul-ascension-game-show.test.mjs amm-omniverse/tests/soul-ascension-arena.test.mjs amm-omniverse/tests/soul-ascension-studio-director.test.mjs amm-omniverse/tests/soul-ascension-studio-os.test.mjs amm-omniverse/tests/quantum-motion-pipeline.test.mjs amm-omniverse/tests/quantum-rig-binding.test.mjs amm-omniverse/tests/gameverse-immersive-bridge.test.mjs amm-omniverse/tests/volcano-character-menu-contract.test.mjs amm-omniverse/tests/volcano-pocket-navigation.test.mjs amm-omniverse/tests/gameverse-expanded-controls.test.mjs
