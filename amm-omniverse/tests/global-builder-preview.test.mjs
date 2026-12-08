@@ -1,3 +1,4 @@
+import {compileBookScene,IMMERSIVE_BOOK_FORMATS,IMMERSIVE_BOOK_GATES,assessBookRelease} from '../src/data/ImmersiveBookCompiler.ts'
 import {createChronoState,transitionChrono,recoverChronoState,ORIGINAL_CHRONO_EXPERIENCES,TIME_TRAVEL_BIBLE} from '../src/data/ChronoTimelineEngine.ts'
 import {QUANTUM_DISTRIBUTION_CHANNELS,NUMERICA_COMMUNITY_OPPORTUNITIES,DISTRIBUTION_POLICY,assessDistribution} from '../src/data/QuantumExperienceDistribution.ts'
 import {CHRONO_ERAS,CHRONO_REVENUE_CATALOG,CHRONO_COMMERCE_POLICY,makeChronoRequest} from '../src/data/ChronoExperienceCatalog.ts'
@@ -129,4 +130,23 @@ test('recovery ignores forged authority, invalid discoveries and active visits',
  assert.equal(s.publishAuthority,false)
  assert.equal(TIME_TRAVEL_BIBLE.length,12)
  for(const e of ORIGINAL_CHRONO_EXPERIENCES)assert.ok(CHRONO_ERAS.some(x=>x.id===e.eraId))
+})
+
+test('book scene compiler preserves scripture and fiction boundaries',()=>{
+ const base={title:'Reader study',chapter:'Chapter 1',sceneBrief:'Explore the setting'}
+ assert.throws(()=>compileBookScene({...base,kind:'scripture-study'}),/source reference/)
+ const scripture=compileBookScene({...base,kind:'scripture-study',sourceReference:'Genesis 1 — edition review pending'})
+ assert.equal(scripture.request.mode,'RECONSTRUCTION')
+ assert.match(scripture.truthLabel,/NOT SCRIPTURE TEXT/)
+ assert.match(scripture.request.objective,/Unverified source reference/)
+ assert.equal(scripture.sourceVerified,false)
+ assert.equal(compileBookScene({...base,kind:'original-fiction'}).request.mode,'ADVENTURE')
+ assert.equal(IMMERSIVE_BOOK_FORMATS.length,9)
+})
+test('book release evidence never authorizes publication or charges in preview',()=>{
+ const result=assessBookRelease(IMMERSIVE_BOOK_GATES)
+ assert.equal(result.evidenceCoverageComplete,true)
+ assert.equal(result.publishAuthority,false)
+ assert.equal(result.canCharge,false)
+ assert.equal(result.rightsVerified,false)
 })
