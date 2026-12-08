@@ -83,6 +83,17 @@ jobs:
       - name: StreetVerse permanent regression gate
         run: node --test tests/streetverse-permanent-typecheck-guard.test.mjs
 
+      - name: Super VQuantum Oracle and world-production regression
+        run: node scripts/super-vquantum-oracle-production-gate.mjs
+
+      - name: Preserve Oracle production regression evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: super-vquantum-oracle-production-gate
+          path: amm-omniverse/test-results/super-vquantum-oracle-production-gate.json
+          if-no-files-found: warn
+
       - name: Omniverse typecheck
         run: npm run typecheck
 
