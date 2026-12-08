@@ -1,3 +1,6 @@
+import {canAcceptLocationEvent,isInsideCircularGeofence,evaluateGeofenceTransition,VEHICLE_TELEMATICS_RELEASE_GATES} from '../src/mobility/vehicleTelematics.ts'
+import {PHYSICAL_PROVIDER_LINKS,PHYSICAL_PRODUCT_LINES,PHYSICAL_RELEASE_POLICY,TRACKING_SCOPES,publicProductLink,assessPhysicalRelease} from '../src/data/QuantumPhysicalCommerce.ts'
+import {CARD_CATALOG,STARTER_DECK_IDS,getCard} from '../src/game/cards/CardCatalog.ts'
 import {BIBLE_CHAPTER_STUDIES,getChapterStudy,startChapterStudy,moveChapterStudy,nearbyChapterStation,inspectChapterStation} from '../src/data/BibleChapterStudies.ts'
 import {GENESIS_STUDY_SCENE,startGenesisStudy,moveGenesisStudy,nearbyGenesisStation,inspectGenesisStation} from '../src/data/GenesisStudyScene.ts'
 import {createBookProductionPlan,BOOK_OFFER_POLICY} from '../src/data/ImmersiveBookProduction.ts'
@@ -205,4 +208,33 @@ test('nine additional chapter studies have unique destinations, isolated progres
   assert.deepEqual(startChapterStudy(c.id).visited,[])
  }
  assert.throws(()=>startChapterStudy('unknown'),/Unknown chapter study/)
+})
+
+test('Super VQuantum recovered geofence rejects stale, revoked, mismatched or unauthorized events',()=>{
+ const now='2026-12-08T18:00:00Z',consent={vehicleId:'test-car',ownerUserId:'test-owner',enabled:true,allowedPurposes:['PICKUP_RETURN'],consentedAt:'2026-12-08T17:55:00Z'}
+ const current={vehicleId:'test-car',occurredAt:'2026-12-08T17:59:59Z',latitude:41,longitude:-87,accuracyMeters:5,source:'AUTHORIZED_DEVICE',purpose:'PICKUP_RETURN'}
+ const previous={...current,occurredAt:'2026-12-08T17:59:00Z',latitude:41.01}
+ const fence={id:'test-fence',vehicleId:'test-car',kind:'PICKUP',centerLatitude:41,centerLongitude:-87,radiusMeters:100,enabled:true}
+ assert.equal(canAcceptLocationEvent({consent,event:current,now}),true)
+ for(const event of [{...current,vehicleId:'other'},{...current,occurredAt:'2026-12-08T17:00:00Z'},{...current,source:'CLIENT'},{...current,latitude:91},{...current,accuracyMeters:-1}])assert.equal(canAcceptLocationEvent({consent,event,now}),false)
+ assert.equal(canAcceptLocationEvent({consent:{...consent,revokedAt:now},event:current,now}),false)
+ assert.equal(isInsideCircularGeofence(current,fence),true)
+ const e=evaluateGeofenceTransition({consent,previous,current,fence,now})
+ assert.equal(e.direction,'ENTER')
+ assert.equal(e.authoritative,false)
+ assert.equal(e.automaticPenalty,false)
+ assert.equal(evaluateGeofenceTransition({consent,previous,current:{...current,accuracyMeters:150},fence,now}),null)
+ assert.equal(evaluateGeofenceTransition({consent,previous,current,fence:{...fence,vehicleId:'other'},now}),null)
+ assert.equal(VEHICLE_TELEMATICS_RELEASE_GATES.liveTrackingEnabledByDefault,false)
+})
+test('Super VQuantum card catalog and store product links preserve original IDs and no payment authority',()=>{
+ assert.equal(new Set(CARD_CATALOG.map(c=>c.id)).size,CARD_CATALOG.length)
+ assert.equal(STARTER_DECK_IDS.length,20)
+ assert.ok(STARTER_DECK_IDS.every(id=>getCard(id)))
+ for(const p of PHYSICAL_PRODUCT_LINES)assert.ok(publicProductLink(p.id).startsWith('https://tryamm.online/'))
+ assert.throws(()=>publicProductLink('https://evil.example'),/Unknown product/)
+ for(const s of TRACKING_SCOPES){const r=assessPhysicalRelease(s,[]);assert.equal(r.liveTracking,false);assert.equal(r.liveOrders,false);assert.equal(r.missing.length,6)}
+ assert.equal(PHYSICAL_RELEASE_POLICY.qrGrantsEntitlement,false)
+ assert.equal(PHYSICAL_RELEASE_POLICY.qrGrantsLocationAccess,false)
+ assert.ok(PHYSICAL_PROVIDER_LINKS.every(p=>p.url.startsWith('https://')))
 })
