@@ -15,3 +15,7 @@ Original HoloGPT skill packs and education-only OmniExchange products, after ind
 
 ## Evidence
 Readiness helper requires revision-matched artifact hashes and reviewer refs. This is a planning checklist, not authenticated evidence or a checkout gate. All offers remain non-purchasable even if checklist is complete. Verify actual provider and owner approval separately. No market key configured or purchase activated by this PR.
+
+## Market replay engineering increment
+
+`quantumMarketReplay.mjs` compares trend, momentum, mean-reversion and cash on the same bounded chronological fictional bid/ask series. Decisions use prior bars; simulated fills include spread, adverse slippage and fees. Long-only exposure target, drawdown latch, final liquidation. No trained model, live feed, historical dataset, exchange integration or actual profitability validated. A stop can be exceeded during gaps. No account-wide multi-instrument risk, persistence, order book liquidity or real execution. Next: integrate replay UI, licensed historical data and independent walk-forward testing. The product-catalog JSX repair must pass new build and browser acceptance before release.
