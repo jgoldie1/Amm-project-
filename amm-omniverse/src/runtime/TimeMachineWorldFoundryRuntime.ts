@@ -1,3 +1,4 @@
+import {STREETVERSE_QUALITY_TARGET,CHRONO_QUALITY_GATES,XR_QUALITY_GATES} from '../data/StreetVerseQualityTarget'
 import {createProductionTransformationManifest} from '../data/GenieBottleAssetTransformationEngine'
 import type {AssetKind} from '../data/TryammAssetForge'
 import {createBuildingCadPlan,makeWorldForgeRecipe,type ForgeAssetKind} from '../game/forger/StreetVerseWorldForger'
@@ -25,6 +26,7 @@ export type TimeMachineWorldFoundryPlan={
  schema:'tryamm.time-machine.world-foundry.v1';id:string;title:string;era:string;mode:TimeMachineFoundryMode;
  source:string;createdAt:string;evidenceLevel:string;truthLabel:string;objective:string;historicalUrl?:string;
  stages:readonly string[];assets:TimeMachineFoundryAsset[];previewOnly:true;productionMutation:false;
+ qualityTarget?:typeof STREETVERSE_QUALITY_TARGET;chronoQualityGates?:typeof CHRONO_QUALITY_GATES;xrQualityGates?:typeof XR_QUALITY_GATES;
  requiresHumanReview:true;publishAllowed:false;blockers:string[];receipts:string[]
 }
 
@@ -122,6 +124,7 @@ function compile(req:TimeMachineWorldFoundryRequest):TimeMachineWorldFoundryPlan
   createdAt:new Date().toISOString(),evidenceLevel:req.evidenceLevel||'mixed',truthLabel:truthLabel(mode,req.evidenceLevel||'mixed'),
   objective:req.objective||req.description||'Construct a source-labeled immersive time scene.',historicalUrl:req.historicalUrl,
   stages:['RECALL / CURRENT STATE','SOURCE / ARCHIVE EVIDENCE','WORLD BUILDER PLAN','WORLD FORGER / CAD RECIPE','GENIE FOUR-CANDIDATE TOURNAMENT','MIND OVER MATTER ORIGINAL SPEC','HOLOFORGE PREVIEW','HOLO LAB HOLOGRAM PREVIEW','COLLISION / NAV / MOBILE QA','HUMAN VISUAL REVIEW','ASSET PASSPORT / PUBLISH GATE'],
+  qualityTarget:STREETVERSE_QUALITY_TARGET,chronoQualityGates:CHRONO_QUALITY_GATES,xrQualityGates:XR_QUALITY_GATES,
   assets,previewOnly:true,productionMutation:false,requiresHumanReview:true,publishAllowed:false,blockers,receipts:['compiled-foundry-plan','genie-recipes-ready']}
 }
 function publish(state:State){save(state);emit('tryamm:time-machine-world-foundry-state',state)}
@@ -142,7 +145,7 @@ function queuePreview(plan:TimeMachineWorldFoundryPlan){
   emit('tryamm:holoforge-request',{
    kind:asset.kind,prompt:asset.requestedLook,worldSessionId:plan.id,tags:['time-machine-foundry','holo-lab-preview','preview-only',plan.mode.toLowerCase(),asset.evidence],
    priority:asset.qualityTier==='hero'?'high':'normal',qualityTier:asset.qualityTier,previewOnly:true,
-   requirements:{foundryPlanId:plan.id,assetId:asset.id,truthLabel:plan.truthLabel,evidence:asset.evidence,purpose:asset.purpose,productionPublishAllowed:false},
+   requirements:{foundryPlanId:plan.id,assetId:asset.id,truthLabel:plan.truthLabel,evidence:asset.evidence,purpose:asset.purpose,productionPublishAllowed:false,qualityTargetVersion:STREETVERSE_QUALITY_TARGET.version,chronoQualityGates:CHRONO_QUALITY_GATES},
   })
  }
  emit('tryamm:holo-lab-foundry-preview',{planId:plan.id,title:plan.title,era:plan.era,truthLabel:plan.truthLabel,assets:plan.assets,previewOnly:true})
@@ -155,7 +158,7 @@ function retryMissingProviderArtifacts(plan:TimeMachineWorldFoundryPlan){
    kind:asset.kind,prompt:asset.requestedLook,worldSessionId:plan.id,
    tags:['time-machine-foundry','pass-5-provider-retry','holo-lab-preview','preview-only',plan.mode.toLowerCase(),asset.evidence],
    priority:asset.qualityTier==='hero'?'critical':'high',qualityTier:asset.qualityTier,previewOnly:true,
-   requirements:{foundryPlanId:plan.id,assetId:asset.id,truthLabel:plan.truthLabel,evidence:asset.evidence,purpose:asset.purpose,productionPublishAllowed:false,retryReason:'missing-or-degraded-provider-artifact'},
+   requirements:{foundryPlanId:plan.id,assetId:asset.id,truthLabel:plan.truthLabel,evidence:asset.evidence,purpose:asset.purpose,productionPublishAllowed:false,qualityTargetVersion:STREETVERSE_QUALITY_TARGET.version,chronoQualityGates:CHRONO_QUALITY_GATES,retryReason:'missing-or-degraded-provider-artifact'},
   })
  }
  emit('tryamm:time-machine-foundry-provider-retry-queued',{planId:plan.id,count:targets.length,assetIds:targets.map(a=>a.id)})
