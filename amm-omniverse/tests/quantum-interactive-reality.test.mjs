@@ -45,3 +45,26 @@ test('draft gaming SKUs are unique, unpriced and cannot authorize orders or char
  }
  assert.throws(()=>gamingProductReadiness('unknown'))
 })
+
+import {ARENA_PACKAGES,ARENA_SUPPLIERS,ARENA_GATES,arenaReadiness,estimateArenaDay} from '../src/game/holographic/QuantumArenaBusiness.mjs'
+test('arena packages and suppliers are proposal-only and cannot authorize commercial operation',()=>{
+ assert.equal(ARENA_PACKAGES.length,4)
+ assert.equal(new Set(ARENA_PACKAGES.map(p=>p.id)).size,4)
+ for(const p of ARENA_PACKAGES){
+  assert.equal(p.checkoutEnabled,false)
+  assert.equal(p.hardwareCertified,false)
+  assert.equal(arenaReadiness(p.id).missing.length,ARENA_GATES.length)
+  const r=arenaReadiness(p.id,[...ARENA_GATES])
+  assert.equal(r.reviewReady,true);assert.equal(r.canCharge,false);assert.equal(r.canActivateVenue,false)
+ }
+ assert.throws(()=>arenaReadiness('unknown'))
+ assert.equal(ARENA_SUPPLIERS.length,3)
+ assert.ok(ARENA_SUPPLIERS.every(s=>!s.approved&&!s.verifiedQuote))
+ assert.equal(ARENA_SUPPLIERS.find(s=>s.id==='step-cool').advertisedMOQ,1000)
+})
+test('arena estimate respects occupancy and costs; rejects invalid inputs',()=>{
+ const input={players:20,ticketCents:1500,sessions:4,occupancyPercent:50,dailyCostCents:30000}
+ assert.deepEqual(estimateArenaDay(input),{capacity:80,estimatedAdmissions:40,grossCents:60000,illustrativeBalanceCents:30000,forecast:false,guaranteed:false})
+ assert.equal(estimateArenaDay({...input,occupancyPercent:0}).illustrativeBalanceCents,-30000)
+ for(const invalid of [{players:-1},{ticketCents:NaN},{sessions:1.2},{occupancyPercent:101},{dailyCostCents:-1}])assert.throws(()=>estimateArenaDay({...input,...invalid}))
+})
