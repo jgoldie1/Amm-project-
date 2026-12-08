@@ -84,3 +84,27 @@ export function isInsideCircularGeofence(location: Pick<VehicleLocationEvent, 'l
   const distance = 2 * earthRadiusMeters * Math.atan2(Math.sqrt(a), Math.sqrt(Math.max(0,1 - a)))
   return distance <= fence.radiusMeters
 }
+
+// Reuse the original geofence math. This is a local candidate event only;
+// authenticated server ingestion and role checks must precede real fleet actions.
+export function evaluateGeofenceTransition(input:{
+ consent:VehicleTrackingConsent;previous:VehicleLocationEvent;current:VehicleLocationEvent;
+ fence:VehicleGeofence;now:string
+}){
+ const {consent,previous,current,fence,now}=input
+ if(!canAcceptLocationEvent({consent,event:previous,now})||!canAcceptLocationEvent({consent,event:current,now}))return null
+ if(previous.vehicleId!==current.vehicleId||previous.purpose!==current.purpose||Date.parse(previous.occurredAt)>=Date.parse(current.occurredAt))return null
+ if(fence.vehicleId&&fence.vehicleId!==current.vehicleId)return null
+ if(!fence.enabled||!Number.isFinite(fence.radiusMeters)||fence.radiusMeters<=0||!Number.isFinite(fence.centerLatitude)||Math.abs(fence.centerLatitude)>90||!Number.isFinite(fence.centerLongitude)||Math.abs(fence.centerLongitude)>180)return null
+ const classify=(e:VehicleLocationEvent)=>{
+  if(e.accuracyMeters===undefined)return 'uncertain'
+  const a=e.accuracyMeters
+  if(a>=fence.radiusMeters)return 'uncertain'
+  if(isInsideCircularGeofence(e,{...fence,radiusMeters:fence.radiusMeters-a}))return 'inside'
+  if(!isInsideCircularGeofence(e,{...fence,radiusMeters:fence.radiusMeters+a}))return 'outside'
+  return 'uncertain'
+ }
+ const before=classify(previous),after=classify(current)
+ if(before===after||before==='uncertain'||after==='uncertain')return null
+ return {fenceId:fence.id,kind:fence.kind,direction:after==='inside'?'ENTER':'EXIT',occurredAt:current.occurredAt,previewOnly:true,authoritative:false,automaticPenalty:false} as const
+}
