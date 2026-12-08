@@ -4,9 +4,15 @@ on:
   workflow_dispatch:
   push:
     branches: [foundation/aaa-golden-order-world-rollout]
+  pull_request:
+    branches: [main, foundation/aaa-golden-order-world-rollout]
+    paths:
+      - '.github/workflows/ci.yml'
+      - '.github/workflows/foundation-throughput-bridge.yml'
+      - 'test/ci-release-boundary-contract.mjs'
 
 concurrency:
-  group: foundation-throughput-bridge
+  group: foundation-throughput-bridge-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -19,7 +25,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Checkout foundation head
+      - name: Checkout diagnostic revision
         uses: actions/checkout@v5
         with:
           fetch-depth: 0
@@ -44,7 +50,7 @@ jobs:
             echo ""
             echo "| Signal | Value |"
             echo "|---|---:|"
-            echo "| Foundation head | \`$HEAD_SHA\` |"
+            echo "| Diagnostic head | \`$HEAD_SHA\` |"
             echo "| Current main | \`$MAIN_SHA\` |"
             echo "| Merge base | \`$MERGE_BASE\` |"
             echo "| Commits ahead | $AHEAD |"
@@ -69,8 +75,11 @@ jobs:
         run: |
           set -euo pipefail
           PATTERN='(^\.github/workflows/|^amm-omniverse/|^test/|^tests/|golden|commerce|telemetry|illinois|accessib|performance|vision|release|deploy)'
-          git diff --name-only HEAD..origin/main | grep -Ei "$PATTERN" > /tmp/main-critical.txt || true
-          git diff --name-only origin/main..HEAD | grep -Ei "$PATTERN" > /tmp/foundation-critical.txt || true
+          BASE=$(git merge-base HEAD origin/main)
+          git diff --name-only "$BASE" origin/main > /tmp/main-changes.txt
+          git diff --name-only "$BASE" HEAD > /tmp/foundation-changes.txt
+          grep -Ei "$PATTERN" /tmp/main-changes.txt > /tmp/main-critical.txt || test "$?" -eq 1
+          grep -Ei "$PATTERN" /tmp/foundation-changes.txt > /tmp/foundation-critical.txt || test "$?" -eq 1
           comm -12 <(sort -u /tmp/main-critical.txt) <(sort -u /tmp/foundation-critical.txt) > /tmp/overlap.txt || true
 
           {
@@ -89,8 +98,26 @@ jobs:
           set -euo pipefail
           test -f .github/workflows/ci.yml
           grep -q 'foundation/aaa-golden-order-world-rollout' .github/workflows/ci.yml
-          grep -q 'pull_request_target:' .github/workflows/ci.yml
-          grep -q 'persist-credentials: false' .github/workflows/ci.yml
+          grep -Eq '^  pull_request:[[:space:]]* >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Throughput recommendation
+        shell: bash
+        run: |
+          {
+            echo ""
+            echo "### Next-lane rule"
+            echo "1. Reconcile one smallest release-critical overlap."
+            echo "2. Require exact-head CI evidence."
+            echo "3. Fix the first failing gate before admitting another synchronization increment."
+            echo "4. Keep PR #171 out of production until all release gates are evidenced green."
+          } >> "$GITHUB_STEP_SUMMARY"
+ .github/workflows/ci.yml
+          if grep -Eq '^  pull_request_target:' .github/workflows/ci.yml; then
+            echo '::error::Privileged pull_request_target CI trigger is not permitted.'
+            exit 1
+          fi
+          awk '/uses: actions\/checkout@/ { if (pending && !safe) exit 1; pending=1; safe=0; count++ } /persist-credentials: false/ { if (pending) safe=1 } END { if (!count || (pending && !safe)) exit 1 }' .github/workflows/ci.yml
+          node test/ci-release-boundary-contract.mjs
           echo "CI trigger/credential-safety contract is present." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Throughput recommendation
