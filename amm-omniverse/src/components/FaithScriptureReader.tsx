@@ -27,8 +27,8 @@ export default function FaithScriptureReader(){
  const [error,setError]=useState('')
  const [fontSize,setFontSize]=useState(19)
 
- const load=async(nextBook=book,nextChapter=chapter)=>{
-   if(mode!=='kjv-current'){setError('');return}
+ const load=async(nextBook=book,nextChapter=chapter,forceCurrent=false)=>{
+   if(mode!=='kjv-current'&&!forceCurrent){setError('');return}
    const version=++requestVersion.current
    setData(null);setLoadedCoordinates('');setLoading(true);setError('')
    try{
@@ -41,6 +41,17 @@ export default function FaithScriptureReader(){
    finally{if(version===requestVersion.current)setLoading(false)}
  }
  useEffect(()=>{void load('Genesis',1)},[])
+ useEffect(()=>{
+  const openChapter=(event:Event)=>{
+   const d=(event as CustomEvent<{book?:string;chapter?:number}>).detail
+   if(!d||!BOOKS.some(b=>b===d.book)||typeof d.chapter!=='number'||!Number.isSafeInteger(d.chapter)||d.chapter<1||d.chapter>150)return
+   setMode('kjv-current');setBook(d.book!);setChapter(d.chapter)
+   if('speechSynthesis' in window)window.speechSynthesis.cancel()
+   void load(d.book,d.chapter,true)
+  }
+  window.addEventListener('tryamm:bible-study-reading-request',openChapter)
+  return()=>window.removeEventListener('tryamm:bible-study-reading-request',openChapter)
+ },[mode])
  const chapterText=useMemo(()=>currentData?.verses?.map(v=>`${v.verse}. ${String(v.text||'').trim()}`).join(' ')||'',[currentData])
  const readAloud=()=>{if(!chapterText||!('speechSynthesis'in window))return;window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(`${book} chapter ${chapter}. ${chapterText}`);utterance.rate=.92;window.speechSynthesis.speak(utterance)}
  const markScriptureStudied=()=>{if(!currentData?.verses?.length)return;window.dispatchEvent(new CustomEvent('tryamm:metaverse-bible-scripture-studied',{detail:{reference:currentData.reference||`${book} ${chapter}`,book,chapter,translation:currentData.translation_name||'King James Version',source:'faith-scripture-reader'}}))}
