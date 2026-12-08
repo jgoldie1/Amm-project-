@@ -74,13 +74,30 @@ test('Scripture reader hands chapter coordinates to studio and requires adaptati
  await expect(studio.getByRole('button',{name:'SEND SCENE TO WORLD FOUNDRY'})).toHaveCount(0)
 })
 test('wrong chapter from Scripture provider is rejected before adaptation',async({page})=>{
- await page.route('https://bible-api.com/**',route=>route.fulfill({json:{translation_id:'kjv',verses:[{book_name:'Genesis',chapter:2,verse:1,text:'Mismatched test fixture.'}]}}))
+ const valid={translation_id:'kjv',verses:[{book_name:'Genesis',chapter:1,verse:1,text:'In the beginning God created the heaven and the earth.'}]}
+ const invalid={translation_id:'kjv',verses:[{book_name:'Genesis',chapter:2,verse:1,text:'Mismatched test fixture.'}]}
+ const isRequestedChapter=(url:string,chapter:number)=>decodeURIComponent(url).includes('/Genesis '+chapter+'?')
+ await page.route('https://bible-api.com/**',route=>route.fulfill({json:isRequestedChapter(route.request().url(),3)?invalid:valid}))
  await page.goto('/metaverse-bible')
  const reader=page.locator('#reader')
- await reader.getByRole('button',{name:'LOAD CHAPTER',exact:true}).click()
- await expect(reader.getByRole('alert')).toContainText('Scripture response does not match the requested chapter',{timeout:20000})
- await expect(reader.getByRole('button',{name:'PREPARE IMMERSIVE CHAPTER'})).toBeDisabled()
+ const prepare=reader.getByRole('button',{name:'PREPARE IMMERSIVE CHAPTER'})
+ await expect(reader.getByRole('article',{name:'Genesis 1'})).toBeVisible({timeout:20000})
+ await reader.getByRole('spinbutton',{name:'Bible chapter'}).fill('3')
+ await expect(prepare).toBeDisabled()
  await expect(reader.getByRole('article')).toHaveCount(0)
+ const [response]=await Promise.all([
+  page.waitForResponse(response=>isRequestedChapter(response.url(),3)),
+  reader.getByRole('button',{name:'LOAD CHAPTER',exact:true}).click()
+ ])
+ expect((await response.json()).verses[0].chapter).toBe(2)
+ await expect(reader.getByRole('alert')).toContainText('Scripture response does not match the requested chapter',{timeout:20000})
+ await expect(prepare).toBeDisabled()
+ await expect(reader.getByRole('button',{name:'IMMERSIVE STUDY',exact:false})).toBeDisabled()
+ await expect(reader.getByRole('article')).toHaveCount(0)
+ await reader.getByRole('spinbutton',{name:'Bible chapter'}).fill('1')
+ await reader.getByRole('button',{name:'LOAD CHAPTER',exact:true}).click()
+ await expect(reader.getByRole('article',{name:'Genesis 1'})).toBeVisible()
+ await expect(prepare).toBeEnabled()
 })
 
 test('Genesis study walk renders, completes three stations and returns to Scripture',async({page})=>{
