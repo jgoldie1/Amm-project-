@@ -4,6 +4,7 @@ import {TEMPLATE_CATALOG} from '../../src/business/templateCatalog'
 import {TEMPLATE_BENEFITS} from '../../src/business/templateBenefits'
 import {TEMPLATE_DEMOS} from '../../src/business/templateDemos'
 import {builtinTemplatePriceCents,proposedPackagePriceCents,DIGITAL_PRODUCT_OFFERS} from '../../src/business/templatePricing2027'
+import {TEMPLATE_TIERS,proposedTier,digitalOffersFor,DIGITAL_PRODUCT_OFFERS as commercialProducts} from '../../src/business/commercialOffers'
 import {digitalProductDraft} from '../../src/business/digitalProductDrafts'
 import {businessPlanningDraft} from '../../src/business/digitalPlanningDraft'
 
@@ -90,4 +91,20 @@ test('customer can download each of the eleven product previews without paid che
   expect(body).toContain('Template 136 · Small Business Bookkeeping & Payroll Support')
  }
  await expect(store.getByRole('button',{name:'Paid checkout & launch — not activated',exact:true})).toBeDisabled()
+})
+
+test('commercial offers use the same price and product identity as the website studio',()=>{
+ expect(commercialProducts).toEqual(DIGITAL_PRODUCT_OFFERS)
+ const skus=new Set<string>()
+ for(const t of TEMPLATE_CATALOG){
+  expect(TEMPLATE_TIERS[proposedTier(t.id)].priceCents).toBe(builtinTemplatePriceCents(t.id))
+  for(const offer of digitalOffersFor(t.id,t.name)){
+   expect(offer.purchaseEnabled).toBe(false)
+   expect(offer.status).toBe('planned-not-deliverable')
+   expect(offer.priceCents).toBe(DIGITAL_PRODUCT_OFFERS.find(p=>p.id===offer.id)?.priceCents)
+   expect(skus.has(offer.sku)).toBe(false)
+   skus.add(offer.sku)
+  }
+ }
+ expect(skus.size).toBe(1496)
 })
