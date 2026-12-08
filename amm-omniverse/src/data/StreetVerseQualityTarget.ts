@@ -19,7 +19,7 @@ export const STREETVERSE_QUALITY_TARGET = {
   },
   quantumExperience:{
     meaning:'First-party parallel construction, incremental builds, reusable scene state, deterministic verification and adaptive rendering; not a quantum computer or physical hologram claim.',
-    sharedExperienceSurfaces:['StreetVerse','SportVerse','FaithVerse','HoloLab','HoloHuman','Holo LIVE','HoloMusic','CrossVerse','TRYAMM business twins','education'],
+    sharedExperienceSurfaces:['StreetVerse','SportVerse','FaithVerse','HoloLab','HoloHuman','Holo LIVE','HoloMusic','CrossVerse','TRYAMM business twins','education','Time Machine World Foundry','Faith Chrono','Quantum Historical Internet'],
     presentationModes:['screen-3d','immersive-vr','immersive-ar','mixed-reality'],
     sharedSceneContract:'Same versioned scene assets and authorized world identity across presentations; presentation cannot grant commerce, security or publication authority.',
     headsetComfort:'Explicit user gesture, stationary inspection first, accessible alternatives, opt-in comfort locomotion, restore standard view on denial or exit.',
@@ -71,4 +71,14 @@ export const XR_QUALITY_GATES={
 export function assessXRQuality(mode:keyof typeof XR_QUALITY_GATES,passed:readonly string[]){
  const missing=XR_QUALITY_GATES[mode].filter(g=>!passed.includes(g))
  return {mode,missing,evidenceCoverageComplete:missing.length===0,productionCertified:false as const,publishAuthority:false as const}
+}
+
+export const CHRONO_QUALITY_GATES=[
+ 'era-and-source-provenance','historical-uncertainty-labels','period-appropriate-assets',
+ 'archive-rights-review','timeline-state-isolation','return-portal-recovery',
+ 'historical-versus-fictional-separation','accessible-immersive-playtest'
+] as const
+export function assessChronoQuality(passed:readonly string[]){
+ const missing=CHRONO_QUALITY_GATES.filter(g=>!passed.includes(g))
+ return {missing,evidenceCoverageComplete:missing.length===0,productionCertified:false as const,publishAuthority:false as const}
 }
