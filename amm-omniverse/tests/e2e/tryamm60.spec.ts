@@ -1,6 +1,8 @@
 import {test,expect} from '@playwright/test'
 import {TEMPLATE_CATALOG} from '../../src/business/templateCatalog'
 import {TEMPLATE_SECTORS} from '../../src/business/templateSectors'
+import {TEMPLATE_BENEFITS} from '../../src/business/templateBenefits'
+import {TEMPLATE_DEMOS} from '../../src/business/templateDemos'
 const builtinIds=TEMPLATE_CATALOG.map(t=>t.id)
 const logisticsIds=builtinIds.filter(id=>TEMPLATE_SECTORS[id]==='Travel & Logistics')
 const cards='#business-catalog .catalog-card'
@@ -16,6 +18,15 @@ test('all built-in websites display on the catalog without requiring sign in',as
  await page.goto('/business-app.html')
  await expect(page.getByRole('heading',{name:/Build a business/})).toBeVisible()
  expect(builtinIds.length).toBeGreaterThanOrEqual(111)
+ expect(new Set(builtinIds).size).toBe(builtinIds.length)
+ for (let i=1;i<=111;i++) expect(builtinIds).toContain(String(i).padStart(2,'0'))
+ for (const registry of [TEMPLATE_SECTORS,TEMPLATE_BENEFITS,TEMPLATE_DEMOS]) {
+  expect(Object.keys(registry).sort()).toEqual([...builtinIds].sort())
+ }
+ for (const id of builtinIds) {
+  expect(TEMPLATE_BENEFITS[id].description.trim()).not.toBe('')
+  expect(TEMPLATE_DEMOS[id].items.length).toBeGreaterThan(0)
+ }
  await expectCatalog(page,builtinIds)
  await expect(page.locator('#funding-hub')).toBeVisible()
  await expect(page.locator('canvas')).toHaveCount(0)
