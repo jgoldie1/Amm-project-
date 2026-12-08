@@ -48,6 +48,7 @@ registerQuantumCrawlerRoutes({app,manager:omniNewsOracleManager,auth,admin});
 require('./music-api')({app,auth,clean,id,getStore:()=>store,saveStore,io});
 require('./lib/omniverse-radio-routes')({app,auth,clean,id,getStore:()=>store,saveStore,io});
 require('./lib/daily-business-boost-routes')({app,auth,clean,id,getStore:()=>store,saveStore,io});
+require('./lib/holo-live-promotions').registerLivePromotions({app,auth,getStore:()=>store,enabled:process.env.HOLO_LIVE_PROMOTIONS_PILOT==='true'});
 require('./lib/financial-marketplace-routes')({app,getStore:()=>store});
 
 const {registerFaithVerseCommerce}=require('./lib/faithverse-commerce-routes');
