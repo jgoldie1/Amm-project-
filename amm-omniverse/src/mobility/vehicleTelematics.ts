@@ -62,11 +62,18 @@ export function canAcceptLocationEvent(input: {
   if (!Number.isFinite(input.event.longitude) || input.event.longitude < -180 || input.event.longitude > 180) return false
   if (!Number.isFinite(Date.parse(input.event.occurredAt))) return false
   const now = Date.parse(input.now ?? new Date().toISOString())
-  return Date.parse(input.event.occurredAt) <= now + 60_000
+  const observed = Date.parse(input.event.occurredAt)
+  const consented = Date.parse(input.consent.consentedAt)
+  if (!Number.isFinite(now) || !Number.isFinite(consented)) return false
+  if (!['AUTHORIZED_TELEMATICS_PROVIDER','AUTHORIZED_DEVICE'].includes(input.event.source)) return false
+  if (input.event.accuracyMeters !== undefined && (!Number.isFinite(input.event.accuracyMeters) || input.event.accuracyMeters < 0)) return false
+  return observed >= consented && observed >= now - 300_000 && observed <= now + 60_000
 }
 
 export function isInsideCircularGeofence(location: Pick<VehicleLocationEvent, 'latitude' | 'longitude'>, fence: VehicleGeofence) {
-  if (!fence.enabled || fence.radiusMeters <= 0) return false
+  if (!fence.enabled || !Number.isFinite(fence.radiusMeters) || fence.radiusMeters <= 0) return false
+  if (![location.latitude, fence.centerLatitude].every(v=>Number.isFinite(v)&&Math.abs(v)<=90)) return false
+  if (![location.longitude, fence.centerLongitude].every(v=>Number.isFinite(v)&&Math.abs(v)<=180)) return false
   const earthRadiusMeters = 6_371_000
   const toRad = (degrees: number) => degrees * Math.PI / 180
   const dLat = toRad(location.latitude - fence.centerLatitude)
@@ -74,6 +81,6 @@ export function isInsideCircularGeofence(location: Pick<VehicleLocationEvent, 'l
   const lat1 = toRad(fence.centerLatitude)
   const lat2 = toRad(location.latitude)
   const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) ** 2
-  const distance = 2 * earthRadiusMeters * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
+  const distance = 2 * earthRadiusMeters * Math.atan2(Math.sqrt(a), Math.sqrt(Math.max(0,1 - a)))
   return distance <= fence.radiusMeters
 }
