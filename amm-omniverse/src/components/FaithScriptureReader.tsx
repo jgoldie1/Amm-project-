@@ -21,26 +21,36 @@ export default function FaithScriptureReader(){
  const [selectedApocrypha,setSelectedApocrypha]=useState<string>(KJV_1611_APOCRYPHA_BOOKS[0].id)
  const [data,setData]=useState<Payload|null>(null)
  const requestVersion=useRef(0)
+ const activeRequest=useRef<AbortController|null>(null)
  const [loadedCoordinates,setLoadedCoordinates]=useState('')
  const currentData=mode==='kjv-current'&&loadedCoordinates===book+' '+chapter?data:null
  const [loading,setLoading]=useState(false)
  const [error,setError]=useState('')
  const [fontSize,setFontSize]=useState(19)
 
+ const resetRequest=()=>{
+   ++requestVersion.current;activeRequest.current?.abort();activeRequest.current=null
+   setData(null);setLoadedCoordinates('');setError('');setLoading(false)
+   if('speechSynthesis' in window)window.speechSynthesis.cancel()
+ }
+ const chooseMode=(next:ReaderMode)=>{if(next!==mode){resetRequest();setMode(next)}}
  const load=async(nextBook=book,nextChapter=chapter,forceCurrent=false)=>{
    if(mode!=='kjv-current'&&!forceCurrent){setError('');return}
-   const version=++requestVersion.current
-   setData(null);setLoadedCoordinates('');setLoading(true);setError('')
+   resetRequest()
+   const version=requestVersion.current
+   if(!BOOKS.some(b=>b===nextBook)||!Number.isSafeInteger(nextChapter)||nextChapter<1||nextChapter>150){setError('Invalid Scripture coordinates');return}
+   const controller=new AbortController();activeRequest.current=controller
+   setLoading(true)
    try{
      const ref=encodeURIComponent(`${nextBook} ${nextChapter}`)
-     const response=await fetch(`https://bible-api.com/${ref}?translation=kjv&single_chapter_book_matching=indifferent`,{headers:{Accept:'application/json'}})
+     const response=await fetch(`https://bible-api.com/${ref}?translation=kjv&single_chapter_book_matching=indifferent`,{headers:{Accept:'application/json'},signal:controller.signal,cache:'no-store'})
      if(!response.ok)throw new Error(`Scripture provider returned ${response.status}`)
      const payload=validateConnectedKJV(await response.json(),nextBook,nextChapter)
      if(version===requestVersion.current){setData(payload);setLoadedCoordinates(nextBook+' '+nextChapter)}
    }catch(e){if(version===requestVersion.current)setError(e instanceof Error?e.message:'Scripture could not be loaded')}
-   finally{if(version===requestVersion.current)setLoading(false)}
+   finally{if(version===requestVersion.current){activeRequest.current=null;setLoading(false)}}
  }
- useEffect(()=>{void load('Genesis',1)},[])
+ useEffect(()=>{void load('Genesis',1);return()=>{++requestVersion.current;activeRequest.current?.abort();if('speechSynthesis' in window)window.speechSynthesis.cancel()}},[])
  useEffect(()=>{
   const openChapter=(event:Event)=>{
    const d=(event as CustomEvent<{book?:string;chapter?:number}>).detail
@@ -63,23 +73,23 @@ export default function FaithScriptureReader(){
    <p style={{color:'#d9cfb3',fontSize:12,lineHeight:1.55}}>The live text provider currently supplies the standard 66-book KJV lane. The historical 1611 lane separately exposes its 80-book structure and 14-book Apocrypha with a source link. Missing historical text is never generated or silently substituted.</p>
 
    <div style={{display:'flex',gap:7,flexWrap:'wrap',margin:'10px 0 12px'}}>
-    <button onClick={()=>setMode('kjv-current')} style={{...button,borderColor:mode==='kjv-current'?'#e5c56a':'#5d5137'}}>KJV • CONNECTED TEXT</button>
-    <button onClick={()=>setMode('kjv1611-index')} style={{...button,borderColor:mode==='kjv1611-index'?'#e5c56a':'#5d5137'}}>KJV 1611 • 80 BOOKS</button>
-    <button onClick={()=>setMode('kjv1611-apocrypha')} style={{...button,borderColor:mode==='kjv1611-apocrypha'?'#e5c56a':'#5d5137'}}>1611 APOCRYPHA • 14</button>
+    <button onClick={()=>chooseMode('kjv-current')} style={{...button,borderColor:mode==='kjv-current'?'#e5c56a':'#5d5137'}}>KJV • CONNECTED TEXT</button>
+    <button onClick={()=>chooseMode('kjv1611-index')} style={{...button,borderColor:mode==='kjv1611-index'?'#e5c56a':'#5d5137'}}>KJV 1611 • 80 BOOKS</button>
+    <button onClick={()=>chooseMode('kjv1611-apocrypha')} style={{...button,borderColor:mode==='kjv1611-apocrypha'?'#e5c56a':'#5d5137'}}>1611 APOCRYPHA • 14</button>
    </div>
 
    {mode==='kjv-current'&&<>
     <div style={{display:'grid',gridTemplateColumns:'minmax(0,1fr) 90px',gap:8}}>
-     <select value={book} onChange={e=>setBook(e.target.value)} style={control}>{BOOKS.map(x=><option key={x}>{x}</option>)}</select>
-     <input aria-label="Bible chapter" type="number" min={1} max={150} value={chapter} onChange={e=>setChapter(Math.max(1,Number(e.target.value)||1))} style={control}/>
+     <select value={book} aria-label="Bible book" onChange={e=>{resetRequest();setBook(e.target.value)}} style={control}>{BOOKS.map(x=><option key={x}>{x}</option>)}</select>
+     <input aria-label="Bible chapter" type="number" min={1} max={150} value={chapter} onChange={e=>{resetRequest();setChapter(Math.min(150,Math.max(1,Math.trunc(Number(e.target.value)||1))))}} style={control}/>
     </div>
     <div style={{display:'flex',gap:7,flexWrap:'wrap',marginTop:8}}>
      <button onClick={()=>void load()} style={button}>LOAD CHAPTER</button>
-     <button onClick={()=>{const n=Math.max(1,chapter-1);setChapter(n);setTimeout(()=>void load(book,n),0)}} style={button}>← PREVIOUS</button>
-     <button onClick={()=>{const n=chapter+1;setChapter(n);setTimeout(()=>void load(book,n),0)}} style={button}>NEXT →</button>
-     <button onClick={readAloud} style={button}>🔊 READ ALOUD</button>
+     <button onClick={()=>{const n=Math.max(1,chapter-1);setChapter(n);void load(book,n)}} style={button}>← PREVIOUS</button>
+     <button onClick={()=>{const n=Math.min(150,chapter+1);setChapter(n);void load(book,n)}} style={button}>NEXT →</button>
+     <button onClick={readAloud} disabled={!currentData?.verses?.length||loading} style={button}>🔊 READ ALOUD</button>
      <button onClick={markScriptureStudied} disabled={!currentData?.verses?.length} style={button}>✓ MARK CHAPTER STUDIED</button>
-     <button onClick={()=>requestImmersive(`${book} ${chapter}`,'connected KJV')} style={button}>🌐 IMMERSIVE STUDY</button>
+     <button disabled={!currentData?.verses?.length||loading} onClick={()=>{if(currentData?.verses?.length)requestImmersive(`${book} ${chapter}`,'connected KJV')}} style={button}>🌐 IMMERSIVE STUDY</button>
      <button disabled={!currentData?.verses?.length||loading} onClick={()=>{if(!currentData?.verses?.length)return;window.dispatchEvent(new CustomEvent('tryamm:immersive-book-chapter-selected',{detail:{book,chapter,edition:'kjv',reference:currentData.reference,source:'connected-kjv-reader'}}))}} style={{...button,minHeight:48}}>PREPARE IMMERSIVE CHAPTER</button>
      <button onClick={()=>setFontSize(v=>Math.min(32,v+2))} style={button}>A+</button>
      <button onClick={()=>setFontSize(v=>Math.max(16,v-2))} style={button}>A−</button>
