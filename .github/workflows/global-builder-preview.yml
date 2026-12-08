@@ -4,6 +4,8 @@ on:
     paths:
       - 'amm-omniverse/scripts/global-builder-preview.mjs'
       - 'amm-omniverse/tests/global-builder-preview.test.mjs'
+      - 'amm-omniverse/api/_lib/print-provider-health.js'
+      - 'amm-omniverse/api/press/provider-health.js'
       - 'amm-omniverse/src/data/StreetVerseGlobalRegistry.ts'
       - 'amm-omniverse/src/data/StreetVerseQualityTarget.ts'
       - 'amm-omniverse/src/data/ChronoExperienceCatalog.ts'
@@ -43,6 +45,8 @@ on:
     paths:
       - 'amm-omniverse/scripts/global-builder-preview.mjs'
       - 'amm-omniverse/tests/global-builder-preview.test.mjs'
+      - 'amm-omniverse/api/_lib/print-provider-health.js'
+      - 'amm-omniverse/api/press/provider-health.js'
       - 'amm-omniverse/src/data/StreetVerseGlobalRegistry.ts'
       - 'amm-omniverse/src/data/StreetVerseQualityTarget.ts'
       - 'amm-omniverse/src/data/ChronoExperienceCatalog.ts'
