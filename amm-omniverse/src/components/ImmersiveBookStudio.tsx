@@ -1,5 +1,5 @@
 import {createBookProductionPlan,BOOK_ADAPTATION_OFFERS} from '../data/ImmersiveBookProduction'
-import {useState} from 'react'
+import {useEffect,useRef,useState} from 'react'
 import {compileBookScene,IMMERSIVE_BOOK_FORMATS,type BookKind} from '../data/ImmersiveBookCompiler'
 type Props={scriptureOnly?:boolean;initialTitle?:string}
 export default function ImmersiveBookStudio({scriptureOnly=false,initialTitle=''}:Props){
@@ -12,11 +12,27 @@ export default function ImmersiveBookStudio({scriptureOnly=false,initialTitle=''
  const [production,setProduction]=useState<ReturnType<typeof createBookProductionPlan>|null>(null)
  const [status,setStatus]=useState('Prepare a chapter scene. No manuscript upload, payment or publication is required.')
  const [consent,setConsent]=useState(false)
+ const studioRef=useRef<HTMLElement>(null)
+ useEffect(()=>{
+  if(!scriptureOnly)return
+  const receive=(event:Event)=>{
+   const d=(event as CustomEvent<{book?:string;chapter?:number;edition?:string;reference?:string;source?:string}>).detail
+   if(!d||d.edition!=='kjv'||d.source!=='connected-kjv-reader'||typeof d.book!=='string'||d.book.length>60||typeof d.chapter!=='number'||!Number.isSafeInteger(d.chapter)||d.chapter<1||d.chapter>150||d.reference!==d.book+' '+d.chapter)return
+   setTitle('Metaverse Bible');setKind('scripture-study');setChapter(d.reference)
+   setSourceReference('Connected KJV reader — '+d.reference+' (independent source review pending)')
+   setSceneBrief('Prepare a source-labeled educational reconstruction for '+d.reference+'. Keep Scripture text separate from commentary, generated dialogue and scene interpretation.')
+   setPlan(null);setProduction(null);setConsent(false)
+   setStatus('Chapter coordinates received. Review the source reference and prepare the scene. No verse text was sent to AI.')
+   studioRef.current?.scrollIntoView({block:'start'})
+  }
+  window.addEventListener('tryamm:immersive-book-chapter-selected',receive)
+  return()=>window.removeEventListener('tryamm:immersive-book-chapter-selected',receive)
+ },[scriptureOnly])
  const control:React.CSSProperties={minHeight:48,padding:10,width:'100%',boxSizing:'border-box',color:'#fff',background:'#101b28',border:'1px solid #69879a',borderRadius:8,fontSize:16}
  const edit=()=>{setPlan(null);setProduction(null);setConsent(false)}
  function prepare(){try{const input={title,chapter,kind,sourceReference,sceneBrief};setPlan(compileBookScene(input));setProduction(createBookProductionPlan(input));setStatus('Chapter preview manifest prepared. Source and adaptation rights are not yet verified.')}catch(e){setPlan(null);setProduction(null);setStatus(e instanceof Error?e.message:'Could not prepare chapter.')}}
  function queue(){if(!plan||!consent)return;window.dispatchEvent(new CustomEvent('tryamm:time-machine-world-foundry-request',{detail:plan.request}));setStatus('Scene request sent to the local Foundry. Check Time Machine for build receipts; delivery and playable assets are not confirmed.')}
- return <section aria-label="Immersive book studio" style={{marginTop:12,padding:16,border:'1px solid #9581bc',borderRadius:14,color:'#fff',background:'#111022'}}>
+ return <section ref={studioRef} aria-label="Immersive book studio" style={{marginTop:12,padding:16,border:'1px solid #9581bc',borderRadius:14,color:'#fff',background:'#111022'}}>
  <h2>Kingdoms Press • Immersive Book Studio</h2><p>Adapt a chapter into a source-labeled scene for the shared World Foundry. Use only material you own or have permission to adapt.</p>
  <div style={{display:'grid',gap:8}}>
  <label>Book title<input style={control} value={title} maxLength={180} onChange={e=>{setTitle(e.target.value);edit()}}/></label>
