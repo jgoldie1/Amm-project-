@@ -1,3 +1,4 @@
+import {CHRONO_ERAS,CHRONO_REVENUE_CATALOG,CHRONO_COMMERCE_POLICY,makeChronoRequest} from '../src/data/ChronoExperienceCatalog.ts'
 import {STREETVERSE_QUALITY_TARGET,assessStreetVerseQuality,assertGeometryProofQuality,GEOMETRY_PROOF_QUALITY} from '../src/data/StreetVerseQualityTarget.ts'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
@@ -56,4 +57,25 @@ test('reject false immersive-action and AAA certification claims in geometry man
  const coverage=assessStreetVerseQuality(['collision-and-navigation'])
  assert.ok(coverage.missing.includes('immersive-action-playtest'))
  assert.ok(coverage.missing.includes('comparative-quality-review'))
+})
+
+test('Chrono timeline preserves unique destinations and simulation boundaries',()=>{
+ assert.equal(CHRONO_ERAS.length,18)
+ assert.equal(new Set(CHRONO_ERAS.map(e=>e.id)).size,CHRONO_ERAS.length)
+ for(const e of CHRONO_ERAS){
+  const request=makeChronoRequest(e.id)
+  assert.equal(request.mode,e.mode)
+  assert.equal(request.autoPreview,true)
+  assert.ok(request.objective.length>0)
+ }
+ assert.equal(makeChronoRequest('future-2050').mode,'SIMULATION')
+ assert.equal(makeChronoRequest('future-2050').evidenceLevel,'hypothetical scenario')
+ assert.throws(()=>makeChronoRequest('../unknown'),/Unknown timeline era/)
+})
+test('Chrono revenue catalog is proposal-only and grants no paid entitlement',()=>{
+ assert.equal(CHRONO_COMMERCE_POLICY.checkoutEnabled,false)
+ assert.equal(CHRONO_COMMERCE_POLICY.requireVerifiedPayment,true)
+ assert.equal(CHRONO_COMMERCE_POLICY.entitlementAuthority,'server')
+ assert.equal(CHRONO_COMMERCE_POLICY.noAutomaticCharges,true)
+ for(const offer of CHRONO_REVENUE_CATALOG)assert.ok(offer.suggestedPriceCents===null||Number.isSafeInteger(offer.suggestedPriceCents)&&offer.suggestedPriceCents>=0)
 })
