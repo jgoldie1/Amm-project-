@@ -35,7 +35,7 @@ export default function FaithScriptureReader(){
  }
  const chooseMode=(next:ReaderMode)=>{if(next!==mode){resetRequest();setMode(next)}}
  const load=async(nextBook=book,nextChapter=chapter,forceCurrent=false)=>{
-   if(mode!=='kjv-current'&&!forceCurrent){setError('');return}
+   if(mode!=='kjv-current'&&!forceCurrent)return
    resetRequest()
    const version=requestVersion.current
    if(!BOOKS.some(b=>b===nextBook)||!Number.isSafeInteger(nextChapter)||nextChapter<1||nextChapter>150){setError('Invalid Scripture coordinates');return}
