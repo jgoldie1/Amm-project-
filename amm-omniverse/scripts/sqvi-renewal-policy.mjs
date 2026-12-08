@@ -3,7 +3,9 @@ export const PLANS = Object.freeze({
   basicMonthly: Object.freeze({ cents: 4900, months: 1 }),
   basicAnnual: Object.freeze({ cents: 49000, months: 12 }),
   plusMonthly: Object.freeze({ cents: 9900, months: 1 }),
-  proMonthly: Object.freeze({ cents: 14900, months: 1 })
+  plusAnnual: Object.freeze({ cents: 99000, months: 12 }),
+  proMonthly: Object.freeze({ cents: 14900, months: 1 }),
+  proAnnual: Object.freeze({ cents: 149000, months: 12 })
 });
 function dateOnly(value) {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) throw new TypeError('Use ISO calendar date');
