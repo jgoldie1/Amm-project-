@@ -8,6 +8,8 @@ on:
       - 'amm-omniverse/tests/e2e/**'
       - 'amm-omniverse/scripts/streetverse-geo-district.mjs'
       - 'amm-omniverse/scripts/streetverse-virtual-mobility.mjs'
+      - 'amm-omniverse/scripts/streetverse-virtual-obstacle-index.mjs'
+      - 'amm-omniverse/tests/streetverse-virtual-obstacle-index.test.mjs'
       - 'amm-omniverse/tests/streetverse-virtual-mobility.test.mjs'
       - 'amm-omniverse/scripts/streetverse-geo-export.mjs'
       - 'amm-omniverse/tests/streetverse-geo-export.test.mjs'
@@ -31,7 +33,7 @@ jobs:
           node-version: '24'
       - run: node --test tests/streetverse-geo-district.test.mjs tests/streetverse-global-grid.test.mjs tests/streetverse-virtual-mobility.test.mjs
       - run: npm install --no-audit --no-fund
-      - run: node --test tests/streetverse-geo-export.test.mjs
+      - run: node --test tests/streetverse-geo-export.test.mjs tests/streetverse-virtual-obstacle-index.test.mjs
       - run: npm run typecheck
       - run: npm run build
       - run: npm install --no-save --no-package-lock @playwright/test@1.63.0
