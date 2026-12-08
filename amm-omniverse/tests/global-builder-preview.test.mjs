@@ -1,3 +1,4 @@
+import {GENESIS_STUDY_SCENE,startGenesisStudy,moveGenesisStudy,nearbyGenesisStation,inspectGenesisStation} from '../src/data/GenesisStudyScene.ts'
 import {createBookProductionPlan,BOOK_OFFER_POLICY} from '../src/data/ImmersiveBookProduction.ts'
 import {validateConnectedKJV} from '../src/data/ScriptureSourceBoundary.ts'
 import {compileBookScene,IMMERSIVE_BOOK_FORMATS,IMMERSIVE_BOOK_GATES,assessBookRelease} from '../src/data/ImmersiveBookCompiler.ts'
@@ -168,4 +169,18 @@ test('connected KJV boundary rejects wrong editions, chapters and reordered or b
  const raw={translation_id:'kjv',verses:[v]}
  assert.equal(validateConnectedKJV(raw,'Genesis',1).verses[0].text,v.text)
  for(const bad of [{...raw,translation_id:'web'},{...raw,verses:[{...v,chapter:2}]},{...raw,verses:[{...v,book_name:'Exodus'}]},{...raw,verses:[{...v,verse:2}]},{...raw,verses:[{...v,text:' '}]}])assert.throws(()=>validateConnectedKJV(bad,'Genesis',1))
+})
+
+test('Genesis study walk completes three unique stations with bounded movement and no economic authority',()=>{
+ let s=startGenesisStudy()
+ assert.throws(()=>inspectGenesisStation(s),/Walk to a study station/)
+ assert.equal(moveGenesisStudy(s,-1).z,0)
+ for(let i=0;i<9;i++){
+  s=moveGenesisStudy(s,1)
+  if(nearbyGenesisStation(s)){s=inspectGenesisStation(s);s=inspectGenesisStation(s)}
+ }
+ assert.deepEqual(s.visited,['light','land-water','living-world'])
+ assert.equal(moveGenesisStudy(s,1).z,-18)
+ assert.equal(GENESIS_STUDY_SCENE.productionCertified,false)
+ assert.equal(GENESIS_STUDY_SCENE.canCharge,false)
 })
