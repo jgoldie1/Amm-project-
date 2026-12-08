@@ -3,6 +3,10 @@ on:
   pull_request:
     paths:
       - 'amm-omniverse/src/runtime/quantumPaperTradingRobot.mjs'
+      - 'amm-omniverse/src/runtime/quantumPaperScenario.*'
+      - 'amm-omniverse/src/components/QuantumTraderLab.tsx'
+      - 'amm-omniverse/src/components/OmniExchangeEntry.tsx'
+      - 'amm-omniverse/tests/quantum-paper-scenario.test.mjs'
       - 'amm-omniverse/src/runtime/quantumStreamingPaperEngine.mjs'
       - 'amm-omniverse/tests/quantum-streaming-paper-engine.test.mjs'
       - 'amm-omniverse/src/runtime/omniExchangePaper.mjs'
@@ -24,4 +28,4 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: '24'
-      - run: node --test tests/quantum-paper-trading-robot.test.mjs tests/quantum-streaming-paper-engine.test.mjs
+      - run: node --test tests/quantum-paper-trading-robot.test.mjs tests/quantum-streaming-paper-engine.test.mjs tests/quantum-paper-scenario.test.mjs
