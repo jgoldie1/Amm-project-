@@ -1,3 +1,4 @@
+import {QUANTUM_DISTRIBUTION_CHANNELS,NUMERICA_COMMUNITY_OPPORTUNITIES,DISTRIBUTION_POLICY,assessDistribution} from '../src/data/QuantumExperienceDistribution.ts'
 import {CHRONO_ERAS,CHRONO_REVENUE_CATALOG,CHRONO_COMMERCE_POLICY,makeChronoRequest} from '../src/data/ChronoExperienceCatalog.ts'
 import {STREETVERSE_QUALITY_TARGET,assessStreetVerseQuality,assertGeometryProofQuality,GEOMETRY_PROOF_QUALITY} from '../src/data/StreetVerseQualityTarget.ts'
 import {test} from 'node:test'
@@ -78,4 +79,21 @@ test('Chrono revenue catalog is proposal-only and grants no paid entitlement',()
  assert.equal(CHRONO_COMMERCE_POLICY.entitlementAuthority,'server')
  assert.equal(CHRONO_COMMERCE_POLICY.noAutomaticCharges,true)
  for(const offer of CHRONO_REVENUE_CATALOG)assert.ok(offer.suggestedPriceCents===null||Number.isSafeInteger(offer.suggestedPriceCents)&&offer.suggestedPriceCents>=0)
+})
+
+test('multi-store roadmap cannot publish or charge even when all client evidence is present',()=>{
+ assert.equal(QUANTUM_DISTRIBUTION_CHANNELS.length,11)
+ for(const c of QUANTUM_DISTRIBUTION_CHANNELS){
+  assert.equal(assessDistribution(c.id,[]).evidenceCoverageComplete,false)
+  const result=assessDistribution(c.id,c.gates)
+  assert.equal(result.evidenceCoverageComplete,true)
+  assert.equal(result.approved,false)
+  assert.equal(result.publishAuthority,false)
+  assert.equal(result.canCharge,false)
+ }
+ assert.equal(DISTRIBUTION_POLICY.automaticPurchase,false)
+ assert.equal(DISTRIBUTION_POLICY.privateCoreExcluded,true)
+ assert.equal(DISTRIBUTION_POLICY.storeSpecificBilling,true)
+ assert.equal(NUMERICA_COMMUNITY_OPPORTUNITIES.length,6)
+ assert.throws(()=>assessDistribution('unknown',[]),/Unknown distribution channel/)
 })
