@@ -1,4 +1,5 @@
-import {useEffect,useMemo,useState} from 'react'
+import {validateConnectedKJV} from '../data/ScriptureSourceBoundary'
+import {useEffect,useMemo,useRef,useState} from 'react'
 import {KJV_1611_APOCRYPHA_BOOKS,KJV_1611_SOURCE_MANIFEST,KJV_1611_80_BOOK_STUDY_INDEX} from '../data/FaithVerseStudyLibrary'
 
 const BOOKS=['Genesis','Exodus','Leviticus','Numbers','Deuteronomy','Joshua','Judges','Ruth','1 Samuel','2 Samuel','1 Kings','2 Kings','1 Chronicles','2 Chronicles','Ezra','Nehemiah','Esther','Job','Psalms','Proverbs','Ecclesiastes','Song of Solomon','Isaiah','Jeremiah','Lamentations','Ezekiel','Daniel','Hosea','Joel','Amos','Obadiah','Jonah','Micah','Nahum','Habakkuk','Zephaniah','Haggai','Zechariah','Malachi','Matthew','Mark','Luke','John','Acts','Romans','1 Corinthians','2 Corinthians','Galatians','Ephesians','Philippians','Colossians','1 Thessalonians','2 Thessalonians','1 Timothy','2 Timothy','Titus','Philemon','Hebrews','James','1 Peter','2 Peter','1 John','2 John','3 John','Jude','Revelation'] as const
@@ -19,27 +20,30 @@ export default function FaithScriptureReader(){
  const [chapter,setChapter]=useState(1)
  const [selectedApocrypha,setSelectedApocrypha]=useState<string>(KJV_1611_APOCRYPHA_BOOKS[0].id)
  const [data,setData]=useState<Payload|null>(null)
+ const requestVersion=useRef(0)
+ const [loadedCoordinates,setLoadedCoordinates]=useState('')
+ const currentData=mode==='kjv-current'&&loadedCoordinates===book+' '+chapter?data:null
  const [loading,setLoading]=useState(false)
  const [error,setError]=useState('')
  const [fontSize,setFontSize]=useState(19)
 
  const load=async(nextBook=book,nextChapter=chapter)=>{
    if(mode!=='kjv-current'){setError('');return}
-   setLoading(true);setError('')
+   const version=++requestVersion.current
+   setData(null);setLoadedCoordinates('');setLoading(true);setError('')
    try{
      const ref=encodeURIComponent(`${nextBook} ${nextChapter}`)
      const response=await fetch(`https://bible-api.com/${ref}?translation=kjv&single_chapter_book_matching=indifferent`,{headers:{Accept:'application/json'}})
      if(!response.ok)throw new Error(`Scripture provider returned ${response.status}`)
-     const payload=await response.json() as Payload
-     if(!Array.isArray(payload.verses)||payload.verses.length===0)throw new Error('No verses returned for this chapter')
-     setData(payload)
-   }catch(e){setError(e instanceof Error?e.message:'Scripture could not be loaded')}
-   finally{setLoading(false)}
+     const payload=validateConnectedKJV(await response.json(),nextBook,nextChapter)
+     if(version===requestVersion.current){setData(payload);setLoadedCoordinates(nextBook+' '+nextChapter)}
+   }catch(e){if(version===requestVersion.current)setError(e instanceof Error?e.message:'Scripture could not be loaded')}
+   finally{if(version===requestVersion.current)setLoading(false)}
  }
  useEffect(()=>{void load('Genesis',1)},[])
- const chapterText=useMemo(()=>data?.verses?.map(v=>`${v.verse}. ${String(v.text||'').trim()}`).join(' ')||'',[data])
+ const chapterText=useMemo(()=>currentData?.verses?.map(v=>`${v.verse}. ${String(v.text||'').trim()}`).join(' ')||'',[currentData])
  const readAloud=()=>{if(!chapterText||!('speechSynthesis'in window))return;window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(`${book} chapter ${chapter}. ${chapterText}`);utterance.rate=.92;window.speechSynthesis.speak(utterance)}
- const markScriptureStudied=()=>{if(!data?.verses?.length)return;window.dispatchEvent(new CustomEvent('tryamm:metaverse-bible-scripture-studied',{detail:{reference:data.reference||`${book} ${chapter}`,book,chapter,translation:data.translation_name||'King James Version',source:'faith-scripture-reader'}}))}
+ const markScriptureStudied=()=>{if(!currentData?.verses?.length)return;window.dispatchEvent(new CustomEvent('tryamm:metaverse-bible-scripture-studied',{detail:{reference:currentData.reference||`${book} ${chapter}`,book,chapter,translation:currentData.translation_name||'King James Version',source:'faith-scripture-reader'}}))}
  const selected=KJV_1611_APOCRYPHA_BOOKS.find(x=>x.id===selectedApocrypha)||KJV_1611_APOCRYPHA_BOOKS[0]
 
  return <section id="reader" style={{marginTop:18,border:'2px solid #e5c56a',borderRadius:20,padding:16,background:'#080806'}}>
@@ -63,16 +67,16 @@ export default function FaithScriptureReader(){
      <button onClick={()=>{const n=Math.max(1,chapter-1);setChapter(n);setTimeout(()=>void load(book,n),0)}} style={button}>← PREVIOUS</button>
      <button onClick={()=>{const n=chapter+1;setChapter(n);setTimeout(()=>void load(book,n),0)}} style={button}>NEXT →</button>
      <button onClick={readAloud} style={button}>🔊 READ ALOUD</button>
-     <button onClick={markScriptureStudied} disabled={!data?.verses?.length} style={button}>✓ MARK CHAPTER STUDIED</button>
+     <button onClick={markScriptureStudied} disabled={!currentData?.verses?.length} style={button}>✓ MARK CHAPTER STUDIED</button>
      <button onClick={()=>requestImmersive(`${book} ${chapter}`,'connected KJV')} style={button}>🌐 IMMERSIVE STUDY</button>
      <button onClick={()=>setFontSize(v=>Math.min(32,v+2))} style={button}>A+</button>
      <button onClick={()=>setFontSize(v=>Math.max(16,v-2))} style={button}>A−</button>
     </div>
     {loading&&<div role="status" style={{padding:'20px 0',color:'#8fdcff'}}>Loading scripture…</div>}
     {error&&<div role="alert" style={{marginTop:10,padding:12,border:'1px solid #b75d5d',borderRadius:12,color:'#ffd7d7'}}>{error}<br/><small>The rest of FaithVerse still works; retry when online.</small></div>}
-    {data&&<article aria-label={data.reference||`${book} ${chapter}`} style={{marginTop:14,padding:14,border:'1px solid #55472c',borderRadius:16,background:'#110f09'}}>
-      <div style={{fontSize:11,color:'#e5c56a',fontWeight:950}}>{data.reference||`${book} ${chapter}`} • {data.translation_name||'King James Version'} • CONNECTED KJV TEXT</div>
-      <div style={{marginTop:12,fontFamily:'Georgia,serif',fontSize,lineHeight:1.75,color:'#fff8e5'}}>{data.verses?.map(v=><p key={`${v.chapter}:${v.verse}`} style={{margin:'0 0 10px'}}><sup style={{color:'#e5c56a',fontWeight:900}}>{v.verse}</sup> {String(v.text||'').trim()}</p>)}</div>
+    {currentData&&<article aria-label={currentData.reference||`${book} ${chapter}`} style={{marginTop:14,padding:14,border:'1px solid #55472c',borderRadius:16,background:'#110f09'}}>
+      <div style={{fontSize:11,color:'#e5c56a',fontWeight:950}}>{currentData.reference||`${book} ${chapter}`} • {currentData.translation_name||'King James Version'} • CONNECTED KJV TEXT</div>
+      <div style={{marginTop:12,fontFamily:'Georgia,serif',fontSize,lineHeight:1.75,color:'#fff8e5'}}>{currentData.verses?.map(v=><p key={`${v.chapter}:${v.verse}`} style={{margin:'0 0 10px'}}><sup style={{color:'#e5c56a',fontWeight:900}}>{v.verse}</sup> {String(v.text||'').trim()}</p>)}</div>
     </article>}
    </>}
 
