@@ -10,5 +10,5 @@ export function businessActivationDraft(input={}){
  const phone=String(input.phone??'').replace(/[ ()-]/g,'');
  if(phone&&!/^(?:\+1|1)?8(?:00|33|44|55|66|77|88)\d{7}$/.test(phone))throw Error('Invalid toll-free phone');
  const checks=Object.fromEntries(gates.map(g=>[g,input.checks?.[g]===true]));
- return {business:'TRYAMM LLC',preferredPrefix:prefix,phoneDraft:phone,departments,checks,reportedComplete:Object.values(checks).filter(Boolean).length,total:gates.length,providers:{office:'Opus',telephony:'Grasshopper',payments:'Stripe'},status:'owner-planning-draft',phoneVerified:false,forwardingActive:false,aiCallingActive:false,checkoutActive:false,productionAuthorized:false,requiresIndependentVerification:true};
+ return {business:'TRYAMM LLC',preferredPrefix:prefix,phoneDraft:phone,departments,checks,reportedComplete:Object.values(checks).filter(Boolean).length,total:gates.length,providers:{office:'Opus',telephony:'Opus-first',telephonyAlternative:'Grasshopper only if needed',payments:'Stripe'},status:'owner-planning-draft',phoneVerified:false,forwardingActive:false,aiCallingActive:false,checkoutActive:false,productionAuthorized:false,requiresIndependentVerification:true};
 }
