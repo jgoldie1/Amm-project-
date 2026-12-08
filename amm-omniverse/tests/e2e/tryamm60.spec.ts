@@ -28,7 +28,7 @@ test('new templates include complete pages and sample e-commerce interaction',as
  await page.locator('.full-card button').first().click()
  await expect(page.locator('.full-bag')).toContainText('1 items')
  await page.locator('.full-bag button').last().click()
- await expect(page.locator('[role=status]')).toContainText('Demo checkout only')
+ await expect(page.locator('.full-status[role=status]')).toContainText('Demo checkout only')
 })
 test('Omni Box previews an interactive six-scene storyboard and opens Holo Drama',async({page})=>{
  await page.goto('/omni-box')
