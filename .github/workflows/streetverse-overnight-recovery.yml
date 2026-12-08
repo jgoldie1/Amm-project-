@@ -1,0 +1,67 @@
+name: StreetVerse overnight isolated recovery
+on:
+  schedule:
+    - cron: '30 6 * * *'
+  workflow_dispatch:
+  push:
+    branches: [repair/overnight-release-guardian-20261207]
+    paths: ['.github/workflows/streetverse-overnight-recovery.yml']
+permissions:
+  contents: read
+concurrency:
+  group: streetverse-overnight-isolated
+  cancel-in-progress: false
+jobs:
+  candidate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: develop/streetverse-independent-20261207
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - name: Install locked dependencies
+        working-directory: amm-omniverse
+        run: npm ci --no-audit --no-fund
+      - name: Inspect and repair known obsolete entry patterns in disposable checkout
+        working-directory: amm-omniverse
+        run: |
+          mkdir -p ../overnight-evidence
+          git rev-parse HEAD > ../overnight-evidence/base-sha.txt
+          node --input-type=module <<'JS'
+          import fs from 'node:fs'
+          const file='src/main.tsx'
+          const original=fs.readFileSync(file,'utf8')
+          const obsolete="if(!isStreetVerse){\n  void import('./runtime/StreetVerseCreatorDistrict3D')"
+          const corrected="if(isStreetVerse){\n  void import('./runtime/StreetVerseCreatorDistrict3D')"
+          const legacy="<Suspense fallback={<StreetVerseMobilePlayableWorld onClose={()=>{window.location.href='/'}} />}><StreetVerseGeoSpawnBridge onClose={()=>{window.location.href='/'}} /></Suspense>"
+          const clean="<Suspense fallback={routeFallback}><StreetVerseGeoSpawnBridge onClose={()=>{window.location.href='/'}} /></Suspense>"
+          let result=original
+          for(const [from,to] of [[obsolete,corrected],[legacy,clean]]){
+            const count=result.split(from).length-1
+            if(count>1)throw Error('Ambiguous legacy pattern; human review required')
+            if(count===1)result=result.replace(from,to)
+          }
+          if(result!==original)fs.writeFileSync(file,result)
+          console.log(result===original?'No recognized entry defect found':'Known legacy entry repaired in disposable checkout')
+          JS
+          git diff -- src/main.tsx > ../overnight-evidence/entry-candidate.patch
+      - name: Generate candidate assets and run regression
+        working-directory: amm-omniverse
+        run: |
+          export GITHUB_SHA="$(git rev-parse HEAD)"
+          node scripts/streetverse-independent-cycle.mjs
+          npm run build
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: streetverse-overnight-candidate
+          path: |
+            overnight-evidence/
+            release-evidence/streetverse-independent/receipt.json
+            release-evidence/streetverse-independent/*.log
+          if-no-files-found: warn
+          retention-days: 7
