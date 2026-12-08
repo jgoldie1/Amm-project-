@@ -13,6 +13,9 @@ on:
       - 'amm-omniverse/src/business/**'
       - 'amm-omniverse/tests/workforce-sales.test.mjs'
       - 'amm-omniverse/public/quantum-workforce-market*'
+      - 'amm-omniverse/public/quantum-business-activation*'
+      - 'amm-omniverse/api/quantum/business-activation.js'
+      - 'amm-omniverse/tests/business-activation.test.mjs'
       - '.github/workflows/quantum-workforce-sales.yml'
 permissions:
   contents: read
@@ -27,5 +30,6 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: '24'
-      - run: node --test amm-omniverse/tests/workforce-sales.test.mjs
+      - run: node --test amm-omniverse/tests/workforce-sales.test.mjs amm-omniverse/tests/business-activation.test.mjs
       - run: node --check amm-omniverse/public/quantum-workforce-market.js
+      - run: node --check amm-omniverse/public/quantum-business-activation.js
