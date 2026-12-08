@@ -7,6 +7,8 @@ on:
       - 'amm-omniverse/src/components/TryammHoloVerseHome.tsx'
       - 'amm-omniverse/tests/e2e/**'
       - 'amm-omniverse/scripts/streetverse-geo-district.mjs'
+      - 'amm-omniverse/scripts/streetverse-global-grid.mjs'
+      - 'amm-omniverse/tests/streetverse-global-grid.test.mjs'
       - 'amm-omniverse/tests/streetverse-geo-district.test.mjs'
       - '.github/workflows/streetverse-targeted-repair.yml'
 permissions:
@@ -23,7 +25,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: node --test tests/streetverse-geo-district.test.mjs
+      - run: node --test tests/streetverse-geo-district.test.mjs tests/streetverse-global-grid.test.mjs
       - run: npm install --no-audit --no-fund
       - run: npm run typecheck
       - run: npm run build
