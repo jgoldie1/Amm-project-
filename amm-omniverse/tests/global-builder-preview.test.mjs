@@ -1,3 +1,5 @@
+import {createBookProductionPlan,BOOK_OFFER_POLICY} from '../src/data/ImmersiveBookProduction.ts'
+import {validateConnectedKJV} from '../src/data/ScriptureSourceBoundary.ts'
 import {compileBookScene,IMMERSIVE_BOOK_FORMATS,IMMERSIVE_BOOK_GATES,assessBookRelease} from '../src/data/ImmersiveBookCompiler.ts'
 import {createChronoState,transitionChrono,recoverChronoState,ORIGINAL_CHRONO_EXPERIENCES,TIME_TRAVEL_BIBLE} from '../src/data/ChronoTimelineEngine.ts'
 import {QUANTUM_DISTRIBUTION_CHANNELS,NUMERICA_COMMUNITY_OPPORTUNITIES,DISTRIBUTION_POLICY,assessDistribution} from '../src/data/QuantumExperienceDistribution.ts'
@@ -149,4 +151,21 @@ test('book release evidence never authorizes publication or charges in preview',
  assert.equal(result.publishAuthority,false)
  assert.equal(result.canCharge,false)
  assert.equal(result.rightsVerified,false)
+})
+
+test('AI book production plan has a valid dependency graph and cannot autonomously publish or charge',()=>{
+ const p=createBookProductionPlan({title:'Study edition',chapter:'Genesis 1',kind:'scripture-study',sceneBrief:'Explore the setting',sourceReference:'KJV Genesis 1'})
+ const seen=new Set()
+ for(const j of p.jobs){assert.ok(j.dependsOn.every(d=>seen.has(d)));seen.add(j.id);assert.equal(j.executed,false);assert.equal(j.humanReview,true)}
+ assert.match(p.prompt,/Do not invent or rewrite Scripture/)
+ assert.equal(p.aiExecuted,false)
+ assert.equal(p.canCharge,false)
+ assert.equal(p.autoPublish,false)
+ assert.equal(BOOK_OFFER_POLICY.checkoutEnabled,false)
+})
+test('connected KJV boundary rejects wrong editions, chapters and reordered or blank verses',()=>{
+ const v={book_name:'Genesis',chapter:1,verse:1,text:'  Exact provider text.\n'}
+ const raw={translation_id:'kjv',verses:[v]}
+ assert.equal(validateConnectedKJV(raw,'Genesis',1).verses[0].text,v.text)
+ for(const bad of [{...raw,translation_id:'web'},{...raw,verses:[{...v,chapter:2}]},{...raw,verses:[{...v,book_name:'Exodus'}]},{...raw,verses:[{...v,verse:2}]},{...raw,verses:[{...v,text:' '}]}])assert.throws(()=>validateConnectedKJV(bad,'Genesis',1))
 })
