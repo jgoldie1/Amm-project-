@@ -1,0 +1,25 @@
+name: OmniExchange Paper Robot Gate
+on:
+  pull_request:
+    paths:
+      - 'amm-omniverse/src/runtime/quantumPaperTradingRobot.mjs'
+      - 'amm-omniverse/src/runtime/omniExchangePaper.mjs'
+      - 'amm-omniverse/tests/quantum-paper-trading-robot.test.mjs'
+      - '.github/workflows/omniexchange-paper-robot.yml'
+permissions:
+  contents: read
+jobs:
+  paper:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: amm-omniverse
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - run: node --test tests/quantum-paper-trading-robot.test.mjs
