@@ -15,6 +15,8 @@ export async function exportGeoDistrict(input){
   const source=plan.sources.find(s=>s.kind===kind)
   if(!reviewWorldSource(source,'derive')||!reviewWorldSource(source,'store')||source.sha256!==plan.sourceDigests[kind])throw Error('Source approval or digest mismatch: '+kind)
  }
+ const plannedMeshes=plan.roadPaths.reduce((n,r)=>n+r.points.length-1,0)+plan.footprints.length;
+ if(plannedMeshes>4000||plan.footprints.some(b=>b.points.length>512))throw Error('Mesh complexity budget exceeded');
  const scene=new THREE.Scene(),roadMat=new THREE.MeshStandardMaterial({color:0x454952}),buildingMat=new THREE.MeshStandardMaterial({color:0x9ea9b5});
  scene.name='geographic-district-preview:'+plan.cityId
  scene.userData={cityId:plan.cityId,geometryOnly:true,productionCertified:false,playableCityVerified:false}
