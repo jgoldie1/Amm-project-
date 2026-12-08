@@ -3,6 +3,7 @@ import type { CSSProperties } from 'react'
 import type { Room } from 'livekit-client'
 import { connectLiveRoom, getLiveStatus, type LiveRole } from '../services/live'
 import { getAccessToken } from '../services/supabaseClient'
+import TrueTonePreview from './TrueTonePreview'
 import LiveGenerationIntelligence from './LiveGenerationIntelligence'
 import HoloGiftEngine from './HoloGiftEngine'
 import HoloCreditChannelShop from './HoloCreditChannelShop'
@@ -217,6 +218,7 @@ export default function LiveCenter({ onClose, initialMode='live', initialRole='h
             <div style={styles.filterGrid}>
               {FILTERS.map(filter => <button key={filter.id} type="button" onClick={() => setVisualFilter(filter.id)} style={{...styles.filterChip,...(visualFilter===filter.id?styles.filterActive:{})}}>{filter.label}</button>)}
             </div>
+            {connected&&role==='host'&&!youthViewerOnly&&<TrueTonePreview source={()=>stageRef.current?.querySelector<HTMLVideoElement>('video[data-local="true"]')||null}/>}
             <label style={styles.check}><input type="checkbox" checked={mirrorLocal} onChange={e=>setMirrorLocal(e.target.checked)}/> Mirror my camera</label>
             <div style={styles.filterRoadmap}>
               <span>✓ visual presets</span><span>◌ beauty/lighting</span><span>◌ background blur/replace</span><span>◌ AR/hologram masks</span><span>◌ noise cleanup</span><span>◌ moderation/safety</span>
