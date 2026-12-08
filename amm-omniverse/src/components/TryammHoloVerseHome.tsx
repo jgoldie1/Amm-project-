@@ -74,6 +74,7 @@ export default function TryammHoloVerseHome(){
       ['Marketplace','/marketplace'],
       ['Ask HoloGPT','/legacy?open=hologpt'],
       ['Accessibility','/accessibility'],
+      ['Business Omniverse · Explore businesses','/business-app.html#business-omniverse'],
       ['Business Funding','/business-app'],
      ].map(([label,href])=><a key={label} href={href} style={{...button,display:'grid',placeItems:'center',textAlign:'center',textDecoration:'none'}}>{label}</a>)}
     </div>
