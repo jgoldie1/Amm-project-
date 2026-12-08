@@ -2,7 +2,7 @@
 export const PHYSICAL_PROVIDER_LINKS=[
  {id:'lulu',label:'Lulu Print API',url:'https://developers.lulu.com/',capability:'book printing',credentialNames:['LULU_CLIENT_KEY','LULU_CLIENT_SECRET'],mode:'sandbox-first'},
  {id:'bookvault',label:'Bookvault',url:'https://api.bookvault.app/documentation',capability:'book printing',credentialNames:['BOOKVAULT_API_KEY'],mode:'provider-review'},
- {id:'qpmn',label:'QPMN',url:'https://www.qpmn.com/',capability:'custom cards; confirm foil SKU and API',credentialNames:[],mode:'provider-review'},
+ {id:'qpmn',label:'QPMN',url:'https://www.qpmarketnetwork.com/qpmn-api/',capability:'custom cards; confirm foil SKU and API',credentialNames:[],mode:'provider-review'},
  {id:'easypost',label:'EasyPost',url:'https://docs.easypost.com/docs/trackers',capability:'parcel tracking',credentialNames:['EASYPOST_API_KEY'],mode:'test-first'},
  {id:'turo',label:'Turo host tracking policy',url:'https://help.turo.com/tracking-and-technology-devices-SkF48Nl49',capability:'authorized rental tracking',credentialNames:[],mode:'permission-required'}
 ] as const
