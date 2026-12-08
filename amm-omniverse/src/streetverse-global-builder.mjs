@@ -7,9 +7,12 @@ const buttons=['walk','left','right','reset','overview'].map(get)
 const setEnabled=enabled=>buttons.forEach(b=>b.disabled=!enabled)
 const status=get('status'), viewport=get('viewport'), inspect=get('inspect')
 let renderer,scene,camera,model,manifest,heading=0,position={x:0,z:0},overhead=false
+let xrSession=null,xrPending=false,xrMode=null,vrSupported=false,arSupported=false
+const xrStatus=get('xr-status')
+function syncXR(){get('vr').disabled=!model||!vrSupported||xrPending||!!xrSession;get('ar').disabled=!model||!arSupported||xrPending||!!xrSession;get('end-xr').disabled=!xrSession||xrPending}
 const dispose=root=>root?.traverse(o=>{if(o.isMesh){o.geometry.dispose();for(const m of Array.isArray(o.material)?o.material:[o.material])m.dispose()}})
 function draw(){
- if(!renderer||!model)return
+ if(!renderer||!model||xrSession||xrPending)return
  if(overhead){camera.position.set(78,110,78);camera.lookAt(0,0,0)}
  else{camera.position.set(position.x,1.6,position.z);camera.lookAt(position.x+Math.sin(heading)*10,1.6,position.z-Math.cos(heading)*10)}
  camera.aspect=Math.max(1,viewport.clientWidth)/Math.max(1,viewport.clientHeight);camera.updateProjectionMatrix()
@@ -18,7 +21,8 @@ function draw(){
 }
 function setup(){
  if(renderer)return
- renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'low-power'})
+ renderer=new THREE.WebGLRenderer({antialias:false,alpha:true,powerPreference:'low-power'})
+ renderer.xr.enabled=true
  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5))
  scene=new THREE.Scene();scene.background=new THREE.Color(0xb2cce0)
  scene.add(new THREE.HemisphereLight(0xffffff,0x6b7462,2.2))
@@ -30,7 +34,8 @@ function setup(){
 async function load(){
  const id=get('city').value
  if(!cities.has(id))return
- get('load').disabled=true;get('city').disabled=true;setEnabled(false);status.textContent='Loading generated district…'
+ if(xrSession||xrPending)return
+ get('load').disabled=true;get('city').disabled=true;setEnabled(false);get('vr').disabled=true;get('ar').disabled=true;status.textContent='Loading generated district…'
  let pending
  try{
   setup()
@@ -55,7 +60,7 @@ async function load(){
   position={x:0,z:0};heading=0;overhead=false;draw()
   setEnabled(true);status.textContent=m.cityName+' loaded — verified GLB, synthetic preview only.'
  }catch(e){dispose(pending);status.textContent='District could not load: '+(e instanceof Error?e.message:'Unknown error');setEnabled(false)}
- finally{get('load').disabled=false;get('city').disabled=false}
+ finally{get('load').disabled=false;get('city').disabled=false;syncXR()}
 }
 function walk(){
  const next={x:position.x+Math.sin(heading)*2,z:position.z-Math.cos(heading)*2}
@@ -69,4 +74,50 @@ get('right').addEventListener('click',()=>{heading+=Math.PI/4;overhead=false;dra
 get('reset').addEventListener('click',()=>{position={x:0,z:0};heading=0;overhead=false;draw()})
 get('overview').addEventListener('click',()=>{overhead=!overhead;draw()})
 window.addEventListener('resize',draw)
-window.addEventListener('pagehide',()=>{dispose(model);renderer?.dispose()},{once:true})
+async function detectXR(){
+ const xr=navigator.xr
+ if(!window.isSecureContext||!xr?.isSessionSupported){xrStatus.textContent='Headset AR/VR unavailable. Use standard 3D controls.';return}
+ const result=await Promise.allSettled(['immersive-vr','immersive-ar'].map(mode=>xr.isSessionSupported(mode)))
+ vrSupported=result[0].status==='fulfilled'&&result[0].value===true
+ arSupported=result[1].status==='fulfilled'&&result[1].value===true
+ xrStatus.textContent=vrSupported||arSupported?'Compatible XR mode detected. Load a district before entering.':'Immersive XR unavailable. Standard 3D remains available.'
+ syncXR()
+}
+function restoreXR(){
+ renderer?.setAnimationLoop(null)
+ if(model){model.scale.setScalar(1);model.position.set(0,0,0)}
+ if(scene)scene.background=new THREE.Color(0xb2cce0)
+ xrSession=null;xrMode=null;xrPending=false
+ get('load').disabled=false;get('city').disabled=false
+ setEnabled(!!manifest);syncXR();draw()
+ xrStatus.textContent='XR ended. Standard 3D controls restored.'
+}
+async function enterXR(mode){
+ if(!model||!renderer||xrPending||xrSession||!(mode==='immersive-vr'?vrSupported:arSupported))return
+ xrPending=true;syncXR();setEnabled(false);get('load').disabled=true;get('city').disabled=true
+ let session
+ try{
+  session=await navigator.xr.requestSession(mode,{optionalFeatures:['local-floor']})
+  xrSession=session;xrMode=mode
+  session.addEventListener('end',()=>{if(xrSession===session)restoreXR()},{once:true})
+  // Fixed local-reference preview, not a persistent world anchor or hit-test placement.
+  renderer.xr.setReferenceSpaceType('local')
+  if(mode==='immersive-ar'){scene.background=null;model.scale.setScalar(.008);model.position.set(0,-.45,-1.5)}
+  else{model.position.set(0,-1.6,0)}
+  camera.position.set(0,0,0);camera.quaternion.identity();camera.updateMatrixWorld()
+  await renderer.xr.setSession(session)
+  if(xrSession!==session)throw Error('XR session ended during setup')
+  renderer.setAnimationLoop(()=>renderer.render(scene,camera))
+  xrPending=false;syncXR()
+  xrStatus.textContent=mode==='immersive-ar'?'AR miniature active: fixed local reference, no physical surface anchoring.':'Stationary VR district inspection active. Full headset locomotion is not certified.'
+ }catch(e){
+  if(session)try{await session.end()}catch{}
+  if(xrSession===session||!xrSession)restoreXR()
+  xrStatus.textContent='XR could not start. Standard 3D remains available.'
+ }
+}
+get('vr').addEventListener('click',()=>enterXR('immersive-vr'))
+get('ar').addEventListener('click',()=>enterXR('immersive-ar'))
+get('end-xr').addEventListener('click',()=>{if(xrSession)void xrSession.end().catch(()=>{xrStatus.textContent='Use your headset to end the XR session.'})})
+void detectXR()
+window.addEventListener('pagehide',()=>{if(xrSession)void xrSession.end().catch(()=>{});renderer?.setAnimationLoop(null);dispose(model);renderer?.dispose()},{once:true})
