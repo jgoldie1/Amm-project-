@@ -1,7 +1,8 @@
 import {useEffect,useRef,useState} from 'react'
 import * as THREE from 'three'
-type Props={person:'ARIA'|'NOVA';holographic:boolean;motion:boolean}
-export default function HoloHumanRigPreview({person,holographic,motion}:Props){
+type Props={person:'ARIA'|'NOVA';holographic:boolean;motion:boolean;customization?:{outfit:string;hair:string;skin:string;expression:string}}
+export default function HoloHumanRigPreview({person,holographic,motion,customization}:Props){
+ const outfit=customization?.outfit, hair=customization?.hair, skinColor=customization?.skin, expression=customization?.expression
  const host=useRef<HTMLDivElement>(null)
  const active=useRef(motion)
  const [error,setError]=useState('')
@@ -20,9 +21,10 @@ export default function HoloHumanRigPreview({person,holographic,motion}:Props){
   camera.position.set(2.3,1.65,5.4);camera.lookAt(0,1.25,0)
   const root=new THREE.Group();scene.add(root)
   const palette=person==='ARIA'?0x9b83ec:0x36bba7
-  const cloth=new THREE.MeshStandardMaterial({color:holographic?0x65eaff:palette,emissive:holographic?0x086b8c:0x000000,roughness:.65,transparent:holographic,opacity:holographic?.78:1})
-  const skin=new THREE.MeshStandardMaterial({color:holographic?0x9bebff:0xbc8868,roughness:.8})
+  const cloth=new THREE.MeshStandardMaterial({color:holographic?0x65eaff:(outfit||palette),emissive:holographic?0x086b8c:0x000000,roughness:.65,transparent:holographic,opacity:holographic?.78:1})
+  const skin=new THREE.MeshStandardMaterial({color:holographic?0x9bebff:(skinColor||0xbc8868),roughness:.8})
   const dark=new THREE.MeshStandardMaterial({color:0x252e49})
+  const hairMaterial=new THREE.MeshStandardMaterial({color:hair||0x252e49})
   function mesh(parent:THREE.Object3D,geometry:THREE.BufferGeometry,material:THREE.Material,x:number,y:number,z=0){
    const m=new THREE.Mesh(geometry,material);m.position.set(x,y,z);parent.add(m);return m
   }
@@ -37,8 +39,11 @@ export default function HoloHumanRigPreview({person,holographic,motion}:Props){
   mesh(neck,new THREE.CylinderGeometry(.08,.09,.14,12),skin,0,.02)
   const head=joint(neck,'head',0,.13)
   mesh(head,new THREE.SphereGeometry(.23,20,16),skin,0,.17)
-  mesh(head,new THREE.SphereGeometry(.236,20,12,0,Math.PI*2,0,Math.PI*.48),dark,0,.19)
+  mesh(head,new THREE.SphereGeometry(.236,20,12,0,Math.PI*2,0,Math.PI*.48),hairMaterial,0,.19)
   for(const side of [-1,1])mesh(head,new THREE.SphereGeometry(.023,8,8),dark,side*.083,.18,.207)
+  const mouthShape=new THREE.EllipseCurve(0,0,.055,expression==='Surprised'?.04:.018,expression==='Friendly'||!expression?Math.PI:0,expression==='Friendly'||!expression?2*Math.PI:2*Math.PI,false,0)
+  const mouthGeometry=new THREE.BufferGeometry().setFromPoints(mouthShape.getPoints(24))
+  const mouth=new THREE.Line(mouthGeometry,new THREE.LineBasicMaterial({color:0x532f35}));mouth.position.set(0,.085,.215);if(expression==='Serious')mouth.scale.y=.08;head.add(mouth)
   const arms:{shoulder:THREE.Group;elbow:THREE.Group}[]=[]
   const legs:{hip:THREE.Group;knee:THREE.Group}[]=[]
   for(const side of [-1,1]){
@@ -80,7 +85,7 @@ export default function HoloHumanRigPreview({person,holographic,motion}:Props){
   function contextLost(event:Event){event.preventDefault();cancelAnimationFrame(frame);setError('Graphics context lost. Switch to Animated or Classic.')}
   renderer.domElement.addEventListener('webglcontextlost',contextLost)
   frame=requestAnimationFrame(render)
-  return()=>{cancelAnimationFrame(frame);observer.disconnect();renderer.domElement.removeEventListener('webglcontextlost',contextLost);const materials=new Set<THREE.Material>();scene.traverse(o=>{if(o instanceof THREE.Mesh){o.geometry.dispose();(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>materials.add(m))}});materials.forEach(m=>m.dispose());renderer.dispose();renderer.domElement.remove()}
- },[person,holographic])
+  return()=>{cancelAnimationFrame(frame);observer.disconnect();renderer.domElement.removeEventListener('webglcontextlost',contextLost);const materials=new Set<THREE.Material>();scene.traverse(o=>{if(o instanceof THREE.Mesh||o instanceof THREE.Line){o.geometry.dispose();(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>materials.add(m))}});materials.forEach(m=>m.dispose());renderer.dispose();renderer.domElement.remove()}
+ },[person,holographic,outfit,hair,skinColor,expression])
  return <div><div ref={host} style={{width:'100%',maxWidth:480,height:360,margin:'auto'}}/><p role="status">{error||'Procedural jointed 3D prototype — original geometry, not a photorealistic or skinned production model.'}</p></div>
 }
