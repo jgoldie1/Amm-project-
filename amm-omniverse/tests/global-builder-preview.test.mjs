@@ -1,4 +1,4 @@
-import {STREETVERSE_QUALITY_TARGET,assessStreetVerseQuality} from '../src/data/StreetVerseQualityTarget.ts'
+import {STREETVERSE_QUALITY_TARGET,assessStreetVerseQuality,assertGeometryProofQuality,GEOMETRY_PROOF_QUALITY} from '../src/data/StreetVerseQualityTarget.ts'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
@@ -47,4 +47,13 @@ test('geometry evidence never qualifies as a release or gives publication author
  assert.equal(full.evidenceCoverageComplete,true)
  assert.equal(full.productionCertified,false)
  assert.equal(full.publishAuthority,false)
+})
+
+test('reject false immersive-action and AAA certification claims in geometry manifests',()=>{
+ const q=planPreview('chicago').quality
+ assert.deepEqual(assertGeometryProofQuality(q),GEOMETRY_PROOF_QUALITY)
+ for(const invalid of [undefined,{...q,achievedTier:'release-candidate'},{...q,immersiveActionVerified:true},{...q,comparableAAAQualityVerified:true},{...q,productionCertified:true},{...q,publishAuthority:true}])assert.throws(()=>assertGeometryProofQuality(invalid),/quality classification/)
+ const coverage=assessStreetVerseQuality(['collision-and-navigation'])
+ assert.ok(coverage.missing.includes('immersive-action-playtest'))
+ assert.ok(coverage.missing.includes('comparative-quality-review'))
 })
