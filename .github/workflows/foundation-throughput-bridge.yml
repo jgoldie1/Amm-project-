@@ -92,33 +92,12 @@ jobs:
             fi
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Verify CI trigger contract
+      - name: Verify CI trigger contract and regression
         shell: bash
         run: |
           set -euo pipefail
-          test -f .github/workflows/ci.yml
-          grep -q 'foundation/aaa-golden-order-world-rollout' .github/workflows/ci.yml
-          grep -Eq '^  pull_request:[[:space:]]* >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Throughput recommendation
-        shell: bash
-        run: |
-          {
-            echo ""
-            echo "### Next-lane rule"
-            echo "1. Reconcile one smallest release-critical overlap."
-            echo "2. Require exact-head CI evidence."
-            echo "3. Fix the first failing gate before admitting another synchronization increment."
-            echo "4. Keep PR #171 out of production until all release gates are evidenced green."
-          } >> "$GITHUB_STEP_SUMMARY"
- .github/workflows/ci.yml
-          if grep -Eq '^  pull_request_target:' .github/workflows/ci.yml; then
-            echo '::error::Privileged pull_request_target CI trigger is not permitted.'
-            exit 1
-          fi
-          awk '/uses: actions\/checkout@/ { if (pending && !safe) exit 1; pending=1; safe=0; count++ } /persist-credentials: false/ { if (pending) safe=1 } END { if (!count || (pending && !safe)) exit 1 }' .github/workflows/ci.yml
           node test/ci-release-boundary-contract.mjs
-          echo "CI trigger/credential-safety contract is present." >> "$GITHUB_STEP_SUMMARY"
+          echo "CI trigger and credential-safety regression passed." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Throughput recommendation
         shell: bash
@@ -126,8 +105,8 @@ jobs:
           {
             echo ""
             echo "### Next-lane rule"
-            echo "1. Reconcile one smallest release-critical overlap."
-            echo "2. Require exact-head CI evidence."
+            echo "1. Reconcile the smallest release-critical overlap when present."
+            echo "2. Require CI evidence for the tested revision."
             echo "3. Fix the first failing gate before admitting another synchronization increment."
             echo "4. Keep PR #171 out of production until all release gates are evidenced green."
           } >> "$GITHUB_STEP_SUMMARY"
