@@ -17,9 +17,9 @@ test.beforeEach(async({page})=>{
 test('all built-in websites display on the catalog without requiring sign in',async({page})=>{
  await page.goto('/business-app.html')
  await expect(page.getByRole('heading',{name:/Build a business/})).toBeVisible()
- expect(builtinIds.length).toBeGreaterThanOrEqual(111)
+ expect(builtinIds.length).toBeGreaterThanOrEqual(136)
  expect(new Set(builtinIds).size).toBe(builtinIds.length)
- for (let i=1;i<=111;i++) expect(builtinIds).toContain(String(i).padStart(2,'0'))
+ for (let i=1;i<=136;i++) expect(builtinIds).toContain(String(i).padStart(2,'0'))
  for (const registry of [TEMPLATE_SECTORS,TEMPLATE_BENEFITS,TEMPLATE_DEMOS]) {
   expect(Object.keys(registry).sort()).toEqual([...builtinIds].sort())
  }
