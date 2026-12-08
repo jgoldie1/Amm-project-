@@ -1,0 +1,31 @@
+name: Quantum workforce sales regression
+on:
+  push:
+    branches: [develop/ai-workforce-20261207]
+    paths:
+      - 'amm-omniverse/**'
+      - '.github/workflows/quantum-workforce-sales.yml'
+  pull_request:
+    paths:
+      - 'amm-omniverse/src/agents/**'
+      - 'amm-omniverse/api/quantum/workforce-sales.js'
+      - 'amm-omniverse/api/_lib/workforce-catalog.mjs'
+      - 'amm-omniverse/src/business/**'
+      - 'amm-omniverse/tests/workforce-sales.test.mjs'
+      - 'amm-omniverse/public/quantum-workforce-market*'
+      - '.github/workflows/quantum-workforce-sales.yml'
+permissions:
+  contents: read
+jobs:
+  sales:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - run: node --test amm-omniverse/tests/workforce-sales.test.mjs
+      - run: node --check amm-omniverse/public/quantum-workforce-market.js
