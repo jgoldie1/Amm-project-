@@ -45,3 +45,47 @@ No customer launch until isolation enforcement, authorization, tenant access con
 evidence redaction, retention, billing, full regression execution and rollback tests pass.
 Report measured coverage and evidence, not a blanket guarantee. Customer repairs require
 written approval. No automatic external scans or spending.
+
+## Website customer first-year assurance program (proposed)
+Bundle SQVI Basic with eligible TRYAMM-built websites for 12 months from accepted
+go-live, not contract signature. Waive the basic assurance setup and monitoring fees
+during this period; website construction, hosting, domains, external services and
+approved out-of-scope work remain subject to the existing customer agreement.
+Honor existing free website commitments; do not alter existing contracts unilaterally.
+
+Basic scope: monthly authorized public-route health and navigation checks, agreed
+functional controls in an isolated sandbox, responsive/accessibility regression,
+redacted screenshot evidence, customer report and triage of verified defects.
+Distinguish warranty repairs from new features and third-party outages.
+Define quotas, supported routes, escalation and response windows in each order.
+Never promise unlimited repair or 24/7 human support without staffed capacity.
+
+Proposed renewal: $49/month Basic, $99/month Plus (weekly checks and expanded
+agreed workflows), $149/month Pro (additional sandbox checks and priority triage,
+subject to capacity). Optional annual Basic $490. No duplicate billing for assurance
+already included in a Business Pass or other active contract.
+At onboarding disclose renewal price, scope, end date and cancellation terms.
+Send renewal notices 60, 30 and 7 days before expiry. Require affirmative opt-in
+before first paid charge; no automatic conversion from free without consent.
+Provide easy cancellation, receipt, billing history, evidence export and data deletion
+subject to lawful retention. If renewal is declined, end only the assurance add-on;
+do not disable the customer's website or withhold their data or domain.
+
+## Additional assurance program safeguards
+- Per-tenant authorization and route/role allowlists, least privilege, MFA for admins.
+- No production writes from the testing service; deny external redirects and unapproved
+  network destinations during active sandbox tests. Use synthetic payments only.
+- Enforce resource quotas, timeouts, concurrency limits and cost ceilings; no paid
+  provider calls without explicit approval.
+- Backup and verified rollback before approved changes; preserve original source and
+  customer ownership. Separate warranty defects, security triage and paid enhancements.
+- Redact secrets and personal information before screenshot storage or AI diagnosis;
+  encrypt evidence, set retention limits, offer export and deletion.
+- Record test coverage denominators, skipped tests, baseline version and actual
+  outcomes. Never label a site fully certified on superficial button clicks.
+- Billing controls: idempotent enrollment and charges, verified consent records,
+  renewal notice history, cancellation and refund tests; no duplicate invoices.
+- Pilot with a small cohort of authorized TRYAMM websites before expanding;
+  measure cost per site, remediation time, reliability and renewal rate.
+- Release remains blocked until operational integration and protection tests pass.
+No enrollment, contract amendment, invoice or payment is authorized by this specification.
