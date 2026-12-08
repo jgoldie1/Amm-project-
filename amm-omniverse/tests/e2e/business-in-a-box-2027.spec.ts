@@ -4,6 +4,7 @@ import {TEMPLATE_CATALOG} from '../../src/business/templateCatalog'
 import {TEMPLATE_BENEFITS} from '../../src/business/templateBenefits'
 import {TEMPLATE_DEMOS} from '../../src/business/templateDemos'
 import {builtinTemplatePriceCents,proposedPackagePriceCents,DIGITAL_PRODUCT_OFFERS} from '../../src/business/templatePricing2027'
+import {digitalProductDraft} from '../../src/business/digitalProductDrafts'
 import {businessPlanningDraft} from '../../src/business/digitalPlanningDraft'
 
 test('every registered template has a valid quote and personalized planning draft',()=>{
@@ -49,5 +50,44 @@ test('starter and advanced website quotes update and export a free planning work
  const body=await readFile(path!,'utf8')
  expect(body).toContain('Small Business Bookkeeping & Payroll Support')
  expect(body).toContain('Paid ordering and fulfillment are not activated.')
+ await expect(store.getByRole('button',{name:'Paid checkout & launch — not activated',exact:true})).toBeDisabled()
+})
+
+test('all 1496 industry product previews have distinct identity, price and safety disclosure',()=>{
+ const variants=new Set<string>()
+ for(const t of TEMPLATE_CATALOG){
+  const listing={...t,...TEMPLATE_BENEFITS[t.id],demo:TEMPLATE_DEMOS[t.id],priceCents:builtinTemplatePriceCents(t.id)}
+  for(const p of DIGITAL_PRODUCT_OFFERS){
+   const draft=digitalProductDraft(listing,p.id)
+   expect(draft).toContain('Template '+t.id+' · '+t.name)
+   expect(draft).toContain(p.name)
+   expect(draft).toContain('Proposed list price: $'+(p.priceCents/100).toFixed(2))
+   expect(draft).toContain('Free editable planning preview; not a completed paid product.')
+   expect(draft).toContain('No purchase, subscription, submission or external service is activated.')
+   expect(variants.has(draft)).toBe(false)
+   variants.add(draft)
+  }
+  expect(()=>digitalProductDraft(listing,'unknown')).toThrow()
+ }
+ expect(variants.size).toBe(1496)
+})
+
+test('customer can download each of the eleven product previews without paid checkout',async({page})=>{
+ await page.route('**/api/**',route=>route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({ok:false,error:'Isolated test'})}))
+ await page.goto('/business-app.html')
+ const store=page.locator('#template-store')
+ await store.getByRole('button',{name:/^#136 ·/}).click()
+ await store.getByText('Optional digital products for Small Business Bookkeeping & Payroll Support',{exact:true}).click()
+ for(const p of DIGITAL_PRODUCT_OFFERS){
+  const pending=page.waitForEvent('download')
+  await store.getByRole('button',{name:'Download free '+p.name+' preview',exact:true}).click()
+  const file=await pending
+  expect(file.suggestedFilename()).toBe('TRYAMM-136-'+p.id+'-preview.txt')
+  const path=await file.path()
+  expect(path).not.toBeNull()
+  const body=await readFile(path!,'utf8')
+  expect(body).toContain(p.name)
+  expect(body).toContain('Template 136 · Small Business Bookkeeping & Payroll Support')
+ }
  await expect(store.getByRole('button',{name:'Paid checkout & launch — not activated',exact:true})).toBeDisabled()
 })
