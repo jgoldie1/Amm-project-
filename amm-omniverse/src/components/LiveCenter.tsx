@@ -1,3 +1,4 @@
+import HoloTryBeforeBuy from './HoloTryBeforeBuy'
 import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import type { Room } from 'livekit-client'
@@ -258,6 +259,7 @@ export default function LiveCenter({ onClose, initialMode='live', initialRole='h
             <span>HoloFilter</span><span>LiveKit camera/mic</span><span>Captions-ready</span><span>Translation-ready</span><span>Sign-language companion</span><span>Report/block safety</span><span>OTT replay hook</span>
           </div>
           {connected&&!youthViewerOnly&&<details style={{marginTop:12}}><summary style={{cursor:'pointer',fontWeight:900,color:'#4fe3ff'}}>HOLO GIFTS / PK FX</summary><div style={{marginTop:10}}><HoloGiftEngine recipientId={pkMode?'pk-host':'live-host'}/></div></details>}
+          {!youthViewerOnly&&<details style={{marginTop:12}}><summary>TRY BEFORE YOU BUY — HOLOSTYLE</summary><HoloTryBeforeBuy/></details>}
           {!youthViewerOnly&&<div style={{marginTop:12}}><HoloCreditChannelShop channel="LIVE" title="LIVE Engagement Credits" compact/></div>}
         </section>
       </main>
