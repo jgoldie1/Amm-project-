@@ -74,6 +74,7 @@ export default defineConfig({
         fullSite: fileURLToPath(new URL('./site-demo.html', import.meta.url)),
         main: fileURLToPath(new URL('./index.html', import.meta.url)),
         streetverseSafe: fileURLToPath(new URL('./streetverse-safe.html', import.meta.url)),
+        streetverseGlobalBuilder: fileURLToPath(new URL('./streetverse-global-builder.html', import.meta.url)),
       },
       output: {
         onlyExplicitManualChunks: true,

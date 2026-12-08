@@ -37,6 +37,7 @@ export default function HoloLabGateway({onClose}:Props){
     <main style={{maxWidth:1100,margin:'0 auto',padding:18,display:'grid',gap:14}}>
       <section style={panel}><div style={{display:'flex',gap:8,flexWrap:'wrap'}}><span style={pill}>HTTPS {support.secure?'READY':'REQUIRED'}</span><span style={pill}>WEBXR {support.webxr?'DETECTED':'FALLBACK'}</span><span style={pill}>CHRONO RECONSTRUCTION SOURCE-GATED</span><span style={pill}>HIGH-RISK AUTO-PROMOTION BLOCKED</span></div><p style={{lineHeight:1.55,opacity:.72}}>{note}</p></section>
       <section style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(240px,1fr))',gap:10}}>{MODES.map(mode=><article key={mode.id} style={panel}><div style={{fontSize:9,color:'#e8b944',fontWeight:900}}>{mode.gate}</div><h2 style={{fontSize:17,margin:'6px 0'}}>{mode.label}</h2><p style={{fontSize:12,opacity:.68,lineHeight:1.5}}>{mode.description}</p><button onClick={()=>nav(mode.route)} style={btn}>OPEN LAB</button></article>)}</section>
+      <section style={panel}><h2>StreetVerse Global Builder XR Preview</h2><p>Inspect verified synthetic district assets in standard 3D or supported VR/AR. Headset and mixed-reality certification remain separate.</p><a href="/streetverse/global-builder" style={{...btn,display:'inline-flex',alignItems:'center'}}>OPEN GLOBAL BUILDER PREVIEW</a></section>
       <HoloLabConnectedStudio />
       <HoloLabFoundryPreview />
       <BibleWorldWalkablePreview />

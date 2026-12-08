@@ -1,3 +1,4 @@
+import QuantumPhysicalCommercePanel from './QuantumPhysicalCommercePanel'
 import {useEffect,useState} from 'react'
 import {getAccessToken} from '../services/supabaseClient'
 import {FREIGHT_FLOW,type FreightMode} from '../logistics/freightNetwork'
@@ -15,7 +16,7 @@ export default function LogisticsFreightCommandCenter({onClose}:{onClose:()=>voi
  useEffect(()=>{void check()},[])
  const plan=()=>{const id='freight-'+Date.now();window.__TRYAMM_OPERATING_FABRIC__?.route({id,domain:'freight',action:'plan-shipment',priority:'routine',payload:{origin,destination,mode,weightLb:weight},requiresHumanApproval:true});window.dispatchEvent(new CustomEvent('tryamm:freight-plan-created',{detail:{id,origin,destination,mode,weightLb:weight,state:'draft',externalBookingConfirmed:false}}));setStatus('Draft freight plan created. No carrier was booked.')} 
  return <div role="dialog" aria-modal="true" aria-label="TRYAMM Logistics and Freight Command Center" style={{position:'fixed',inset:0,zIndex:17300,background:'#020711f8',color:'#fff',overflowY:'auto',fontFamily:'system-ui'}}><div style={{maxWidth:1100,margin:'0 auto',padding:'18px 14px 72px'}}>
-  <header style={{display:'flex',justifyContent:'space-between',gap:12}}><div><div style={{fontSize:10,letterSpacing:3,color:'#64e7ff',fontWeight:950}}>STUBBS AI • LYONS TECH • MIDDLEVERSE AI</div><h1 style={{margin:'5px 0'}}>LOGISTICS + FREIGHT COMMAND</h1><div style={{fontSize:12,color:'#9fb4c4'}}>Quantum Source • Virtual Warehouse • Holo Delivery • 3PL • freight • workforce • Proof Tracking • settlement.</div></div><button onClick={onClose} style={close}>×</button></header>
+  <header style={{display:'flex',justifyContent:'space-between',gap:12}}><div><div style={{fontSize:10,letterSpacing:3,color:'#64e7ff',fontWeight:950}}>STUBBS AI • LYONS TECH • MIDDLEVERSE AI</div><h1 style={{margin:'5px 0'}}>LOGISTICS + FREIGHT COMMAND</h1><div style={{fontSize:12,color:'#9fb4c4'}}>Quantum Source • Virtual Warehouse • Holo Delivery • 3PL • freight • workforce • Proof Tracking • settlement.</div></div><button onClick={onClose} style={close}>×</button></header><QuantumPhysicalCommercePanel logisticsOnly/>
   <section style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(220px,1fr))',gap:10,marginTop:16}}>
    <article style={panel}><b>STUBBS AI</b><p style={copy}>Business intent, priorities, exceptions, policy gates and performance decisions.</p></article>
    <article style={panel}><b>LYONS TECH</b><p style={copy}>Routing, integrations, telemetry, carrier/3PL adapters, warehouse and freight operating technology.</p></article>

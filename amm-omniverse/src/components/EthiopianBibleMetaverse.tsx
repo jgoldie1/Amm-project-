@@ -1,3 +1,6 @@
+import BibleChapterExperience from './BibleChapterExperience'
+import GenesisStudyExperience from './GenesisStudyExperience'
+import ImmersiveBookStudio from './ImmersiveBookStudio'
 import FaithChronoLauncher from './FaithChronoLauncher'
 import FaithScriptureReader from './FaithScriptureReader'
 import FaithHoloBook from './FaithHoloBook'
@@ -55,6 +58,8 @@ export default function EthiopianBibleMetaverse(){
    <section style={{...card,marginBottom:18,borderColor:'#4fe3ff66',background:'#08131a'}}><div style={{fontSize:10,letterSpacing:2,color:'#4fe3ff',fontWeight:950}}>KINGDOM HEBREW SCHOOL</div><h2 style={{margin:'6px 0'}}>Metaverse Bible learning loop</h2><p style={muted}>PLAYABLE HEBREW SCHOOL → SCRIPTURE READER → ETHIOPIAN CANON METADATA → HEBREW / PALEO SCRIPT → STRONG’S / LEXICON → KJV 1611 STUDY → FAITH CHRONO / TIME MACHINE → WORLD FOUNDRY → HOLO LAB PREVIEW → REFLECTION / WORKBOOK → RETURN TO THE LIVING KINGDOM.</p></section>
 
    <FaithScriptureReader />
+   <GenesisStudyExperience />
+   <BibleChapterExperience />
    <FaithHoloBook />
 
    <section style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(235px,1fr))',gap:12}}>{lanes.map(([icon,title,copy])=><article key={title} style={card}><div style={{fontSize:28}}>{icon}</div><h2 style={{fontSize:17}}>{title}</h2><p style={muted}>{copy}</p></article>)}</section>
@@ -72,7 +77,7 @@ export default function EthiopianBibleMetaverse(){
 
    <section style={{...card,marginTop:14,borderColor:'#947c31',background:'#181408'}}><h2 style={{marginTop:0}}>Content integrity gate</h2><p style={{...muted,color:'#ffe9a4'}}>TRYAMM should never silently mix Bible editions, translations, canon traditions, reconstruction or generated dialogue. Every study and immersive surface identifies what kind of material the learner is seeing.</p><div style={{display:'flex',gap:8,flexWrap:'wrap'}}>{integrity.map(x=><span key={x} style={pill}>{x}</span>)}</div></section>
   </div>
-  <HoloGPTAssistant showLauncher />
+  <ImmersiveBookStudio scriptureOnly/><HoloGPTAssistant showLauncher />
  </main>
 }
 const card={border:'1px solid #55472c',borderRadius:18,padding:18,background:'#110f09d9'} as const

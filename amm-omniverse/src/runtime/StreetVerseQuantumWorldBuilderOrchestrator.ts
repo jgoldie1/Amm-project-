@@ -1,3 +1,4 @@
+import {STREETVERSE_QUALITY_TARGET} from '../data/StreetVerseQualityTarget'
 import {CHICAGO_AREA_COMPILER_STAGES} from '../game/runtime/chicagoCommunityAreaCompiler'
 import {WORLD_FORGER_PIPELINE} from '../game/forger/StreetVerseWorldForger'
 import {STREETVERSE_ORACLE_PROFILE} from '../services/streetverseOracle'
@@ -77,6 +78,7 @@ export type QuantumWorldBuildPlan={
   responsibilities:string[]
  }
  tasks:WorldBuildTask[]
+ qualityTarget:typeof STREETVERSE_QUALITY_TARGET
  certificationGates:string[]
 }
 
@@ -229,6 +231,7 @@ function buildPlan(target:WorldBuildTarget):QuantumWorldBuildPlan{
    ],
   },
   tasks:makeTasks(target),
+  qualityTarget:STREETVERSE_QUALITY_TARGET,
   certificationGates:[
    'source rights/provenance recorded',
    'blocked/uncleared sources replaced with approved originals or clearly labeled conceptual equivalents',

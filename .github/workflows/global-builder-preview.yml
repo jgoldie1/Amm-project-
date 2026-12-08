@@ -1,0 +1,144 @@
+name: StreetVerse Global Builder preview execution
+on:
+  pull_request:
+    paths:
+      - 'amm-omniverse/scripts/global-builder-preview.mjs'
+      - 'amm-omniverse/tests/global-builder-preview.test.mjs'
+      - 'amm-omniverse/api/_lib/print-provider-health.js'
+      - 'amm-omniverse/api/press/provider-health.js'
+      - 'amm-omniverse/src/data/StreetVerseGlobalRegistry.ts'
+      - 'amm-omniverse/src/data/StreetVerseQualityTarget.ts'
+      - 'amm-omniverse/src/data/ChronoExperienceCatalog.ts'
+      - 'amm-omniverse/src/data/ChronoTimelineEngine.ts'
+      - 'amm-omniverse/src/data/ImmersiveBookCompiler.ts'
+      - 'amm-omniverse/src/data/ImmersiveBookProduction.ts'
+      - 'amm-omniverse/src/data/ScriptureSourceBoundary.ts'
+      - 'amm-omniverse/src/data/GenesisStudyScene.ts'
+      - 'amm-omniverse/src/data/BibleChapterStudies.ts'
+      - 'amm-omniverse/src/mobility/vehicleTelematics.ts'
+      - 'amm-omniverse/src/mobility/telematicsEconomics.ts'
+      - 'amm-omniverse/src/data/QuantumPhysicalCommerce.ts'
+      - 'amm-omniverse/src/components/QuantumPhysicalCommercePanel.tsx'
+      - 'amm-omniverse/src/components/LogisticsFreightCommandCenter.tsx'
+      - 'amm-omniverse/src/components/games/CardBattleArena.tsx'
+      - 'amm-omniverse/src/game/cards/CardCatalog.ts'
+      - 'amm-omniverse/src/components/BibleChapterExperience.tsx'
+      - 'amm-omniverse/src/components/GenesisStudyExperience.tsx'
+      - 'amm-omniverse/src/components/FaithScriptureReader.tsx'
+      - 'amm-omniverse/src/components/ImmersiveBookStudio.tsx'
+      - 'amm-omniverse/src/components/KingdomsPressOperations.tsx'
+      - 'amm-omniverse/src/components/EthiopianBibleMetaverse.tsx'
+      - 'amm-omniverse/src/components/ChronoTimelinePortal.tsx'
+      - 'amm-omniverse/src/data/QuantumExperienceDistribution.ts'
+      - 'amm-omniverse/src/components/TimeMachineWorldFoundryCenter.tsx'
+      - 'amm-omniverse/src/runtime/TimeMachineWorldFoundryRuntime.ts'
+      - 'amm-omniverse/src/runtime/StreetVerseQuantumWorldBuilderOrchestrator.ts'
+      - 'amm-omniverse/streetverse-global-builder.html'
+      - 'amm-omniverse/src/streetverse-global-builder.mjs'
+      - 'amm-omniverse/tests/e2e/global-builder-preview.spec.ts'
+      - 'amm-omniverse/vite.config.ts'
+      - 'amm-omniverse/vercel.json'
+      - 'amm-omniverse/package.json'
+      - '.github/workflows/global-builder-preview.yml'
+  push:
+    branches: [main, feature/global-builder-preview-execution-20261208]
+    paths:
+      - 'amm-omniverse/scripts/global-builder-preview.mjs'
+      - 'amm-omniverse/tests/global-builder-preview.test.mjs'
+      - 'amm-omniverse/api/_lib/print-provider-health.js'
+      - 'amm-omniverse/api/press/provider-health.js'
+      - 'amm-omniverse/src/data/StreetVerseGlobalRegistry.ts'
+      - 'amm-omniverse/src/data/StreetVerseQualityTarget.ts'
+      - 'amm-omniverse/src/data/ChronoExperienceCatalog.ts'
+      - 'amm-omniverse/src/data/ChronoTimelineEngine.ts'
+      - 'amm-omniverse/src/data/ImmersiveBookCompiler.ts'
+      - 'amm-omniverse/src/data/ImmersiveBookProduction.ts'
+      - 'amm-omniverse/src/data/ScriptureSourceBoundary.ts'
+      - 'amm-omniverse/src/data/GenesisStudyScene.ts'
+      - 'amm-omniverse/src/data/BibleChapterStudies.ts'
+      - 'amm-omniverse/src/mobility/vehicleTelematics.ts'
+      - 'amm-omniverse/src/mobility/telematicsEconomics.ts'
+      - 'amm-omniverse/src/data/QuantumPhysicalCommerce.ts'
+      - 'amm-omniverse/src/components/QuantumPhysicalCommercePanel.tsx'
+      - 'amm-omniverse/src/components/LogisticsFreightCommandCenter.tsx'
+      - 'amm-omniverse/src/components/games/CardBattleArena.tsx'
+      - 'amm-omniverse/src/game/cards/CardCatalog.ts'
+      - 'amm-omniverse/src/components/BibleChapterExperience.tsx'
+      - 'amm-omniverse/src/components/GenesisStudyExperience.tsx'
+      - 'amm-omniverse/src/components/FaithScriptureReader.tsx'
+      - 'amm-omniverse/src/components/ImmersiveBookStudio.tsx'
+      - 'amm-omniverse/src/components/KingdomsPressOperations.tsx'
+      - 'amm-omniverse/src/components/EthiopianBibleMetaverse.tsx'
+      - 'amm-omniverse/src/components/ChronoTimelinePortal.tsx'
+      - 'amm-omniverse/src/data/QuantumExperienceDistribution.ts'
+      - 'amm-omniverse/src/components/TimeMachineWorldFoundryCenter.tsx'
+      - 'amm-omniverse/src/runtime/TimeMachineWorldFoundryRuntime.ts'
+      - 'amm-omniverse/src/runtime/StreetVerseQuantumWorldBuilderOrchestrator.ts'
+      - 'amm-omniverse/streetverse-global-builder.html'
+      - 'amm-omniverse/src/streetverse-global-builder.mjs'
+      - 'amm-omniverse/tests/e2e/global-builder-preview.spec.ts'
+      - 'amm-omniverse/vite.config.ts'
+      - 'amm-omniverse/vercel.json'
+      - 'amm-omniverse/package.json'
+      - '.github/workflows/global-builder-preview.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: global-builder-preview-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  synthetic-preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: amm-omniverse
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: amm-omniverse/package-lock.json
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node --test tests/global-builder-preview.test.mjs
+      - run: node scripts/global-builder-preview.mjs test-results/global-builder-preview chicago tampa detroit
+      - name: Save synthetic geometry and manifest
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: global-builder-synthetic-preview
+          path: amm-omniverse/test-results/global-builder-preview/
+          if-no-files-found: error
+          retention-days: 7
+  browser-preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: amm-omniverse
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: amm-omniverse/package-lock.json
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node scripts/global-builder-preview.mjs public/generated-assets/global-builder
+      - run: npx vite build
+      - run: npm install --no-save --package-lock=false --ignore-scripts @playwright/test@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test tests/e2e/global-builder-preview.spec.ts
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: global-builder-browser-evidence
+          path: |
+            amm-omniverse/test-results/
+            amm-omniverse/playwright-report/
+          if-no-files-found: warn

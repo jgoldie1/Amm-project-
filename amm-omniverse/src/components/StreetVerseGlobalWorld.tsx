@@ -58,6 +58,7 @@ export default function StreetVerseGlobalWorld({onClose,onEnterChicago}:{onClose
    <div><div style={{fontSize:10,fontWeight:900,letterSpacing:2,color:'#58e8ff'}}>STREETVERSE GLOBAL</div><h1 style={{margin:'3px 0',fontSize:26}}>One Passport. Many Cities.</h1></div>
    <button onClick={onClose} aria-label="Close StreetVerse Global" style={closeBtn}>×</button>
   </header>
+  <a href="/streetverse/global-builder" style={{display:'inline-flex',alignItems:'center',minHeight:48,padding:'10px 14px',marginTop:10,color:'#a7e7ff',border:'1px solid #58e8ff',borderRadius:10}}>OPEN GLOBAL BUILDER 3D / XR PREVIEW</a>
   <section style={{marginTop:12,padding:14,border:'1px solid #284b68',borderRadius:16,background:'#07111ddd'}}>
    <div style={{fontSize:11,color:'#9bc8e8'}}>CURRENT CITY</div>
    <h2 style={{margin:'4px 0'}}>{city.name}, {city.country}</h2>

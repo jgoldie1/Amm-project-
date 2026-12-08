@@ -64,7 +64,15 @@
       "dest": "/financial-truth.html"
     },
     {
+      "src": "/streetverse/global-builder/?",
+      "dest": "/streetverse-global-builder.html"
+    },
+    {
       "handle": "filesystem"
+    },
+    {
+      "src": "/generated-assets/global-builder/.*",
+      "status": 404
     },
     {
       "src": "/tryamm-assets/meshy/characters/.*\\.glb",
