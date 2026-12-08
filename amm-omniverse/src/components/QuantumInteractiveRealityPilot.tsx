@@ -1,5 +1,6 @@
 import {useEffect,useRef,useState} from 'react'
 import * as THREE from 'three'
+import QuantumArenaBusinessPanel from './QuantumArenaBusinessPanel'
 import {QUANTUM_GAMING_PRODUCTS} from '../game/holographic/QuantumGamingProductCatalog.mjs'
 import {REALITY_MODES,beginRealityRound,advanceRealityRound,activeRealityTargets,tagRealityTarget,type RealityMode,type RealityRound,type RealityInput} from '../game/holographic/QuantumInteractiveReality.mjs'
 
@@ -7,6 +8,7 @@ const button:React.CSSProperties={minHeight:48,padding:'10px 14px',background:'#
 const colors:Record<RealityMode,number>={'quantum-tag':0x42e0ff,'gremlin-chaos':0x9be35d,'specter-response':0xc4a4ff}
 export default function QuantumInteractiveRealityPilot({onClose}:{onClose:()=>void}){
  const [showProducts,setShowProducts]=useState(false)
+ const [showBusiness,setShowBusiness]=useState(false)
  const [mode,setMode]=useState<RealityMode>('quantum-tag')
  const [round,setRound]=useState<RealityRound|null>(null)
  const roundRef=useRef<RealityRound|null>(null)
@@ -122,6 +124,8 @@ export default function QuantumInteractiveRealityPilot({onClose}:{onClose:()=>vo
    {round?.finished&&<p role="status">Episode result: {round.branch}. Local story outcome only.</p>}
    <button style={button} onClick={()=>setShowProducts(v=>!v)} aria-expanded={showProducts}>QUANTUM GAMING PRODUCT PREVIEW</button>
    {showProducts&&<section aria-label="Quantum gaming product preview"><h2>Original product concepts</h2><p>Catalog preview only. No approved stock, orders or checkout.</p>{QUANTUM_GAMING_PRODUCTS.map(p=><article key={p.id} style={{padding:12,border:'1px solid #41657c',marginTop:8,borderRadius:8}}><strong>{p.name}</strong><p>{p.description}</p><small>{p.id} • {p.route} • supplier/release review required</small></article>)}</section>}
+   <button style={button} onClick={()=>setShowBusiness(v=>!v)} aria-expanded={showBusiness}>QUANTUM ARENA BUSINESS PACKAGES</button>
+   {showBusiness&&<QuantumArenaBusinessPanel/>}
    <p>Screen controls work without a headset. A standard gamepad primary button selects the first active signal for one-hand accessibility; physical device compatibility is not yet certified. XR uses virtual targets placed in front of the viewer; room mapping, physical props, synchronized television playback and multiplayer are not yet connected. Remain seated or stationary during the XR preview. No lasers, flashing targets or camera recording.</p>
   </div>
  </div>
