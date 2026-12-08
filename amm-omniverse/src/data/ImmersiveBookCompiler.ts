@@ -16,7 +16,7 @@ export function compileBookScene(input:BookSceneInput){
   truthLabel:input.kind==='original-fiction'?'ORIGINAL FICTION — GENERATED SCENE':input.kind==='scripture-study'?'SCRIPTURE STUDY — RECONSTRUCTION, NOT SCRIPTURE TEXT':'NONFICTION — RECONSTRUCTION, SOURCE REVIEW REQUIRED',
   formats:IMMERSIVE_BOOK_FORMATS,releaseGates:IMMERSIVE_BOOK_GATES,
   rightsVerified:false,sourceVerified:false,previewOnly:true,canCharge:false,publishAuthority:false,
-  request:{title:title+' — '+chapter,era:'author-selected scene',mode,evidenceLevel:'source-and-rights-review-required',description:brief,objective:brief,source:'kingdoms-press-book-preview',featuredBook:title,autoPreview:true}
+  request:{title:title+' — '+chapter,era:'author-selected scene',mode,evidenceLevel:'source-and-rights-review-required',description:brief,objective:brief+(ref?' | Unverified source reference: '+ref:''),source:'kingdoms-press-book-preview',featuredBook:title,autoPreview:true}
  } as const
 }
 export function assessBookRelease(passed:readonly string[]){
