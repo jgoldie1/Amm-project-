@@ -1,0 +1,37 @@
+import {test,expect} from '@playwright/test'
+import {readFile} from 'node:fs/promises'
+test('paper robot lab runs fictional scenarios, resets results and exports evidence',async({page})=>{
+ await page.goto('/omniexchange')
+ const lab=page.getByRole('region',{name:'Quantum Trading Laboratory'})
+ await expect(lab).toHaveCount(0)
+ await page.getByRole('checkbox',{name:/I understand this is education only/}).check()
+ await expect(lab).toBeVisible()
+ await lab.getByRole('button',{name:'RUN PAPER ROBOT',exact:true}).click()
+ await expect(lab.getByRole('status')).toContainText('No orders sent')
+ await expect(lab.getByText('Robot ending cash:',{exact:false})).toBeVisible()
+ await lab.getByRole('combobox',{name:'Fictional scenario'}).selectOption('gap-loss')
+ await expect(lab.getByRole('button',{name:'DOWNLOAD PAPER REPORT'})).toHaveCount(0)
+ await lab.getByRole('button',{name:'RUN PAPER ROBOT',exact:true}).click()
+ const pending=page.waitForEvent('download')
+ await lab.getByRole('button',{name:'DOWNLOAD PAPER REPORT',exact:true}).click()
+ const file=await pending
+ expect(file.suggestedFilename()).toBe('OmniExchange-fictional-strategy-report.json')
+ const path=await file.path();expect(path).not.toBeNull()
+ expect(JSON.parse(await readFile(path!,'utf8'))).toMatchObject({scenario:'gap-loss',synthetic:true,paperOnly:true,realMoney:false})
+ await lab.getByRole('button',{name:'CLEAR RESULTS',exact:true}).click()
+ await expect(lab.getByRole('button',{name:'DOWNLOAD PAPER REPORT'})).toHaveCount(0)
+})
+
+test('original forex academy and onboarding are usable without live orders',async({page})=>{
+ await page.goto('/omniexchange')
+ await expect(page.getByRole('region',{name:'Learn to use OmniExchange'})).toBeVisible()
+ await page.getByRole('checkbox',{name:/I understand this is education only/}).check()
+ const fx=page.getByRole('region',{name:'Kevon Quantum Forex Academy'})
+ await fx.getByRole('button',{name:'CALCULATE FOREX LESSON',exact:true}).click()
+ await expect(fx.getByText('4.60 USD',{exact:true})).toBeVisible()
+ await fx.getByRole('combobox',{name:'Example currency pair'}).selectOption('USDJPY')
+ await expect(fx.getByText('4.60 USD',{exact:true})).toHaveCount(0)
+ await fx.getByRole('button',{name:'CALCULATE FOREX LESSON',exact:true}).click()
+ await expect(fx.getByText('80.00 JPY',{exact:true})).toBeVisible()
+ await expect(fx.getByRole('status')).toContainText('No trade placed')
+})
