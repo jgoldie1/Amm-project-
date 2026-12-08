@@ -37,7 +37,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   synthetic-preview:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     defaults:
       run:
@@ -62,7 +62,7 @@ jobs:
           if-no-files-found: error
           retention-days: 7
   browser-preview:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     defaults:
       run:
