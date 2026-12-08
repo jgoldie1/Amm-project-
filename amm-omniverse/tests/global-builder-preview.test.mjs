@@ -1,3 +1,4 @@
+import {createChronoState,transitionChrono,recoverChronoState,ORIGINAL_CHRONO_EXPERIENCES,TIME_TRAVEL_BIBLE} from '../src/data/ChronoTimelineEngine.ts'
 import {QUANTUM_DISTRIBUTION_CHANNELS,NUMERICA_COMMUNITY_OPPORTUNITIES,DISTRIBUTION_POLICY,assessDistribution} from '../src/data/QuantumExperienceDistribution.ts'
 import {CHRONO_ERAS,CHRONO_REVENUE_CATALOG,CHRONO_COMMERCE_POLICY,makeChronoRequest} from '../src/data/ChronoExperienceCatalog.ts'
 import {STREETVERSE_QUALITY_TARGET,assessStreetVerseQuality,assertGeometryProofQuality,GEOMETRY_PROOF_QUALITY} from '../src/data/StreetVerseQualityTarget.ts'
@@ -96,4 +97,36 @@ test('multi-store roadmap cannot publish or charge even when all client evidence
  assert.equal(DISTRIBUTION_POLICY.storeSpecificBilling,true)
  assert.equal(NUMERICA_COMMUNITY_OPPORTUNITIES.length,6)
  assert.throws(()=>assessDistribution('unknown',[]),/Unknown distribution channel/)
+})
+
+test('time travel requires an origin return and prevents historical mutation',()=>{
+ const initial=createChronoState(),visit=transitionChrono(initial,{type:'travel',eraId:'jurassic',mode:'explore'})
+ assert.equal(initial.active,null)
+ assert.equal(visit.active.timeline,'reference-jurassic')
+ assert.throws(()=>transitionChrono(visit,{type:'alter',description:'Rewrite history'}),/cannot be altered/)
+ assert.throws(()=>transitionChrono(visit,{type:'travel',eraId:'present',mode:'explore'}),/Return to the origin/)
+ assert.equal(transitionChrono(visit,{type:'return'}).active,null)
+ assert.throws(()=>transitionChrono(initial,{type:'travel',eraId:'unknown',mode:'explore'}),/Invalid time destination/)
+})
+test('fictional branches are isolated, discoveries deduplicate, no money authority',()=>{
+ let s=transitionChrono(createChronoState(),{type:'travel',eraId:'future-2050',mode:'construct'})
+ s=transitionChrono(s,{type:'alter',description:'Build a fictional city'})
+ assert.equal(s.branches[0].notes.length,1)
+ s=transitionChrono(s,{type:'discover',discoveryId:'intro'})
+ s=transitionChrono(s,{type:'discover',discoveryId:'intro'})
+ assert.equal(s.discoveries.length,1)
+ s=transitionChrono(transitionChrono(s,{type:'return'}),{type:'travel',eraId:'future-2050',mode:'construct'})
+ assert.notEqual(s.branches[0].id,s.branches[1].id)
+ assert.equal(s.branches[1].notes.length,0)
+ assert.equal(s.canCharge,false)
+ assert.throws(()=>transitionChrono(s,{type:'mint',amount:100}),/Unsupported timeline action/)
+})
+test('recovery ignores forged authority, invalid discoveries and active visits',()=>{
+ const s=recoverChronoState({version:1,canCharge:true,publishAuthority:true,active:{eraId:'jurassic'},discoveries:['jurassic:intro','jurassic:intro','fake:intro','jurassic:invalid/']})
+ assert.deepEqual(s.discoveries,['jurassic:intro'])
+ assert.equal(s.active,null)
+ assert.equal(s.canCharge,false)
+ assert.equal(s.publishAuthority,false)
+ assert.equal(TIME_TRAVEL_BIBLE.length,12)
+ for(const e of ORIGINAL_CHRONO_EXPERIENCES)assert.ok(CHRONO_ERAS.some(x=>x.id===e.eraId))
 })
