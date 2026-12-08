@@ -1,3 +1,4 @@
+import {assertGeometryProofQuality} from './data/StreetVerseQualityTarget'
 import * as THREE from 'three'
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
 const get=id=>document.getElementById(id)
@@ -38,6 +39,7 @@ async function load(){
   if(!response.ok)throw Error('Manifest unavailable')
   const m=await response.json()
   if(m.cityId!==id||m.schema!=='tryamm.global-builder.synthetic-preview.v1'||m.productionCertified!==false||m.publishAuthority!==false||m.realWorldReconstruction!==false||m.geometry?.file!=='preview.glb'||!Array.isArray(m.buildings))throw Error('Invalid preview manifest')
+  assertGeometryProofQuality(m.quality)
   const asset=await fetch(base+'preview.glb')
   if(!asset.ok)throw Error('Geometry unavailable')
   const bytes=await asset.arrayBuffer()
