@@ -1,5 +1,6 @@
 import {useEffect,useRef,useState} from 'react'
 import * as THREE from 'three'
+import QuantumBusinessMissionsPanel from './QuantumBusinessMissionsPanel'
 import QuantumCreatureDiscoveryPanel from './QuantumCreatureDiscoveryPanel'
 import QuantumArenaBusinessPanel from './QuantumArenaBusinessPanel'
 import {QUANTUM_GAMING_PRODUCTS} from '../game/holographic/QuantumGamingProductCatalog.mjs'
@@ -11,6 +12,7 @@ export default function QuantumInteractiveRealityPilot({onClose}:{onClose:()=>vo
  const [showProducts,setShowProducts]=useState(false)
  const [showBusiness,setShowBusiness]=useState(false)
  const [showCreatures,setShowCreatures]=useState(false)
+ const [showPromotions,setShowPromotions]=useState(false)
  const [mode,setMode]=useState<RealityMode>('quantum-tag')
  const [round,setRound]=useState<RealityRound|null>(null)
  const roundRef=useRef<RealityRound|null>(null)
@@ -130,6 +132,8 @@ export default function QuantumInteractiveRealityPilot({onClose}:{onClose:()=>vo
    {showBusiness&&<QuantumArenaBusinessPanel/>}
    <button style={button} onClick={()=>setShowCreatures(v=>!v)} aria-expanded={showCreatures}>EXPLORE QUANTUM CREATUREVERSE</button>
    {showCreatures&&<QuantumCreatureDiscoveryPanel/>}
+   <button style={button} onClick={()=>setShowPromotions(v=>!v)} aria-expanded={showPromotions}>BUSINESS PROMOTIONS + SPONSORED MISSIONS</button>
+   {showPromotions&&<QuantumBusinessMissionsPanel/>}
    <p>Screen controls work without a headset. A standard gamepad primary button selects the first active signal for one-hand accessibility; physical device compatibility is not yet certified. XR uses virtual targets placed in front of the viewer; room mapping, physical props, synchronized television playback and multiplayer are not yet connected. Remain seated or stationary during the XR preview. No lasers, flashing targets or camera recording.</p>
   </div>
  </div>
