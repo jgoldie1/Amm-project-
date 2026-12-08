@@ -69,6 +69,7 @@ export default defineConfig({
       // documents as Vite build inputs so the safe entry and its hashed module
       // graph are emitted into dist for the production deployment.
       input: {
+        holoHuman: fileURLToPath(new URL('./holohuman.html', import.meta.url)),
         businessApp: fileURLToPath(new URL('./business-app.html', import.meta.url)),
         fullSite: fileURLToPath(new URL('./site-demo.html', import.meta.url)),
         main: fileURLToPath(new URL('./index.html', import.meta.url)),
