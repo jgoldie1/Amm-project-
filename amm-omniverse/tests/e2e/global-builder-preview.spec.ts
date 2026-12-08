@@ -99,3 +99,27 @@ test('Genesis study walk renders, completes three stations and returns to Script
  await expect(s.locator('canvas')).toHaveCount(0)
  await expect(page.locator('#reader').getByRole('article',{name:'Genesis 1'})).toBeVisible()
 })
+
+test('chapter library completes an Exodus study and returns to matching source coordinates',async({page})=>{
+ await page.route('https://bible-api.com/**',route=>{
+  const url=decodeURIComponent(route.request().url())
+  const exodus=url.includes('Exodus 14')
+  return route.fulfill({json:{translation_id:'kjv',verses:[{book_name:exodus?'Exodus':'Genesis',chapter:exodus?14:1,verse:1,text:exodus?'And the LORD spake unto Moses, saying,':'In the beginning God created the heaven and the earth.'}]}})
+ })
+ await page.goto('/metaverse-bible')
+ const s=page.getByRole('region',{name:'Interactive Bible chapter library'})
+ await s.getByLabel('Study destination').selectOption('exodus')
+ await s.getByRole('button',{name:'ENTER CHAPTER STUDY'}).click()
+ await expect(s.locator('canvas')).toBeVisible()
+ for(const steps of [2,3,3]){
+  for(let i=0;i<steps;i++)await s.getByRole('button',{name:'WALK FORWARD'}).click()
+  await s.getByRole('button',{name:'INSPECT STATION'}).click()
+ }
+ await expect(s.getByTestId('chapter-study-progress')).toContainText('3/3')
+ await s.getByRole('button',{name:'RETURN TO CHAPTER TEXT'}).click()
+ await expect(page.locator('#reader').getByRole('article',{name:'Exodus 14'})).toBeVisible()
+ await expect(s.locator('canvas')).toHaveCount(0)
+ await s.getByLabel('Study destination').selectOption('temple')
+ await s.getByRole('button',{name:'ENTER CHAPTER STUDY'}).click()
+ await expect(s.getByTestId('chapter-study-progress')).toContainText('0/3')
+})
