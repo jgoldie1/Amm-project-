@@ -1,4 +1,7 @@
 import {test,expect} from '@playwright/test'
+// Provider fixtures must not be bypassed by a previously installed service worker.
+// Offline/service-worker behavior has its own regression suite.
+test.use({serviceWorkers:'block'})
 test('loads generated districts, moves, inspects and switches cities',async({page})=>{
  await page.goto('/streetverse-global-builder.html')
  await expect(page.getByRole('heading',{name:'StreetVerse Global Builder'})).toBeVisible()
@@ -56,7 +59,7 @@ test('XR session denial restores the standard controls',async({page})=>{
 })
 
 test('Scripture reader hands chapter coordinates to studio and requires adaptation consent',async({page})=>{
- await page.route('https://bible-api.com/**',route=>route.fulfill({json:{translation_id:'kjv',verses:[{book_name:'Genesis',chapter:1,verse:1,text:'In the beginning God created the heaven and the earth.'}]}}))
+ await page.context().route('https://bible-api.com/**',route=>route.fulfill({json:{translation_id:'kjv',verses:[{book_name:'Genesis',chapter:1,verse:1,text:'In the beginning God created the heaven and the earth.'}]}}))
  await page.goto('/metaverse-bible')
  const reader=page.locator('#reader')
  const studio=page.getByRole('region',{name:'Immersive book studio'})
@@ -76,8 +79,13 @@ test('Scripture reader hands chapter coordinates to studio and requires adaptati
 test('wrong chapter from Scripture provider is rejected before adaptation',async({page})=>{
  const valid={translation_id:'kjv',verses:[{book_name:'Genesis',chapter:1,verse:1,text:'In the beginning God created the heaven and the earth.'}]}
  const invalid={translation_id:'kjv',verses:[{book_name:'Genesis',chapter:2,verse:1,text:'Mismatched test fixture.'}]}
- const isRequestedChapter=(url:string,chapter:number)=>decodeURIComponent(url).includes('/Genesis '+chapter+'?')
- await page.route('https://bible-api.com/**',route=>route.fulfill({json:isRequestedChapter(route.request().url(),3)?invalid:valid}))
+ const isRequestedChapter=(url:string,chapter:number)=>{const parsed=new URL(url);return parsed.origin==='https://bible-api.com'&&decodeURIComponent(parsed.pathname)==='/Genesis '+chapter}
+ let mismatchedFixtureServed=0
+ await page.context().route('https://bible-api.com/**',async route=>{
+  const mismatch=isRequestedChapter(route.request().url(),3)
+  if(mismatch)mismatchedFixtureServed++
+  await route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*','cache-control':'no-store'},body:JSON.stringify(mismatch?invalid:valid)})
+ })
  await page.goto('/metaverse-bible')
  const reader=page.locator('#reader')
  const prepare=reader.getByRole('button',{name:'PREPARE IMMERSIVE CHAPTER'})
@@ -89,11 +97,13 @@ test('wrong chapter from Scripture provider is rejected before adaptation',async
   page.waitForResponse(response=>isRequestedChapter(response.url(),3)),
   reader.getByRole('button',{name:'LOAD CHAPTER',exact:true}).click()
  ])
+ expect(mismatchedFixtureServed).toBeGreaterThan(0)
  expect((await response.json()).verses[0].chapter).toBe(2)
  await expect(reader.getByRole('alert')).toContainText('Scripture response does not match the requested chapter',{timeout:20000})
  await expect(prepare).toBeDisabled()
- await expect(reader.getByRole('button',{name:'IMMERSIVE STUDY',exact:false})).toBeDisabled()
+ await expect(reader.getByRole('button',{name:'🌐 IMMERSIVE STUDY',exact:true})).toBeDisabled()
  await expect(reader.getByRole('article')).toHaveCount(0)
+ await expect(reader.getByRole('button',{name:'READ ALOUD'})).toBeDisabled()
  await reader.getByRole('spinbutton',{name:'Bible chapter'}).fill('1')
  await reader.getByRole('button',{name:'LOAD CHAPTER',exact:true}).click()
  await expect(reader.getByRole('article',{name:'Genesis 1'})).toBeVisible()
@@ -101,7 +111,7 @@ test('wrong chapter from Scripture provider is rejected before adaptation',async
 })
 
 test('Genesis study walk renders, completes three stations and returns to Scripture',async({page})=>{
- await page.route('https://bible-api.com/**',route=>route.fulfill({json:{translation_id:'kjv',verses:[{book_name:'Genesis',chapter:1,verse:1,text:'In the beginning God created the heaven and the earth.'}]}}))
+ await page.context().route('https://bible-api.com/**',route=>route.fulfill({json:{translation_id:'kjv',verses:[{book_name:'Genesis',chapter:1,verse:1,text:'In the beginning God created the heaven and the earth.'}]}}))
  await page.goto('/metaverse-bible')
  const s=page.getByRole('region',{name:'Genesis interactive study'})
  await s.getByRole('button',{name:'ENTER GENESIS STUDY WALK'}).click()
@@ -119,12 +129,13 @@ test('Genesis study walk renders, completes three stations and returns to Script
 })
 
 test('chapter library completes an Exodus study and returns to matching source coordinates',async({page})=>{
- await page.route('https://bible-api.com/**',route=>{
+ await page.context().route('https://bible-api.com/**',route=>{
   const url=decodeURIComponent(route.request().url())
   const exodus=url.includes('Exodus 14')
   return route.fulfill({json:{translation_id:'kjv',verses:[{book_name:exodus?'Exodus':'Genesis',chapter:exodus?14:1,verse:1,text:exodus?'And the LORD spake unto Moses, saying,':'In the beginning God created the heaven and the earth.'}]}})
  })
  await page.goto('/metaverse-bible')
+ await expect(page.locator('#reader').getByRole('article',{name:'Genesis 1'})).toBeVisible({timeout:20000})
  const s=page.getByRole('region',{name:'Interactive Bible chapter library'})
  await s.getByLabel('Study destination').selectOption('exodus')
  await s.getByRole('button',{name:'ENTER CHAPTER STUDY'}).click()
@@ -134,8 +145,12 @@ test('chapter library completes an Exodus study and returns to matching source c
   await s.getByRole('button',{name:'INSPECT STATION'}).click()
  }
  await expect(s.getByTestId('chapter-study-progress')).toContainText('3/3')
- await s.getByRole('button',{name:'RETURN TO CHAPTER TEXT'}).click()
- await expect(page.locator('#reader').getByRole('article',{name:'Exodus 14'})).toBeVisible()
+ const [chapterResponse]=await Promise.all([
+  page.waitForResponse(r=>{const u=new URL(r.url());return u.origin==='https://bible-api.com'&&decodeURIComponent(u.pathname)==='/Exodus 14'}),
+  s.getByRole('button',{name:'RETURN TO CHAPTER TEXT'}).click()
+ ])
+ expect((await chapterResponse.json()).verses[0].chapter).toBe(14)
+ await expect(page.locator('#reader').getByRole('article',{name:'Exodus 14'})).toBeVisible({timeout:20000})
  await expect(s.locator('canvas')).toHaveCount(0)
  await s.getByLabel('Study destination').selectOption('temple')
  await s.getByRole('button',{name:'ENTER CHAPTER STUDY'}).click()
