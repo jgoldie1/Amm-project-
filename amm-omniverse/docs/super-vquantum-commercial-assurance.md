@@ -89,3 +89,26 @@ do not disable the customer's website or withhold their data or domain.
   measure cost per site, remediation time, reliability and renewal rate.
 - Release remains blocked until operational integration and protection tests pass.
 No enrollment, contract amendment, invoice or payment is authorized by this specification.
+
+## First-party Guardian product roadmap
+Proposed annual Plus $990 and Pro $1490 (two monthly fees discounted); Basic $490.
+Annual Plus and Pro require policy engine implementation before sale.
+Build reusable first-party modules with documented interfaces; third-party runtimes,
+libraries, payment processors, DNS and hosting remain licensed dependencies.
+- Website Guardian: approved route availability, link and control assertions.
+- Backup Vault: encrypted scoped backups and restore verification.
+- SEO Guardian: metadata, sitemap, robots and broken-link checks; no ranking guarantees.
+- Domain Guardian: authorized DNS, certificate and renewal alerts.
+- Accessibility Guardian: automated checks plus manual assistive-technology review.
+- Commerce Guardian: synthetic cart, checkout, idempotency and ledger tests.
+- Reputation Guardian: public availability and authorized review monitoring; no fabricated reviews.
+- Update Guardian: candidate changes, regression, approval and rollback.
+- Customer Portal: tenant-scoped reports, consent, export and cancellation.
+- Business Passport: authorized ownership and service scope records.
+- Renewal Engine: free-year policy, consent and billing review; no automatic charge.
+- Cost Guardian: explicit quotas and provider budget limits.
+Proposed optional add-ons: SEO diagnostics $39/month, backup assurance $29/month,
+commerce assurance $79/month, approved repair work by quote. Do not charge twice for
+included coverage. Validate service costs and staffing before publishing prices.
+White-label agency licenses and private installations require separate scope, security,
+IP and dependency-license review. Never market unimplemented modules as operational.
