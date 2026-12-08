@@ -1,3 +1,4 @@
+import {STREETVERSE_QUALITY_TARGET,assessStreetVerseQuality} from '../src/data/StreetVerseQualityTarget.ts'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
@@ -34,4 +35,16 @@ test('generated GLB includes real mesh data and matching digest',async()=>{
   assert.ok(gltf.accessors.length>0&&gltf.buffers[0].byteLength>0)
   assert.equal(gltf.scenes[0].extras.productionCertified,false)
  }
+})
+
+test('geometry evidence never qualifies as a release or gives publication authority',()=>{
+ const result=assessStreetVerseQuality(['collision-and-navigation'])
+ assert.equal(result.evidenceCoverageComplete,false)
+ assert.ok(result.missing.includes('founder-visual-review'))
+ assert.ok(result.missing.includes('character-rig-and-animation'))
+ assert.equal(result.productionCertified,false)
+ const full=assessStreetVerseQuality(STREETVERSE_QUALITY_TARGET.requiredReleaseEvidence)
+ assert.equal(full.evidenceCoverageComplete,true)
+ assert.equal(full.productionCertified,false)
+ assert.equal(full.publishAuthority,false)
 })
