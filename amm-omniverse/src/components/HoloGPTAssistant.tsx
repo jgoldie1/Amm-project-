@@ -136,6 +136,7 @@ export default function HoloGPTAssistant({showLauncher=true,openOnMount=false}:P
   const [health,setHealth]=useState<Health|null>(null)
   const [sourceMode,setSourceMode]=useState<SourceMode>('auto')
   const [retrievalStatus,setRetrievalStatus]=useState('')
+  const [oracleNotice,setOracleNotice]=useState('')
   const [historyUrl,setHistoryUrl]=useState('')
   const [historyFrom,setHistoryFrom]=useState('')
   const [historyTo,setHistoryTo]=useState('')
@@ -164,6 +165,7 @@ export default function HoloGPTAssistant({showLauncher=true,openOnMount=false}:P
     if(action){setMessages(m=>[...m,{role:'assistant',content:`${action}\n\nNavigation is active. Consequential actions such as payments, physical rides, deliveries and drones still remain behind their safety and verification gates.`,provider:'holo-router'}]);return}
     setBusy(true)
     try{
+      setOracleNotice('')
       setRetrievalStatus('SEARCHING '+sourceMode.toUpperCase())
       let retrievalContext:any={mode:sourceMode,holo:[],oracle:[],historical:[],crawler:null}
       if(sourceMode==='holo'||sourceMode==='auto')retrievalContext.holo=compactRetrieval(await holoSearch(question))
@@ -172,6 +174,11 @@ export default function HoloGPTAssistant({showLauncher=true,openOnMount=false}:P
         retrievalContext.oracle=compactRetrieval(Array.isArray(oracle.results)?oracle.results:[])
         retrievalContext.crawler=oracle.crawler||null
         retrievalContext.oracleConfigured=oracle.configured!==false
+        retrievalContext.oracleIndexStatus=oracle.indexStatus||'UNKNOWN'
+        const localOnly=Array.isArray(oracle.results)&&oracle.results.length>0&&oracle.results.every((item:any)=>item.sourceKind==='first-party-project-catalog')
+        if(localOnly)setOracleNotice('TRYAMM internal virtual-world catalog results only. These are project designations, not live news.')
+        else if(oracle.degraded)setOracleNotice('Oracle or crawler service unavailable. Live intelligence may be incomplete.')
+        else if(!retrievalContext.oracle.length)setOracleNotice('No matching reviewed Oracle results.')
       }
       const autoHistory=sourceMode==='auto'&&Boolean(extractLikelyUrl(question))&&/(archive|history|historical|old (?:web|website|internet)|past|then|advertis|campaign|mandela|what .*looked like|\b(?:18|19|20)\d{2}\b)/i.test(question)
       if(sourceMode==='historical'||autoHistory){
@@ -216,6 +223,7 @@ export default function HoloGPTAssistant({showLauncher=true,openOnMount=false}:P
           </div>
           <div style={{fontSize:8,color:'#6f8794',marginTop:5}}>One date = inspect capture • two dates = THEN ↔ NOW • missing captures stay labeled missing.</div>
         </div>}
+        {oracleNotice&&<div role="status" style={{padding:'8px 12px',fontSize:11,color:'#ffe281',lineHeight:1.45}}>{oracleNotice}</div>}
         {retrievalStatus&&<div style={{padding:'6px 12px 0',fontSize:8,color:'#6fe8ff',fontFamily:'monospace'}}>{retrievalStatus}</div>}        {sourceMode==='historical'&&historyEvidence.length>0&&<div style={{padding:'7px 12px 0',display:'grid',gap:5,maxHeight:150,overflowY:'auto'}}>
           {historyEvidence.slice(0,6).map((item,i)=><div key={i} style={{border:'1px solid #27495a',borderRadius:9,padding:7,background:'#071019'}}>
             <div style={{fontSize:8,fontWeight:950,color:'#a8efff'}}>{String(item.title||'ARCHIVED CAPTURE')}</div>
