@@ -1,3 +1,4 @@
+import {aiAdmission,boundedAiBody} from '../_lib/vquantum-ai-admission.js';
 import {generateText} from 'ai';
 import {requireUser} from '../_lib/security.js';
 
@@ -173,6 +174,7 @@ function diagnostic(question,errors=[]){return {answer:`HoloGPT is online in rec
 export default async function handler(req,res){
   res.setHeader('Cache-Control','no-store');
   if(req.method!=='POST')return res.status(405).json({ok:false,error:'Method not allowed'});
+  if(!boundedAiBody(req.body))return res.status(400).json({ok:false,error:'Invalid or oversized AI request'});
   const question=clean(req.body?.question);if(!question)return res.status(400).json({ok:false,error:'question is required'});
   const history=Array.isArray(req.body?.history)?req.body.history.filter(x=>x&&['user','assistant'].includes(x.role)&&x.content).slice(-10):[];
   const retrieval=retrievalPacket(req.body?.sourceMode,req.body?.retrievalContext||{});
@@ -180,6 +182,10 @@ export default async function handler(req,res){
   const authorization=String(req.headers.authorization||'');
   let user=null;
   if(authorization.startsWith('Bearer ')){user=await requireUser(req,res);if(!user)return;}
+  const permit=aiAdmission.acquire(user?.id||null);
+  if(!permit.ok){res.setHeader('Retry-After',String(permit.retryAfter));return res.status(429).json({ok:false,error:'AI capacity temporarily limited'});}
+  try{
+  const started=Date.now();
   const errors=[];
   const ownFirst=String(process.env.HOLOGPT_SELFHOST_PREFERRED||'').toLowerCase()==='true';
   const cloudRunners=[
@@ -194,11 +200,13 @@ export default async function handler(req,res){
     ?[()=>selfHosted(grounded,history),...cloudRunners,()=>deepseek(grounded,history),()=>ammBackend(grounded,history,authorization)]
     :[...cloudRunners,()=>selfHosted(grounded,history),()=>deepseek(grounded,history),()=>ammBackend(grounded,history,authorization)];
   for(const runner of runners){
+    if(Date.now()-started>=30000)break;
     try{
       const result=await runner();
       if(result)return res.status(200).json({ok:true,...result,degraded:false,sourceMode:retrieval.mode,retrievalCount:retrieval.rows.length,crawler:retrieval.crawler,authenticated:Boolean(user),userId:user?.id||null,time:new Date().toISOString()});
-    }catch(error){errors.push(clean(error?.message,300));}
+    }catch{errors.push('provider_unavailable');}
   }
   const fallback=diagnostic(question,errors);
   return res.status(200).json({ok:true,...fallback,degraded:true,sourceMode:retrieval.mode,retrievalCount:retrieval.rows.length,crawler:retrieval.crawler,authenticated:Boolean(user),userId:user?.id||null,providerErrors:errors,time:new Date().toISOString()});
+  }finally{permit.release();}
 }

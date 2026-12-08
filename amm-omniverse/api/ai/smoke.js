@@ -1,16 +1,16 @@
+import answerHandler from './answer.js';
+import {invokeAiAnswer} from '../_lib/vquantum-ai-admission.js';
 export default async function handler(req,res){
   res.setHeader('Cache-Control','no-store');
   if(req.method!=='GET')return res.status(405).json({ok:false,error:'Method not allowed'});
-  const host=String(req.headers['x-forwarded-host']||req.headers.host||'tryamm.online');
-  const proto=String(req.headers['x-forwarded-proto']||'https');
-  const url=`${proto}://${host}/api/ai/answer`;
   const started=Date.now();
   try{
-    const response=await fetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({question:'In two or three sentences, explain what HoloGPT does inside TRYAMM and identify yourself as HoloGPT.',history:[]})});
-    const data=await response.json();
+    const response=await invokeAiAnswer(answerHandler,{body:{question:'In two or three sentences, explain what HoloGPT does inside TRYAMM and identify yourself as HoloGPT.',history:[]}});
+    const data=response.data||{};
+    if(response.headers['retry-after'])res.setHeader('Retry-After',response.headers['retry-after']);
     const answer=String(data?.answer||'').trim();
-    const ok=response.ok&&data?.ok===true&&data?.degraded!==true&&answer.length>=40;
-    return res.status(ok?200:503).json({
+    const ok=response.status===200&&data?.ok===true&&data?.degraded!==true&&answer.length>=40;
+    return res.status(ok?200:response.status===429?429:503).json({
       ok,
       service:'HoloGPT full-response smoke',
       provider:data?.provider||null,
@@ -23,7 +23,7 @@ export default async function handler(req,res){
       time:new Date().toISOString(),
       failure:ok?null:(data?.providerError||data?.error||'No verified generative response')
     });
-  }catch(error){
-    return res.status(503).json({ok:false,service:'HoloGPT full-response smoke',provider:null,degraded:true,answerLength:0,latencyMs:Date.now()-started,providerErrors:[],failure:String(error?.message||error).slice(0,500),time:new Date().toISOString()});
+  }catch{
+    return res.status(503).json({ok:false,service:'HoloGPT full-response smoke',provider:null,degraded:true,answerLength:0,latencyMs:Date.now()-started,providerErrors:[],failure:'AI smoke unavailable',time:new Date().toISOString()});
   }
 }
