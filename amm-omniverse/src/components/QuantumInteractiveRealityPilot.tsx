@@ -1,10 +1,12 @@
 import {useEffect,useRef,useState} from 'react'
 import * as THREE from 'three'
+import {QUANTUM_GAMING_PRODUCTS} from '../game/holographic/QuantumGamingProductCatalog.mjs'
 import {REALITY_MODES,beginRealityRound,advanceRealityRound,activeRealityTargets,tagRealityTarget,type RealityMode,type RealityRound,type RealityInput} from '../game/holographic/QuantumInteractiveReality.mjs'
 
 const button:React.CSSProperties={minHeight:48,padding:'10px 14px',background:'#18364d',color:'#fff',border:'1px solid #80cadc',borderRadius:10,cursor:'pointer',fontWeight:800}
 const colors:Record<RealityMode,number>={'quantum-tag':0x42e0ff,'gremlin-chaos':0x9be35d,'specter-response':0xc4a4ff}
 export default function QuantumInteractiveRealityPilot({onClose}:{onClose:()=>void}){
+ const [showProducts,setShowProducts]=useState(false)
  const [mode,setMode]=useState<RealityMode>('quantum-tag')
  const [round,setRound]=useState<RealityRound|null>(null)
  const roundRef=useRef<RealityRound|null>(null)
@@ -29,6 +31,22 @@ export default function QuantumInteractiveRealityPilot({onClose}:{onClose:()=>vo
   const timer=window.setInterval(()=>{const r=roundRef.current;if(r&&!r.finished)publish(advanceRealityRound(r,performance.now()))},100)
   return()=>{mounted.current=false;clearInterval(timer);cleanup.current?.()}
  },[])
+ useEffect(()=>{
+  if(xrActive||xrBusy)return
+  let frame=0,previous=new Map<number,boolean>()
+  const poll=()=>{
+   const current=roundRef.current
+   for(const pad of navigator.getGamepads?.()||[]){
+    if(!pad||!pad.connected||pad.mapping!=='standard')continue
+    const down=pad.buttons[0]?.pressed===true
+    if(down&&previous.get(pad.index)===false&&current&&!current.finished){const target=activeRealityTargets(current,performance.now())[0];if(target)hit(target.id,'gamepad')}
+    previous.set(pad.index,down)
+   }
+   frame=requestAnimationFrame(poll)
+  }
+  frame=requestAnimationFrame(poll)
+  return()=>cancelAnimationFrame(frame)
+ },[xrActive,xrBusy])
  const start=()=>{if(xrActive||xrBusy)return;publish(beginRealityRound(mode,performance.now()));setStatus('Round started. Capture the active signals.')}
  const launch=async(kind:'immersive-vr'|'immersive-ar')=>{
   if(xrBusy||xrActive||!roundRef.current||roundRef.current.finished||!host.current)return
@@ -102,7 +120,9 @@ export default function QuantumInteractiveRealityPilot({onClose}:{onClose:()=>vo
     {active.map(t=><button key={t.id} disabled={xrActive} aria-label={'Tag '+t.id} onClick={e=>hit(t.id,e.detail===0?'keyboard':'touch')} style={{...button,position:'absolute',left:(t.x*100)+'%',top:(t.y*100)+'%',transform:'translate(-50%,-50%)',minWidth:64,borderRadius:32,background:'#235475'}}>{mode==='gremlin-chaos'?'🍃':mode==='specter-response'?'✧':'◈'} +{t.value}</button>)}
    </div>
    {round?.finished&&<p role="status">Episode result: {round.branch}. Local story outcome only.</p>}
-   <p>Screen controls work without a headset. XR uses virtual targets placed in front of the viewer; room mapping, physical props, synchronized television playback, gamepads and multiplayer are not yet connected. Remain seated or stationary during the XR preview. No lasers, flashing targets or camera recording.</p>
+   <button style={button} onClick={()=>setShowProducts(v=>!v)} aria-expanded={showProducts}>QUANTUM GAMING PRODUCT PREVIEW</button>
+   {showProducts&&<section aria-label="Quantum gaming product preview"><h2>Original product concepts</h2><p>Catalog preview only. No approved stock, orders or checkout.</p>{QUANTUM_GAMING_PRODUCTS.map(p=><article key={p.id} style={{padding:12,border:'1px solid #41657c',marginTop:8,borderRadius:8}}><strong>{p.name}</strong><p>{p.description}</p><small>{p.id} • {p.route} • supplier/release review required</small></article>)}</section>}
+   <p>Screen controls work without a headset. A standard gamepad primary button selects the first active signal for one-hand accessibility; physical device compatibility is not yet certified. XR uses virtual targets placed in front of the viewer; room mapping, physical props, synchronized television playback and multiplayer are not yet connected. Remain seated or stationary during the XR preview. No lasers, flashing targets or camera recording.</p>
   </div>
  </div>
 }
