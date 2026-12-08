@@ -1,0 +1,7 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {planGeoDistrict} from '../scripts/streetverse-geo-district.mjs'
+const fixture=()=>({cityId:'fixture',origin:[0,0],sources:['roads','buildings'].map(kind=>({kind,url:'https://example.invalid/'+kind,license:'fixture',reviewRef:'fixture',retrievedDate:'2026-12-08'})),roads:{type:'FeatureCollection',features:[{geometry:{type:'LineString',coordinates:[[0,0],[.001,0]]}}]},buildings:{type:'FeatureCollection',features:[{geometry:{type:'Polygon',coordinates:[[[.0001,.0001],[.0002,.0001],[.0002,.0002],[.0001,.0001]]]}}]}})
+test('preserves local coordinate geometry and deterministic input hashes without claiming accuracy',()=>{const f=fixture(),r=planGeoDistrict(f);assert.deepEqual(r,planGeoDistrict(f));assert.ok(Math.abs(r.roadPaths[0].points[1][0]-111.195)<.01);assert.ok(r.footprints[0].points[0][1]<0);assert.equal(r.playableCityVerified,false);assert.equal(r.footprints[0].heightEstimated,true)})
+test('requires reviewed source metadata and bounds district coordinates',()=>{const f=fixture();assert.throws(()=>planGeoDistrict({...f,sources:[]}));f.roads.features[0].geometry.coordinates[1]=[30,0];assert.throws(()=>planGeoDistrict(f),/bounds/)})
+test('does not fabricate missing buildings or roads',()=>{const f=fixture();f.buildings.features[0].geometry.type='Point';assert.throws(()=>planGeoDistrict(f),/geometry required/)})
