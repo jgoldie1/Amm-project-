@@ -1,3 +1,4 @@
+import {BIBLE_CHAPTER_STUDIES,getChapterStudy,startChapterStudy,moveChapterStudy,nearbyChapterStation,inspectChapterStation} from '../src/data/BibleChapterStudies.ts'
 import {GENESIS_STUDY_SCENE,startGenesisStudy,moveGenesisStudy,nearbyGenesisStation,inspectGenesisStation} from '../src/data/GenesisStudyScene.ts'
 import {createBookProductionPlan,BOOK_OFFER_POLICY} from '../src/data/ImmersiveBookProduction.ts'
 import {validateConnectedKJV} from '../src/data/ScriptureSourceBoundary.ts'
@@ -183,4 +184,25 @@ test('Genesis study walk completes three unique stations with bounded movement a
  assert.equal(moveGenesisStudy(s,1).z,-18)
  assert.equal(GENESIS_STUDY_SCENE.productionCertified,false)
  assert.equal(GENESIS_STUDY_SCENE.canCharge,false)
+})
+
+test('nine additional chapter studies have unique destinations, isolated progress and safe movement',()=>{
+ assert.equal(BIBLE_CHAPTER_STUDIES.length,9)
+ assert.equal(new Set(BIBLE_CHAPTER_STUDIES.map(c=>c.id)).size,9)
+ for(const c of BIBLE_CHAPTER_STUDIES){
+  const plan=getChapterStudy(c.id)
+  assert.equal(plan.stations.length,3)
+  assert.equal(plan.productionCertified,false)
+  assert.equal(plan.canCharge,false)
+  let s=startChapterStudy(c.id)
+  assert.throws(()=>inspectChapterStation(s),/Walk to a study station/)
+  for(let i=0;i<9;i++){
+   s=moveChapterStudy(s,1)
+   if(nearbyChapterStation(s)){s=inspectChapterStation(s);s=inspectChapterStation(s)}
+  }
+  assert.deepEqual(s.visited,plan.stations.map(x=>x.id))
+  assert.equal(moveChapterStudy(s,1).z,-18)
+  assert.deepEqual(startChapterStudy(c.id).visited,[])
+ }
+ assert.throws(()=>startChapterStudy('unknown'),/Unknown chapter study/)
 })
