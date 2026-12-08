@@ -5,6 +5,8 @@ on:
       - 'amm-omniverse/src/runtime/quantumPaperTradingRobot.mjs'
       - 'amm-omniverse/src/runtime/quantumPaperScenario.*'
       - 'amm-omniverse/src/runtime/quantumForexPractice.*'
+      - 'amm-omniverse/src/runtime/omniExchangeProductReadiness.*'
+      - 'amm-omniverse/tests/omniexchange-product-readiness.test.mjs'
       - 'amm-omniverse/src/components/QuantumForexAcademy.tsx'
       - 'amm-omniverse/src/components/OmniExchangePaperMarket.tsx'
       - 'amm-omniverse/tests/quantum-forex-practice.test.mjs'
@@ -33,7 +35,7 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: '24'
-      - run: node --test tests/quantum-paper-trading-robot.test.mjs tests/quantum-streaming-paper-engine.test.mjs tests/quantum-paper-scenario.test.mjs tests/quantum-forex-practice.test.mjs
+      - run: node --test tests/quantum-paper-trading-robot.test.mjs tests/quantum-streaming-paper-engine.test.mjs tests/quantum-paper-scenario.test.mjs tests/quantum-forex-practice.test.mjs tests/omniexchange-product-readiness.test.mjs tests/omniexchange-quotes.test.mjs tests/omniexchange-entry.test.mjs
   browser:
     runs-on: ubuntu-latest
     timeout-minutes: 25
