@@ -7,6 +7,8 @@ on:
       - 'amm-omniverse/src/components/TryammHoloVerseHome.tsx'
       - 'amm-omniverse/tests/e2e/**'
       - 'amm-omniverse/scripts/streetverse-geo-district.mjs'
+      - 'amm-omniverse/scripts/streetverse-virtual-mobility.mjs'
+      - 'amm-omniverse/tests/streetverse-virtual-mobility.test.mjs'
       - 'amm-omniverse/scripts/streetverse-geo-export.mjs'
       - 'amm-omniverse/tests/streetverse-geo-export.test.mjs'
       - 'amm-omniverse/scripts/streetverse-global-grid.mjs'
@@ -27,7 +29,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: node --test tests/streetverse-geo-district.test.mjs tests/streetverse-global-grid.test.mjs
+      - run: node --test tests/streetverse-geo-district.test.mjs tests/streetverse-global-grid.test.mjs tests/streetverse-virtual-mobility.test.mjs
       - run: npm install --no-audit --no-fund
       - run: node --test tests/streetverse-geo-export.test.mjs
       - run: npm run typecheck
