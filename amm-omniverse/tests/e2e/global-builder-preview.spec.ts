@@ -81,3 +81,21 @@ test('wrong chapter from Scripture provider is rejected before adaptation',async
  await expect(reader.getByRole('button',{name:'PREPARE IMMERSIVE CHAPTER'})).toBeDisabled()
  await expect(reader.getByRole('article')).toHaveCount(0)
 })
+
+test('Genesis study walk renders, completes three stations and returns to Scripture',async({page})=>{
+ await page.route('https://bible-api.com/**',route=>route.fulfill({json:{translation_id:'kjv',verses:[{book_name:'Genesis',chapter:1,verse:1,text:'In the beginning God created the heaven and the earth.'}]}}))
+ await page.goto('/metaverse-bible')
+ const s=page.getByRole('region',{name:'Genesis interactive study'})
+ await s.getByRole('button',{name:'ENTER GENESIS STUDY WALK'}).click()
+ await expect(s.locator('canvas')).toBeVisible()
+ await expect(s.getByRole('button',{name:'INSPECT STUDY STATION'})).toBeDisabled()
+ for(const steps of [2,3,3]){
+  for(let i=0;i<steps;i++)await s.getByRole('button',{name:'WALK FORWARD'}).click()
+  await s.getByRole('button',{name:'INSPECT STUDY STATION'}).click()
+ }
+ await expect(s.getByTestId('genesis-study-progress')).toContainText('3/3')
+ await expect(s.getByText(/Local study walk completed/)).toBeVisible()
+ await s.getByRole('button',{name:'RETURN TO SCRIPTURE'}).click()
+ await expect(s.locator('canvas')).toHaveCount(0)
+ await expect(page.locator('#reader').getByRole('article',{name:'Genesis 1'})).toBeVisible()
+})
