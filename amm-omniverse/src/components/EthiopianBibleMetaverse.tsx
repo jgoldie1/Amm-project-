@@ -1,3 +1,4 @@
+import BibleChapterExperience from './BibleChapterExperience'
 import GenesisStudyExperience from './GenesisStudyExperience'
 import ImmersiveBookStudio from './ImmersiveBookStudio'
 import FaithChronoLauncher from './FaithChronoLauncher'
@@ -58,6 +59,7 @@ export default function EthiopianBibleMetaverse(){
 
    <FaithScriptureReader />
    <GenesisStudyExperience />
+   <BibleChapterExperience />
    <FaithHoloBook />
 
    <section style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(235px,1fr))',gap:12}}>{lanes.map(([icon,title,copy])=><article key={title} style={card}><div style={{fontSize:28}}>{icon}</div><h2 style={{fontSize:17}}>{title}</h2><p style={muted}>{copy}</p></article>)}</section>
