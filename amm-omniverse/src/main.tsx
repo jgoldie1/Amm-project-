@@ -185,7 +185,7 @@ try {
   else if(isAccessibility)routeContent=<AccessibilityStatement />
   else if(isWorkstation)routeContent=<Suspense fallback={routeFallback}><OmniWorkstation /></Suspense>
   else if(isAniyahStudio)routeContent=<Suspense fallback={routeFallback}><Aniyah64TrackStudio onClose={()=>{window.location.href='/'}} /></Suspense>
-  else if(isLive)routeContent=<Suspense fallback={routeFallback}><LiveCenter onClose={()=>{window.location.href='/'}} /></Suspense>
+  else if(isLive){const watch=new URLSearchParams(window.location.search).get('watch');routeContent=<Suspense fallback={routeFallback}>{watch!==null&&!/^[a-z0-9][a-z0-9_-]{0,79}$/.test(watch)?<main role="alert">Invalid LIVE viewer link. <a href="/live">Open LIVE</a></main>:<LiveCenter onClose={()=>{window.location.href='/'}} sharedRoom={watch||undefined} />}</Suspense>}
   else if(isGuardian)routeContent=<Suspense fallback={routeFallback}><GuardianCommandCenter /></Suspense>
   else if(isAccountDeletion)routeContent=<Suspense fallback={routeFallback}><AccountPrivacyCenter onClose={()=>{window.location.href='/'}} /></Suspense>
   else if(isHoloDrama)routeContent=<Suspense fallback={routeFallback}><HoloDramaHub /></Suspense>
