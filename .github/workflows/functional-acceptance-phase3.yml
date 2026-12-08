@@ -3,6 +3,9 @@ on:
   pull_request:
     paths:
       - 'amm-omniverse/tests/e2e/greenville-checkpoint-acceptance.spec.ts'
+      - 'amm-omniverse/tests/e2e/holohuman-instructor-acceptance.spec.ts'
+      - 'amm-omniverse/src/holohuman-entry.tsx'
+      - 'amm-omniverse/src/HoloHumanRigPreview.tsx'
       - 'amm-omniverse/public/greenville-*'
       - 'amm-omniverse/playwright.config.ts'
       - 'amm-omniverse/package*.json'
@@ -30,8 +33,8 @@ jobs:
       - run: npm run build
       - run: npm install --no-save --package-lock=false --ignore-scripts --no-audit --no-fund @playwright/test@1.56.1
       - run: npx playwright install --with-deps chromium
-      - name: Run actual checkpoint and navigation controls
-        run: npx playwright test tests/e2e/greenville-checkpoint-acceptance.spec.ts --workers=2 --retries=0
+      - name: Run checkpoint, navigation and instructor controls
+        run: npx playwright test tests/e2e/greenville-checkpoint-acceptance.spec.ts tests/e2e/holohuman-instructor-acceptance.spec.ts --workers=2 --retries=0
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
