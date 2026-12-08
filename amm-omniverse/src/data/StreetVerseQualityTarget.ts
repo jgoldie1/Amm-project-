@@ -1,6 +1,6 @@
 // Target, not a claim of measured equivalence to or superiority over another game.
 export const STREETVERSE_QUALITY_TARGET = {
-  version:'streetverse-quality-v2',
+  version:'streetverse-quality-v3',
   ambition:'Exceed the premium AAA open-world benchmark represented by GTA VI in selected immersive-action experiences, while preserving original TRYAMM identity and device-adaptive play.',
   tiers:['geometry-proof','interactive-preview','playable-alpha','release-candidate'],
   profiles:{
@@ -16,6 +16,14 @@ export const STREETVERSE_QUALITY_TARGET = {
     immersion:'Spatial sound, environmental audio, dynamic lighting, first and third person cameras, optional AR/VR and holographic overlays on supported devices.',
     continuity:'Save/reload restores verified state; seamless district streaming and safe fallbacks.',
     differentiation:'CrossVerse creator tools, business twins, accessible one-hand controls and integrated holographic experiences.'
+  },
+  quantumExperience:{
+    meaning:'First-party parallel construction, incremental builds, reusable scene state, deterministic verification and adaptive rendering; not a quantum computer or physical hologram claim.',
+    sharedExperienceSurfaces:['StreetVerse','SportVerse','FaithVerse','HoloLab','HoloHuman','Holo LIVE','HoloMusic','CrossVerse','TRYAMM business twins','education'],
+    presentationModes:['screen-3d','immersive-vr','immersive-ar','mixed-reality'],
+    sharedSceneContract:'Same versioned scene assets and authorized world identity across presentations; presentation cannot grant commerce, security or publication authority.',
+    headsetComfort:'Explicit user gesture, stationary inspection first, accessible alternatives, opt-in comfort locomotion, restore standard view on denial or exit.',
+    releasePolicy:'Certify each presentation independently; never advertise physical headset, room anchors, spatial persistence, or passthrough as tested from a simulated browser result.'
   },
   benchmarkPolicy:{
     comparisonRequires:'Reproducible side-by-side gameplay tasks and same-device measurements where feasible; independent human review of visual fidelity, responsiveness and immersion.',
@@ -53,4 +61,14 @@ export function assertGeometryProofQuality(value:unknown){
   if(v[key]!==expected)throw Error('Invalid geometry quality classification: '+key)
  }
  return GEOMETRY_PROOF_QUALITY
+}
+
+export const XR_QUALITY_GATES={
+ 'immersive-vr':['real-headset-rendering','session-exit-recovery','comfort-and-motion-review','controller-or-accessible-input','device-performance'],
+ 'immersive-ar':['real-device-ar-rendering','permission-denial-recovery','spatial-scale-review','session-exit-recovery','device-performance'],
+ 'mixed-reality':['real-device-passthrough','spatial-anchor-accuracy','occlusion-and-room-safety','privacy-review','comfort-and-motion-review','session-exit-recovery','device-performance']
+} as const
+export function assessXRQuality(mode:keyof typeof XR_QUALITY_GATES,passed:readonly string[]){
+ const missing=XR_QUALITY_GATES[mode].filter(g=>!passed.includes(g))
+ return {mode,missing,evidenceCoverageComplete:missing.length===0,productionCertified:false as const,publishAuthority:false as const}
 }
