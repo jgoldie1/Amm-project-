@@ -27,3 +27,15 @@ assert.ok(!live.startsWith("import { Room, RoomEvent, Track } from 'livekit-clie
 assert.match(live,/import\('livekit-client'\)/,'LiveKit must load only when a room connection is requested')
 
 console.log('Performance release contract OK: Node 24, reviewed scripts, canonical Living World route lazy-loading and bundle budgets are locked.')
+
+ // Regression for the actual Three renderer/core initialization cycle.
+ const root='/project/node_modules/three/src/'
+ const math=root+'math/Vector3.js',geometry=root+'geometries/Example.js',renderer=root+'renderers/Renderer.js',unsafe=root+'core/Unsafe.js',barrel=root+'Three.js'
+ const edges=new Map([[math,[]],[geometry,[math]],[renderer,[geometry,unsafe]],[unsafe,[renderer]],[barrel,[renderer,math]]])
+ const graph={getModuleIds:()=>edges.keys(),getModuleInfo:id=>edges.has(id)?{importedIds:edges.get(id)}:null}
+ assert.equal(chooseChunk(math,graph),'vendor-three-core')
+ assert.equal(chooseChunk(geometry,graph),'vendor-three-core')
+ assert.equal(chooseChunk(renderer,graph),'vendor-three-renderer')
+ assert.equal(chooseChunk(unsafe,graph),'vendor-three-renderer','Renderer-dependent core must not create a reverse chunk edge')
+ assert.equal(chooseChunk(barrel,graph),'vendor-three-renderer')
+ assert.equal(config.build.rollupOptions.output.onlyExplicitManualChunks,true)

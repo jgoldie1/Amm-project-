@@ -69,13 +69,15 @@ export default defineConfig({
       // documents as Vite build inputs so the safe entry and its hashed module
       // graph are emitted into dist for the production deployment.
       input: {
+        holoHuman: fileURLToPath(new URL('./holohuman.html', import.meta.url)),
         businessApp: fileURLToPath(new URL('./business-app.html', import.meta.url)),
         fullSite: fileURLToPath(new URL('./site-demo.html', import.meta.url)),
         main: fileURLToPath(new URL('./index.html', import.meta.url)),
         streetverseSafe: fileURLToPath(new URL('./streetverse-safe.html', import.meta.url)),
       },
       output: {
-        manualChunks(id) {
+        onlyExplicitManualChunks: true,
+        manualChunks(id, graph) {
           // Let Rollup order first-party modules from their actual dependency graph.
           // Grouping data and runtimes by folder introduced circular chunks that
           // accessed constants before initialization and stopped the homepage.
@@ -91,21 +93,31 @@ export default defineConfig({
           // its own cacheable chunk reduces the core download and lets routes load the
           // utility layer independently when they actually need it.
           if (id.includes('/three-stdlib/')) return 'vendor-three-stdlib'
-          // Quantum Slicer: keep the Three.js barrel separate from internal
-          // implementation chunks. Putting src/Three.js in the core chunk creates
-          // a reverse edge because the barrel re-exports the renderer; splitting
-          // renderer at the same time then becomes a circular chunk and can crash
-          // at runtime with a temporal-dead-zone ReferenceError.
-          //
-          // The renderer is a dependency leaf for our bundle: it may import core
-          // math/material/object modules, while those modules do not import the
-          // Three.js barrel. Keeping the barrel in its own tiny facade therefore
-          // lets Rollup split the large renderer without a core -> renderer back
-          // edge. This preserves the 675 kB main-release hard cap without weakening
-          // that gate or reintroducing the Playwright bootstrap crash.
-          if (id.endsWith('/three/src/Three.js')) return 'vendor-three-entry'
-          if (id.includes('/three/src/renderers/')) return 'vendor-three-renderer'
-          if (id.includes('/three/src/')) return 'vendor-three-core'
+          // Keep Three's renderer and the non-leaf core in one chunk: the
+          // 2026-12-07 mobile visual gate proved the previous forced split
+          // generated a renderer/core circular chunk and a startup TDZ error.
+          // Split only a verified transitive leaf closure of math/geometry/core
+          // modules; never pull a renderer-dependent module into this leaf.
+          if (id.includes('/three/src/')) {
+            if (!graph) return undefined
+            const source = (file:string)=>file.includes('/three/src/')
+            const eligible=(file:string)=>source(file)&&!file.includes('/three/src/renderers/')&&!/\/three\/src\/Three[^/]*\.js$/.test(file)
+            const closure=new Set<string>()
+            const visit=(file:string,seen:Set<string>):boolean=>{
+              if(seen.has(file))return true
+              if(!eligible(file))return false
+              const info=graph.getModuleInfo(file)
+              if(!info)return false
+              seen.add(file)
+              return info.importedIds.every(dep=>visit(dep,seen))
+            }
+            for(const file of graph.getModuleIds()){
+              if(!/\/three\/src\/(math|core|geometries)\//.test(file))continue
+              const seen=new Set<string>()
+              if(visit(file,seen))for(const dep of seen)closure.add(dep)
+            }
+            return closure.has(id)?'vendor-three-core':'vendor-three-renderer'
+          }
           if (id.includes('/three/')) return 'vendor-three-addons'
 
           if (id.includes('/@supabase/')) return 'vendor-supabase'

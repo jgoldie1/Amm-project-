@@ -72,8 +72,10 @@ export default function TryammHoloVerseHome(){
       ['Sparrow Map','/legacy?open=sparrow'],
       ['Living Worlds','/legacy?open=holoverse'],
       ['Marketplace','/marketplace'],
+      ['ARIA & NOVA · HoloHuman','/holohuman.html'],
       ['Ask HoloGPT','/legacy?open=hologpt'],
       ['Accessibility','/accessibility'],
+      ['Business Omniverse · Explore businesses','/business-app.html#business-omniverse'],
       ['Business Funding','/business-app'],
      ].map(([label,href])=><a key={label} href={href} style={{...button,display:'grid',placeItems:'center',textAlign:'center',textDecoration:'none'}}>{label}</a>)}
     </div>

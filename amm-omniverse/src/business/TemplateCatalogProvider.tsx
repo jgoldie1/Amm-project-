@@ -1,9 +1,10 @@
 import {createContext,useCallback,useContext,useEffect,useState,type ReactNode} from 'react'
+import {builtinTemplatePriceCents} from './templatePricing2027'
 import {TEMPLATE_CATALOG} from './templateCatalog'
 import {TEMPLATE_BENEFITS} from './templateBenefits'
 import {TEMPLATE_DEMOS} from './templateDemos'
 import {validateTemplateListing,type TemplateListing} from '../../api/_lib/template-listing.js'
-export const BUILTIN_TEMPLATES:TemplateListing[]=TEMPLATE_CATALOG.map(t=>({...t,...TEMPLATE_BENEFITS[t.id],priceCents:4900,demo:TEMPLATE_DEMOS[t.id]}))
+export const BUILTIN_TEMPLATES:TemplateListing[]=TEMPLATE_CATALOG.map(t=>({...t,...TEMPLATE_BENEFITS[t.id],priceCents:builtinTemplatePriceCents(t.id),demo:TEMPLATE_DEMOS[t.id]}))
 const CatalogContext=createContext({templates:BUILTIN_TEMPLATES,notice:'',refresh:async()=>{}})
 export function TemplateCatalogProvider({children}:{children:ReactNode}){
  const [templates,setTemplates]=useState(BUILTIN_TEMPLATES),[notice,setNotice]=useState('')
