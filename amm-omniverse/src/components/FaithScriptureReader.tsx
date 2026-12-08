@@ -69,6 +69,7 @@ export default function FaithScriptureReader(){
      <button onClick={readAloud} style={button}>🔊 READ ALOUD</button>
      <button onClick={markScriptureStudied} disabled={!currentData?.verses?.length} style={button}>✓ MARK CHAPTER STUDIED</button>
      <button onClick={()=>requestImmersive(`${book} ${chapter}`,'connected KJV')} style={button}>🌐 IMMERSIVE STUDY</button>
+     <button disabled={!currentData?.verses?.length||loading} onClick={()=>{if(!currentData?.verses?.length)return;window.dispatchEvent(new CustomEvent('tryamm:immersive-book-chapter-selected',{detail:{book,chapter,edition:'kjv',reference:currentData.reference,source:'connected-kjv-reader'}}))}} style={{...button,minHeight:48}}>PREPARE IMMERSIVE CHAPTER</button>
      <button onClick={()=>setFontSize(v=>Math.min(32,v+2))} style={button}>A+</button>
      <button onClick={()=>setFontSize(v=>Math.max(16,v-2))} style={button}>A−</button>
     </div>
