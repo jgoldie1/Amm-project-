@@ -1,3 +1,4 @@
+import {checkPrintProvider} from '../api/_lib/print-provider-health.js'
 import {canAcceptLocationEvent,isInsideCircularGeofence,evaluateGeofenceTransition,VEHICLE_TELEMATICS_RELEASE_GATES} from '../src/mobility/vehicleTelematics.ts'
 import {PHYSICAL_PROVIDER_LINKS,PHYSICAL_PRODUCT_LINES,PHYSICAL_RELEASE_POLICY,TRACKING_SCOPES,publicProductLink,assessPhysicalRelease} from '../src/data/QuantumPhysicalCommerce.ts'
 import {CARD_CATALOG,STARTER_DECK_IDS,getCard} from '../src/game/cards/CardCatalog.ts'
@@ -237,4 +238,30 @@ test('Super VQuantum card catalog and store product links preserve original IDs 
  assert.equal(PHYSICAL_RELEASE_POLICY.qrGrantsEntitlement,false)
  assert.equal(PHYSICAL_RELEASE_POLICY.qrGrantsLocationAccess,false)
  assert.ok(PHYSICAL_PROVIDER_LINKS.every(p=>p.url.startsWith('https://')))
+})
+
+test('Print provider probes are read-only, redact account details and fail closed',async()=>{
+ let calls=0
+ const fetcher=async(url,opts)=>{
+  calls++
+  assert.equal(opts.method,'GET')
+  assert.equal(opts.redirect,'error')
+  assert.equal(url,'https://api.printful.com/store')
+  assert.equal(opts.headers.Authorization,'Bearer synthetic-token')
+  return new Response(JSON.stringify({code:200,result:{privateAccountData:'not-for-output'}}))
+ }
+ const missing=await checkPrintProvider('bookvault',{env:{},fetcher})
+ assert.equal(missing.status,'credential-required')
+ assert.equal(calls,0)
+ const result=await checkPrintProvider('printful',{env:{PRINTFUL_API_TOKEN:'synthetic-token'},fetcher})
+ assert.equal(result.authenticated,true)
+ assert.equal(result.liveFulfillment,false)
+ assert.equal(JSON.stringify(result).includes('privateAccountData'),false)
+ const denied=await checkPrintProvider('bookvault',{env:{BOOKVAULT_API_KEY:'synthetic-key'},fetcher:async(url,opts)=>{
+  assert.equal(url,'https://api.bookvault.app/v4/account')
+  assert.equal(opts.headers['x-bookvault-api-key'],'synthetic-key')
+  return new Response(null,{status:403})
+ }})
+ assert.equal(denied.status,'insufficient-scope')
+ assert.equal(denied.authenticated,false)
 })
