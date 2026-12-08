@@ -33,3 +33,15 @@ test('touch and XR use the same score and story outcome without replay rewards',
  assert.equal(advanceRealityRound(beginRealityRound('gremlin-chaos',0),45000).branch,'training-retry')
  assert.throws(()=>beginRealityRound('unknown',0))
 })
+
+import {QUANTUM_GAMING_PRODUCTS,GAMING_RELEASE_GATES,gamingProductReadiness} from '../src/game/holographic/QuantumGamingProductCatalog.mjs'
+test('draft gaming SKUs are unique, unpriced and cannot authorize orders or charges',()=>{
+ assert.equal(new Set(QUANTUM_GAMING_PRODUCTS.map(p=>p.id)).size,QUANTUM_GAMING_PRODUCTS.length)
+ for(const p of QUANTUM_GAMING_PRODUCTS){
+  assert.equal(p.availableForSale,false);assert.equal(p.priceCents,null);assert.equal(p.verifiedSupplier,false)
+  assert.equal(gamingProductReadiness(p.id).missing.length,GAMING_RELEASE_GATES.length)
+  const reviewed=gamingProductReadiness(p.id,[...GAMING_RELEASE_GATES])
+  assert.equal(reviewed.reviewReady,true);assert.equal(reviewed.canCharge,false);assert.equal(reviewed.canOrder,false)
+ }
+ assert.throws(()=>gamingProductReadiness('unknown'))
+})
