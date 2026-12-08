@@ -23,4 +23,4 @@ jobs:
         with:
           node-version: '24'
       - name: Offline research unit tests
-        run: node --test tests/vquantum-offline-q-learning.test.mjs tests/hologpt-research-scorecard.test.mjs tests/hologpt-paired-evaluation.test.mjs tests/hologpt-memory-placement.test.mjs
+        run: node --test tests/vquantum-offline-q-learning.test.mjs tests/hologpt-research-scorecard.test.mjs tests/hologpt-paired-evaluation.test.mjs tests/hologpt-memory-placement.test.mjs tests/hologpt-ollama-smoke.test.mjs
