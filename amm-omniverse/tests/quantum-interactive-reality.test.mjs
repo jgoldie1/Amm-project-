@@ -68,3 +68,36 @@ test('arena estimate respects occupancy and costs; rejects invalid inputs',()=>{
  assert.equal(estimateArenaDay({...input,occupancyPercent:0}).illustrativeBalanceCents,-30000)
  for(const invalid of [{players:-1},{ticketCents:NaN},{sessions:1.2},{occupancyPercent:101},{dailyCostCents:-1}])assert.throws(()=>estimateArenaDay({...input,...invalid}))
 })
+
+import {HOLO_CREATURES} from '../src/game/holographic/HoloCreatureMusicEncounter.ts'
+import {CREATURE_DISCOVERY_ZONES,newCreatureJourney,enterDiscoveryZone,scanDiscovery,befriendDiscovery,restoreCreatureJourney} from '../src/game/holographic/QuantumCreatureDiscovery.mjs'
+test('creature exploration uses existing original creature identities and ordered discovery',()=>{
+ let state=newCreatureJourney()
+ assert.equal(befriendDiscovery(state),state)
+ for(const zone of CREATURE_DISCOVERY_ZONES){
+  assert.ok(HOLO_CREATURES[zone.creature])
+  state=enterDiscoveryZone(state,zone.id)
+  assert.equal(state.stage,'scan')
+  assert.equal(befriendDiscovery(state),state)
+  state=befriendDiscovery(scanDiscovery(state))
+  assert.equal(state.stage,'completed')
+  assert.equal(befriendDiscovery(state),state)
+ }
+ assert.equal(state.companions.length,4)
+ assert.equal(state.completed.length,4)
+ assert.equal(state.gpsCollected,false)
+ assert.equal(state.realMoney,false)
+ assert.equal(state.rankedAuthority,false)
+ assert.throws(()=>enterDiscoveryZone(state,'unknown'))
+})
+test('local creature restore rebuilds only known collections and discards forged authority',()=>{
+ const state=restoreCreatureJourney({version:1,completed:['circle-park','circle-park','unknown'],companions:['forged'],realMoney:true,rankedAuthority:true,gpsCollected:true,serverEntitlements:true})
+ assert.deepEqual(state.companions,['astral-lion'])
+ assert.deepEqual(state.completed,['circle-park'])
+ assert.equal(state.realMoney,false)
+ assert.equal(state.rankedAuthority,false)
+ assert.equal(state.serverEntitlements,false)
+ assert.equal(state.gpsCollected,false)
+ assert.equal(state.stage,'explore')
+ assert.deepEqual(restoreCreatureJourney(null),newCreatureJourney())
+})
