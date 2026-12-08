@@ -3,11 +3,13 @@ import {test,expect} from '@playwright/test'
 const key='tryamm.greenville.birthday.stage.v2'
 const checkpoints=['Campus Arrival','Jacobie Mansion and Suite 01','Fraternity House','Sorority Residence','Academic Hall and Student Union','Athletics and Sports','Birthday Courtyard','Birthday HoloReel']
 const states=[...Array.from({length:9},(_,n)=>({raw:String(n),expected:n})),{raw:'-3',expected:0},{raw:'99',expected:8},{raw:'invalid',expected:0},{raw:'2.9',expected:2}]
-test.beforeEach(async({page})=>{
+test.beforeEach(async({page,baseURL})=>{
+ if(!baseURL) throw new Error('Missing configured browser base URL')
+ const origin=new URL(baseURL).origin
  // No external services or real transactions in this browser acceptance lane.
  await page.route('**/*',route=>{
   const url=new URL(route.request().url())
-  return url.origin==='http://127.0.0.1:4173'&&['GET','HEAD'].includes(route.request().method())&&!url.pathname.startsWith('/api/')?route.continue():route.abort()
+  return url.origin===origin&&['GET','HEAD'].includes(route.request().method())&&!url.pathname.startsWith('/api/')?route.continue():route.abort()
  })
 })
 for(const {raw,expected} of states){
