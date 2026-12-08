@@ -1,3 +1,4 @@
+import GenesisStudyExperience from './GenesisStudyExperience'
 import ImmersiveBookStudio from './ImmersiveBookStudio'
 import FaithChronoLauncher from './FaithChronoLauncher'
 import FaithScriptureReader from './FaithScriptureReader'
@@ -56,6 +57,7 @@ export default function EthiopianBibleMetaverse(){
    <section style={{...card,marginBottom:18,borderColor:'#4fe3ff66',background:'#08131a'}}><div style={{fontSize:10,letterSpacing:2,color:'#4fe3ff',fontWeight:950}}>KINGDOM HEBREW SCHOOL</div><h2 style={{margin:'6px 0'}}>Metaverse Bible learning loop</h2><p style={muted}>PLAYABLE HEBREW SCHOOL → SCRIPTURE READER → ETHIOPIAN CANON METADATA → HEBREW / PALEO SCRIPT → STRONG’S / LEXICON → KJV 1611 STUDY → FAITH CHRONO / TIME MACHINE → WORLD FOUNDRY → HOLO LAB PREVIEW → REFLECTION / WORKBOOK → RETURN TO THE LIVING KINGDOM.</p></section>
 
    <FaithScriptureReader />
+   <GenesisStudyExperience />
    <FaithHoloBook />
 
    <section style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(235px,1fr))',gap:12}}>{lanes.map(([icon,title,copy])=><article key={title} style={card}><div style={{fontSize:28}}>{icon}</div><h2 style={{fontSize:17}}>{title}</h2><p style={muted}>{copy}</p></article>)}</section>
