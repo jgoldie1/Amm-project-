@@ -1,3 +1,4 @@
+import LiveVerifiedCatalog from './LiveVerifiedCatalog'
 import HoloTryBeforeBuy from './HoloTryBeforeBuy'
 import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
@@ -295,6 +296,7 @@ export default function LiveCenter({ onClose, initialMode='live', initialRole='h
             {sharePath&&<div><label style={styles.label}>Viewer link<input readOnly value={sharePath} style={styles.input}/></label><button onClick={()=>void shareBroadcast()} style={styles.secondary}>Share / copy broadcast</button></div>}
             <p role="status" style={styles.small}>{shareStatus}</p>
           </section>}
+          {connected&&activeRoom&&!youthViewerOnly&&<LiveVerifiedCatalog key={activeRoom} room={activeRoom}/>}
           {!youthViewerOnly&&<details style={{marginTop:12}}><summary>TRY BEFORE YOU BUY — HOLOSTYLE</summary><HoloTryBeforeBuy/></details>}
           {!youthViewerOnly&&<div style={{marginTop:12}}><HoloCreditChannelShop channel="LIVE" title="LIVE Engagement Credits" compact/></div>}
         </section>
