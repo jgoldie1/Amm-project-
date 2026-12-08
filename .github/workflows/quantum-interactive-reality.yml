@@ -6,6 +6,8 @@ on:
       - 'amm-omniverse/src/game/holographic/QuantumGamingProductCatalog*'
       - 'amm-omniverse/src/game/holographic/QuantumArenaBusiness*'
       - 'amm-omniverse/src/game/holographic/QuantumCreatureDiscovery*'
+      - 'amm-omniverse/src/game/holographic/QuantumBusinessMissions*'
+      - 'amm-omniverse/src/components/QuantumBusinessMissionsPanel.tsx'
       - 'amm-omniverse/src/game/holographic/HoloCreatureMusicEncounter.ts'
       - 'amm-omniverse/src/components/QuantumCreatureDiscoveryPanel.tsx'
       - 'amm-omniverse/src/components/QuantumArenaBusinessPanel.tsx'
