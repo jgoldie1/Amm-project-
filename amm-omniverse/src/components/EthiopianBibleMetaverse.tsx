@@ -1,3 +1,4 @@
+import ImmersiveBookStudio from './ImmersiveBookStudio'
 import FaithChronoLauncher from './FaithChronoLauncher'
 import FaithScriptureReader from './FaithScriptureReader'
 import FaithHoloBook from './FaithHoloBook'
@@ -72,7 +73,7 @@ export default function EthiopianBibleMetaverse(){
 
    <section style={{...card,marginTop:14,borderColor:'#947c31',background:'#181408'}}><h2 style={{marginTop:0}}>Content integrity gate</h2><p style={{...muted,color:'#ffe9a4'}}>TRYAMM should never silently mix Bible editions, translations, canon traditions, reconstruction or generated dialogue. Every study and immersive surface identifies what kind of material the learner is seeing.</p><div style={{display:'flex',gap:8,flexWrap:'wrap'}}>{integrity.map(x=><span key={x} style={pill}>{x}</span>)}</div></section>
   </div>
-  <HoloGPTAssistant showLauncher />
+  <ImmersiveBookStudio scriptureOnly/><HoloGPTAssistant showLauncher />
  </main>
 }
 const card={border:'1px solid #55472c',borderRadius:18,padding:18,background:'#110f09d9'} as const
