@@ -1,4 +1,5 @@
 import {useState} from 'react'
+import QuantumForexAcademy from './QuantumForexAcademy'
 import {INSTRUMENTS,newPortfolio,trade,portfolioValue,fxScenario,dripScenario} from '../runtime/omniExchangePaper.mjs'
 const money=(n:number)=>(n/100).toFixed(2)
 const button={minHeight:44,padding:10,borderRadius:8,border:'1px solid #56a5b3',background:'#153a42',color:'#fff'} as const
@@ -45,6 +46,7 @@ export default function OmniExchangePaperMarket(){
  <button style={button} disabled={marketBusy} onClick={()=>void loadMarket()}>{marketBusy?'LOADING QUOTE':'GET MARKET QUOTE'}</button>
  <div role="status">{marketStatus}</div>
  {marketQuote&&<div><strong>{marketQuote.symbol}: {marketQuote.price.toLocaleString(undefined,{maximumFractionDigits:6})} {marketQuote.currency}</strong><p>As of {marketQuote.asOf} · {marketQuote.source} · {marketQuote.quoteType}</p></div>}
+ <QuantumForexAcademy/>
  <h3>Kevon Forex learning scenario</h3><p>Enter hypothetical values, not a live exchange-rate quote.</p>
  <label>Example amount <input type="number" style={button} value={amount} onChange={e=>{setAmount(e.target.value);setQuote('')}}/></label>
  <label>Example rate <input type="number" style={button} value={rate} onChange={e=>{setRate(e.target.value);setQuote('')}}/></label>
