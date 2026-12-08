@@ -1,0 +1,17 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {prepareSalesDraft,employeeOffers,employeeMarketplaceDraft} from '../src/agents/salesWorkforce.mjs';
+import {catalog,products,priceFor} from '../api/_lib/workforce-catalog.mjs';
+import {createEmployeeDraft,evaluatePromotion,previewTraining} from '../src/agents/quantumWorkforce.mjs';
+import handler from '../api/quantum/workforce-sales.js';
+import fs from 'node:fs';
+const input={templateId:'01',packageBase:149,productIds:['business-plan'],businessName:'Sample business'};
+const quote=p=>prepareSalesDraft({...input,...p},catalog,products,priceFor);
+test('catalog count, unique IDs and price distribution',()=>{assert.equal(catalog.length,136);assert.equal(new Set(catalog.map(t=>t.id)).size,136);assert.equal(products.length,11);assert.equal(new Set(products.map(p=>p.id)).size,11);const counts={};for(const t of catalog){const p=priceFor(t.id);counts[p]=(counts[p]||0)+1}assert.deepEqual(counts,{4900:16,9900:70,12900:50})});
+test('server pricing ignores client price and authority',()=>{const q=quote({priceCents:1,totalCents:1,purchaseEnabled:true,paymentCollected:true});assert.equal(q.totalCents,17800);assert.equal(q.purchaseEnabled,false);assert.equal(q.paymentCollected,false)});
+test('invalid inputs rejected',()=>{for(const p of [{templateId:'__proto__'},{packageBase:1},{productIds:['missing']},{productIds:['business-plan','business-plan']},{businessName:''},{businessName:'x'.repeat(101)}])assert.throws(()=>quote(p))});
+test('employee preview cannot grant authority',()=>{assert.equal(employeeOffers.length,5);for(const o of employeeOffers){const e=employeeMarketplaceDraft(o.id);assert.equal(e.purchaseEnabled,false);assert.equal(e.financialAuthority,false);assert.equal(e.productionAuthority,false)}assert.throws(()=>employeeMarketplaceDraft('missing'))});
+test('employee training and promotion are advisory',()=>{const d=createEmployeeDraft({name:'ARIA',role:'business'});assert.equal(d.rank,'trainee');assert.equal(d.budgetMinor,0);assert.equal(previewTraining('business').allowed,true);const p=evaluatePromotion(d,[{id:'a',passed:true,evidence:'test'}],['a']);assert.equal(p.eligible,true);assert.equal(p.grantsAuthority,false)});
+function call(method,body){const r={code:0,data:null,setHeader(){},status(n){this.code=n;return this},json(x){this.data=x;return this}};handler({method,body},r);return r}
+test('API returns drafts only and fails closed',()=>{assert.equal(call('GET').data.purchaseEnabled,false);assert.equal(call('POST',{...input,action:'proposal'}).data.totalCents,17800);assert.equal(call('POST',{action:'purchase'}).code,400);assert.equal(call('DELETE').code,405);assert.equal(call('POST','x'.repeat(4097)).code,413)});
+test('server catalog snapshot matches canonical source arrays',()=>{const s=fs.readFileSync(new URL('../src/business/templateCatalog.ts',import.meta.url),'utf8');const p=fs.readFileSync(new URL('../src/business/templatePricing2027.ts',import.meta.url),'utf8');const server=fs.readFileSync(new URL('../api/_lib/workforce-catalog.mjs',import.meta.url),'utf8');const a=s.match(/export const TEMPLATE_CATALOG\s*=\s*(\[[\s\S]*?\])\s*(?:as const)?\s*(?:\n|;)/);const b=p.match(/export const DIGITAL_PRODUCT_OFFERS = (\[[\s\S]*?\]) as const/);const c=p.match(/const advancedIds = new Set\((\[[^\n]+\])\)/);assert.ok(a&&b&&c);for(const m of [a,b,c])assert.ok(server.includes(m[1]),'Catalog snapshot drift')});
