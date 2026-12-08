@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'amm-omniverse/src/game/holographic/QuantumInteractiveReality*'
+      - 'amm-omniverse/src/game/holographic/QuantumGamingProductCatalog*'
       - 'amm-omniverse/src/components/QuantumInteractiveRealityPilot.tsx'
       - 'amm-omniverse/src/components/QuantumTagArena.tsx'
       - 'amm-omniverse/tests/quantum-interactive-reality.test.mjs'
