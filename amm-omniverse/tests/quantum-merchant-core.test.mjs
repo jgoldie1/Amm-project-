@@ -1,0 +1,17 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import * as q from '../scripts/quantum-merchant-core.mjs';
+const tenantId='tenant-a';
+const r=o=>({tenantId,...o});
+test('voluntary directory selection and review',()=>{const m=q.merchantEngine(tenantId,{merchantId:'m1',displayName:'Example',voluntaryCategories:['black-business-directory','global']});assert.equal(m.status,'pending-review');assert.equal(m.categories.length,2);assert.throws(()=>q.merchantEngine(tenantId,{merchantId:'m1',displayName:'Example',voluntaryCategories:['unknown']}));});
+test('matchmaker excludes unpublished merchants',()=>assert.equal(q.businessMatchmaker('Example',[{merchantId:'m1',displayName:'Example',status:'pending-review'},{merchantId:'m2',displayName:'Example',status:'published'}]).length,1));
+test('procurement rejects cross tenant access',()=>assert.throws(()=>q.procurementNetwork('tenant-b',r({requestId:'r1',description:'goods',quantity:2,budgetCents:500}))));
+test('affiliate integer arithmetic and no payout',()=>{const a=q.affiliateEngine(tenantId,r({saleId:'s1',referrerId:'a1',netCents:999,commissionBps:1000}));assert.equal(a.commissionCents,99);assert.equal(a.payable,false);});
+test('advertising requires approval',()=>assert.equal(q.advertisingExchange(tenantId,r({campaignId:'c1',budgetCents:100})).spendAuthorized,false));
+test('vendor guardian rejects missing duplicate and blocked controls',()=>{assert.throws(()=>q.vendorGuardian(tenantId,[]));assert.throws(()=>q.vendorGuardian(tenantId,[r({controlId:'a',outcome:'passed'}),r({controlId:'a',outcome:'passed'})]));assert.equal(q.vendorGuardian(tenantId,[r({controlId:'a',outcome:'blocked'})]).ready,false);});
+test('marketplace arithmetic and refund cap',()=>{const o=r({orderId:'o1',totalCents:230,refundedCents:0,lines:[{unitCents:100,quantity:2}],taxCents:20,shippingCents:10,discountCents:0});assert.equal(q.marketplaceGuardian(tenantId,o).balanced,true);assert.equal(q.marketplaceGuardian(tenantId,{...o,refundedCents:231}).balanced,false);});
+test('analytics deduplicates evidence',()=>{const e=r({eventId:'e1',kind:'order',cents:100});assert.equal(q.merchantAnalytics(tenantId,[e]).netCents,'100');assert.throws(()=>q.merchantAnalytics(tenantId,[e,e]));});
+test('rewards cannot be redeemed from quote',()=>assert.equal(q.communityRewards(tenantId,r({purchaseId:'p1',eligibleCents:500})).redeemable,false));
+test('trade requires compliance review',()=>assert.equal(q.globalTradeEngine(tenantId,r({shipmentId:'s1',origin:'US',destination:'CA',declaredCents:500})).dispatchAuthorized,false));
+test('academy rejects unknown lessons',()=>{assert.equal(q.businessAcademy(tenantId,r({courseId:'c1',required:['a'],completed:['a']})).complete,true);assert.throws(()=>q.businessAcademy(tenantId,r({courseId:'c1',required:['a'],completed:['b']})));});
+test('recovery requires valid digest and approval',()=>{assert.equal(q.merchantRecovery(tenantId,r({incidentId:'i1',backupSha256:'a'.repeat(64)})).restoreAuthorized,false);assert.throws(()=>q.merchantRecovery(tenantId,r({incidentId:'i1',backupSha256:'bad'})));});
