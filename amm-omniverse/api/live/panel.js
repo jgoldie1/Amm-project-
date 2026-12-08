@@ -1,3 +1,4 @@
+import { publicLiveShare } from '../_lib/public-live-share.js';
 import { requireUser } from '../_lib/security.js';
 import { adminRest, adminReady } from '../_lib/supabase-admin.js';
 
@@ -58,6 +59,12 @@ export default async function handler(req,res){
   }
 
   if(current.host_user_id!==user.id) return res.status(403).json({error:'Host permission required'});
+  if(action==='prepare_public_share'){
+    const share=publicLiveShare(current,user.id);
+    if(!share)return res.status(403).json({error:'Only explicitly public, open rooms may be shared'});
+    return res.status(200).json({share});
+  }
+
 
   if(action==='stage_mode'){
     const allowed=new Set(['talk','video','movie','music','game','shop','gift_pk']);
