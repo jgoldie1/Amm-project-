@@ -30,3 +30,30 @@ export function processTrueTonePixels(data:Uint8ClampedArray,settings:TrueToneSe
  }
  return output
 }
+
+/** Original OmniLIVE presets. Creative looks are explicitly opt-in. */
+export const OMNILIVE_PRESETS=[
+ {id:'natural',label:'TrueTone Natural',settings:NATURAL_TONE},
+ {id:'gentle',label:'Gentle Light',settings:GENTLE_LIGHT},
+ {id:'studio',label:'Studio Portrait',settings:{brightness:1.05,contrast:1.03,saturation:1.02,warmth:0,highlightProtection:true}},
+ {id:'golden',label:'Golden Hour',settings:{brightness:1.02,contrast:1.02,saturation:1.05,warmth:6,highlightProtection:true}},
+ {id:'cool',label:'Cool Cinema',settings:{brightness:1.01,contrast:1.06,saturation:.94,warmth:-6,highlightProtection:true}},
+ {id:'night',label:'Night Detail',settings:{brightness:1.14,contrast:.9,saturation:1,warmth:0,highlightProtection:true}},
+] as const
+/** Estimate a conservative correction from sampled frame luminance, not skin or race. */
+export function suggestOmniLiveLighting(data:Uint8ClampedArray):TrueToneSettings{
+ if(data.length%4!==0)throw new Error('RGBA frame required')
+ const histogram=new Uint32Array(256)
+ let count=0
+ for(let i=0;i<data.length;i+=32){
+  if(data[i+3]!==255)continue
+  const y=Math.round(.2126*data[i]+.7152*data[i+1]+.0722*data[i+2])
+  histogram[y]++;count++
+ }
+ if(!count)return {...NATURAL_TONE}
+ const percentile=(p:number)=>{let total=0;for(let i=0;i<256;i++){total+=histogram[i];if(total>=count*p)return i}return 255}
+ const median=percentile(.5),high=percentile(.95)
+ // Leave bright scenes untouched. Do not infer a person's desired skin tone.
+ const brightness=median<85&&high<220?Math.min(1.12,1+(85-median)/500):1
+ return {...NATURAL_TONE,brightness}
+}
