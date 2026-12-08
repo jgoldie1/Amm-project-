@@ -1,0 +1,26 @@
+name: HoloGPT Research Evidence Gate
+on:
+  pull_request:
+    paths:
+      - 'amm-omniverse/api/_lib/hologpt-*.js'
+      - 'amm-omniverse/api/_lib/vquantum-offline-q-learning.js'
+      - 'amm-omniverse/tests/hologpt-*.test.mjs'
+      - 'amm-omniverse/tests/vquantum-offline-q-learning.test.mjs'
+      - '.github/workflows/hologpt-research-evidence.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: amm-omniverse
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Offline research unit tests
+        run: node --test tests/vquantum-offline-q-learning.test.mjs tests/hologpt-research-scorecard.test.mjs tests/hologpt-paired-evaluation.test.mjs tests/hologpt-memory-placement.test.mjs tests/hologpt-ollama-smoke.test.mjs

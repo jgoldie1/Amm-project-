@@ -1,0 +1,10 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {planSelfHostedMemory,summarizeMemoryTrial} from '../api/_lib/hologpt-memory-placement.js'
+const G=1024**3
+const sample=()=>({model:{id:'synthetic-moe',checkpointBytes:35*G,lookupBytes:12*G,ssdLookupSupported:true},hardware:{freeDiskBytes:100*G,freeRamBytes:32*G,freeVramBytes:0,memoryType:'unified',localSsd:true},placement:{lookupTier:'ssd',modelRamBytes:23*G,modelVramBytes:0,runtimeRamBytes:2*G,runtimeVramBytes:0,diskReserveBytes:10*G,ramReserveBytes:3*G,vramReserveBytes:0,lookupWorkingSetBytes:G}})
+test('SSD candidate fits only supplied budget, not a production certificate',()=>{const r=planSelfHostedMemory(sample());assert.equal(r.eligible,true);assert.equal(r.productionCertified,false);assert.equal(r.required.ram,29*G)})
+test('limited disk and memory are rejected even with SSD lookup',()=>{const s=sample();s.hardware.freeDiskBytes=3*G;s.hardware.freeRamBytes=3*G;const r=planSelfHostedMemory(s);assert.equal(r.eligible,false);assert.equal(r.deficits.disk,42*G)})
+test('unified RAM counted once and unsupported SSD rejected',()=>{const s=sample();s.hardware.freeVramBytes=8*G;assert.equal(planSelfHostedMemory(s).eligible,false);s.hardware.freeVramBytes=0;s.model.ssdLookupSupported=false;assert.equal(planSelfHostedMemory(s).eligible,false)})
+test('RAM placement and missing non-lookup budget',()=>{const s=sample();s.placement.lookupTier='ram';assert.equal(planSelfHostedMemory(s).eligible,false);s.placement.modelRamBytes=G;assert.equal(planSelfHostedMemory(s).eligible,false)})
+test('cold and warm measurements separated, insufficient evidence rejected',()=>{const rows=Array.from({length:20},(_,i)=>({cache:i<10?'cold':'warm',ok:true,totalMs:i<10?200:100,peakRamBytes:G,peakVramBytes:0,ssdReadBytes:100,outputTokens:10}));const r=summarizeMemoryTrial(rows);assert.equal(r.groups.cold.p95Ms,200);assert.equal(r.groups.warm.p95Ms,100);assert.equal(r.productionCertified,false);assert.equal(summarizeMemoryTrial(rows.slice(0,10)),null)})
