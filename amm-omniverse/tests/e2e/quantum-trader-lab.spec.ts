@@ -21,3 +21,17 @@ test('paper robot lab runs fictional scenarios, resets results and exports evide
  await lab.getByRole('button',{name:'CLEAR RESULTS',exact:true}).click()
  await expect(lab.getByRole('button',{name:'DOWNLOAD PAPER REPORT'})).toHaveCount(0)
 })
+
+test('original forex academy and onboarding are usable without live orders',async({page})=>{
+ await page.goto('/omniexchange')
+ await expect(page.getByRole('region',{name:'Learn to use OmniExchange'})).toBeVisible()
+ await page.getByRole('checkbox',{name:/I understand this is education only/}).check()
+ const fx=page.getByRole('region',{name:'Kevon Quantum Forex Academy'})
+ await fx.getByRole('button',{name:'CALCULATE FOREX LESSON',exact:true}).click()
+ await expect(fx.getByText('4.60 USD',{exact:true})).toBeVisible()
+ await fx.getByRole('combobox',{name:'Example currency pair'}).selectOption('USDJPY')
+ await expect(fx.getByText('4.60 USD',{exact:true})).toHaveCount(0)
+ await fx.getByRole('button',{name:'CALCULATE FOREX LESSON',exact:true}).click()
+ await expect(fx.getByText('80.00 JPY',{exact:true})).toBeVisible()
+ await expect(fx.getByRole('status')).toContainText('No trade placed')
+})
