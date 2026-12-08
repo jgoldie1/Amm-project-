@@ -8,8 +8,9 @@ export default function HoloHumanRigPreview({person,holographic,motion,customiza
  const [error,setError]=useState('')
  useEffect(()=>{active.current=motion},[motion])
  useEffect(()=>{
-  const el=host.current
-  if(!el)return
+  const mountedHost=host.current
+  if(!mountedHost)return
+  const el:HTMLDivElement=mountedHost
   setError('')
   let renderer:THREE.WebGLRenderer
   try{renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'})}catch{setError('3D is unavailable on this device. Choose Animated or Classic.');return}
