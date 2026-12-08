@@ -1,6 +1,7 @@
 import {useState} from 'react'
 import AllAmericanFinancialAcademyHub from './AllAmericanFinancialAcademyHub'
 import OmniExchangePaperMarket from './OmniExchangePaperMarket'
+import QuantumTraderLab from './QuantumTraderLab'
 const markets=[{symbol:'AAPL',name:'Apple',group:'Stocks'},{symbol:'MSFT',name:'Microsoft',group:'Stocks'},{symbol:'SPY',name:'S&P 500 ETF',group:'ETFs'},{symbol:'EURUSD',name:'EUR / USD',group:'Forex'},{symbol:'USDJPY',name:'USD / JPY',group:'Forex'}]
 type Quote={symbol:string;price:number;currency:string;asOf:string;source:string;quoteType:string}
 const panel={background:'#101f30',border:'1px solid #37516b',borderRadius:14,padding:16}
@@ -34,6 +35,6 @@ export default function OmniExchangeEntry(){
  <div style={{display:'flex',flexWrap:'wrap',gap:8}}><button style={control} disabled={busy} onClick={()=>void request()}>CHECK API CONNECTION</button><button style={control} disabled={busy} onClick={()=>void request(selected)}>{busy?'REQUESTING…':'GET '+selected+' QUOTE'}</button></div>
  <p role="status" aria-live="polite">{status}</p>
  <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(185px,1fr))',gap:12}}>{markets.map(m=><button key={m.symbol} disabled={busy} aria-pressed={selected===m.symbol} onClick={()=>setSelected(m.symbol)} style={{...panel,textAlign:'left',color:'#fff',cursor:'pointer',minHeight:130,borderColor:selected===m.symbol?'#6dd8df':'#37516b'}}><span style={{color:'#a5c9dd'}}>{m.group}</span><h3 style={{margin:'8px 0'}}>{m.symbol} · {m.name}</h3><strong style={{fontSize:22}}>{quotes[m.symbol]?quotes[m.symbol].price.toLocaleString(undefined,{maximumFractionDigits:6})+' '+quotes[m.symbol].currency:'—'}</strong><p style={{fontSize:12}}>{quotes[m.symbol]?quotes[m.symbol].asOf+' · '+quotes[m.symbol].source+' · '+quotes[m.symbol].quoteType:'No provider quote loaded'}</p></button>)}</div></section>
- <section id="paper-market" style={panel}><h2>Chicago Exchange · Paper trading</h2><p>Practice using fictional businesses and virtual cash. Provider market quotes above are not used to execute these orders.</p><label style={{display:'flex',gap:12,alignItems:'center',padding:12}}><input type="checkbox" checked={ack} onChange={e=>setAck(e.target.checked)} style={{width:24,height:24}}/>I understand this is education only and no real trades or returns are promised.</label>{ack&&<OmniExchangePaperMarket/>}</section>
+ <section id="paper-market" style={panel}><h2>Chicago Exchange · Paper trading</h2><p>Practice using fictional businesses and virtual cash. Provider market quotes above are not used to execute these orders.</p><label style={{display:'flex',gap:12,alignItems:'center',padding:12}}><input type="checkbox" checked={ack} onChange={e=>setAck(e.target.checked)} style={{width:24,height:24}}/>I understand this is education only and no real trades or returns are promised.</label>{ack&&<><OmniExchangePaperMarket/><QuantumTraderLab/></>}</section>
  </div></main>
 }
