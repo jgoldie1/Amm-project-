@@ -29,3 +29,28 @@ test('rejects corrupted geometry instead of claiming a successful load',async({p
  await expect(page.getByRole('status')).toContainText('District could not load: Invalid GLB')
  await expect(page.getByRole('button',{name:'Walk forward'})).toBeDisabled()
 })
+
+test('no headset support keeps normal district controls available',async({page})=>{
+ await page.addInitScript(()=>{Object.defineProperty(navigator,'xr',{configurable:true,value:undefined})})
+ await page.goto('/streetverse-global-builder.html')
+ await expect(page.locator('#xr-status')).toContainText('Headset AR/VR unavailable')
+ await page.getByRole('button',{name:'Load district'}).click()
+ await expect(page.getByRole('status')).toContainText('Chicago loaded')
+ await expect(page.getByRole('button',{name:'Enter VR preview'})).toBeDisabled()
+ await expect(page.getByRole('button',{name:'Enter AR model preview'})).toBeDisabled()
+ await page.getByRole('button',{name:'Walk forward'}).click()
+ await expect(page.locator('#inspect')).toContainText('z=-2.0')
+})
+test('XR session denial restores the standard controls',async({page})=>{
+ await page.addInitScript(()=>{Object.defineProperty(navigator,'xr',{configurable:true,value:{
+  isSessionSupported:async()=>true,
+  requestSession:async()=>{throw new DOMException('Denied','NotAllowedError')}
+ }})})
+ await page.goto('/streetverse-global-builder.html')
+ await page.getByRole('button',{name:'Load district'}).click()
+ await expect(page.getByRole('status')).toContainText('Chicago loaded')
+ await page.getByRole('button',{name:'Enter VR preview'}).click()
+ await expect(page.locator('#xr-status')).toContainText('XR could not start')
+ await expect(page.getByRole('button',{name:'Walk forward'})).toBeEnabled()
+ await expect(page.getByRole('button',{name:'Load district'})).toBeEnabled()
+})
