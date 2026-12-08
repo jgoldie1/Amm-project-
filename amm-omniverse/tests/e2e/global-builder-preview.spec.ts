@@ -77,6 +77,7 @@ test('wrong chapter from Scripture provider is rejected before adaptation',async
  await page.route('https://bible-api.com/**',route=>route.fulfill({json:{translation_id:'kjv',verses:[{book_name:'Genesis',chapter:2,verse:1,text:'Mismatched test fixture.'}]}}))
  await page.goto('/metaverse-bible')
  const reader=page.locator('#reader')
+ await reader.getByRole('button',{name:'LOAD CHAPTER',exact:true}).click()
  await expect(reader.getByRole('alert')).toContainText('Scripture response does not match the requested chapter',{timeout:20000})
  await expect(reader.getByRole('button',{name:'PREPARE IMMERSIVE CHAPTER'})).toBeDisabled()
  await expect(reader.getByRole('article')).toHaveCount(0)
