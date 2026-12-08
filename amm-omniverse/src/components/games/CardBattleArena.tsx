@@ -39,7 +39,11 @@ interface FieldCard {
 interface BattleLog { id: number; text: string; type: 'player'|'ai'|'system'|'damage'|'heal'|'feast' }
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
-const shuffle = <T,>(arr: T[]): T[] => [...arr].sort(() => Math.random() - 0.5)
+const shuffle = <T,>(arr: T[]): T[] => {
+ const result=[...arr]
+ for(let i=result.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[result[i],result[j]]=[result[j],result[i]]}
+ return result
+}
 
 const buildDeck = (ids: string[]): OmniCard[] =>
   ids.flatMap((id: string) => CARD_CATALOG.filter((card: OmniCard) => card.id === id))
@@ -107,6 +111,12 @@ export default function CardBattleArena({ onExit }: { onExit: () => void }) {
   const [currentHoliday] = useState(getCurrentHoliday())
   const [holidayBonus, setHolidayBonus] = useState(false)
   const logId = useRef(0)
+  const timers = useRef<Set<ReturnType<typeof setTimeout>>>(new Set())
+  const finished = useRef(false)
+  const aiPending = useRef(false)
+  const clearTimers=()=>{for(const t of timers.current)clearTimeout(t);timers.current.clear()}
+  const schedule=(fn:()=>void,ms:number)=>{const t=setTimeout(()=>{timers.current.delete(t);fn()},ms);timers.current.add(t)}
+  useEffect(()=>()=>clearTimers(),[])
 
   const addLog = (text: string, type: BattleLog['type'] = 'system') => {
     const id = logId.current++
@@ -115,12 +125,16 @@ export default function CardBattleArena({ onExit }: { onExit: () => void }) {
 
   const flashLottie = (key: string) => {
     setActiveLottie(key)
-    setTimeout(() => setActiveLottie(null), 2000)
+    schedule(() => setActiveLottie(null), 2000)
   }
 
   // ── Setup ──────────────────────────────────────────────────────────────────
 
   const startGame = () => {
+    clearTimers();finished.current=false;aiPending.current=false;logId.current=0
+    setPlayerField([]);setAiField([]);setPlayerGrave([]);setAiGrave([])
+    setSelectedCard(null);setSelectedField(null);setBattleLog([]);setShowGrave(false)
+    setShowPhaseTip(true);setActiveLottie(null);setFusionMode(false);setFusionCards([]);setHolidayBonus(false)
     const pDeck = shuffle(buildDeck(STARTER_DECK_IDS))
     const aDeck = shuffle(buildAIDeck())
     setPlayerDeck(pDeck.slice(5))
@@ -183,11 +197,13 @@ export default function CardBattleArena({ onExit }: { onExit: () => void }) {
   }
 
   const endBattlePhase = () => {
+    if(aiPending.current||finished.current)return
+    aiPending.current=true
     // Clear temp bonuses and reset attacks
     setPlayerField(f => f.map(c => ({ ...c, hasAttacked: false, tempAtkBonus: 0, tempDefBonus: 0 })))
     setPhase('end')
     addLog('End phase. AI takes its turn...', 'system')
-    setTimeout(() => doAITurn(), 1000)
+    schedule(() => doAITurn(), 1000)
   }
 
   // ── Play card ──────────────────────────────────────────────────────────────
@@ -326,7 +342,7 @@ export default function CardBattleArena({ onExit }: { onExit: () => void }) {
     setAiDeck(d => d.slice(1))
     setAiCrystals(c => Math.min(10, c + 1))
 
-    setTimeout(() => {
+    schedule(() => {
       // AI plays affordable cards
       setAiHand(prev => {
         const toPlay = prev.filter(c => c.crystalCost <= aiCrystals + 1 && c.type !== 'trap').slice(0, 1)
@@ -343,7 +359,7 @@ export default function CardBattleArena({ onExit }: { onExit: () => void }) {
       })
 
       // AI attacks
-      setTimeout(() => {
+      schedule(() => {
         setAiField(prev => {
           prev.forEach(attacker => {
             if (attacker.hasAttacked || attacker.stunned) return
@@ -375,7 +391,8 @@ export default function CardBattleArena({ onExit }: { onExit: () => void }) {
           return prev.map(c => ({ ...c, hasAttacked: true, stunned: false }))
         })
 
-        setTimeout(() => {
+        schedule(() => {
+          aiPending.current=false
           setTurn(t => t + 1)
           setPhase('draw')
           setPlayerField(f => f.map(c => ({ ...c, hasAttacked: false, tempAtkBonus: 0, tempDefBonus: 0, stunned: false })))
@@ -397,6 +414,8 @@ export default function CardBattleArena({ onExit }: { onExit: () => void }) {
   }
 
   const endGame = (result: 'victory'|'defeat', reason: string) => {
+    if(finished.current)return
+    finished.current=true;aiPending.current=false;clearTimers()
     setGameState(result)
     addLog(`${result === 'victory' ? '🏆 VICTORY' : '💀 DEFEAT'}: ${reason}`, result === 'victory' ? 'player' : 'ai')
     if (result === 'victory') {
