@@ -111,6 +111,7 @@ export default function CardBattleArena({ onExit }: { onExit: () => void }) {
   const [currentHoliday] = useState(getCurrentHoliday())
   const [holidayBonus, setHolidayBonus] = useState(false)
   const logId = useRef(0)
+  const fieldSequence = useRef(0)
   const timers = useRef<Set<ReturnType<typeof setTimeout>>>(new Set())
   const finished = useRef(false)
   const aiPending = useRef(false)
@@ -131,7 +132,7 @@ export default function CardBattleArena({ onExit }: { onExit: () => void }) {
   // ── Setup ──────────────────────────────────────────────────────────────────
 
   const startGame = () => {
-    clearTimers();finished.current=false;aiPending.current=false;logId.current=0
+    clearTimers();finished.current=false;aiPending.current=false;logId.current=0;fieldSequence.current=0
     setPlayerField([]);setAiField([]);setPlayerGrave([]);setAiGrave([])
     setSelectedCard(null);setSelectedField(null);setBattleLog([]);setShowGrave(false)
     setShowPhaseTip(true);setActiveLottie(null);setFusionMode(false);setFusionCards([]);setHolidayBonus(false)
@@ -157,6 +158,7 @@ export default function CardBattleArena({ onExit }: { onExit: () => void }) {
   // ── Phase advancement ──────────────────────────────────────────────────────
 
   const nextPhase = () => {
+    if(aiPending.current||finished.current)return
     setShowPhaseTip(false)
     switch(phase) {
       case 'draw':
@@ -197,8 +199,9 @@ export default function CardBattleArena({ onExit }: { onExit: () => void }) {
   }
 
   const endBattlePhase = () => {
-    if(aiPending.current||finished.current)return
+    if(aiPending.current||finished.current||phase!=='battle')return
     aiPending.current=true
+    setSelectedField(null)
     // Clear temp bonuses and reset attacks
     setPlayerField(f => f.map(c => ({ ...c, hasAttacked: false, tempAtkBonus: 0, tempDefBonus: 0 })))
     setPhase('end')
@@ -209,6 +212,7 @@ export default function CardBattleArena({ onExit }: { onExit: () => void }) {
   // ── Play card ──────────────────────────────────────────────────────────────
 
   const playCard = (card: OmniCard) => {
+    if(aiPending.current||finished.current||!playerHand.some(c=>c.id===card.id))return
     if (phase !== 'summon' && phase !== 'strategy') {
       addLog(`Can't play cards during ${phase} phase`, 'system'); return
     }
@@ -217,11 +221,6 @@ export default function CardBattleArena({ onExit }: { onExit: () => void }) {
     }
 
     setPlayerCrystals(c => c - card.crystalCost)
-    setPlayerHand(h => h.filter(c => c.id !== card.id || c === card ? h.indexOf(c) !== h.indexOf(card) : true).filter((_, i, arr) => {
-      const firstIdx = arr.findIndex(x => x.id === card.id)
-      return _ !== card || arr.indexOf(_) !== firstIdx
-    }))
-
     // Remove exactly one copy
     setPlayerHand(prev => {
       const idx = prev.findIndex(c => c.id === card.id)
@@ -237,7 +236,7 @@ export default function CardBattleArena({ onExit }: { onExit: () => void }) {
     } else {
       // Place on field
       const fieldCard: FieldCard = {
-        ...card, fieldId: `p_${Date.now()}`, owner: 'player',
+        ...card, fieldId: `p_${++fieldSequence.current}`, owner: 'player',
         mode: 'attack', hasAttacked: false, tempAtkBonus: 0, tempDefBonus: 0,
         stunned: false, statusEffects: []
       }
@@ -287,7 +286,10 @@ export default function CardBattleArena({ onExit }: { onExit: () => void }) {
 
   // ── Battle ─────────────────────────────────────────────────────────────────
 
-  const declareAttack = (attacker: FieldCard) => {
+  const declareAttack = (selection: FieldCard) => {
+    if(aiPending.current||finished.current)return
+    const attacker=playerField.find(c=>c.fieldId===selection.fieldId)
+    if(!attacker)return
     if (phase !== 'battle') { addLog('Not battle phase!', 'system'); return }
     if (attacker.hasAttacked) { addLog(`${attacker.name} already attacked!`, 'system'); return }
     if (attacker.stunned) { addLog(`${attacker.name} is stunned!`, 'system'); return }
@@ -329,6 +331,7 @@ export default function CardBattleArena({ onExit }: { onExit: () => void }) {
       }
     }
 
+    setSelectedField(null)
     setPlayerField(f => f.map(c => c.fieldId === attacker.fieldId ? { ...c, hasAttacked: true } : c))
   }
 
@@ -350,7 +353,7 @@ export default function CardBattleArena({ onExit }: { onExit: () => void }) {
           if (card.type === 'spell') {
             addLog(`🤖 AI spell: ${card.emoji} ${card.name}`, 'ai')
           } else if (card.atk) {
-            const fc: FieldCard = { ...card, fieldId:`ai_${Date.now()}`, owner:'ai', mode:'attack', hasAttacked:false, tempAtkBonus:0, tempDefBonus:0, stunned:false, statusEffects:[] }
+            const fc: FieldCard = { ...card, fieldId:`ai_${++fieldSequence.current}`, owner:'ai', mode:'attack', hasAttacked:false, tempAtkBonus:0, tempDefBonus:0, stunned:false, statusEffects:[] }
             setAiField(f => [...f, fc])
             addLog(`🤖 AI summons ${card.emoji} ${card.name} (ATK ${card.atk})`, 'ai')
           }
@@ -362,7 +365,7 @@ export default function CardBattleArena({ onExit }: { onExit: () => void }) {
       schedule(() => {
         setAiField(prev => {
           prev.forEach(attacker => {
-            if (attacker.hasAttacked || attacker.stunned) return
+            if (attacker.stunned) return
             const atk = (attacker.atk ?? 0) + attacker.tempAtkBonus
 
             if (playerField.length === 0) {
