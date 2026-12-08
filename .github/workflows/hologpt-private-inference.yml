@@ -1,0 +1,24 @@
+name: HoloGPT Private Inference Gate
+on:
+  pull_request:
+    paths:
+      - 'amm-omniverse/api/ai/answer.js'
+      - 'amm-omniverse/api/ai/health.js'
+      - 'amm-omniverse/api/_lib/hologpt-inference-policy.js'
+      - 'amm-omniverse/tests/hologpt-private-inference.test.mjs'
+      - '.github/workflows/hologpt-private-inference.yml'
+permissions:
+  contents: read
+jobs:
+  private-inference:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: amm-omniverse
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test tests/vquantum-ai-admission.test.mjs tests/hologpt-private-inference.test.mjs

@@ -1,3 +1,4 @@
+import {inferencePolicy,runPrivateInference} from '../_lib/hologpt-inference-policy.js';
 import {aiAdmission,boundedAiBody} from '../_lib/vquantum-ai-admission.js';
 import {generateText} from 'ai';
 import {requireUser} from '../_lib/security.js';
@@ -180,11 +181,19 @@ export default async function handler(req,res){
   const retrieval=retrievalPacket(req.body?.sourceMode,req.body?.retrievalContext||{});
   const grounded=groundedQuestion(question,retrieval);
   const authorization=String(req.headers.authorization||'');
+  const policy=inferencePolicy();
+  if(policy.mode==='invalid'||!policy.configured)return res.status(503).json({ok:false,error:'Inference policy is not configured',cloudFallback:false});
   let user=null;
-  if(authorization.startsWith('Bearer ')){user=await requireUser(req,res);if(!user)return;}
+  if(policy.mode==='local-only'||authorization.startsWith('Bearer ')){user=await requireUser(req,res);if(!user)return;}
   const permit=aiAdmission.acquire(user?.id||null);
   if(!permit.ok){res.setHeader('Retry-After',String(permit.retryAfter));return res.status(429).json({ok:false,error:'AI capacity temporarily limited'});}
   try{
+  if(policy.mode==='local-only'){
+    try{
+      const result=await runPrivateInference({policy,messages:[{role:'system',content:systemPrompt()},...normalizeHistory(history),{role:'user',content:grounded}],timeoutMs:timeoutMs()});
+      return res.status(200).json({ok:true,...result,degraded:false,sourceMode:retrieval.mode,retrievalCount:retrieval.rows.length,authenticated:true,cloudFallback:false,inferenceMode:'local-only',time:new Date().toISOString()});
+    }catch{return res.status(503).json({ok:false,error:'Private inference unavailable; cloud fallback disabled',cloudFallback:false,inferenceMode:'local-only'});}
+  }
   const started=Date.now();
   const errors=[];
   const ownFirst=String(process.env.HOLOGPT_SELFHOST_PREFERRED||'').toLowerCase()==='true';

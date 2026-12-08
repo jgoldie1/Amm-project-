@@ -1,6 +1,11 @@
+import {inferencePolicy} from '../_lib/hologpt-inference-policy.js';
 export default async function handler(req,res){
   res.setHeader('Cache-Control','no-store');
   if(req.method!=='GET')return res.status(405).json({ok:false,error:'Method not allowed'});
+  const policy=inferencePolicy();
+  if(policy.mode!=='hybrid'){
+    return res.status(policy.configured?200:503).json({ok:policy.configured,service:'HoloGPT',inferenceMode:policy.mode,provider:policy.configured?'hologpt-selfhost':'diagnostic',configured:policy.configured,cloudFallback:false,providerReachable:null,degraded:!policy.configured,message:policy.configured?'Private inference configured; actual reachability requires authenticated inference test.':'Private inference configuration invalid or incomplete.'});
+  }
   const selfHostedBase=String(process.env.HOLOGPT_SELFHOST_BASE||'').trim();
   const selfHosted=Boolean(selfHostedBase);
   const selfHostedPreferred=String(process.env.HOLOGPT_SELFHOST_PREFERRED||'').toLowerCase()==='true';
