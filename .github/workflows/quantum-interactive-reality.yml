@@ -4,6 +4,8 @@ on:
     paths:
       - 'amm-omniverse/src/game/holographic/QuantumInteractiveReality*'
       - 'amm-omniverse/src/game/holographic/QuantumGamingProductCatalog*'
+      - 'amm-omniverse/src/game/holographic/QuantumArenaBusiness*'
+      - 'amm-omniverse/src/components/QuantumArenaBusinessPanel.tsx'
       - 'amm-omniverse/src/components/QuantumInteractiveRealityPilot.tsx'
       - 'amm-omniverse/src/components/QuantumTagArena.tsx'
       - 'amm-omniverse/tests/quantum-interactive-reality.test.mjs'
