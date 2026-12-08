@@ -17,23 +17,14 @@ permissions:
 jobs:
   root-platform:
     name: Root platform checks
-    if: ${{ github.event_name != 'pull_request_target' || github.event.pull_request.head.repo.full_name == github.repository }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - name: Checkout exact PR head
-        if: ${{ github.event_name == 'pull_request_target' }}
+      - name: Checkout
         uses: actions/checkout@v5
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
           persist-credentials: false
-
-      - name: Checkout
-        if: ${{ github.event_name != 'pull_request_target' }}
-        uses: actions/checkout@v5
-        with:
-          fetch-depth: 0
 
       - name: Setup Node 24
         uses: actions/setup-node@v5
@@ -58,26 +49,17 @@ jobs:
 
   omniverse-app:
     name: Omniverse app checks
-    if: ${{ github.event_name != 'pull_request_target' || github.event.pull_request.head.repo.full_name == github.repository }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     defaults:
       run:
         working-directory: amm-omniverse
     steps:
-      - name: Checkout exact PR head
-        if: ${{ github.event_name == 'pull_request_target' }}
+      - name: Checkout
         uses: actions/checkout@v5
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
           persist-credentials: false
-
-      - name: Checkout
-        if: ${{ github.event_name != 'pull_request_target' }}
-        uses: actions/checkout@v5
-        with:
-          fetch-depth: 0
 
       - name: Setup Node 24
         uses: actions/setup-node@v5
