@@ -101,3 +101,21 @@ test('local creature restore rebuilds only known collections and discards forged
  assert.equal(state.stage,'explore')
  assert.deepEqual(restoreCreatureJourney(null),newCreatureJourney())
 })
+
+import {BUSINESS_MISSION_TYPES,BUSINESS_MISSION_GATES,prepareBusinessMission,estimateBusinessMission,assessBusinessMission} from '../src/game/holographic/QuantumBusinessMissions.mjs'
+test('sponsored business mission drafts require terms and never grant discount or payment authority',()=>{
+ const valid={type:'creature-discovery',business:'Example store',title:'Virtual guardian challenge',terms:'Example discount subject to merchant review',start:'2026-12-09',end:'2026-12-12',limit:50}
+ for(const t of BUSINESS_MISSION_TYPES){
+  const draft=prepareBusinessMission({...valid,type:t.id,canCharge:true,livePublished:true})
+  assert.equal(draft.previewOnly,true);assert.equal(draft.canCharge,false);assert.equal(draft.canRedeem,false);assert.equal(draft.livePublished,false);assert.equal(draft.homeAlternative,true);assert.equal(draft.verifiedVisit,false)
+ }
+ for(const patch of [{type:'unknown'},{terms:''},{start:'2026-02-30'},{end:'2026-12-01'},{limit:0},{limit:1.5}])assert.throws(()=>prepareBusinessMission({...valid,...patch}))
+ const r=assessBusinessMission([...BUSINESS_MISSION_GATES])
+ assert.equal(r.reviewReady,true);assert.equal(r.canCharge,false);assert.equal(r.canRedeem,false)
+})
+test('synthetic campaign analytics cannot masquerade as actual traffic or purchases',()=>{
+ const r=estimateBusinessMission({impressions:1000,clicks:100,simulatedCompletions:30})
+ assert.equal(r.clickRate,.1);assert.equal(r.completionRate,.3);assert.equal(r.verifiedVisits,null);assert.equal(r.verifiedPurchases,null);assert.equal(r.verifiedRedemptions,null);assert.equal(r.synthetic,true)
+ assert.throws(()=>estimateBusinessMission({impressions:1,clicks:2,simulatedCompletions:0}))
+ assert.throws(()=>estimateBusinessMission({impressions:2,clicks:1,simulatedCompletions:2}))
+})
