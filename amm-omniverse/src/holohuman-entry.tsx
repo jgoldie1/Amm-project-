@@ -1,0 +1,30 @@
+import {useState} from 'react'
+import {createRoot} from 'react-dom/client'
+import './holohuman.css'
+const characters={ARIA:{role:'Executive secretary',color:'#b9a4ff',intro:'I can help organize your work. This demonstration uses scripted responses.'},NOVA:{role:'Interactive instructor',color:'#71e3cd',intro:'I can help plan a learning session. This demonstration uses scripted responses.'}} as const
+const modes=['Classic','Animated','3D-style','Holographic','Spatial lab'] as const
+const traits=['Warmth','Humor','Professionalism','Patience','Initiative','Expressiveness'] as const
+type Character=keyof typeof characters
+type Mode=typeof modes[number]
+function Studio(){
+ const [person,setPerson]=useState<Character>('ARIA'),[mode,setMode]=useState<Mode>('Animated'),[levels,setLevels]=useState<number[]>([80,45,90,85,60,70]),[motion,setMotion]=useState(false),[message,setMessage]=useState(''),[need,setNeed]=useState(''),[status,setStatus]=useState('')
+ const character=characters[person]
+ function download(kind:'profile'|'hall-pass'){
+  if(kind==='hall-pass'&&!need.trim())return
+  const data=kind==='profile'?{version:1,character:person,appearance:mode,traits:Object.fromEntries(traits.map((t,i)=>[t,levels[i]])),status:'local-configuration-not-trained'}:{version:1,character:person,request:need.trim(),status:'local-draft-not-submitted',consentToShare:false,humanAssigned:false,chargeAuthorized:false}
+  const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}))
+  const a=document.createElement('a');a.href=url;a.download='TRYAMM-'+kind+'-draft.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)
+  setStatus('Draft downloaded. Nothing was sent or charged.')
+ }
+ return <main><header><p>TRYAMM · HOLOHUMAN STUDIO</p><h1>Meet ARIA &amp; NOVA</h1><p>Choose your assistant. Choose your appearance. Explore a free local demonstration.</p><nav><a href="/">TRYAMM home</a><a href="#hall-pass">AI PASS · Human help</a><a href="/business-app.html">Business Omniverse</a></nav></header>
+ <section aria-labelledby="choose"><h2 id="choose">Choose your assistant</h2><div className="controls">{(Object.keys(characters) as Character[]).map(p=><button key={p} aria-pressed={person===p} onClick={()=>{setPerson(p);setMessage('');setMotion(false)}}>{p} · {characters[p].role}</button>)}</div><div className="controls" role="group" aria-label="Appearance mode">{modes.map(m=><button key={m} aria-pressed={mode===m} onClick={()=>setMode(m)}>{m}</button>)}</div>
+ <div className={'stage '+(mode==='Holographic'?'hologram':mode==='3D-style'?'depth':'')} data-appearance={mode}>
+ {mode==='Classic'?<p>Text-only interface</p>:mode==='Spatial lab'?<div><p>Spatial device testing requires the existing HoloLab.</p><a href="/holo-lab">Open HoloLab</a></div>:<svg className={motion?'moving':''} viewBox="0 0 220 300" role="img" aria-label={person+' original stylized full-body illustration'}><defs><linearGradient id="suit"><stop stopColor={character.color}/><stop offset="1" stopColor="#25345a"/></linearGradient></defs><ellipse cx="110" cy="279" rx="62" ry="8" fill={character.color} opacity=".3"/><g stroke="#101d37" strokeWidth="5" strokeLinecap="round"><path d="M91 179 L85 265 M129 179 L135 265" stroke={character.color} strokeWidth="22"/><path d="M85 265 h-17 M135 265 h17" stroke="#90a4c0" strokeWidth="12"/><path d="M80 116 L48 173 L43 203" stroke={character.color} strokeWidth="17"/><path className="wave" d="M140 116 L172 153 L181 120" stroke={character.color} strokeWidth="17" fill="none"/><rect x="76" y="95" width="68" height="95" rx="25" fill="url(#suit)"/><circle cx="110" cy="63" r="39" fill="#be8a6e"/><path d="M73 61 Q65 15 110 18 Q155 18 148 66 L135 39 Q105 53 78 43Z" fill="#29304c"/><circle cx="96" cy="64" r="3" fill="#172036"/><circle cx="124" cy="64" r="3" fill="#172036"/><path d="M101 80 Q110 87 119 80" fill="none" strokeWidth="3"/></g></svg>}
+ <h3>{person} · {character.role}</h3><p>{character.intro}</p>{mode==='Holographic'&&<p>Screen-based holographic effect, not a physical projection.</p>}{mode==='3D-style'&&<p>Illustrated depth effect, not a rigged 3D model.</p>}<button disabled={mode==='Classic'||mode==='Spatial lab'} aria-pressed={motion} onClick={()=>setMotion(v=>!v)}>{motion?'Stop motion':'Animate greeting'}</button></div>
+ <div className="controls"><button onClick={()=>setMessage(person==='ARIA'?'Demo: list your top three tasks and decide which needs your attention first.':'Demo: choose a topic, set a learning goal and practice one example.')}>Try a sample conversation</button><button onClick={()=>setMessage('Demo: I cannot make calls, send messages or access your accounts.')}>Try assistant limits</button></div><p role="status">{message}</p></section>
+ <section><h2>Personality Studio</h2><p>Preferences are local configuration drafts, not trained model behavior.</p>{traits.map((t,i)=><label key={t}>{t}: {levels[i]}%<input type="range" min="0" max="100" step="5" value={levels[i]} onChange={e=>setLevels(v=>v.map((n,j)=>j===i?Number(e.target.value):n))}/></label>)}<button onClick={()=>download('profile')}>Download personality configuration</button></section>
+ <section id="hall-pass"><h2>AI PASS — The Hall Pass to Human Help</h2><p>Prepare a local request for human assistance. No agent is connected. Do not enter private or payment information.</p><label>What help do you need?<textarea maxLength={500} value={need} onChange={e=>setNeed(e.target.value)}/></label><button disabled={!need.trim()} onClick={()=>download('hall-pass')}>Download AI PASS request draft</button><p role="status">{status}</p></section>
+ <section><h2>Flagship development roadmap</h2><p>HoloFon calls, HoloReel creation, CrossVerse sharing, original 3D rigs, memory permissions, wardrobe, multilingual assistance, knowledge training, AI employee marketplace and Super VQuantum certification require integration and testing.</p><p>Free demonstration only. No live AI, human agent, account connection or paid subscription is activated.</p></section></main>
+}
+const root=document.getElementById('holohuman-root')
+if(root)createRoot(root).render(<Studio/>)
