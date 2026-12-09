@@ -1,9 +1,9 @@
 import * as THREE from 'three'
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
-import {assertGeometryProofQuality} from '../data/StreetVerseQualityTarget'
+import {assertGeometryProofQuality} from '../data/StreetVerseQualityTarget'\nimport {validateGeneratedDistrictMissionAnchors,type GeneratedDistrictMissionAnchor} from './StreetVerseGeneratedDistrictMissionDiscovery'
 
 export type GeneratedDistrictId='chicago'|'tampa'|'detroit'
-export type GeneratedDistrictResult={group:THREE.Group;cityName:string;meshCount:number;sha256:string}
+export type GeneratedDistrictResult={group:THREE.Group;cityName:string;meshCount:number;sha256:string;missionAnchors:GeneratedDistrictMissionAnchor[]}
 
 const allowed=new Set<GeneratedDistrictId>(['chicago','tampa','detroit'])
 
@@ -17,7 +17,7 @@ export async function loadStreetVerseGeneratedDistrict(cityId:GeneratedDistrictI
  if(!manifestResponse.ok)throw new Error('Generated district manifest unavailable')
  const manifest=await manifestResponse.json()
  if(manifest.cityId!==cityId||manifest.schema!=='tryamm.global-builder.synthetic-preview.v1'||manifest.productionCertified!==false||manifest.publishAuthority!==false||manifest.realWorldReconstruction!==false||manifest.geometry?.file!=='preview.glb'||!Array.isArray(manifest.buildings))throw new Error('Rejected district manifest or authority flags')
- assertGeometryProofQuality(manifest.quality)
+ assertGeometryProofQuality(manifest.quality)\n const missionAnchors=validateGeneratedDistrictMissionAnchors(manifest.missionAnchors)
  const assetResponse=await fetch(base+'preview.glb',{cache:'no-store'})
  if(!assetResponse.ok)throw new Error('Generated district GLB unavailable')
  const bytes=await assetResponse.arrayBuffer()
@@ -31,5 +31,5 @@ export async function loadStreetVerseGeneratedDistrict(cityId:GeneratedDistrictI
  if(meshCount!==manifest.geometry.meshCount||meshCount<1)throw new Error('Generated district mesh count mismatch')
  gltf.scene.name='streetverse-generated-district-'+cityId
  gltf.scene.userData={source:'verified-synthetic-global-builder',cityId,cityName:manifest.cityName,sha256:digest,meshCount,productionCertified:false,publishAuthority:false}
- return{group:gltf.scene,cityName:manifest.cityName,meshCount,sha256:digest}
+ return{group:gltf.scene,cityName:manifest.cityName,meshCount,sha256:digest,missionAnchors}
 }
