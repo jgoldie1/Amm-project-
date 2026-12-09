@@ -1,4 +1,5 @@
 import {useEffect,useMemo,useState} from 'react'
+import StreetVerseIndustryStudio from './StreetVerseIndustryStudio'
 import {STREETVERSE_GLOBAL_CITIES,getStreetVerseCity} from '../data/StreetVerseGlobalRegistry'
 import {compileGlobalWorld,GLOBAL_WORLD_COMPILER} from '../data/GlobalWorldCompiler'
 import {getGlobalCityRuntimeEvidence,getGlobalCitySystemsEvidence} from '../runtime/GlobalCityVerseRuntime'
@@ -78,6 +79,7 @@ export default function StreetVerseGlobalWorld({onClose,onEnterChicago}:{onClose
    <div style={{fontSize:11,lineHeight:1.5,marginTop:5}}>Mode: {GLOBAL_WORLD_COMPILER.mode} • {plan.modules.length} shared build stages • {plan.sharedSystems.length} shared platform systems. City-specific work stays in manifests instead of forking separate games.</div>
    <div style={{display:'flex',gap:6,flexWrap:'wrap',marginTop:8}}>{plan.modules.map(m=><span key={m.stage} style={{fontSize:9,padding:'4px 7px',border:'1px solid #443864',borderRadius:999}}>{m.stage.toUpperCase()}</span>)}</div>
   </section>
+  <StreetVerseIndustryStudio key={city.id} cityId={city.id} cityName={city.name}/>
   <button onClick={()=>setTampaPreview(true)} style={{...actionBtn,minHeight:52,fontSize:16}}>PLAY TAMPA RIVERWALK • PROTOTYPE</button>
   <h2 style={{fontSize:17,marginTop:18}}>CITY GRID</h2><p style={{fontSize:12}}>Every registered city shares the fictional hospital prototype. Interiors are reusable, not verified replicas of actual hospitals or active medical services.</p>
   <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(220px,1fr))',gap:10}}>
