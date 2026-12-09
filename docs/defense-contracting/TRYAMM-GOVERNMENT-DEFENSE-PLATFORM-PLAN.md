@@ -37,7 +37,9 @@ This can create a connected supplier operations system for TRYAMM and participat
 - Capability statement, insurance, licenses, bonding, financial capacity, past performance and references.
 - Prime, subcontractor, teaming partner and supplier roles.
 
-### C. Defense cybersecurity acceptance gate\n\n**Current CMMC program note (December 9, 2026):** DoD announced suspension of Phase II implementation requirements on July 13, 2026; Phase I self-assessment requirements remain. TRYAMM must not use the old November 10, 2026 Phase II start date as an active requirement. The exact solicitation, incorporated clauses and latest official DoD guidance control. This pause does not remove underlying safeguarding duties or contract-specific clauses.
+### C. Defense cybersecurity acceptance gate
+
+**Current CMMC program note (December 9, 2026):** DoD announced suspension of Phase II implementation requirements on July 13, 2026; Phase I self-assessment requirements remain. TRYAMM must not use the old November 10, 2026 Phase II start date as an active requirement. The exact solicitation, incorporated clauses and latest official DoD guidance control. This pause does not remove underlying safeguarding duties or contract-specific clauses.
 - Review the exact solicitation, contract clauses, attachments, amendments and flow-downs.
 - Identify FCI, CUI, export-controlled technical data, classified information and other controlled categories.
 - Confirm the actual CMMC level / assessment type and applicable NIST SP 800-171 revision.
