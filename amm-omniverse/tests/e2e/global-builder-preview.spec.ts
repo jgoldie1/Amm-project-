@@ -81,7 +81,7 @@ test('wrong chapter from Scripture provider is rejected before adaptation',async
  const invalid={translation_id:'kjv',verses:[{book_name:'Genesis',chapter:2,verse:1,text:'Mismatched test fixture.'}]}
  const isRequestedChapter=(url:string,chapter:number)=>{const parsed=new URL(url);return parsed.origin==='https://bible-api.com'&&decodeURIComponent(parsed.pathname)==='/Genesis '+chapter}
  let mismatchedFixtureServed=0
- await page.context().route('https://bible-api.com/**',async route=>{
+ await page.route('https://bible-api.com/**',async route=>{
   const mismatch=isRequestedChapter(route.request().url(),3)
   if(mismatch)mismatchedFixtureServed++
   await route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*','cache-control':'no-store'},body:JSON.stringify(mismatch?invalid:valid)})
@@ -129,10 +129,13 @@ test('Genesis study walk renders, completes three stations and returns to Script
 })
 
 test('chapter library completes an Exodus study and returns to matching source coordinates',async({page})=>{
- await page.context().route('https://bible-api.com/**',route=>{
-  const url=decodeURIComponent(route.request().url())
-  const exodus=url.includes('Exodus 14')
-  return route.fulfill({json:{translation_id:'kjv',verses:[{book_name:exodus?'Exodus':'Genesis',chapter:exodus?14:1,verse:1,text:exodus?'And the LORD spake unto Moses, saying,':'In the beginning God created the heaven and the earth.'}]}})
+ await page.route('https://bible-api.com/**',route=>{
+  const url=new URL(route.request().url())
+  const reference=decodeURIComponent(url.pathname).slice(1)
+  const exodus=reference==='Exodus 14'
+  const chapter=exodus?14:1
+  const book=exodus?'Exodus':'Genesis'
+  return route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*','cache-control':'no-store'},body:JSON.stringify({translation_id:'kjv',verses:[{book_name:book,chapter,verse:1,text:exodus?'And the LORD spake unto Moses, saying,':'In the beginning God created the heaven and the earth.'}]})})
  })
  await page.goto('/metaverse-bible')
  await expect(page.locator('#reader').getByRole('article',{name:'Genesis 1'})).toBeVisible({timeout:20000})
