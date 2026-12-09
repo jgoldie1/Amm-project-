@@ -4,7 +4,7 @@ import {assertGeometryProofQuality} from '../data/StreetVerseQualityTarget'
 import {validateGeneratedDistrictMissionAnchors,type GeneratedDistrictMissionAnchor} from './StreetVerseGeneratedDistrictMissionDiscovery'
 
 export type GeneratedDistrictId='chicago'|'tampa'|'detroit'
-export type GeneratedDistrictResult={group:THREE.Group;cityName:string;meshCount:number;sha256:string;missionAnchors:GeneratedDistrictMissionAnchor[]}
+export type GeneratedDistrictResult={group:THREE.Group;cityName:string;cityId:GeneratedDistrictId;meshCount:number;sha256:string;missionAnchors:GeneratedDistrictMissionAnchor[]}
 
 const allowed=new Set<GeneratedDistrictId>(['chicago','tampa','detroit'])
 
@@ -33,5 +33,5 @@ export async function loadStreetVerseGeneratedDistrict(cityId:GeneratedDistrictI
  if(meshCount!==manifest.geometry.meshCount||meshCount<1)throw new Error('Generated district mesh count mismatch')
  gltf.scene.name='streetverse-generated-district-'+cityId
  gltf.scene.userData={source:'verified-synthetic-global-builder',cityId,cityName:manifest.cityName,sha256:digest,meshCount,productionCertified:false,publishAuthority:false}
- return{group:gltf.scene,cityName:manifest.cityName,meshCount,sha256:digest,missionAnchors}
+ return{group:gltf.scene,cityName:manifest.cityName,cityId,meshCount,sha256:digest,missionAnchors}
 }
