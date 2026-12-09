@@ -21,6 +21,10 @@ for (const phrase of [
   'not a CMMC assessment',
   'Phase II implementation requirements',
   'Phase I self-assessment requirements remain in effect',
+  'FedRAMP Moderate baseline',
+  'within 72 hours of discovery',
+  'at least 90 days',
+  'DoD-approved medium-assurance certificate',
 ]) assert.ok(component.toLowerCase().includes(phrase.toLowerCase()), 'Missing defense readiness safeguard: ' + phrase)
 
 assert.match(component, /const canReceive = !protectedInfo \|\| \(allRequired && levelConfirmed/)
