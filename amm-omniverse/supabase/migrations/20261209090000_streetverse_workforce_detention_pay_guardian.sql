@@ -147,18 +147,18 @@ begin
   end if;
   return new;
 end;
-$;
+$$;
 
 create or replace function public.streetverse_set_workforce_updated_at()
 returns trigger
 language plpgsql
 set search_path = ''
-as $
+as $$
 begin
   new.updated_at := now();
   return new;
 end;
-$;
+$$;
 revoke all on function public.streetverse_set_workforce_updated_at() from public, anon, authenticated;
 drop trigger if exists streetverse_onboarding_updated_at on public.streetverse_workforce_onboarding;
 create trigger streetverse_onboarding_updated_at
