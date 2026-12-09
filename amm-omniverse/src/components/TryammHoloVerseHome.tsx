@@ -58,11 +58,23 @@ export default function TryammHoloVerseHome(){
  const current=useMemo(()=>modes[mode],[mode])
  return <main data-tryamm-holoverse-home="level-200k-v1" style={shell}>
   <section style={{maxWidth:1060,margin:'0 auto',display:'grid',gap:16}}>
-   <header style={{display:'grid',gap:7,textAlign:'center'}}>
-    <div style={{fontSize:11,fontWeight:950,letterSpacing:2,color:'#9bb7ff'}}>TRYAMM • HOLOVERSE</div>
-    <h1 style={{margin:0,fontSize:'clamp(28px,8vw,54px)',lineHeight:1}}>ONE WORLD</h1>
+   <header style={{display:'grid',gap:7,textAlign:'center',justifyItems:'center'}}>
+    <img src="/tryamm-lion-crown-america.svg?v=20260904-american-lion-v2" alt="TRYAMM Lion of Judah emblem" width={88} height={88} />
+    <div style={{fontSize:11,fontWeight:950,letterSpacing:2,color:'#9bb7ff'}}>TRYAMM • LION OF JUDAH</div>
+    <h1 style={{margin:0,fontSize:'clamp(28px,8vw,54px)',lineHeight:1}}>NuMerica</h1>
     <p style={{margin:0,color:'#c6d4ff',fontWeight:800}}>Play • Create • Learn • Earn • Live • Global</p>
    </header>
+
+   <nav aria-label="Quick world access" style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(180px,1fr))',gap:8}}>
+    {[
+      ['ENTER STREETVERSE','/streetverse?core=1&bj=v15'],
+      ['TIME MACHINE','/time-machine-foundry'],
+      ['KINGDOM PRESS','/kingdoms-press'],
+      ['INTERACTIVE MOVIES','/omni-box'],
+      ['ALL AMERICAN NETWORK','/network'],
+      ['IMMERSIVE WORLDS','/xr'],
+    ].map(([label,href])=><a key={label} href={href} style={{...button,minHeight:60,display:'grid',placeItems:'center',textAlign:'center',textDecoration:'none',borderColor:'#b89b58'}}>{label}</a>)}
+   </nav>
 
    <section aria-label="Quantum Living Interface" style={{display:'grid',gap:8}}>
     <h2 style={{margin:0}}>Quantum Living Interface</h2>
