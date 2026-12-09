@@ -104,7 +104,7 @@ Deno.serve(async (req: Request) => {
     if (body.arrivedAt && body.releasedAt && Date.parse(body.releasedAt as string) < Date.parse(body.arrivedAt as string)) return json({ error: "Release cannot precede arrival" }, 400, origin);
     if (!Array.isArray(evidenceManifest) || evidenceManifest.length > 30 || evidenceManifest.some((item) =>
       typeof item !== "string" || item.length > 500 || !item.startsWith(`${user.id}/`) ||
-      item.includes("\\") || /[\\u0000-\\u001f]/.test(item) ||
+      item.includes("\\") || item.split("").some((character) => character.charCodeAt(0) < 32) ||
       item.split("/").some((segment) => segment === "" || segment === "." || segment === "..")
     )) {
       return json({ error: "Evidence must be a list of safe, user-owned storage object references" }, 400, origin);
