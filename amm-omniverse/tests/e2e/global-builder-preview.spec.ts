@@ -131,7 +131,7 @@ test('Genesis study walk renders, completes three stations and returns to Script
 test('chapter library completes an Exodus study and returns to matching source coordinates',async({page})=>{
  await page.route('https://bible-api.com/**',route=>{
   const url=new URL(route.request().url())
-  const reference=decodeURIComponent(url.pathname).replace(/^\\//,'')
+  const reference=decodeURIComponent(url.pathname).slice(1)
   const exodus=reference==='Exodus 14'
   const chapter=exodus?14:1
   const book=exodus?'Exodus':'Genesis'
