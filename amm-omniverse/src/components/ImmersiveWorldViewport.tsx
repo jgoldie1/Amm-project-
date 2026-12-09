@@ -3,7 +3,8 @@ import * as THREE from 'three'
 import {lottieForGift} from '../game/gifts/HolographicGiftKit'
 import {createStreetVerseWestSideVisibleWorld} from '../runtime/StreetVerseWestSideVisibleWorldRuntime'
 import {installStreetVerseXRReach,type StreetVerseXRPresentation} from '../runtime/StreetVerseXRReachRuntime'
-import {loadStreetVerseGeneratedDistrict,type GeneratedDistrictId} from '../runtime/StreetVerseGeneratedDistrictLoader'\nimport {discoverGeneratedDistrictMissions,type GeneratedDistrictMissionAnchor} from '../runtime/StreetVerseGeneratedDistrictMissionDiscovery'
+import {loadStreetVerseGeneratedDistrict,type GeneratedDistrictId} from '../runtime/StreetVerseGeneratedDistrictLoader'
+import {discoverGeneratedDistrictMissions,type GeneratedDistrictMissionAnchor} from '../runtime/StreetVerseGeneratedDistrictMissionDiscovery'
 
 type Mode='city'|'wilderness'|'moon'|'mars'|'saturn'|'chrono'
 type XRMode='immersive-vr'|'immersive-ar'
@@ -69,7 +70,9 @@ export default function ImmersiveWorldViewport({onClose}:Props){
   const ground=new THREE.Mesh(new THREE.PlaneGeometry(220,220,20,20),new THREE.MeshStandardMaterial({color:config.ground,roughness:0.9,metalness:0.05}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;if(mode!=='city')group.add(ground)
 
   const addCity=()=>{const collisionBoxes:THREE.Box3[]=[];westSide=createStreetVerseWestSideVisibleWorld(scene,collisionBoxes);group.add(westSide.group);window.dispatchEvent(new CustomEvent('tryamm:immersive-west-side-ready',{detail:{districts:['circle-park','roosevelt','taylor','pilsen'],xrReach:true,source:'immersive-world-viewport'}}))}
-  let generatedDistrictGroup:THREE.Group|null=null\n  let generatedDistrictMissionAnchors:GeneratedDistrictMissionAnchor[]=[]\n  let generatedDistrictMissionCity:GeneratedDistrictId='chicago'
+  let generatedDistrictGroup:THREE.Group|null=null
+  let generatedDistrictMissionAnchors:GeneratedDistrictMissionAnchor[]=[]
+  let generatedDistrictMissionCity:GeneratedDistrictId='chicago'
   const loadGeneratedDistrictEvent=async(event:Event)=>{
    const city=(event as CustomEvent<GeneratedDistrictId>).detail
    setGeneratedDistrictStatus('Loading and validating '+city+' generated district…')
