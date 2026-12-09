@@ -48,6 +48,8 @@ Deno.serve(async (req: Request) => {
   }
   if (req.method !== "POST") return json({ error: "POST required" }, 405, origin);
 
+  const contentType = req.headers.get("Content-Type") ?? "";
+  if (!contentType.toLowerCase().includes("application/json")) return json({ error: "Content-Type must be application/json" }, 415, origin);
   const contentLength = Number(req.headers.get("Content-Length") ?? "0");
   if (contentLength > 65536) return json({ error: "Request body too large" }, 413, origin);
   const authorization = req.headers.get("Authorization") ?? "";
@@ -193,15 +195,26 @@ Deno.serve(async (req: Request) => {
     const userId = String(body.userId ?? "");
     const workerType = String(body.workerType ?? "");
     const roleCode = String(body.roleCode ?? "").trim();
-    if (!userId || !roleCode || roleCode.length > 80) return json({ error: "User ID and role code required" }, 400, origin);
+    const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+    if (!uuidPattern.test(userId) || !roleCode || roleCode.length > 80) return json({ error: "Valid user ID and role code required" }, 400, origin);
     if (!["employee", "owner_operator", "contractor", "applicant"].includes(workerType)) return json({ error: "Invalid worker type" }, 400, origin);
+    const { data: targetUser, error: targetUserError } = await admin.auth.admin.getUserById(userId);
+    if (targetUserError || !targetUser.user) return json({ error: "Onboarding user not found" }, 404, origin);
     const { data, error } = await admin
       .from("streetverse_workforce_onboarding")
       .upsert({ user_id: userId, worker_type: workerType, role_code: roleCode, onboarding_status: "draft" }, { onConflict: "user_id,role_code", ignoreDuplicates: true })
       .select("id,user_id,worker_type,role_code,onboarding_status,training_status,created_at")
-      .single();
+      .maybeSingle();
     if (error) return json({ error: "Onboarding record could not be created" }, 500, origin);
-    return json({ onboarding: data }, 201, origin);
+    if (data) return json({ onboarding: data, created: true }, 201, origin);
+    const { data: existing, error: lookupError } = await admin
+      .from("streetverse_workforce_onboarding")
+      .select("id,user_id,worker_type,role_code,onboarding_status,training_status,created_at")
+      .eq("user_id", userId)
+      .eq("role_code", roleCode)
+      .single();
+    if (lookupError || !existing) return json({ error: "Existing onboarding record could not be retrieved" }, 500, origin);
+    return json({ onboarding: existing, created: false, replayed: true }, 200, origin);
   }
 
   return json({ error: "Unsupported action" }, 400, origin);
