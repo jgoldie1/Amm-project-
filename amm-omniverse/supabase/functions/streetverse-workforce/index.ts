@@ -64,7 +64,7 @@ Deno.serve(async (req: Request) => {
     if (!Number.isInteger(freeTimeMinutes) || freeTimeMinutes < 0 || freeTimeMinutes > 100000) return json({ error: "Invalid free-time minutes" }, 400);
     if (!Number.isInteger(rateCentsPerHour) || rateCentsPerHour < 0) return json({ error: "Invalid hourly rate" }, 400);
     if (!Number.isInteger(driverShareBasisPoints) || driverShareBasisPoints < 0 || driverShareBasisPoints > 10000) return json({ error: "Driver share must be 0–10000 basis points" }, 400);
-    if (!Array.isArray(evidenceManifest) || evidenceManifest.length > 30 || evidenceManifest.some((item) => typeof item !== "string" || item.length > 500)) {
+    if (!Array.isArray(evidenceManifest) || evidenceManifest.length > 30 || evidenceManifest.some((item) => typeof item !== "string" || item.length > 500 || !item.startsWith(`${user.id}/`))) {
       return json({ error: "Evidence must be a list of up to 30 storage object references" }, 400);
     }
 
@@ -159,7 +159,7 @@ Deno.serve(async (req: Request) => {
     if (!["employee", "owner_operator", "contractor", "applicant"].includes(workerType)) return json({ error: "Invalid worker type" }, 400);
     const { data, error } = await admin
       .from("streetverse_workforce_onboarding")
-      .upsert({ user_id: userId, worker_type: workerType, role_code: roleCode, onboarding_status: "draft" }, { onConflict: "user_id,role_code" })
+      .upsert({ user_id: userId, worker_type: workerType, role_code: roleCode, onboarding_status: "draft" }, { onConflict: "user_id,role_code", ignoreDuplicates: true })
       .select("id,user_id,worker_type,role_code,onboarding_status,training_status,created_at")
       .single();
     if (error) return json({ error: "Onboarding record could not be created" }, 500);
