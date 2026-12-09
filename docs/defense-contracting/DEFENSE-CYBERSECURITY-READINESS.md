@@ -20,7 +20,7 @@ Official status: https://dodcio.defense.gov/CMMC/About/ and https://business.def
 2. **Classify data:** confirm whether information is public, FCI, CUI (including category and dissemination controls), export-controlled technical data, or classified. Do not classify from appearance alone.
 3. **Clause matrix:** record the exact FAR/DFARS clauses, versions, deviations, reporting deadlines, assessment requirements, flow-downs, inspection rights, retention and data-disposition duties.
 4. **Scope the system:** document every system, cloud service, endpoint, identity provider, repository, backup, support service, subcontractor and user that can touch covered information.
-5. **Verify cloud eligibility:** confirm the precise contract-required cloud service, authorization level, service boundary, region, support access and written agency approval. Do not assume ordinary commercial SaaS or a generic certification is sufficient.
+5. **Verify cloud eligibility:** confirm the precise contract-required cloud service, authorization level, service boundary, region, support access and written agency approval. When DFARS 252.204-7012 applies and an external cloud provider stores, processes or transmits covered defense information, the clause requires security requirements equivalent to the FedRAMP Moderate baseline and compliance with its incident reporting, malware, media preservation and forensic-access duties. Do not assume ordinary commercial SaaS or a generic certification is sufficient.
 6. **Verify baseline:** determine the exact required CMMC level and assessment type from the actual solicitation/contract and current official rules. Confirm which NIST SP 800-171 revision and any class deviation apply. Do not silently substitute Rev. 3 for a contract that requires Rev. 2.
 7. **Verify evidence:** SSP, assessment results, POA&M status, SPRS entries, CMMC UID and affirmation where applicable; access controls; training; incident response; logs; backups; vulnerability remediation; physical/personnel security; supplier flow-down.
 8. **Authorize receipt:** contracts lead, security lead and system owner sign off on the exact contract, data type, environment, people, suppliers and start date. No written authorization means no receipt.
@@ -50,7 +50,7 @@ Build a controlled register (outside this prototype) for:
 - Asset inventory, configuration baselines, MFA / access reviews and offboarding records.
 - Security awareness, role training, personnel screening and physical access controls.
 - Vulnerability scans, patch records, audit logs, backup and restore-test evidence.
-- Incident response plan, contact tree, reporting procedure, tabletop results and evidence-preservation process.
+- Incident response plan, contact tree, reporting procedure, tabletop results and evidence-preservation process. When DFARS 252.204-7012 applies, include the 72-hour reporting clock, DoD reporting channel / certificate prerequisites and at least 90-day preservation of affected system images and relevant monitoring / packet-capture data from report submission.
 - Supplier inventory, flow-down clauses, supplier status and access approvals.
 - Export-control / classified-work determinations, FOCI review and any facility/personnel clearance determinations.
 - Data retention, return, destruction and contract closeout evidence.
