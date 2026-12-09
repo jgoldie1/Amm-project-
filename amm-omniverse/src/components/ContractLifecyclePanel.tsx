@@ -43,6 +43,7 @@ export default function ContractLifecyclePanel(){
   </div>
   <nav style={{display:'flex',gap:7,flexWrap:'wrap'}}>{([['defense','Defense pipeline'],['contracts','Contract register'],['invoices','Invoice tracking'],['controls','Controls & portals']] as const).map(([id,label])=><button key={id} style={{...button,background:view===id?'#1a536d':'#12384f'}} onClick={()=>setView(id)}>{label}</button>)}</nav>
   {view==='defense'&&<div style={card}>
+   <div style={{display:'flex',gap:8,flexWrap:'wrap',marginBottom:10}}><button style={button} onClick={()=>{window.location.href='/defense-readiness'}}>Open Defense Cybersecurity Gate →</button><button style={button} onClick={()=>{window.location.href='/government-contracts'}}>Return to contracting overview</button></div>
    <h3>Defense and special-contract opportunity strategy</h3>
    <p>Screen opportunities across these buyers and mission areas. A portal link is a research starting point, not a live feed or confirmation of eligibility.</p>
    <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(210px,1fr))',gap:8}}>{agencies.map(x=><div key={x} style={{background:'#10283b',borderRadius:9,padding:10}}><b>{x}</b><p style={{fontSize:12,color:'#b7cbd9',marginBottom:0}}>Review solicitations, set-asides, contract clauses, delivery terms and subcontracting routes.</p></div>)}</div>
