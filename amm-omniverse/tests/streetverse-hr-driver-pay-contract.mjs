@@ -4,5 +4,8 @@ const ui=fs.readFileSync(new URL('../src/components/StreetVerseWorkforceHRCenter
 const fleet=fs.readFileSync(new URL('../src/components/FleetOwnerOperatorCenter.tsx',import.meta.url),'utf8')
 for(const x of ['Never withhold wages','separately disclosed','human payroll approval'])if(!model.toLowerCase().includes(x.toLowerCase()))throw new Error('Pay protection missing '+x)
 for(const x of ['Recruiting','Interview & selection','HR onboarding','StreetVerse training','Detention & driver pay','reasonable accommodations','Detention clock','Net driver accessorial pay'])if(!ui.toLowerCase().includes(x.toLowerCase()))throw new Error('Feature missing '+x)
+for(const x of ['Laptop & Microsoft 365','Microsoft 365 plan','Copilot','Intune','OneDrive','MFA','offboarding / remote wipe'])if(!ui.toLowerCase().includes(x.toLowerCase()))throw new Error('Workplace setup missing '+x)
+if(ui.includes('\\\\nconst training')||ui.includes('\\\\n {tab='))throw new Error('Escaped newline found in workforce component')
+if(ui.includes('localStorage.setItem')||ui.includes('sessionStorage.setItem'))throw new Error('Candidate or payroll workflow must not persist sensitive data in browser storage')
 if(!fleet.includes('StreetVerseWorkforceHRCenter'))throw new Error('Fleet center integration missing')
 console.log('StreetVerse HR onboarding + interview + detention pay contract: PASS')
