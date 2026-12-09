@@ -44,7 +44,7 @@ This can create a connected supplier operations system for TRYAMM and participat
 - Identify FCI, CUI, export-controlled technical data, classified information and other controlled categories.
 - Confirm the actual CMMC level / assessment type and applicable NIST SP 800-171 revision.
 - Map DFARS / FAR clauses, incident reporting, assessment access, cloud requirements, supplier obligations and data rights.
-- Verify the actual system boundary, cloud service authorization, SSP, assessment evidence, POA&M disposition, SPRS records and affirmation where required.
+- Verify the actual system boundary, cloud service authorization, SSP, assessment evidence, POA&M disposition, SPRS records and affirmation where required. If DFARS 252.204-7012 applies to external cloud storage/processing/transmission, verify FedRAMP Moderate-equivalent protections; build the 72-hour DoD incident report and 90-day evidence preservation requirements into the incident workflow.
 - Classified work must be handled through the separate facility/personnel security process and authorized systems; CMMC is not a clearance.
 - Unknown information classification or unclear handling instructions means HOLD and written clarification from the contracting officer / information owner.
 
