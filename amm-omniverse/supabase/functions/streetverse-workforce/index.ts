@@ -102,8 +102,12 @@ Deno.serve(async (req: Request) => {
     if (body.arrivedAt != null && !validTimestamp(body.arrivedAt)) return json({ error: "Invalid arrival timestamp" }, 400, origin);
     if (body.releasedAt != null && !validTimestamp(body.releasedAt)) return json({ error: "Invalid release timestamp" }, 400, origin);
     if (body.arrivedAt && body.releasedAt && Date.parse(body.releasedAt as string) < Date.parse(body.arrivedAt as string)) return json({ error: "Release cannot precede arrival" }, 400, origin);
-    if (!Array.isArray(evidenceManifest) || evidenceManifest.length > 30 || evidenceManifest.some((item) => typeof item !== "string" || item.length > 500 || !item.startsWith(`${user.id}/`))) {
-      return json({ error: "Evidence must be a list of up to 30 storage object references" }, 400, origin);
+    if (!Array.isArray(evidenceManifest) || evidenceManifest.length > 30 || evidenceManifest.some((item) =>
+      typeof item !== "string" || item.length > 500 || !item.startsWith(`${user.id}/`) ||
+      item.includes("\\") || /[\\u0000-\\u001f]/.test(item) ||
+      item.split("/").some((segment) => segment === "" || segment === "." || segment === "..")
+    )) {
+      return json({ error: "Evidence must be a list of safe, user-owned storage object references" }, 400, origin);
     }
 
     const payload = {
@@ -139,6 +143,19 @@ Deno.serve(async (req: Request) => {
       .eq("idempotency_key", idempotencyKey)
       .single();
     if (lookupError || !existing) return json({ error: "Idempotency lookup failed" }, 500, origin);
+    const sameTimestamp = (a: unknown, b: unknown) =>
+      a == null ? b == null : b != null && Date.parse(String(a)) === Date.parse(String(b));
+    const samePayload =
+      existing.claim_type === payload.claim_type &&
+      existing.shipment_reference === payload.shipment_reference &&
+      existing.contract_reference === payload.contract_reference &&
+      existing.requested_amount_cents === payload.requested_amount_cents &&
+      existing.free_time_minutes === payload.free_time_minutes &&
+      existing.rate_cents_per_hour === payload.rate_cents_per_hour &&
+      sameTimestamp(existing.arrived_at, payload.arrived_at) &&
+      sameTimestamp(existing.released_at, payload.released_at) &&
+      JSON.stringify(existing.evidence_manifest ?? []) === JSON.stringify(payload.evidence_manifest);
+    if (!samePayload) return json({ error: "Idempotency key was already used for different claim details" }, 409, origin);
     return json({ claim: existing, replayed: true }, 200, origin);
   }
 
