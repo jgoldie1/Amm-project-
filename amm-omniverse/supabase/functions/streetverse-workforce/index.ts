@@ -54,7 +54,6 @@ Deno.serve(async (req: Request) => {
     const requestedAmountCents = Number(body.requestedAmountCents);
     const freeTimeMinutes = Number(body.freeTimeMinutes ?? 0);
     const rateCentsPerHour = Number(body.rateCentsPerHour ?? 0);
-    const driverShareBasisPoints = Number(body.driverShareBasisPoints ?? 10000);
     const evidenceManifest = body.evidenceManifest ?? [];
 
     if (!allowedClaimTypes.has(claimType)) return json({ error: "Unsupported accessorial claim type" }, 400);
@@ -63,7 +62,6 @@ Deno.serve(async (req: Request) => {
     if (!Number.isSafeInteger(requestedAmountCents) || requestedAmountCents < 0) return json({ error: "Requested amount must be non-negative integer cents" }, 400);
     if (!Number.isInteger(freeTimeMinutes) || freeTimeMinutes < 0 || freeTimeMinutes > 100000) return json({ error: "Invalid free-time minutes" }, 400);
     if (!Number.isInteger(rateCentsPerHour) || rateCentsPerHour < 0) return json({ error: "Invalid hourly rate" }, 400);
-    if (!Number.isInteger(driverShareBasisPoints) || driverShareBasisPoints < 0 || driverShareBasisPoints > 10000) return json({ error: "Driver share must be 0–10000 basis points" }, 400);
     if (!Array.isArray(evidenceManifest) || evidenceManifest.length > 30 || evidenceManifest.some((item) => typeof item !== "string" || item.length > 500 || !item.startsWith(`${user.id}/`))) {
       return json({ error: "Evidence must be a list of up to 30 storage object references" }, 400);
     }
@@ -78,7 +76,7 @@ Deno.serve(async (req: Request) => {
       free_time_minutes: freeTimeMinutes,
       rate_cents_per_hour: rateCentsPerHour,
       requested_amount_cents: requestedAmountCents,
-      driver_share_basis_points: driverShareBasisPoints,
+      driver_share_basis_points: 10000,
       currency: "USD",
       status: "submitted",
       evidence_manifest: evidenceManifest,
