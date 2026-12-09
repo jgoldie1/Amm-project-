@@ -89,6 +89,7 @@ create policy streetverse_accessorial_submit_self on public.streetverse_driver_a
   for insert to authenticated with check (
     driver_user_id = (select auth.uid())
     and status = 'submitted'
+    and driver_share_basis_points = 10000
     and approved_amount_cents is null
     and reviewer_user_id is null
     and reviewed_at is null
