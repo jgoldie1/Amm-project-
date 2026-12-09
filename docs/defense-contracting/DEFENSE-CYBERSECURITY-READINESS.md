@@ -8,7 +8,13 @@ Do not place Federal Contract Information (FCI), Controlled Unclassified Informa
 
 If the information type or handling instruction is unclear, stop and obtain written direction from the contracting officer / government information owner. Classified information is outside this unclassified readiness process.
 
-## Current CMMC program status (checked December 9, 2026)\n\nOn July 13, 2026, DoD announced suspension of CMMC Phase II implementation requirements that had been scheduled for November 10, 2026. DoD states Phase I self-assessment requirements remain in effect. This is not a suspension of the underlying duty to safeguard FCI / covered defense information or of applicable contract clauses. For each opportunity, verify the latest official DoD notice, the solicitation, incorporated clauses, required assessment and any written contracting-officer direction. Do not rely on the pre-suspension Phase II timeline.\n\nOfficial status: https://dodcio.defense.gov/CMMC/About/ and https://business.defense.gov/Engage/News/Article/4542563/forging-the-arsenal-of-freedom-department-of-war-suspends-cmmc-phase-ii-require/\n\n## Contract acceptance workflow
+## Current CMMC program status (checked December 9, 2026)
+
+On July 13, 2026, DoD announced suspension of CMMC Phase II implementation requirements that had been scheduled for November 10, 2026. DoD states Phase I self-assessment requirements remain in effect. This is not a suspension of the underlying duty to safeguard FCI / covered defense information or of applicable contract clauses. For each opportunity, verify the latest official DoD notice, the solicitation, incorporated clauses, required assessment and any written contracting-officer direction. Do not rely on the pre-suspension Phase II timeline.
+
+Official status: https://dodcio.defense.gov/CMMC/About/ and https://business.defense.gov/Engage/News/Article/4542563/forging-the-arsenal-of-freedom-department-of-war-suspends-cmmc-phase-ii-require/
+
+## Contract acceptance workflow
 
 1. **Pre-award review:** obtain the complete solicitation, draft award, attachments, amendments, statement of work, clauses, deliverable/data-rights terms, security instructions and subcontract terms through an authorized channel.
 2. **Classify data:** confirm whether information is public, FCI, CUI (including category and dissemination controls), export-controlled technical data, or classified. Do not classify from appearance alone.
