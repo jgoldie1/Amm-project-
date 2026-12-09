@@ -15,6 +15,7 @@ const AICommonsOnePush = lazy(() => import('./components/AICommonsOnePush'))
 const StreetVerseCommonsNpcFactory = lazy(() => import('./components/StreetVerseCommonsNpcFactory'))
 const OmniCare360CareAccess = lazy(() => import('./components/OmniCare360CareAccess'))
 const TRYAMMComplianceCenter = lazy(() => import('./components/TRYAMMComplianceCenter'))
+const DefenseContractReadinessCenter = lazy(() => import('./components/DefenseContractReadinessCenter'))
 const AllAmericanShowcaseHub = lazy(() => import('./components/AllAmericanShowcaseHub'))
 const SoulAscensionMobileStage = lazy(() => import('./components/SoulAscensionMobileStage'))
 const RaymondJarreauLaunchPreview = lazy(() => import('./components/RaymondJarreauLaunchPreview'))
@@ -81,6 +82,7 @@ export default function App() {
   const [showAICommons, setShowAICommons] = useState(false)
   const [showOmniCare360, setShowOmniCare360] = useState(false)
   const [showCompliance, setShowCompliance] = useState(false)
+  const [showDefenseReadiness, setShowDefenseReadiness] = useState(false)
   const [showAllAmericanShowcase, setShowAllAmericanShowcase] = useState(false)
   const [showSoulAscensionStage, setShowSoulAscensionStage] = useState(false)
   const [showRaymondLaunch, setShowRaymondLaunch] = useState(false)
@@ -165,6 +167,7 @@ export default function App() {
     if (route === '/time-machine-foundry' || route === '/chrono-foundry' || route === '/world-foundry') { window.location.href='/time-machine-foundry'; return }
     if (route === '/logistics-freight' || route === '/freight') { setShowLogisticsFreight(true); return }
     if (route === '/business-revenue' || route === '/saas') { setShowElSaturnRevenue(true); return }
+    if (route === '/defense-contracting' || route === '/defense-readiness' || route === '/cmmc-readiness') { setShowDefenseReadiness(true); return }
     if (route === '/holoverse') { setShowHoloverse(true); return }
     if (route === '/spaceverse' || route === '/metaverse' || route === '/multiverse' || route === '/time-machine') { setShowAdvanced(true); return }
     if (route === '/cyberverse') { setShowSecurity(true); return }
@@ -199,7 +202,7 @@ export default function App() {
     const route = (window.location.pathname || '/').replace(/\/+$/, '') || '/'
     const routeAliases = new Set([
       '/marketplace','/music','/musicverse','/aniyah-studio','/64-track-studio','/sports','/sportverse','/faith','/blockchain','/city',
-      '/propertyverse','/earnings','/creator-money','/business-income','/merchant-money','/all-american-store','/omnichannel','/holo-gallery','/holo-fridge','/holo-cold-vault','/holo-lab','/holo-labs','/logistics-freight','/freight','/business-revenue','/saas','/holoverse','/spaceverse','/cyberverse','/creatorverse','/businessverse',
+      '/propertyverse','/defense-contracting','/defense-readiness','/cmmc-readiness','/earnings','/creator-money','/business-income','/merchant-money','/all-american-store','/omnichannel','/holo-gallery','/holo-fridge','/holo-cold-vault','/holo-lab','/holo-labs','/logistics-freight','/freight','/business-revenue','/saas','/holoverse','/spaceverse','/cyberverse','/creatorverse','/businessverse',
       '/educationverse','/all-american-university','/gameverse','/middleverse','/metaverse','/multiverse','/time-machine',
       '/legacyverse','/connect','/tv','/tryamm-tv','/isaiah-ai-tv','/bj-v7-preview','/bj-v8-preview','/bj-v9-preview','/bj-v10-preview','/bj-preview'
     ])
@@ -373,6 +376,7 @@ export default function App() {
         <NotifToast /><BennieButton /><InstallPrompt />
 
         {shellAvailable && <>
+          <button type="button" aria-label="Open Defense Contract Cybersecurity Readiness" onClick={() => setShowDefenseReadiness(true)} style={{position:'fixed',right:12,top:142,zIndex:9000,background:'#16334a',color:'#fff',border:'2px solid #79d7ff',borderRadius:16,padding:'14px 16px',fontSize:13,fontWeight:900,cursor:'pointer',minHeight:56}}>DEFENSE · CMMC GATE</button>
           <button type="button" aria-label="Open TRYAMM Compliance and AI Law" onClick={() => setShowCompliance(true)} style={{position:'fixed',right:12,top:80,zIndex:9000,background:'#2d2936',color:'#fff',border:'2px solid #ddc581',borderRadius:16,padding:'14px 16px',fontSize:13,fontWeight:900,cursor:'pointer',minHeight:56}}>COMPLIANCE · AI LAW</button>
           <button type="button" aria-label="Open AI Commons one-push check" onClick={() => setShowAICommons(true)} style={{position:'fixed',left:12,top:80,zIndex:9000,background:'#15364e',color:'#fff',border:'2px solid #70d8ff',borderRadius:16,padding:'14px 16px',fontSize:14,fontWeight:900,cursor:'pointer',minHeight:56}}>AI COMMONS · ONE PUSH</button>
           <button type="button" aria-label="Open TryAMM LIVE Center" onClick={() => setShowLive(true)} style={{position:'fixed',left:12,bottom:72,zIndex:9000,background:'linear-gradient(135deg,#ff334e,#8f1744)',color:'#fff',border:'1px solid #ff8fa4aa',borderRadius:999,padding:'10px 14px',fontFamily:'monospace',fontSize:11,fontWeight:900,cursor:'pointer',boxShadow:'0 8px 28px #0008'}}>● LIVE</button>
@@ -390,6 +394,7 @@ export default function App() {
         {showAICommons && <AICommonsOnePush onClose={() => setShowAICommons(false)} onOpenAgent={() => { setShowAICommons(false); setShowHoloGPT(true) }} onStartMission={() => { setShowAICommons(false); setScreen('city') }} onOpenCare={() => {setShowAICommons(false); setShowOmniCare360(true)}} />}
         {showOmniCare360 && <OmniCare360CareAccess onClose={() => setShowOmniCare360(false)} />}
         {showCompliance && <TRYAMMComplianceCenter onClose={() => setShowCompliance(false)} />}
+        {showDefenseReadiness && <DefenseContractReadinessCenter onClose={() => setShowDefenseReadiness(false)} />}
         {showFinancialAcademy && <AllAmericanFinancialAcademyHub onClose={() => setShowFinancialAcademy(false)} onOpenUniversity={() => {setShowFinancialAcademy(false);setShowSchoolNetwork(true)}} />}
         {showSoulAscensionStage && <SoulAscensionMobileStage onClose={() => setShowSoulAscensionStage(false)} onOpenStudio={() => {setShowSoulAscensionStage(false);setShowStarStudio(true)}} onOpenLive={() => {setShowSoulAscensionStage(false);setShowLive(true)}} />}
         {showRaymondLaunch && <RaymondJarreauLaunchPreview onClose={() => setShowRaymondLaunch(false)} onOpenShowcase={() => {setShowRaymondLaunch(false);setShowAllAmericanShowcase(true)}} />}
