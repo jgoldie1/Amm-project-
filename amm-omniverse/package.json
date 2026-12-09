@@ -56,6 +56,7 @@
     "logistics-freight:check": "node tests/stubbs-lyons-middleverse-logistics-contract.mjs",
     "fleet-owner-operator:check": "node tests/fleet-owner-operator-contract.mjs",
     "owner-operator-onboarding:check": "node tests/owner-operator-onboarding-accessorial-contract.mjs",
+    "streetverse-hr-driver-pay:check": "node tests/streetverse-hr-driver-pay-contract.mjs",
     "electric-drone-transport:check": "node tests/electric-drone-transport-contract.mjs",
     "streetverse-logistics:check": "node tests/streetverse-logistics-jobs-bridge-contract.mjs",
     "business-revenue:check": "node tests/el-saturn-business-revenue-contract.mjs",
