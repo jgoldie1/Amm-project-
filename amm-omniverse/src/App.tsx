@@ -120,7 +120,7 @@ export default function App() {
   const [showEconomicLoop, setShowEconomicLoop] = useState(false)
   const [showCreatorMoney, setShowCreatorMoney] = useState(false)
   const [showBusinessIncome, setShowBusinessIncome] = useState(false)
-  const [showContractingCenter, setShowContractingCenter] = useState(() => ['/government-contracts','/contracting','/supplier-diversity'].includes(window.location.pathname.replace(/\\/+$/, '')))
+  const [showContractingCenter, setShowContractingCenter] = useState(() => ['/government-contracts','/contracting','/supplier-diversity'].includes(window.location.pathname.replace(/\/+$/, '')))
   const [showOmnichannelCommerce, setShowOmnichannelCommerce] = useState(false)
   const [showHoloGallery, setShowHoloGallery] = useState(false)
   const [showHoloFridge, setShowHoloFridge] = useState(false)
