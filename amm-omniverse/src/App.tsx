@@ -43,7 +43,8 @@ const OmniWearCenter = lazy(() => import('./components/OmniWearCenter'))
 const TryAMMConnectCenter = lazy(() => import('./components/TryAMMConnectCenter'))
 const EconomicLoopCenter = lazy(() => import('./components/EconomicLoopCenter'))
 const CreatorMoneyCenter = lazy(() => import('./components/CreatorMoneyCenter'))
-const BusinessIncomeCenter = lazy(() => import('./components/BusinessIncomeCenter'))\nconst TRYAMMContractingCenter = lazy(() => import('./components/TRYAMMContractingCenter'))
+const BusinessIncomeCenter = lazy(() => import('./components/BusinessIncomeCenter'))
+const TRYAMMContractingCenter = lazy(() => import('./components/TRYAMMContractingCenter'))
 const AllAmericanOmnichannelCenter = lazy(() => import('./components/AllAmericanOmnichannelCenter'))
 const HolographicGalleryCenter = lazy(() => import('./components/HolographicGalleryCenter'))
 const HoloFridge = lazy(() => import('./components/HoloFridge'))
@@ -118,7 +119,8 @@ export default function App() {
   const [showPoyo, setShowPoyo] = useState(false)
   const [showEconomicLoop, setShowEconomicLoop] = useState(false)
   const [showCreatorMoney, setShowCreatorMoney] = useState(false)
-  const [showBusinessIncome, setShowBusinessIncome] = useState(false)\n  const [showContractingCenter, setShowContractingCenter] = useState(() => ['/government-contracts','/contracting','/supplier-diversity'].includes(window.location.pathname.replace(/\\/+$/, '')))
+  const [showBusinessIncome, setShowBusinessIncome] = useState(false)
+  const [showContractingCenter, setShowContractingCenter] = useState(() => ['/government-contracts','/contracting','/supplier-diversity'].includes(window.location.pathname.replace(/\\/+$/, '')))
   const [showOmnichannelCommerce, setShowOmnichannelCommerce] = useState(false)
   const [showHoloGallery, setShowHoloGallery] = useState(false)
   const [showHoloFridge, setShowHoloFridge] = useState(false)
@@ -157,7 +159,8 @@ export default function App() {
     if (route === '/city') { setScreen('city'); return }
     if (route === '/propertyverse') { setShowPropertyVerse(true); return }
     if (route === '/earnings' || route === '/creator-money') { setShowCreatorMoney(true); return }
-    if (route === '/business-income' || route === '/merchant-money') { setShowBusinessIncome(true); return }\n    if (route === '/government-contracts' || route === '/contracting' || route === '/supplier-diversity') { setShowContractingCenter(true); return }
+    if (route === '/business-income' || route === '/merchant-money') { setShowBusinessIncome(true); return }
+    if (route === '/government-contracts' || route === '/contracting' || route === '/supplier-diversity') { setShowContractingCenter(true); return }
     if (route === '/all-american-store' || route === '/omnichannel') { setShowOmnichannelCommerce(true); return }
     if (route === '/holo-gallery') { setShowHoloGallery(true); return }
     if (route === '/holo-fridge' || route === '/holo-cold-vault') { setShowHoloFridge(true); return }
@@ -410,7 +413,8 @@ export default function App() {
         {showPoyo && <PoyoAIStudio onClose={() => setShowPoyo(false)} />}
         {showEconomicLoop && <EconomicLoopCenter onClose={() => setShowEconomicLoop(false)} />}
         {showCreatorMoney && <CreatorMoneyCenter onClose={() => setShowCreatorMoney(false)} />}
-        {showBusinessIncome && <BusinessIncomeCenter onClose={() => setShowBusinessIncome(false)} />}\n        {showContractingCenter && <TRYAMMContractingCenter onClose={() => setShowContractingCenter(false)} />}
+        {showBusinessIncome && <BusinessIncomeCenter onClose={() => setShowBusinessIncome(false)} />}
+        {showContractingCenter && <TRYAMMContractingCenter onClose={() => setShowContractingCenter(false)} />}
         {showOmnichannelCommerce && <AllAmericanOmnichannelCenter onClose={() => setShowOmnichannelCommerce(false)} />}
         {showHoloGallery && <HolographicGalleryCenter onClose={() => setShowHoloGallery(false)} />}
         {showHoloFridge && <HoloFridge initialOpen onClose={() => setShowHoloFridge(false)} />}
