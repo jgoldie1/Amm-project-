@@ -1,4 +1,8 @@
 import {useMemo,useState} from 'react'
+import HoloMarketplaceLauncher from './HoloMarketplaceLauncher'
+import HoloDeliveryLauncher from './HoloDeliveryLauncher'
+import HoloGPTEventAlias from './HoloGPTEventAlias'
+import HoloGPTAssistant from './HoloGPTAssistant'
 
 type Mode='PLAY'|'CREATE'|'LIVE'|'EARN'|'LEARN'|'DISCOVER'|'MY WORLD'
 const modes:Record<Mode,{tagline:string;items:Array<[string,string,string]>}>={
@@ -137,5 +141,6 @@ export default function TryammHoloVerseHome(){
 
    <a href="/streetverse?core=1&bj=v15" style={{...button,minHeight:66,display:'grid',placeItems:'center',textDecoration:'none',fontSize:18,background:'linear-gradient(135deg,#174d8d,#652a9a)',borderColor:'#d9cfff'}}>▶ ENTER STREETVERSE CORE</a>
   </section>
+  {age==='ADULT'&&<><HoloGPTAssistant showLauncher={false}/><HoloGPTEventAlias/><HoloDeliveryLauncher/><HoloMarketplaceLauncher/></>}
  </main>
 }
