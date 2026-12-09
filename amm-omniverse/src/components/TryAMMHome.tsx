@@ -16,7 +16,8 @@ const navButton={border:0,background:'transparent',color:'#aebdca',padding:'10px
 
 export default function TryAMMHome(){
  const store=useGameStore();const enter=(screen:'login'|'city'|'sports'|'marketplace'|'music'|'faith'|'blockchain')=>store.setScreen(screen)
- const ecosystem=[\n  {icon:'🏛️',title:'Government + Supplier Contracts',copy:'Government bids, SAM.gov readiness, MBE/Black-owned supplier programs, certifications, opportunity tracking, proposal drafting, deadline planning and AI bid assistance.',action:()=>{window.location.href='/government-contracts'},label:'NEW'},
+ const ecosystem=[
+  {icon:'🏛️',title:'Government + Supplier Contracts',copy:'Government bids, SAM.gov readiness, MBE/Black-owned supplier programs, certifications, opportunity tracking, proposal drafting, deadline planning and AI bid assistance.',action:()=>{window.location.href='/government-contracts'},label:'NEW'},
   {icon:'◈',title:'Middleverse',copy:'Context-preserving orchestration connecting Holoverse, Stubbs AI, Workforce, Commerce, LIVE, Safety and Living Worlds.',action:()=>openGlobal('__showMiddleverseWorkstation'),label:'NEW'},
   {icon:'🎧',title:'AI Workforce + WFH',copy:'Approved scripts, rebuttals, DNC checks, interaction logging, QA, supervisor/compliance escalation and AI assistance.',action:()=>openGlobal('__showMiddleverseWorkstation'),label:'NEW'},
   {icon:'🎓',title:'All American University',copy:'AI-assisted classes with real teachers, trade school, career academy, supervised labs, apprenticeships, portfolios and workforce pathways.',action:openAAU,label:'NEW'},
