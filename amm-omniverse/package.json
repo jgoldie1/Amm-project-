@@ -45,6 +45,7 @@
     "revenue:check": "node tests/creator-revenue-fabric-contract.mjs",
     "money-center:check": "node tests/creator-money-center-contract.mjs",
     "business-income:check": "node tests/game-app-business-income-contract.mjs",\n    "contracting-center:check": "node tests/tryamm-contracting-center-contract.mjs",
+    "logistics-profit:check": "node tests/logistics-loadboard-factoring-profit-contract.mjs",
     "global-payments:check": "node tests/global-africa-payment-gateway-contract.mjs",
     "fraud:check": "node tests/fraud-shield-contract.mjs",
     "payout-protection:check": "node tests/payout-protection-contract.mjs",
