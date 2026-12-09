@@ -78,30 +78,17 @@ alter table public.streetverse_workforce_audit_events enable row level security;
 drop policy if exists streetverse_onboarding_read_self on public.streetverse_workforce_onboarding;
 create policy streetverse_onboarding_read_self on public.streetverse_workforce_onboarding
   for select to authenticated using (user_id = (select auth.uid()));
-drop policy if exists streetverse_onboarding_insert_self on public.streetverse_workforce_onboarding;
-create policy streetverse_onboarding_insert_self on public.streetverse_workforce_onboarding
-  for insert to authenticated with check (user_id = (select auth.uid()));
 drop policy if exists streetverse_accessorial_read_self on public.streetverse_driver_accessorial_claims;
 create policy streetverse_accessorial_read_self on public.streetverse_driver_accessorial_claims
   for select to authenticated using (driver_user_id = (select auth.uid()));
-drop policy if exists streetverse_accessorial_submit_self on public.streetverse_driver_accessorial_claims;
-create policy streetverse_accessorial_submit_self on public.streetverse_driver_accessorial_claims
-  for insert to authenticated with check (
-    driver_user_id = (select auth.uid())
-    and status = 'submitted'
-    and driver_share_basis_points = 10000
-    and approved_amount_cents is null
-    and reviewer_user_id is null
-    and reviewed_at is null
-    and paid_at is null
-    and payroll_reference is null
-  );
 
 revoke all on public.streetverse_workforce_audit_events from anon, authenticated;
-revoke update, delete on public.streetverse_workforce_onboarding from anon, authenticated;
-revoke update, delete on public.streetverse_driver_accessorial_claims from anon, authenticated;
-grant select, insert on public.streetverse_workforce_onboarding to authenticated;
-grant select, insert on public.streetverse_driver_accessorial_claims to authenticated;
+revoke insert, update, delete on public.streetverse_workforce_onboarding from anon, authenticated;
+revoke insert, update, delete on public.streetverse_driver_accessorial_claims from anon, authenticated;
+grant select on public.streetverse_workforce_onboarding to authenticated;
+grant select on public.streetverse_driver_accessorial_claims to authenticated;
+grant select, insert, update, delete on public.streetverse_workforce_onboarding to service_role;
+grant select, insert, update, delete on public.streetverse_driver_accessorial_claims to service_role;
 
 create or replace function public.streetverse_audit_workforce_change()
 returns trigger
@@ -110,10 +97,11 @@ security definer
 set search_path = ''
 as $$
 declare
-  v_actor uuid := auth.uid();
+  v_actor uuid;
   v_subject uuid;
   v_entity_id uuid;
 begin
+  v_actor := auth.uid();
   if tg_table_name = 'streetverse_workforce_onboarding' then
     if tg_op = 'DELETE' then
       v_subject := old.user_id;
@@ -122,6 +110,13 @@ begin
       v_subject := new.user_id;
       v_entity_id := new.id;
     end if;
+    if v_actor is null then
+      if tg_op = 'UPDATE' and new.reviewed_by is distinct from old.reviewed_by then
+        v_actor := new.reviewed_by;
+      else
+        v_actor := v_subject;
+      end if;
+    end if;
   else
     if tg_op = 'DELETE' then
       v_subject := old.driver_user_id;
@@ -129,6 +124,13 @@ begin
     else
       v_subject := new.driver_user_id;
       v_entity_id := new.id;
+    end if;
+    if v_actor is null then
+      if tg_op = 'UPDATE' and new.reviewer_user_id is distinct from old.reviewer_user_id then
+        v_actor := new.reviewer_user_id;
+      else
+        v_actor := v_subject;
+      end if;
     end if;
   end if;
 
@@ -146,6 +148,26 @@ begin
   return new;
 end;
 $;
+
+create or replace function public.streetverse_set_workforce_updated_at()
+returns trigger
+language plpgsql
+set search_path = ''
+as $
+begin
+  new.updated_at := now();
+  return new;
+end;
+$;
+revoke all on function public.streetverse_set_workforce_updated_at() from public, anon, authenticated;
+drop trigger if exists streetverse_onboarding_updated_at on public.streetverse_workforce_onboarding;
+create trigger streetverse_onboarding_updated_at
+  before update on public.streetverse_workforce_onboarding
+  for each row execute function public.streetverse_set_workforce_updated_at();
+drop trigger if exists streetverse_accessorial_updated_at on public.streetverse_driver_accessorial_claims;
+create trigger streetverse_accessorial_updated_at
+  before update on public.streetverse_driver_accessorial_claims
+  for each row execute function public.streetverse_set_workforce_updated_at();
 
 revoke all on function public.streetverse_audit_workforce_change() from public, anon, authenticated;
 drop trigger if exists streetverse_onboarding_audit on public.streetverse_workforce_onboarding;
