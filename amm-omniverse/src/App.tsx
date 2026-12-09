@@ -15,6 +15,7 @@ const AICommonsOnePush = lazy(() => import('./components/AICommonsOnePush'))
 const StreetVerseCommonsNpcFactory = lazy(() => import('./components/StreetVerseCommonsNpcFactory'))
 const OmniCare360CareAccess = lazy(() => import('./components/OmniCare360CareAccess'))
 const TRYAMMComplianceCenter = lazy(() => import('./components/TRYAMMComplianceCenter'))
+const DefenseContractReadinessCenter = lazy(() => import('./components/DefenseContractReadinessCenter'))
 const AllAmericanShowcaseHub = lazy(() => import('./components/AllAmericanShowcaseHub'))
 const SoulAscensionMobileStage = lazy(() => import('./components/SoulAscensionMobileStage'))
 const RaymondJarreauLaunchPreview = lazy(() => import('./components/RaymondJarreauLaunchPreview'))
@@ -82,6 +83,7 @@ export default function App() {
   const [showAICommons, setShowAICommons] = useState(false)
   const [showOmniCare360, setShowOmniCare360] = useState(false)
   const [showCompliance, setShowCompliance] = useState(false)
+  const [showDefenseReadiness, setShowDefenseReadiness] = useState(() => ['/defense-contracting','/defense-readiness','/cmmc-readiness'].includes(window.location.pathname.replace(/\/+$/, '')))
   const [showAllAmericanShowcase, setShowAllAmericanShowcase] = useState(false)
   const [showSoulAscensionStage, setShowSoulAscensionStage] = useState(false)
   const [showRaymondLaunch, setShowRaymondLaunch] = useState(false)
@@ -161,6 +163,7 @@ export default function App() {
     if (route === '/earnings' || route === '/creator-money') { setShowCreatorMoney(true); return }
     if (route === '/business-income' || route === '/merchant-money') { setShowBusinessIncome(true); return }
     if (route === '/government-contracts' || route === '/contracting' || route === '/supplier-diversity') { setShowContractingCenter(true); return }
+    if (route === '/defense-contracting' || route === '/defense-readiness' || route === '/cmmc-readiness') { setShowDefenseReadiness(true); return }
     if (route === '/all-american-store' || route === '/omnichannel') { setShowOmnichannelCommerce(true); return }
     if (route === '/holo-gallery') { setShowHoloGallery(true); return }
     if (route === '/holo-fridge' || route === '/holo-cold-vault') { setShowHoloFridge(true); return }
@@ -202,7 +205,7 @@ export default function App() {
     const route = (window.location.pathname || '/').replace(/\/+$/, '') || '/'
     const routeAliases = new Set([
       '/marketplace','/music','/musicverse','/aniyah-studio','/64-track-studio','/sports','/sportverse','/faith','/blockchain','/city',
-      '/propertyverse','/earnings','/creator-money','/business-income','/merchant-money','/all-american-store','/omnichannel','/holo-gallery','/holo-fridge','/holo-cold-vault','/holo-lab','/holo-labs','/logistics-freight','/freight','/business-revenue','/saas','/holoverse','/spaceverse','/cyberverse','/creatorverse','/businessverse',
+      '/propertyverse','/defense-contracting','/defense-readiness','/cmmc-readiness','/earnings','/creator-money','/business-income','/merchant-money','/all-american-store','/omnichannel','/holo-gallery','/holo-fridge','/holo-cold-vault','/holo-lab','/holo-labs','/logistics-freight','/freight','/business-revenue','/saas','/holoverse','/spaceverse','/cyberverse','/creatorverse','/businessverse',
       '/educationverse','/all-american-university','/gameverse','/middleverse','/metaverse','/multiverse','/time-machine',
       '/legacyverse','/connect','/tv','/tryamm-tv','/isaiah-ai-tv','/bj-v7-preview','/bj-v8-preview','/bj-v9-preview','/bj-v10-preview','/bj-preview'
     ])
@@ -393,6 +396,7 @@ export default function App() {
         {showAICommons && <AICommonsOnePush onClose={() => setShowAICommons(false)} onOpenAgent={() => { setShowAICommons(false); setShowHoloGPT(true) }} onStartMission={() => { setShowAICommons(false); setScreen('city') }} onOpenCare={() => {setShowAICommons(false); setShowOmniCare360(true)}} />}
         {showOmniCare360 && <OmniCare360CareAccess onClose={() => setShowOmniCare360(false)} />}
         {showCompliance && <TRYAMMComplianceCenter onClose={() => setShowCompliance(false)} />}
+        {showDefenseReadiness && <DefenseContractReadinessCenter onClose={() => setShowDefenseReadiness(false)} />}
         {showFinancialAcademy && <AllAmericanFinancialAcademyHub onClose={() => setShowFinancialAcademy(false)} onOpenUniversity={() => {setShowFinancialAcademy(false);setShowSchoolNetwork(true)}} />}
         {showSoulAscensionStage && <SoulAscensionMobileStage onClose={() => setShowSoulAscensionStage(false)} onOpenStudio={() => {setShowSoulAscensionStage(false);setShowStarStudio(true)}} onOpenLive={() => {setShowSoulAscensionStage(false);setShowLive(true)}} />}
         {showRaymondLaunch && <RaymondJarreauLaunchPreview onClose={() => setShowRaymondLaunch(false)} onOpenShowcase={() => {setShowRaymondLaunch(false);setShowAllAmericanShowcase(true)}} />}
