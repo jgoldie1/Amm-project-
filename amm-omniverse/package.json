@@ -45,7 +45,7 @@
     "revenue:check": "node tests/creator-revenue-fabric-contract.mjs",
     "money-center:check": "node tests/creator-money-center-contract.mjs",
     "business-income:check": "node tests/game-app-business-income-contract.mjs",
-    "contracting-center:check": "node tests/tryamm-contracting-center-contract.mjs && npm run contract-lifecycle:check",
+    "contracting-center:check": "node tests/tryamm-contracting-center-contract.mjs && npm run contract-lifecycle:check && npm run defense-readiness:check",
     "global-payments:check": "node tests/global-africa-payment-gateway-contract.mjs",
     "fraud:check": "node tests/fraud-shield-contract.mjs",
     "payout-protection:check": "node tests/payout-protection-contract.mjs",
@@ -96,7 +96,8 @@
     "meshy:forge:wave2": "node scripts/forge-streetverse-residents-wave2.mjs",
     "assets:prebuild": "npm run free:assets && npm run native:assets && npm run bj:v7:publish && node scripts/global-builder-preview.mjs public/generated-assets/global-builder",
     "test:live-lifecycle": "node --test tests/live-connection-lifecycle.test.mjs tests/pk-end-presentation.test.mjs",
-    "contract-lifecycle:check": "node tests/contract-lifecycle-panel-contract.mjs"
+    "contract-lifecycle:check": "node tests/contract-lifecycle-panel-contract.mjs",
+    "defense-readiness:check": "node tests/defense-contract-readiness-gate-contract.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.4.3",
