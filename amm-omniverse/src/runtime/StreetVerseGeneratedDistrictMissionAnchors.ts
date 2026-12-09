@@ -7,9 +7,9 @@ export type GeneratedDistrictMissionAnchor = {
  clue?:string
 }
 const categories=new Set(['exploration','story','business','delivery','racing','puzzle'])
-/** Deterministic, authored starter missions for the fictional preview districts; not real-world POIs. */
+/** Deterministic, authored starter missions for registered fictional preview districts; not real-world POIs. */
 export function createPreviewMissionAnchors(cityId:string,buildings:Array<{id:string;position:number[]}>):GeneratedDistrictMissionAnchor[]{
- if(!['chicago','tampa','detroit'].includes(cityId))throw new Error('Unknown preview city')
+ if(!cityId.trim()||cityId.length>100)throw new Error('Invalid preview city id')
  const selected=buildings.filter((b,i)=>i%4===0).slice(0,4)
  return selected.map((b,i)=>({missionId:cityId+'-preview-'+(i+1),title:['Discover the block','Find the neighborhood landmark','Explore the district','Visit the next street'][i],category:'exploration',position:{x:b.position[0],y:1.6,z:b.position[2]},radius:7,clue:'Preview mission: explore this fictional generated block.'}))
 }
