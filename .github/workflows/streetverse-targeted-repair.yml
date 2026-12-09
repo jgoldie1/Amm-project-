@@ -9,6 +9,10 @@ on:
       - 'amm-omniverse/scripts/streetverse-geo-district.mjs'
       - 'amm-omniverse/scripts/streetverse-virtual-mobility.mjs'
       - 'amm-omniverse/src/runtime/streetverseIndustryPractice.*'
+      - 'amm-omniverse/src/runtime/streetverseCivicStory.*'
+      - 'amm-omniverse/src/components/StreetVerseCivicStories.tsx'
+      - 'amm-omniverse/src/components/StreetVerseGlobalSafetyDesk.tsx'
+      - 'amm-omniverse/tests/streetverse-civic-story.test.mjs'
       - 'amm-omniverse/src/components/StreetVerseIndustryStudio.tsx'
       - 'amm-omniverse/src/components/StreetVerseGlobalWorld.tsx'
       - 'amm-omniverse/tests/streetverse-industry-practice.test.mjs'
@@ -35,7 +39,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: node --test tests/streetverse-geo-district.test.mjs tests/streetverse-global-grid.test.mjs tests/streetverse-virtual-mobility.test.mjs tests/streetverse-industry-practice.test.mjs
+      - run: node --test tests/streetverse-geo-district.test.mjs tests/streetverse-global-grid.test.mjs tests/streetverse-virtual-mobility.test.mjs tests/streetverse-industry-practice.test.mjs tests/streetverse-civic-story.test.mjs
       - run: npm install --no-audit --no-fund
       - run: node --test tests/streetverse-geo-export.test.mjs tests/streetverse-virtual-obstacle-index.test.mjs
       - run: npm run typecheck
