@@ -114,11 +114,21 @@ declare
   v_entity_id uuid;
 begin
   if tg_table_name = 'streetverse_workforce_onboarding' then
-    v_subject := coalesce(new.user_id, old.user_id);
-    v_entity_id := coalesce(new.id, old.id);
+    if tg_op = 'DELETE' then
+      v_subject := old.user_id;
+      v_entity_id := old.id;
+    else
+      v_subject := new.user_id;
+      v_entity_id := new.id;
+    end if;
   else
-    v_subject := coalesce(new.driver_user_id, old.driver_user_id);
-    v_entity_id := coalesce(new.id, old.id);
+    if tg_op = 'DELETE' then
+      v_subject := old.driver_user_id;
+      v_entity_id := old.id;
+    else
+      v_subject := new.driver_user_id;
+      v_entity_id := new.id;
+    end if;
   end if;
 
   insert into public.streetverse_workforce_audit_events
@@ -129,9 +139,12 @@ begin
     case when tg_op in ('UPDATE','DELETE') then to_jsonb(old) else null end,
     case when tg_op in ('INSERT','UPDATE') then to_jsonb(new) else null end
   );
-  return coalesce(new, old);
+  if tg_op = 'DELETE' then
+    return old;
+  end if;
+  return new;
 end;
-$$;
+$;
 
 revoke all on function public.streetverse_audit_workforce_change() from public, anon, authenticated;
 drop trigger if exists streetverse_onboarding_audit on public.streetverse_workforce_onboarding;
