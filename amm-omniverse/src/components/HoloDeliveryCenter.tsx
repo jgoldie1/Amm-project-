@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { buildTrackingView, evaluateHoloCoupon, type DeliveryTrackingEvent, type HoloCoupon } from '../holoDelivery/holoDeliveryCore';
+import { buildTrackingView, evaluateHoloCoupon, type CouponDecision, type DeliveryTrackingEvent, type HoloCoupon } from '../holoDelivery/holoDeliveryCore';
 import { createTrackingCode, type PackageDeliveryRequest } from '../holoDelivery/packageDelivery';
 
 type Mode = 'food' | 'package' | 'tracking' | 'problem';
@@ -16,17 +16,27 @@ const demoCoupon: HoloCoupon = {
   active:true, communityCirculationEligible:true,
 };
 
+const deliveryCoupon: HoloCoupon = {
+  id:'demo-free-delivery', code:'HOLODELIVERY', title:'Demo free delivery', kind:'free_delivery', value:0, active:true,
+};
+const subtotalMinor = 3200;
+const deliveryFeeMinor = 499;
+const dollars = (minor: number) => `$${(minor / 100).toFixed(2)}`;
+
 export default function HoloDeliveryCenter({ onClose }: { onClose?: () => void }) {
   const [mode, setMode] = useState<Mode>('food');
   const [couponCode, setCouponCode] = useState('');
-  const [couponMessage, setCouponMessage] = useState('');
+  const [couponResult, setCouponResult] = useState<CouponDecision>();
+  const totalMinor = subtotalMinor + deliveryFeeMinor -
+    (couponResult?.discountMinor ?? 0) - (couponResult?.deliveryDiscountMinor ?? 0);
   const [packageRequest, setPackageRequest] = useState<Partial<PackageDeliveryRequest>>({ serviceLevel:'same_day', size:'small', allowedModes:['car','bike','third_party'] });
   const tracking = useMemo(() => buildTrackingView('HOLO-ORDER-1', demoEvents), []);
 
   function applyCoupon() {
-    if (couponCode.trim().toUpperCase() !== demoCoupon.code) return setCouponMessage('Coupon not found or not available for this order.');
-    const result = evaluateHoloCoupon({ coupon:demoCoupon, merchantId:'merchant-demo', subtotalMinor:3200, deliveryFeeMinor:499 });
-    setCouponMessage(result.valid ? `Applied: $${(result.discountMinor/100).toFixed(2)} saved.` : result.reason);
+    const coupon = [demoCoupon, deliveryCoupon].find(offer => offer.code === couponCode.trim().toUpperCase());
+    setCouponResult(coupon
+      ? evaluateHoloCoupon({coupon, merchantId:'merchant-demo', subtotalMinor, deliveryFeeMinor})
+      : {valid:false, reason:'Coupon not found for this demo cart.', discountMinor:0, deliveryDiscountMinor:0});
   }
 
   function createPackage() {
@@ -52,7 +62,20 @@ export default function HoloDeliveryCenter({ onClose }: { onClose?: () => void }
         <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(210px,1fr))',gap:12}}>
           {['Kingdom Kitchen','Community Café','Soul Ascension Eats'].map((name,i)=><article key={name} style={subcard}><div style={{fontSize:34}}>{['🥘','🍔','🥗'][i]}</div><h3>{name}</h3><div style={{color:'#94a3b8'}}>25–35 min • participating merchant</div><button style={primary}>View holographic menu</button></article>)}
         </div>
-        <div style={{marginTop:16,padding:14,border:'1px solid #26384a',borderRadius:16}}><b>Cart summary</b><div style={{marginTop:8}}>Subtotal $32.00 • Delivery $4.99 • Total $36.99</div><div style={{display:'flex',gap:8,marginTop:12,flexWrap:'wrap'}}><input aria-label="Holo coupon code" value={couponCode} onChange={e=>setCouponCode(e.target.value)} placeholder="HOLO COUPON" style={input}/><button onClick={applyCoupon} style={primary}>Apply</button></div>{couponMessage&&<div aria-live="polite" style={{marginTop:8,color:'#78ffb4'}}>{couponMessage}</div>}<button style={{...primary,marginTop:12,width:'100%'}}>Continue to Jin Pay sandbox</button></div>
+        <form onSubmit={event=>{event.preventDefault();applyCoupon();}} style={{marginTop:16,padding:14,border:'1px solid #26384a',borderRadius:16}}>
+          <b>Delivery coupon preview</b>
+          <p>Try HOLO10 for item savings or HOLODELIVERY for free delivery in this demo cart.</p>
+          <div>Subtotal {dollars(subtotalMinor)} · Delivery {dollars(deliveryFeeMinor)} · Total {dollars(totalMinor)}</div>
+          <div style={{display:'flex',gap:8,marginTop:12,flexWrap:'wrap'}}>
+            <input aria-label="Holo coupon code" value={couponCode} maxLength={32} onChange={event=>{
+              setCouponCode(event.target.value);setCouponResult(undefined);
+            }} placeholder="Enter demo code" style={input}/>
+            <button type="submit" disabled={!couponCode.trim()} style={{...primary,minHeight:44}}>Apply</button>
+          </div>
+          {couponResult&&<p role="status">{couponResult.valid
+            ? `Item savings ${dollars(couponResult.discountMinor)} · Delivery savings ${dollars(couponResult.deliveryDiscountMinor)}`
+            : couponResult.reason}</p>}
+        </form>
       </section>}
 
       {mode==='package' && <section style={card}>
@@ -66,6 +89,11 @@ export default function HoloDeliveryCenter({ onClose }: { onClose?: () => void }
         </div>
         <label style={{display:'block',marginTop:12}}><input type="checkbox" onChange={e=>setPackageRequest(v=>({...v,signatureRequired:e.target.checked}))}/> Signature required</label>
         <label style={{display:'block',marginTop:8}}><input type="checkbox" onChange={e=>setPackageRequest(v=>({...v,photoProofRequired:e.target.checked}))}/> Photo proof required</label>
+        <section style={{...subcard,marginTop:14}} aria-label="Drone delivery availability">
+          <b>Drone delivery</b>
+          <p>Unavailable for this demo. Drone delivery requires an approved provider quote for the package and route. You can still try the standard package flow below.</p>
+          <a href="/holo-ride-share" style={{color:'#8beaff'}}>Explore Holo Ride and Drone</a>
+        </section>
         <button onClick={createPackage} style={{...primary,marginTop:14}}>Create demo delivery & tracking code</button>
       </section>}
 

@@ -12,7 +12,16 @@ export default function HoloServicesHub({onClose}:Props){
  useEffect(()=>{if(isSupabaseConfigured())listHoloversePortals().then(setPortals).catch(()=>{})},[])
  const btn:React.CSSProperties={background:'#0e2340',border:'1px solid #52e5ff66',color:'#a9f2ff',borderRadius:8,padding:'8px 11px',cursor:'pointer',fontFamily:'monospace'},box:React.CSSProperties={background:'#06101f',border:'1px solid #213b56',borderRadius:12,padding:12},input:React.CSSProperties={width:'100%',background:'#020812',color:'#fff',border:'1px solid #33566f',borderRadius:8,padding:10,fontFamily:'monospace'}
  async function run(fn:()=>Promise<unknown>,success:string){setBusy(true);setMessage('');try{await fn();setMessage(success)}catch(e){setMessage(e instanceof Error?e.message:String(e))}finally{setBusy(false)}}
+ function openOffers(lane: 'services' | 'delivery') {
+  if (lane === 'delivery') window.dispatchEvent(new Event('tryamm:holo-delivery-open'))
+  else window.dispatchEvent(new CustomEvent('tryamm:holo-marketplace-open', {detail:{lane}}))
+  onClose()
+ }
  return <div style={{position:'fixed',inset:0,zIndex:10090,background:'rgba(1,5,14,.99)',color:'#eefaff',fontFamily:'monospace',overflowY:'auto'}}><div style={{maxWidth:1120,margin:'0 auto',padding:16}}><div style={{display:'flex',gap:12,alignItems:'center'}}><button style={btn} onClick={onClose}>← Back</button><div><h2 style={{margin:0,color:'#52e5ff'}}>HOLO SERVICES CONTROL CENTER</h2><div style={{fontSize:10,color:'#66849a'}}>Search • Mobility • Delivery • Logistics • Advertising • Translation • Safety • Building • Holoverse</div></div></div>{message&&<div style={{...box,marginTop:10,borderColor:'#52e5ff55'}}>{message}</div>}<div style={{display:'flex',gap:6,flexWrap:'wrap',margin:'12px 0'}}>{(Object.keys(tabs) as Tab[]).map(t=><button key={t} style={{...btn,background:t===tab?'#154a5a':'#0e2340'}} onClick={()=>setTab(t)}>{tabs[t]}</button>)}</div>
+ <div aria-label="Holo Coupon offers" style={{display:'flex',flexWrap:'wrap',gap:8,marginBottom:12}}>
+  <button type="button" style={{...btn,minHeight:44}} onClick={()=>openOffers('services')}>Shop services with Holo Coupon</button>
+  <button type="button" style={{...btn,minHeight:44}} onClick={()=>openOffers('delivery')}>Try delivery coupons</button>
+ </div>
 
  {tab==='search'&&<section style={box}><h3>Holo Search</h3><p style={{fontSize:11,color:'#89a5b9'}}>Universal discovery across TryAMM worlds, services, businesses, creators, books, games, learning and eventually geospatial results.</p><input style={input} value={q} onChange={e=>setQ(e.target.value)} placeholder="Search TryAMM..."/><button style={{...btn,marginTop:8}} disabled={busy} onClick={async()=>{setBusy(true);try{setResults(await holoSearch(q))}catch(e){setMessage(e instanceof Error?e.message:String(e))}finally{setBusy(false)}}}>Search</button><div style={{display:'grid',gap:7,marginTop:10}}>{results.map(r=><article style={box} key={r.id}><b>{r.title}</b><div style={{fontSize:10,color:'#52e5ff'}}>{r.source_type} {r.world_slug?`• ${r.world_slug}`:''}</div><p style={{fontSize:11,color:'#aaa'}}>{r.description}</p></article>)}</div></section>}
 
