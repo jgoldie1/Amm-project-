@@ -33,6 +33,7 @@ export default function TryammTvHome({onClose}:{onClose:()=>void}){
    <div style={{display:'flex',gap:8,marginTop:12,flexWrap:'wrap'}}>
     <button onClick={()=>{const open=(window as any).__showTryAMMLive;if(typeof open==='function')open()}} title="Open TRYAMM Holo LIVE player">WATCH {channel.live?'LIVE':'NOW'}</button>
     <button onClick={()=>window.dispatchEvent(new CustomEvent('tryamm:replay-open',{detail:{channelId:channel.id}}))} title="Open this channel in the TRYAMM replay catalog">REPLAY / VOD</button>
+    {channel.id==='theater'&&<a href="/holohuman.html?mode=holographic" style={{display:'inline-flex',alignItems:'center',minHeight:44,padding:'0 12px',color:'#a8efff'}}>Meet the holographic hosts</a>}
    </div>
   </section>
   <h2 style={{fontSize:16}}>LIVE GUIDE</h2>

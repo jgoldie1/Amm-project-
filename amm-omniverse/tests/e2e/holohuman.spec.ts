@@ -40,3 +40,30 @@ test('HoloHuman appearance, customization, local exports and commerce gates',asy
  expect(listing).toMatchObject({published:false,paymentEnabled:false,payoutAuthorized:false,licenseIssued:false,rightsVerified:false})
  expect(listing.creatorShareCents+listing.platformShareCents).toBe(listing.priceCents)
 })
+
+test('HoloVerse opens the holographic stage and the selected host chats through HoloGPT', async ({page}) => {
+ await page.route('**/api/ai/health', route => route.fulfill({json:{ok:true,provider:'test-provider'}}))
+ await page.route('**/api/oracle/search', route => route.fulfill({json:{results:[]}}))
+ await page.route('**/api/ai/answer', route => {
+  const {question} = route.request().postDataJSON()
+  const host = question.includes('Respond as NOVA') ? 'NOVA' : 'ARIA'
+  return route.fulfill({json:{answer:host+' test reply',provider:'test-provider'}})
+ })
+ await page.goto('/holoverse')
+ await page.getByRole('button',{name:/HoloHuman Studio/}).click()
+ await expect(page).toHaveURL(/\/holohuman\.html\?mode=holographic$/)
+ await expect(page.locator('.stage')).toHaveAttribute('data-appearance','Holographic')
+
+ const chat = page.getByRole('log',{name:'HoloGPT conversation'})
+ await page.getByRole('button',{name:'NOVA · Interactive instructor',exact:true}).click()
+ await page.getByRole('textbox',{name:'Message HoloGPT'}).fill('Explain a musical scale.')
+ await page.getByRole('button',{name:'SEND',exact:true}).click()
+ await expect(chat).toContainText('NOVA test reply')
+ await expect(chat).toContainText('Explain a musical scale.')
+
+ await page.route('**/api/ai/answer', route => route.fulfill({status:503,json:{error:'Provider unavailable'}}))
+ await page.getByRole('textbox',{name:'Message HoloGPT'}).fill('Give me another example.')
+ await page.getByRole('button',{name:'SEND',exact:true}).click()
+ await expect(chat).toContainText('Provider unavailable')
+ await expect(page.getByRole('link',{name:'HoloVerse',exact:true})).toHaveAttribute('href','/holoverse')
+})
