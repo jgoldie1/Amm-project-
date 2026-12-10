@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {planControlCenter as plan} from '../lib/quantum-control-center.mjs';
+const base={capacity:{memoryMiB:8192,cpuSlots:4,gpuMemoryMiB:4096},sessions:[{id:'u1',memoryMiB:4096,cpuSlots:2,gpuMemoryMiB:1024}],printer:{deviceId:'p1',advertised:['print','status']},printJob:{jobId:'j1',ownerId:'u1',pages:3,duplex:true}};
+test('integrated plan never authorizes physical execution',()=>{const p=plan(base);assert.equal(p.planningReady,true);assert.equal(p.job.sheets,2);assert.equal(p.executionApproved,false);assert.equal(p.identityVerified,false);});
+test('missing owner, device capability or capacity blocks readiness',()=>{assert.equal(plan({...base,printJob:{...base.printJob,ownerId:'u2'}}).planningReady,false);assert.equal(plan({...base,printer:{...base.printer,advertised:['print']}}).planningReady,false);assert.equal(plan({...base,capacity:{...base.capacity,cpuSlots:1}}).planningReady,false);});
