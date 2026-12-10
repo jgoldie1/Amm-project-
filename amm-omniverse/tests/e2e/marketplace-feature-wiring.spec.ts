@@ -38,7 +38,7 @@ test('marketplace copilot opens the HoloGPT interface', async ({ page }) => {
 for (const path of ['/aniyah-studio', '/64-track-studio']) {
   test(`${path} opens the studio on a fresh visit`, async ({ page }) => {
     await page.goto(path);
-    await expect(page.getByText('ANIYAH • MUSIC BUSINESS', { exact: true })).toBeVisible();
+    await expect(page.getByText('Aniyah 64-Track Studio', { exact: true })).toBeVisible();
     await expect(page.getByText('AI Create Mode + full 64-track Engineer Mode + verified commerce', { exact: true })).toBeVisible();
   });
 }
