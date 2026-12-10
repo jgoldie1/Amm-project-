@@ -19,8 +19,9 @@ export function buildGeneratedDistrictCollisionBoxes(root:THREE.Group):THREE.Box
   if(bounds.isEmpty())return
   const size=bounds.getSize(new THREE.Vector3())
   // Reject thin decorative parts and tiny props. Keep full building/solid wall meshes.
-  if(size.y<1.65||size.x<.45||size.z<.45)return
-  if(size.x>90||size.y>100||size.z>90)return
+  const tolerance=mesh.userData.constructionBuilding===true?1e-5:0
+  if(size.y<1.65-tolerance||size.x<.45-tolerance||size.z<.45-tolerance)return
+  if(size.x>90+tolerance||size.y>100+tolerance||size.z>90+tolerance)return
   boxes.push(bounds.expandByScalar(.12))
  })
  return boxes
