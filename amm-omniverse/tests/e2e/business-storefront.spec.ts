@@ -1,4 +1,5 @@
 import {test,expect,devices} from '@playwright/test'
+const builtInTemplateCount = 136
 const ids=['Beautyverse','Stubbs Mobility','OmniCare 360','Barber & Loctician','Food & Catering','Faith & Community','Security Services','Music & Creator','Local Professional','Marketplace Seller','Cleaning & Home Care','Home Repair & Trades','Real Estate & Property','Fashion & Boutique','Tutoring & Classes','Fitness & Coaching']
 test.beforeEach(async({page})=>{
  await page.route('**/api/**',route=>route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({ok:false,error:'Service unavailable in isolated UI test'})}))
@@ -6,8 +7,8 @@ test.beforeEach(async({page})=>{
 test('business home exposes all demos and never loads the game',async({page},info)=>{
  const requests:string[]=[];page.on('request',request=>requests.push(request.url()))
  await page.goto('/business-app.html')
- await expect(page.getByRole('heading',{name:'Choose a business. Try its demo.'})).toBeVisible()
- await expect(page.locator('.catalog-card')).toHaveCount(16)
+ await expect(page.getByRole('heading',{name:'Choose a business. Open its full website.'})).toBeVisible()
+ await expect(page.locator('.catalog-card')).toHaveCount(builtInTemplateCount)
  for(const name of ids)await expect(page.getByRole('button',{name:'Try '+name+' demo',exact:true})).toBeAttached()
  await expect(page.getByRole('link',{name:'StreetVerse · optional game ↗'})).toHaveAttribute('href','/streetverse')
  expect(requests.filter(url=>/vendor-three|rapier|maplibre|StreetVerse.*\.js/i.test(url))).toEqual([])
@@ -80,7 +81,7 @@ test('owner drafts can be previewed and downloaded without granting publication'
  await page.goto('/business-app.html#template-manager')
  const studio=page.locator('#template-manager')
  if(await studio.locator('details').first().getAttribute('open')===null)await studio.locator('details').first().locator('summary').click()
- await studio.getByLabel('Start from a template',{exact:true}).selectOption('11')
+ await studio.getByRole('combobox',{name:'Start from a template',exact:true}).selectOption('11')
  await studio.getByRole('button',{name:'Start a new listing from this template',exact:true}).click()
  await studio.getByLabel('Template name',{exact:true}).fill('My cleaning template')
  await studio.getByLabel('Template price · USD, one time',{exact:true}).fill('79')
@@ -107,7 +108,7 @@ test('a published owner template appears with its server price and customization
  await page.goto('/business-app.html?demo='+id)
  const demo=page.getByRole('region',{name:'Your Travel Studio interactive demo'})
  await expect(demo).toBeVisible()
- await expect(page.locator('.catalog-card')).toHaveCount(17)
+ await expect(page.locator('.catalog-card')).toHaveCount(builtInTemplateCount + 1)
  await demo.getByRole('button',{name:'Customize template #'+id,exact:true}).click()
  await expect(page.locator('#template-store')).toContainText('Proposed price: $79 once + $0/month')
  await expect(page.locator('#template-store').getByLabel('Headline',{exact:true})).toHaveValue('Plan your next journey.')
