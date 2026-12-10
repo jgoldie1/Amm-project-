@@ -86,6 +86,7 @@ export default function TryammHoloVerseHome(){
       ['Marketplace','/marketplace'],
       ['ARIA & NOVA · HoloHuman','/holohuman.html'],
       ['Ask HoloGPT','/legacy?open=hologpt'],
+      ['Talk to Jarvis','/jarvis'],
       ['Accessibility','/accessibility'],
       ['Business Omniverse · Explore businesses','/business-app.html#business-omniverse'],
       ['Business Funding','/business-app'],

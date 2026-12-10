@@ -11,6 +11,15 @@ type Recognition = {
   abort(): void
 }
 
+function localRecognitionConstructor() {
+  const browser=window as Window & {
+    SpeechRecognition?: new()=>Recognition
+    webkitSpeechRecognition?: new()=>Recognition
+  }
+  const Recognition=browser.SpeechRecognition ?? browser.webkitSpeechRecognition
+  return Recognition && 'processLocally' in Recognition.prototype ? Recognition : undefined
+}
+
 const destinations = [
   {command:'open streetverse',name:'StreetVerse Safe Mode',url:'/streetverse?safe=1'},
   {command:'open world builder',name:'StreetVerse Global Builder',url:'/streetverse/global-builder'},
@@ -24,6 +33,7 @@ export default function JarvisLocalPanel() {
   const [status,setStatus] = useState('')
   const [destination,setDestination] = useState<(typeof destinations)[number]>()
   const [listening,setListening] = useState(false)
+  const [localVoiceInput] = useState(()=>Boolean(localRecognitionConstructor()))
   const recognition = useRef<Recognition>()
   const spoken = useRef<SpeechSynthesisUtterance>()
 
@@ -65,11 +75,7 @@ export default function JarvisLocalPanel() {
 
   function listen() {
     if(recognition.current)return
-    const browser=window as Window & {
-      SpeechRecognition?: new()=>Recognition
-      webkitSpeechRecognition?: new()=>Recognition
-    }
-    const Recognition=browser.SpeechRecognition ?? browser.webkitSpeechRecognition
+    const Recognition=localRecognitionConstructor()
     const next=Recognition ? new Recognition() : undefined
     if(!next||!('processLocally' in next)){
       setStatus('On-device speech recognition is unavailable in this browser. Type a command instead.')
@@ -116,9 +122,10 @@ export default function JarvisLocalPanel() {
     <div role="status" style={{padding:12,border:'1px solid #375b6c',borderRadius:10}}>{reply}</div>
     {destination&&<a href={destination.url} style={{...button,display:'inline-grid',placeItems:'center',marginTop:8}}>{destination.name}</a>}
     <div style={{display:'flex',gap:8,flexWrap:'wrap',margin:'12px 0'}}>
-      <button type="button" style={button} onClick={listening?stopListening:listen}>{listening?'Stop listening':'Talk to Jarvis'}</button>
+      <button type="button" style={button} disabled={!localVoiceInput} onClick={listening?stopListening:listen}>{listening?'Stop listening':'Talk to Jarvis'}</button>
       <button type="button" style={button} disabled={listening} onClick={()=>speak(reply)}>Read reply aloud</button>
     </div>
+    {!localVoiceInput&&<p>On-device microphone input is unavailable in this browser. You can type a command below.</p>}
     {status&&<p role="status">{status}</p>}
     <form onSubmit={event=>{event.preventDefault();runCommand(input)}} style={{display:'flex',flexWrap:'wrap',gap:8}}>
       <input aria-label="Jarvis command" value={input} maxLength={160} onChange={event=>setInput(event.target.value)}
