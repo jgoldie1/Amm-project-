@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import Stripe from 'stripe';
+import {quoteHoloCoupon} from '../_lib/holo-coupon.js';
 import {adminRest,json} from '../_lib/supabase-admin.js';
 import {requireUser,audit} from '../_lib/security.js';
 
@@ -49,6 +50,7 @@ const itemFingerprint=x=>[
  Number(x.unit_amount_cents??x.unitAmount??0),
  Number(x.quantity??x.qty??0),
  Number(x.line_total_cents??x.amount??0),
+ String(x.metadata?.holoCouponCampaignId||''),
  itemMetaFingerprint(x.metadata||{})
 ].join('|');
 
@@ -233,6 +235,15 @@ export async function createStripeCheckout({order,user,priced,clientOrderId,idem
 
 export default async function handler(req,res){
  if(req.method!=='POST')return json(res,405,{error:'Method not allowed'});
+ if(req.body?.quoteCoupon===true){
+   res.setHeader('Cache-Control','no-store');
+   const lines=normalizeLines(req.body.lines);
+   const line=lines.length===1?lines[0]:null;
+   const item=line&&CATALOG.get(line.id);
+   const coupon=item?quoteHoloCoupon({...line,...item,kind:item.kind||'catalog'},req.body.couponCode):null;
+   if(!coupon)return json(res,422,{ok:false,state:'COUPON_UNAVAILABLE',message:'This coupon is unavailable for the selected item.'});
+   return json(res,200,{ok:true,coupon,currency:'usd'});
+ }
  const user=await requireUser(req,res);if(!user)return;
  const lines=normalizeLines(req.body?.lines);
  if(!lines.length)return json(res,400,{error:'Cart is empty'});
@@ -254,6 +265,19 @@ export default async function handler(req,res){
    return json(res,500,{error:'Unable to verify server catalog'});
  }
 
+ const couponRequested=req.body?.couponCode!==undefined;
+ const coupon=couponRequested&&priced.length===1?quoteHoloCoupon(priced[0],req.body.couponCode):null;
+ if(couponRequested&&!coupon)return json(res,422,{ok:false,state:'COUPON_UNAVAILABLE',message:'This coupon is unavailable for the selected item.'});
+ if(coupon){
+   if(req.body?.couponTotalCents!==coupon.totalCents||req.body?.couponCampaignId!==coupon.campaignId){
+     return json(res,409,{ok:false,state:'COUPON_QUOTE_CHANGED',message:'Apply the coupon again to confirm the current price.'});
+   }
+   priced[0]={...priced[0],unitAmount:coupon.totalCents,amount:coupon.totalCents,metadata:{
+     ...priced[0].metadata,holoCouponCampaignId:coupon.campaignId,holoCouponDiscountCents:coupon.discountCents
+   }};
+   total=coupon.totalCents;
+ }
+
  if(total<50||total>500000)return json(res,400,{error:'Cart total outside allowed range'});
  const kinds=new Set(priced.map(x=>x.kind));
  const digitalKinds=['asset','service','credit-pack'];
@@ -261,7 +285,7 @@ export default async function handler(req,res){
  const fulfillment=[...kinds].every(k=>digitalKinds.includes(k))?'digital':(req.body?.fulfillment==='delivery'?'delivery':'pickup');
  const sellers=[...new Set(priced.map(x=>x.seller))];
  const clientOrderId=String(req.body?.clientOrderId||('AMM-'+Date.now().toString(36).toUpperCase())).slice(0,96);
- const idempotencyKey=crypto.createHash('sha256').update(user.id+'|'+clientOrderId+'|'+priced.map(x=>x.id+':'+x.qty).join(',')+'|'+fulfillment).digest('hex');
+ const idempotencyKey=crypto.createHash('sha256').update(user.id+'|'+clientOrderId+'|'+priced.map(x=>x.id+':'+x.qty).join(',')+'|'+fulfillment+(coupon?'|coupon:'+coupon.campaignId+':'+coupon.totalCents:'')).digest('hex');
 
  let order;
  try{order=await persistOrder(user,priced,total,fulfillment,clientOrderId,idempotencyKey)}

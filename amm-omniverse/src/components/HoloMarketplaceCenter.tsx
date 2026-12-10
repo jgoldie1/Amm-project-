@@ -10,7 +10,7 @@ import {
   type AuthUser,
 } from '../game/auth/googleAuth';
 
-const lanes = ['FOR YOU','LOCAL','BLACK BUSINESS','DISABILITY-OWNED','CREATOR GOODS','SUPPLIER EXCHANGE','COMMUNITY CIRCULATION','NEW BUSINESSES'];
+const lanes = ['FOR YOU','LOCAL','BLACK BUSINESS','DISABILITY-OWNED','CREATOR GOODS','SUPPLIER EXCHANGE','COMMUNITY CIRCULATION','NEW BUSINESSES','SERVICES'] as const;
 
 const demoProducts = [
   { id:'loop-tee', name:'Chicago StreetVerse Tee', seller:'Loop Courier', price:'$28', delivery:'Pickup / Holo Package', tags:['CREATOR GOODS','LOCAL','COMMUNITY CIRCULATION'] },
@@ -20,7 +20,11 @@ const demoProducts = [
   { id:'south-meal', name:'South Side Meal Pack', seller:'South Market', price:'$18', delivery:'Pickup', tags:['BLACK BUSINESS','LOCAL','COMMUNITY CIRCULATION'] },
   { id:'west-maker', name:'Maker Starter Pack', seller:'West Maker', price:'$39', delivery:'Pickup / Holo Package', tags:['SUPPLIER EXCHANGE','NEW BUSINESSES'] },
   { id:'north-merch', name:'North Side Creator Merch', seller:'North Night', price:'$32', delivery:'Pickup / Holo Package', tags:['CREATOR GOODS','LOCAL'] },
+  { id:'aniyah-engineer-session', name:'Aniyah Engineer Mode Session', seller:'Aniyah 64-Track Studio', price:'$14.99', delivery:'Digital service', tags:['SERVICES'] },
 ];
+
+type CouponQuote = { campaignId: string; productId: string; discountCents: number; totalCents: number };
+const dollars = (cents: number) => new Intl.NumberFormat('en-US', {style:'currency',currency:'USD'}).format(cents/100);
 
 type CheckoutState = {
   state: string;
@@ -28,10 +32,12 @@ type CheckoutState = {
   readiness?: Record<string, boolean>;
 };
 
-export default function HoloMarketplaceCenter({ onClose }: { onClose: () => void }) {
-  const [lane, setLane] = useState('FOR YOU');
+export default function HoloMarketplaceCenter({ onClose, initialLane = 'FOR YOU' }: { onClose: () => void; initialLane?: 'FOR YOU' | 'SERVICES' }) {
+  const [lane, setLane] = useState<(typeof lanes)[number]>(initialLane);
   const [selected, setSelected] = useState<string | null>(null);
   const [coupon, setCoupon] = useState('');
+  const [couponResult, setCouponResult] = useState<{ code: string; productId: string; message: string; quote?: CouponQuote }>();
+  const [couponBusy, setCouponBusy] = useState(false);
   const [user, setUser] = useState<AuthUser | null>(null);
   const [authEmail, setAuthEmail] = useState('');
   const [authPassword, setAuthPassword] = useState('');
@@ -43,6 +49,9 @@ export default function HoloMarketplaceCenter({ onClose }: { onClose: () => void
 
   const items = useMemo(() => lane === 'FOR YOU' ? demoProducts : demoProducts.filter(p => p.tags.includes(lane)), [lane]);
   const selectedProduct = useMemo(() => demoProducts.find(p => p.id === selected) || null, [selected]);
+
+  const couponCode = coupon.trim().toUpperCase();
+  const currentCoupon = couponResult?.productId === selected && couponResult.code === couponCode ? couponResult : undefined;
 
   useEffect(() => {
     getSessionUser().then(setUser).catch(() => setUser(null));
@@ -95,8 +104,32 @@ export default function HoloMarketplaceCenter({ onClose }: { onClose: () => void
     setCheckout({state:'IDLE',message:''});
   }
 
+  async function applyCoupon() {
+    if (!selectedProduct || !couponCode || couponBusy || checkoutBusy) return;
+    const productId = selectedProduct.id;
+    setCouponBusy(true);
+    setCouponResult(undefined);
+    try {
+      const response = await fetch('/api/commerce/checkout', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({quoteCoupon:true,couponCode,lines:[{id:productId,qty:1}]}),
+      });
+      const payload = await response.json();
+      if (!response.ok || payload.coupon?.productId !== productId) {
+        setCouponResult({code:couponCode,productId,message:'This coupon is unavailable for the selected item.'});
+        return;
+      }
+      const quote: CouponQuote = payload.coupon;
+      setCouponResult({code:couponCode,productId,quote,message:`Save ${dollars(quote.discountCents)}. Quoted price ${dollars(quote.totalCents)}.`});
+    } catch {
+      setCouponResult({code:couponCode,productId,message:'Coupon lookup is temporarily unavailable. Try again.'});
+    } finally {
+      setCouponBusy(false);
+    }
+  }
+
   async function beginCheckout() {
-    if (!selectedProduct || checkoutBusy) return;
+    if (!selectedProduct || checkoutBusy || couponBusy || (couponCode && !currentCoupon?.quote)) return;
     setCheckoutBusy(true);
     setCheckout({state:'STARTING',message:'Creating secure server checkout…'});
     try {
@@ -116,11 +149,19 @@ export default function HoloMarketplaceCenter({ onClose }: { onClose: () => void
         body:JSON.stringify({
           lines:[{id:selectedProduct.id,qty:1}],
           fulfillment:'pickup',
+          ...(currentCoupon?.quote ? {
+            couponCode,
+            couponTotalCents:currentCoupon.quote.totalCents,
+            couponCampaignId:currentCoupon.quote.campaignId,
+          } : {}),
           clientOrderId,
         }),
       });
       const payload = await response.json().catch(() => ({}));
 
+      if (['COUPON_UNAVAILABLE','COUPON_QUOTE_CHANGED'].includes(payload?.state)) {
+        setCouponResult({code:couponCode,productId:selectedProduct.id,message:String(payload.message)});
+      }
       if (response.ok && payload?.checkoutUrl) {
         setCheckout({state:String(payload.state || 'CHECKOUT_READY'),message:'Redirecting to Stripe Checkout…'});
         window.location.assign(String(payload.checkoutUrl));
@@ -198,10 +239,23 @@ export default function HoloMarketplaceCenter({ onClose }: { onClose: () => void
             <h2 style={{margin:'4px 0'}}>{selectedProduct.name}</h2>
             <div style={{color:'#9fc6d6',fontSize:11}}>Displayed price: {selectedProduct.price}. The server catalog—not the browser—sets the charge amount.</div>
           </div>
-          <button disabled={checkoutBusy} onClick={beginCheckout} style={{borderRadius:14,border:'1px solid #e8b944',background:'#251f0e',color:'#e8b944',padding:'12px 18px',fontWeight:950,fontSize:13}}>
+          <button disabled={checkoutBusy || couponBusy || Boolean(couponCode && !currentCoupon?.quote)} onClick={beginCheckout} style={{borderRadius:14,border:'1px solid #e8b944',background:'#251f0e',color:'#e8b944',padding:'12px 18px',fontWeight:950,fontSize:13}}>
             {checkoutBusy ? 'STARTING…' : 'BUY WITH STRIPE'}
           </button>
         </div>
+        <form onSubmit={event=>{event.preventDefault();void applyCoupon();}} style={{marginTop:14}}>
+          <label htmlFor="holo-coupon-code">Holo Coupon</label>
+          <div style={{display:'flex',flexWrap:'wrap',gap:8,marginTop:6}}>
+            <input id="holo-coupon-code" value={coupon} maxLength={32} disabled={checkoutBusy}
+              onChange={event=>{setCoupon(event.target.value);setCouponResult(undefined);}}
+              placeholder="Enter offer code"
+              style={{minHeight:44,minWidth:0,borderRadius:12,border:'1px solid #365365',background:'#03080d',color:'#fff',padding:'0 12px'}}/>
+            <button type="submit" disabled={!couponCode || couponBusy || checkoutBusy} style={{minHeight:44,borderRadius:12,border:'1px solid #4fe3ff77',background:'#0c2935',color:'#fff',padding:'0 14px'}}>
+              {couponBusy ? 'Checking…' : 'Apply coupon'}
+            </button>
+          </div>
+          {couponCode && <p role="status">{currentCoupon?.message || 'Apply the code before checkout, or clear it to continue at the listed price.'}</p>}
+        </form>
         {checkout.message && <div role="status" style={{marginTop:10,padding:10,borderRadius:10,background:'#03080d',fontSize:11,color:checkout.state==='CHECKOUT_ERROR'?'#ff8e8e':'#b5d0da'}}>
           <strong>{checkout.state}</strong> — {checkout.message}
           {missingGates.length > 0 && <div style={{marginTop:6,color:'#e8b944'}}>Remaining gates: {missingGates.join(', ')}</div>}
@@ -211,7 +265,7 @@ export default function HoloMarketplaceCenter({ onClose }: { onClose: () => void
       <div style={{marginTop:18}}><CreatorCreditMarketplace/></div>
 
       <div style={{marginTop:18,display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(260px,1fr))',gap:12}}>
-        <section style={{border:'1px solid #20394a',borderRadius:18,padding:15,background:'#071019dd'}}><h2 style={{fontSize:15,marginTop:0}}>Holo Coupon</h2><div style={{display:'flex',gap:8}}><input value={coupon} onChange={e=>setCoupon(e.target.value)} placeholder="Enter code" aria-label="Holo coupon code" style={{flex:1,minHeight:42,borderRadius:12,border:'1px solid #365365',background:'#03080d',color:'#fff',padding:'0 12px'}}/><button style={{borderRadius:12,border:'1px solid #4fe3ff77',background:'#0c2935',color:'#fff',padding:'0 14px'}}>APPLY</button></div><p style={{fontSize:10,color:'#7f9dab'}}>Coupons can be merchant, sponsor, delivery or community-circulation promotions. Server validation controls real redemption.</p></section>
+
         <section style={{border:'1px solid #20394a',borderRadius:18,padding:15,background:'#071019dd'}}><h2 style={{fontSize:15,marginTop:0}}>JARVIS Shopping Copilot</h2><p style={{fontSize:12,color:'#b5d0da'}}>Ask Stubbs AI/HoloGPT to compare products, find participating local suppliers, prepare a group order or locate an accessible service. JARVIS cannot purchase without the required approval.</p><button onClick={()=>{window.dispatchEvent(new CustomEvent('tryamm:hologpt-open'));onClose();}} style={{borderRadius:12,border:'1px solid #e8b94477',background:'#251f0e',color:'#e8b944',padding:'10px 14px',fontWeight:900}}>ASK JARVIS</button></section>
         <section style={{border:'1px solid #20394a',borderRadius:18,padding:15,background:'#071019dd'}}><h2 style={{fontSize:15,marginTop:0}}>Track Marketplace Delivery</h2><p style={{fontSize:12,color:'#b5d0da'}}>Physical marketplace orders can hand off to Holo Package Delivery for courier assignment, ETA, arrival, signature/photo proof, and return/refund flows.</p><button onClick={()=>{window.dispatchEvent(new CustomEvent('tryamm:holo-delivery-open',{detail:{source:'marketplace'}}));onClose();}} style={{borderRadius:12,border:'1px solid #4fe3ff77',background:'#0c2935',color:'#fff',padding:'10px 14px',fontWeight:900}}>OPEN DELIVERY</button></section>
       </div>
