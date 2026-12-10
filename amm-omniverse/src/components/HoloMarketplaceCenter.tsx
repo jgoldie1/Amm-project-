@@ -10,7 +10,7 @@ import {
   type AuthUser,
 } from '../game/auth/googleAuth';
 
-const lanes = ['FOR YOU','LOCAL','BLACK BUSINESS','DISABILITY-OWNED','CREATOR GOODS','SUPPLIER EXCHANGE','COMMUNITY CIRCULATION','NEW BUSINESSES','SERVICES'];
+const lanes = ['FOR YOU','LOCAL','BLACK BUSINESS','DISABILITY-OWNED','CREATOR GOODS','SUPPLIER EXCHANGE','COMMUNITY CIRCULATION','NEW BUSINESSES','SERVICES'] as const;
 
 const demoProducts = [
   { id:'loop-tee', name:'Chicago StreetVerse Tee', seller:'Loop Courier', price:'$28', delivery:'Pickup / Holo Package', tags:['CREATOR GOODS','LOCAL','COMMUNITY CIRCULATION'] },
@@ -33,7 +33,7 @@ type CheckoutState = {
 };
 
 export default function HoloMarketplaceCenter({ onClose, initialLane = 'FOR YOU' }: { onClose: () => void; initialLane?: 'FOR YOU' | 'SERVICES' }) {
-  const [lane, setLane] = useState(initialLane);
+  const [lane, setLane] = useState<(typeof lanes)[number]>(initialLane);
   const [selected, setSelected] = useState<string | null>(null);
   const [coupon, setCoupon] = useState('');
   const [couponResult, setCouponResult] = useState<{ code: string; productId: string; message: string; quote?: CouponQuote }>();
