@@ -33,3 +33,5 @@ export async function loadStreetVerseGeneratedDistrict(cityId:GeneratedDistrictI
  gltf.scene.userData={source:'verified-synthetic-global-builder',cityId,cityName:manifest.cityName,sha256:digest,meshCount,productionCertified:false,publishAuthority:false}
  return{group:gltf.scene,cityName:manifest.cityName,meshCount,sha256:digest}
 }
+
+export {buildConstructionGeometry} from './StreetVerseConstructionGeometry'
