@@ -37,3 +37,5 @@ for(const dimension of ['width','depth'])assert.throws(()=>buildConstructionGeom
 const boundary=buildConstructionGeometry({...district,buildings:[{...district.buildings[0],width:90,depth:90}]})
 assert.equal(buildGeneratedDistrictCollisionBoxes(boundary).length,1)
 boundary.traverse(object=>{if(object.isMesh){object.geometry.dispose();object.material.dispose()}})
+
+for(const dimensions of [{width:.4},{depth:.4},{height:1.6}])assert.throws(()=>buildConstructionGeometry({...district,buildings:[{...district.buildings[0],...dimensions}]}),/Invalid geometry dimensions/)
