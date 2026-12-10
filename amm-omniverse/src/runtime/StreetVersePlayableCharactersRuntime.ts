@@ -83,7 +83,7 @@ const FAMILY_FRIEND_CAST:StreetVersePlayableCharacter[]=STREETVERSE_FAMILY_CHARA
     missionLane:character.roles.some(role=>/creator|studio|tv/i.test(role))?'Reels Creator':'Chicago Explorer',
     presentation:'pending',
     assetId:character.visualSlot,
-    visualStatus:character.standInUntilAuthorizedReference?'fallback':'published-rig',
+    visualStatus:'fallback',
   }))
 const ROSTER:StreetVersePlayableCharacter[]=[
   ...NAMED_CAST,
