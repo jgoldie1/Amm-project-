@@ -1,5 +1,6 @@
 import {useEffect, useRef, useState} from 'react'
 import type {CSSProperties} from 'react'
+import {communityStories} from './streetVerseCommunityStories'
 import {SERVICE_BRANCHES} from '../runtime/PublicServiceCareerRuntime'
 
 type Decision = {
@@ -9,7 +10,15 @@ type Decision = {
   feedback: string
 }
 
-const scenarios = [
+type Scenario = {
+  title: string
+  branch?: string
+  context?: string
+  resource?: string
+  decisions: Decision[]
+}
+
+const scenarios: Scenario[] = [
   {
     branch: 'transit-safety',
     title: 'An Accessible Transfer',
@@ -64,7 +73,22 @@ const scenarios = [
       },
     ],
   },
-] satisfies {branch: string; title: string; decisions: Decision[]}[]
+]
+
+const characterScenarios: Scenario[] = communityStories.map((story, index) => {
+  const preferred = index % 2 === 0 ? 0 : 1
+  return {
+    title: story.title,
+    context: story.role + ' · ' + story.experience,
+    resource: story.resource,
+    decisions: [{
+      prompt: story.prompt,
+      choices: preferred === 0 ? [story.support, story.alternative] : [story.alternative, story.support],
+      preferred,
+      feedback: story.feedback,
+    }],
+  }
+})
 
 const button: CSSProperties = {
   minHeight: 48, padding: '8px 14px', border: '1px solid #8fddff', borderRadius: 10,
@@ -74,7 +98,7 @@ const button: CSSProperties = {
 export default function StreetVerseServiceTraining({onClose}: {onClose: () => void}) {
   const dialog = useRef<HTMLDialogElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
-  const [scenario, setScenario] = useState<(typeof scenarios)[number]>()
+  const [scenario, setScenario] = useState<Scenario>()
   const [answers, setAnswers] = useState<number[]>([])
   const decision = scenario?.decisions[answers.length]
 
@@ -113,7 +137,18 @@ export default function StreetVerseServiceTraining({onClose}: {onClose: () => vo
         </button>)}
       </div>
     </>}
+    {!scenario && <details style={{marginTop: 18}}>
+      <summary style={{cursor: 'pointer', padding: '12px 0'}}>Character stories and support resources</summary>
+      <div style={{display: 'grid', gap: 10}}>
+        {characterScenarios.map(item => <button type="button" key={item.title} style={button}
+          onClick={() => setScenario(item)}>
+          <strong>{item.title}</strong><br />
+          {item.context}
+        </button>)}
+      </div>
+    </details>}
     {decision && <>
+      {scenario?.context && <p>{scenario.context}</p>}
       <p>Decision {answers.length + 1} of {scenario?.decisions.length}</p>
       <p>{decision.prompt}</p>
       <div style={{display: 'grid', gap: 10}}>
@@ -126,8 +161,9 @@ export default function StreetVerseServiceTraining({onClose}: {onClose: () => vo
         item.preferred === answers[index]).length} of {scenario.decisions.length} preferred choices.</p>
       <ol>{scenario.decisions.map((item, index) => <li key={item.prompt}>
         <strong>{answers[index] === item.preferred ? 'Preferred choice' : 'Room to improve'}</strong>
-        <div>{item.feedback}</div>
+        <div>{scenario.resource && answers[index] !== item.preferred && <strong>Preferred outcome. </strong>}{item.feedback}</div>
       </li>)}</ol>
+      {scenario.resource && <p><strong>In-game resource</strong><br />{scenario.resource}</p>}
       <button type="button" style={button} onClick={() => {setScenario(undefined); setAnswers([])}}>
         Choose another mission
       </button>
