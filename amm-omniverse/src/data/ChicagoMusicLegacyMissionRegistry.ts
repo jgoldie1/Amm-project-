@@ -59,13 +59,14 @@ const careerThemes:Record<string,[string,string,string]>={
  'chance-the-rapper':['Independent artistry','Plan a community music showcase','Present your independent project'],
  tink:['Rap and R&B versatility','Develop an original melodic hook','Perform your original crossover track'],
 };
+const careerThemes:Record<string,string>={twista:'Practice rhythmic precision and build an original rapid-delivery verse',common:'Write a verse about community and purpose','lupe-fiasco':'Develop a layered lyrical concept','da-brat':'Prepare a confident breakthrough performance',shawnna:'Develop a distinctive stage presence','chief-keef':'Plan an independent digital release','chance-the-rapper':'Build an independent distribution strategy',tink:'Develop an original song and vocal arrangement','crucial-conflict':'Coordinate an original group performance','do-or-die':'Rehearse a coordinated group set',noname:'Develop an original spoken-word performance',dreezy:'Combine original rap and melodic songwriting'};
 export function createChicagoMusicLegacySteps(artist:ChicagoMusicLegacyArtist){
- const [theme,studio,stage]=careerThemes[artist.id]||[artist.legacyLabel,'Develop an original track in this musical lane','Present an original performance'];
+ const challenge=careerThemes[artist.id]||(artist.missionLane==='SINGER'?'Develop an original vocal performance':'Develop an original performance inspired by the musical era')
  return [
-  {speaker:'Bennie',text:`This fictional career challenge explores ${artist.displayName}'s musical lane: ${theme}. Your story begins with your own work.`,objective:'Reach the Chicago music legacy marker',x:28,z:-12},
-  {speaker:'Studio Mentor',text:`Studio time is limited. ${studio}. Make every rehearsal count.`,objective:studio,x:-42,z:-30},
-  {speaker:'Independent Producer',text:'The budget is tight and the audience is waiting. Prepare your own promotional moment without copying another artist.',objective:'Create an original StreetVerse music moment',x:20,z:28},
-  {speaker:'Stage Manager',text:`The doors are open. ${stage}. This is your fictional career story, not a reenactment or endorsement.`,objective:stage,x:38,z:38},
+  {speaker:'Bennie',text:`Welcome to a fictional career challenge inspired by the music legacy of ${artist.displayName}. You are playing your own artist, not reenacting private events.`,objective:'Reach the Chicago music legacy marker',x:28,z:-12},
+  {speaker:'Studio Mentor (fictional)',text:`Studio time is limited. Your challenge: ${challenge}. Work with what you have and make every take count.`,objective:'Visit the 64-Track Studio learning stop',x:-42,z:-30},
+  {speaker:'Independent Promoter (fictional)',text:'The venue wants a demo before offering a slot. Keep ownership clear, prepare an original showcase and earn your audience.',objective:'Create an original StreetVerse music moment',x:20,z:28},
+  {speaker:'Bennie',text:'You earned a stage opportunity. This is your own career story. Share only original or cleared media.',objective:'Finish at the Creator Stage',x:38,z:38},
  ]
 }
 
