@@ -3,6 +3,10 @@ on:
   pull_request:
     paths:
       - 'amm-omniverse/scripts/global-builder-preview.mjs'
+      - 'amm-omniverse/scripts/global-builder-worker.mjs'
+      - 'amm-omniverse/scripts/global-builder-jobs.json'
+      - 'amm-omniverse/tests/global-builder-worker.test.mjs'
+      - 'lib/world-construction-memory.mjs'
       - 'amm-omniverse/tests/global-builder-preview.test.mjs'
       - 'amm-omniverse/api/_lib/print-provider-health.js'
       - 'amm-omniverse/api/press/provider-health.js'
@@ -44,6 +48,10 @@ on:
     branches: [main, feature/global-builder-preview-execution-20261208]
     paths:
       - 'amm-omniverse/scripts/global-builder-preview.mjs'
+      - 'amm-omniverse/scripts/global-builder-worker.mjs'
+      - 'amm-omniverse/scripts/global-builder-jobs.json'
+      - 'amm-omniverse/tests/global-builder-worker.test.mjs'
+      - 'lib/world-construction-memory.mjs'
       - 'amm-omniverse/tests/global-builder-preview.test.mjs'
       - 'amm-omniverse/api/_lib/print-provider-health.js'
       - 'amm-omniverse/api/press/provider-health.js'
@@ -81,6 +89,8 @@ on:
       - 'amm-omniverse/vercel.json'
       - 'amm-omniverse/package.json'
       - '.github/workflows/global-builder-preview.yml'
+  schedule:
+    - cron: '43 8 * * *'
   workflow_dispatch:
 permissions:
   contents: read
@@ -104,8 +114,8 @@ jobs:
           cache: npm
           cache-dependency-path: amm-omniverse/package-lock.json
       - run: npm ci --ignore-scripts --no-audit --no-fund
-      - run: node --test tests/global-builder-preview.test.mjs
-      - run: node scripts/global-builder-preview.mjs test-results/global-builder-preview chicago tampa detroit
+      - run: node --test tests/global-builder-preview.test.mjs tests/global-builder-worker.test.mjs
+      - run: node scripts/global-builder-worker.mjs test-results/global-builder-preview
       - name: Save synthetic geometry and manifest
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
