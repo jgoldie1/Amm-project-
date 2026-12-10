@@ -72,16 +72,35 @@ export default function ImmersiveWorldViewport({onClose}:Props){
   const addCity=()=>{const collisionBoxes:THREE.Box3[]=[];westSide=createStreetVerseWestSideVisibleWorld(scene,collisionBoxes);group.add(westSide.group);window.dispatchEvent(new CustomEvent('tryamm:immersive-west-side-ready',{detail:{districts:['circle-park','roosevelt','taylor','pilsen'],xrReach:true,source:'immersive-world-viewport'}}))}
   let generatedDistrictGroup:THREE.Group|null=null
   let generatedDistrictCollisionBoxes:THREE.Box3[]=[]
+  let districtLoad:AbortController|undefined
+  const disposeDistrict=(root:THREE.Group)=>{
+   root.removeFromParent()
+   root.traverse(object=>{
+    const mesh=object as THREE.Mesh
+    mesh.geometry?.dispose()
+    if(Array.isArray(mesh.material))mesh.material.forEach(material=>material.dispose())
+    else mesh.material?.dispose()
+   })
+  }
+  setGeneratedDistrictStatus('Generated district not loaded into the live viewport.')
   const loadGeneratedDistrictEvent=async(event:Event)=>{
    const city=(event as CustomEvent<GeneratedDistrictId>).detail
+   districtLoad?.abort()
+   const request=new AbortController()
+   districtLoad=request
    setGeneratedDistrictStatus('Loading and validating '+city+' generated district…')
    try{
-    const result=await loadStreetVerseGeneratedDistrict(city)
-    if(generatedDistrictGroup){group.remove(generatedDistrictGroup);generatedDistrictGroup.traverse(object=>{const mesh=object as THREE.Mesh;if(mesh.geometry)mesh.geometry.dispose();const material=mesh.material;if(Array.isArray(material))material.forEach(m=>m.dispose());else material?.dispose?.()})}
-    generatedDistrictGroup=result.group;group.add(result.group)
-    generatedDistrictCollisionBoxes=buildGeneratedDistrictCollisionBoxes(result.group)
+    const result=await loadStreetVerseGeneratedDistrict(city,request.signal)
+    if(request.signal.aborted){disposeDistrict(result.group);return}
+    const boxes=buildGeneratedDistrictCollisionBoxes(result.group)
+    if(generatedDistrictGroup)disposeDistrict(generatedDistrictGroup)
+    generatedDistrictGroup=result.group
+    group.add(result.group)
+    generatedDistrictCollisionBoxes=boxes
     setGeneratedDistrictStatus(result.cityName+' synthetic district attached to the live StreetVerse viewport ('+result.meshCount+' meshes; hash verified; preview-grade only).')
-   }catch(error){setGeneratedDistrictStatus('Generated district rejected: '+(error instanceof Error?error.message:'load failed'))}
+   }catch(error){
+    if(!request.signal.aborted)setGeneratedDistrictStatus('Generated district rejected: '+(error instanceof Error?error.message:'load failed'))
+   }
   }
   window.addEventListener('tryamm:load-generated-district',loadGeneratedDistrictEvent)
   const addWilderness=()=>{for(let i=0;i<90;i++){const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.15,.25,1.7,7),new THREE.MeshStandardMaterial({color:0x4a2b18}));const x=(Math.random()-.5)*100,z=(Math.random()-.5)*100;trunk.position.set(x,.85,z);const crown=new THREE.Mesh(new THREE.ConeGeometry(1.15,3.5,8),new THREE.MeshStandardMaterial({color:0x174d26}));crown.position.set(x,3,z);group.add(trunk,crown)}for(let i=0;i<20;i++){const bird=new THREE.Mesh(new THREE.SphereGeometry(.12,8,8),new THREE.MeshStandardMaterial({color:0xffffff}));bird.position.set((Math.random()-.5)*50,6+Math.random()*12,(Math.random()-.5)*50);bird.userData.phase=Math.random()*10;group.add(bird)}}
@@ -114,7 +133,7 @@ export default function ImmersiveWorldViewport({onClose}:Props){
   const animate=(now:number)=>{const transparent=renderer.xr.isPresenting&&xrModeRef.current==='immersive-ar';scene.background=transparent?null:opaqueBackground;scene.fog=transparent?null:opaqueFog;renderer.setClearAlpha(transparent?0:1);xrReach.tick(now);const dt=Math.min(.05,(now-prev)/1000);prev=now;if(!renderer.xr.isPresenting){const forward=new THREE.Vector3(Math.sin(yaw),0,-Math.cos(yaw)),right=new THREE.Vector3(Math.cos(yaw),0,Math.sin(yaw));const v=new THREE.Vector3();if(keys.has('w')||keys.has('arrowup'))v.add(forward);if(keys.has('s')||keys.has('arrowdown'))v.sub(forward);if(keys.has('d')||keys.has('arrowright'))v.add(right);if(keys.has('a')||keys.has('arrowleft'))v.sub(right);if(v.lengthSq()){const candidate=camera.position.clone().add(v.normalize().multiplyScalar(10*dt));if(!generatedDistrictBlocksMovement(candidate,generatedDistrictCollisionBoxes))camera.position.copy(candidate)}camera.position.y=mode==='saturn'||mode==='chrono'?5:Math.max(2,camera.position.y);camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch}if(mode==='saturn'||mode==='chrono')group.rotation.y+=dt*.04;group.children.forEach(o=>{if(o.userData.phase!=null)o.position.y+=Math.sin(now*.001+o.userData.phase)*.003});const preview=spatialPreview.current;previewGroup.visible=!!preview;if(preview){if(preview!==lastPreview){previewMesh.material.color.set(preview.kind==='gift'?0x77dfff:preview.kind==='product'?0xffcf75:0xbbaaff);if(previewCtx){previewCtx.clearRect(0,0,512,128);previewCtx.fillStyle='#07101d';previewCtx.fillRect(0,0,512,128);previewCtx.fillStyle='#ffffff';previewCtx.font='bold 26px sans-serif';previewCtx.textAlign='center';previewCtx.fillText(preview.label,256,54,490);previewCtx.font='20px sans-serif';previewCtx.fillText('LOCAL PREVIEW',256,94,490);previewTexture.needsUpdate=true}lastPreview=preview}const viewCamera=renderer.xr.isPresenting?renderer.xr.getCamera():camera;viewCamera.getWorldDirection(previewForward);viewCamera.getWorldPosition(previewOrigin);previewGroup.position.copy(previewOrigin).addScaledVector(previewForward,1.7);previewGroup.position.y-=.18;previewMesh.rotation.y=reduceMotion.matches?0:now*.0008;previewRing.rotation.x=reduceMotion.matches?0:now*.0005}cinemaScreen.visible=!!video&&!!cinemaUrl.current&&video.readyState>=2;if(cinemaScreen.visible&&video){const viewCamera=renderer.xr.isPresenting?renderer.xr.getCamera():camera;viewCamera.getWorldDirection(cinemaDirection);viewCamera.getWorldPosition(cinemaOrigin);cinemaScreen.position.copy(cinemaOrigin).addScaledVector(cinemaDirection,2.6);cinemaScreen.position.y+=.15;viewCamera.getWorldQuaternion(cinemaScreen.quaternion);cinemaScreen.scale.set(1,Math.min(2,Math.max(.25,(video.videoHeight/Math.max(1,video.videoWidth))/(9/16))),1);previewGroup.visible=false}renderer.render(scene,camera)}
   renderer.setAnimationLoop(animate)
   const resize=()=>{camera.aspect=host.clientWidth/Math.max(host.clientHeight,1);camera.updateProjectionMatrix();renderer.setSize(host.clientWidth,host.clientHeight)};addEventListener('resize',resize)
-  return()=>{window.removeEventListener('tryamm:load-generated-district',loadGeneratedDistrictEvent);renderer.setAnimationLoop(null);removeEventListener('keydown',keydown);removeEventListener('keyup',keyup);removeEventListener('resize',resize);xrReach.dispose();xrReachRef.current=null;westSide?.dispose();rendererRef.current=null;renderer.dispose();previewTexture.dispose();cinemaTexture?.dispose();scene.traverse(o=>{const m=o as THREE.Mesh;if(m.geometry)m.geometry.dispose();const mat=m.material;if(Array.isArray(mat))mat.forEach(x=>x.dispose());else mat?.dispose?.()});if(renderer.domElement.parentNode===host)host.removeChild(renderer.domElement)}
+  return()=>{window.removeEventListener('tryamm:load-generated-district',loadGeneratedDistrictEvent);districtLoad?.abort();if(generatedDistrictGroup)disposeDistrict(generatedDistrictGroup);renderer.setAnimationLoop(null);removeEventListener('keydown',keydown);removeEventListener('keyup',keyup);removeEventListener('resize',resize);xrReach.dispose();xrReachRef.current=null;westSide?.dispose();rendererRef.current=null;renderer.dispose();previewTexture.dispose();cinemaTexture?.dispose();scene.traverse(o=>{const m=o as THREE.Mesh;if(m.geometry)m.geometry.dispose();const mat=m.material;if(Array.isArray(mat))mat.forEach(x=>x.dispose());else mat?.dispose?.()});if(renderer.domElement.parentNode===host)host.removeChild(renderer.domElement)}
  },[mode])
 
  const enterXR=async(kind:XRMode)=>{
