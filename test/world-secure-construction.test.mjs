@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {randomBytes} from 'node:crypto';import {createCheckpointVault} from '../lib/world-checkpoint-vault.mjs';import {createSecureConstruction} from '../lib/world-secure-construction.mjs';
+const factory=()=>createSecureConstruction(createCheckpointVault(new Map([['k',randomBytes(32)]]),'k'));
+test('secure construction stores generated district without release approval',()=>{const f=factory();f.queue('city');const r=f.build('city',4);assert.equal(r.state,'AWAITING_VERIFICATION');assert.equal(r.district.buildings.length,16);assert.equal(r.district.publishApproved,false);assert.deepEqual(f.status('city'),r);assert.throws(()=>f.build('city'));});
+test('failed construction stops after three attempts',()=>{const f=factory();f.queue('city');for(let i=0;i<3;i++)assert.throws(()=>f.build('city',99));assert.equal(f.status('city').state,'FAILED');assert.throws(()=>f.build('city',2));});
