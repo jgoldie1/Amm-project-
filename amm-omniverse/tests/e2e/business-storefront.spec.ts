@@ -6,7 +6,7 @@ test.beforeEach(async({page})=>{
 test('business home exposes all demos and never loads the game',async({page},info)=>{
  const requests:string[]=[];page.on('request',request=>requests.push(request.url()))
  await page.goto('/business-app.html')
- await expect(page.getByRole('heading',{name:'Choose a business. Try its demo.'})).toBeVisible()
+ await expect(page.getByRole('heading',{name:'Choose a business. Open its full website.'})).toBeVisible()
  await expect(page.locator('.catalog-card')).toHaveCount(16)
  for(const name of ids)await expect(page.getByRole('button',{name:'Try '+name+' demo',exact:true})).toBeAttached()
  await expect(page.getByRole('link',{name:'StreetVerse · optional game ↗'})).toHaveAttribute('href','/streetverse')

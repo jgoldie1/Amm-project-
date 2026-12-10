@@ -3,7 +3,18 @@ import { test, expect } from '@playwright/test';
 // Exercise visible handoffs, not just the presence of handler names in source.
 async function openMarketplace(page: import('@playwright/test').Page) {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Open Holo Marketplace', exact: true }).click();
+  await page.getByRole('button', { name: 'EARN', exact: true }).click();
+  await page.getByRole('link', { name: /HOLO COMMERCE/i }).click();
+  const splash = page.getByRole('dialog', { name: /TRYAMM Lion of Judah opening screen/i });
+  const enter = page.getByRole('button', { name: /ENTER TRYAMM/i });
+  const marketplace = page.getByRole('button', { name: 'Open Holo Marketplace', exact: true });
+  await expect(enter.or(marketplace).first()).toBeVisible();
+  if (await enter.isVisible()) {
+    try { await enter.click({ timeout: 2_000 }); }
+    catch (error) { if (await splash.isVisible()) throw error; }
+  }
+  await expect(splash).toBeHidden();
+  await marketplace.click();
   await expect(page.getByRole('dialog', { name: 'Holo Marketplace', exact: true })).toBeVisible();
 }
 

@@ -13,7 +13,7 @@ test('HoloHuman appearance, customization, local exports and commerce gates',asy
  await modes.getByRole('button',{name:'Manga / Anime',exact:true}).click()
  await page.getByRole('checkbox',{name:'Enable custom character'}).check()
  await page.getByLabel('Character name',{exact:true}).fill('Test original')
- await page.getByLabel('Expression',{exact:true}).selectOption('Serious')
+ await page.getByRole('combobox',{name:'Expression',exact:true}).selectOption('Serious')
  await expect(page.locator('.stage h3')).toContainText('Test original')
  await page.getByRole('button',{name:'Animate greeting',exact:true}).click()
  await page.getByRole('button',{name:'Stop motion',exact:true}).click()
