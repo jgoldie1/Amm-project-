@@ -39,3 +39,9 @@ assert.equal(buildGeneratedDistrictCollisionBoxes(boundary).length,1)
 boundary.traverse(object=>{if(object.isMesh){object.geometry.dispose();object.material.dispose()}})
 
 for(const dimensions of [{width:.4},{depth:.4},{height:1.6}])assert.throws(()=>buildConstructionGeometry({...district,buildings:[{...district.buildings[0],...dimensions}]}),/Invalid geometry dimensions/)
+
+const minimum=buildConstructionGeometry({...district,buildings:[{...district.buildings[0],width:.45,depth:.45,height:1.65}]})
+const minimumColliders=buildGeneratedDistrictCollisionBoxes(minimum)
+assert.equal(minimumColliders.length,1)
+assert.equal(generatedDistrictBlocksMovement(new THREE.Vector3(20,0,20),minimumColliders),true)
+minimum.traverse(object=>{if(object.isMesh){object.geometry.dispose();object.material.dispose()}})
