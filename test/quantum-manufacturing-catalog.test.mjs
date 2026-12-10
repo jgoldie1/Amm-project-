@@ -1,0 +1,4 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {manufacturingCatalog,quoteManufacturing} from '../lib/quantum-manufacturing-catalog.mjs';
+test('existing manufacturing offers remain preview only',()=>{const c=manufacturingCatalog();assert.equal(c.length,10);assert.equal(new Set(c.map(p=>p.id)).size,10);assert.ok(c.every(p=>Number.isSafeInteger(p.monthlyCents)&&p.monthlyCents>0&&!p.purchaseEnabled&&!p.runtimeVerified));assert.equal(quoteManufacturing('forger-creator').monthlyCents,9900);assert.equal(quoteManufacturing('hybrid-developer').checkoutApproved,false);assert.equal(quoteManufacturing('holo-creator').entitlementGranted,false);c[0].monthlyCents=1;assert.equal(quoteManufacturing('holo-creator').monthlyCents,4900);assert.throws(()=>quoteManufacturing('unknown'));});

@@ -1,0 +1,18 @@
+name: Super VQuantum World Director
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test test/streetverse-world-director.test.mjs test/streetverse-immersive-capabilities.test.mjs test/streetverse-director-certification.test.mjs test/streetverse-world-execution.test.mjs test/quantum-universal-game-director.test.mjs test/quantum-game-studio-catalog.test.mjs test/quantum-game-studio-workspace.test.mjs test/quantum-game-studio-browser-integrity.test.mjs test/quantum-scene-editor.test.mjs test/quantum-editor-registry.test.mjs test/quantum-manufacturing-catalog.test.mjs test/quantum-manufacturing-compiler.test.mjs test/quantum-manufacturing-pilot.test.mjs test/quantum-manufacturing-pilot-scale.test.mjs test/quantum-builder-convergence.test.mjs test/streetverse-cast-production.test.mjs test/streetverse-entertainment-integration.test.mjs

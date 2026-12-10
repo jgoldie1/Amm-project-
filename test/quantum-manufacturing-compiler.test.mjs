@@ -1,0 +1,4 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {compileManufacturing,manufacturingEngines} from '../lib/quantum-manufacturing-compiler.mjs';
+test('manufacturing plans order dependencies without granting authority',()=>{assert.equal(manufacturingEngines().length,20);const jobs=[{id:'release',engine:'assurance',dependsOn:['city']},{id:'city',engine:'city',dependsOn:[]}];const p=compileManufacturing({projectId:'chicago',jobs});assert.deepEqual(p.jobs.map(j=>j.id),['city','release']);assert.equal(p.executionApproved,false);assert.equal(p.paidExecutionApproved,false);assert.equal(p.publishApproved,false);for(const bad of [[{id:'a',engine:'city',dependsOn:['a']}],[{id:'a',engine:'city',dependsOn:['missing']}],[jobs[0],jobs[0]]])assert.throws(()=>compileManufacturing({projectId:'chicago',jobs:bad}));});
