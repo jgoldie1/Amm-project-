@@ -2,10 +2,10 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 const read=(p)=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8')
-test('existing business homepage and app install remain independent from StreetVerse',()=>{
+test('public homepage and standalone business installation preserve their own entries',()=>{
  const vercel=JSON.parse(read('vercel.json'))
  const routes=vercel.routes
- assert.equal(routes.find(route=>route.src==='/')?.dest,'/business-app.html')
+ assert.equal(routes.find(route=>route.src==='/')?.dest,'/index.html')
  assert.equal(routes.find(route=>route.src==='/(app|business-app|templates)/?')?.dest,'/business-app.html')
  assert.equal(JSON.parse(read('public/manifest.business.json')).start_url,'/app')
  assert.match(read('src/business-entry.tsx'),/TemplateGallery/)

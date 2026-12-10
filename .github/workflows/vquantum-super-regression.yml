@@ -1,0 +1,80 @@
+name: VQuantum Super Regression
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  server:
+    name: Server and backend regression
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Run root application tests
+        run: |
+          npm install --no-package-lock --ignore-scripts --no-audit --no-fund
+          npm run syntax
+          npm test
+      - name: Run backend regression
+        working-directory: amm-omniverse/amm-backend
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run check
+
+  browser:
+    name: Application build and browser regression
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: amm-omniverse
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: amm-omniverse/package-lock.json
+      - name: Install locked application dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Run catalog, storefront preservation and VQuantum contracts
+        run: |
+          node --test tests/template-catalog.test.mjs tests/template-listings.test.mjs tests/global-builder-preview.test.mjs
+          npm run smoke
+      - name: Build the release
+        run: npm run build
+      - name: Verify the built storefront and world entries
+        run: |
+          node tests/business-entry-bundle.mjs
+          node --test tests/tryamm-integrated-release-preservation.test.mjs
+      - name: Install browser test tooling
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund @playwright/test@1.57.0
+          npx playwright install --with-deps chromium webkit
+      - name: Check desktop and mobile Chromium flows
+        run: |
+          npx playwright test core-launchers marketplace-feature-wiring holohuman global-builder-preview
+      - name: Check storefront selection and catalog on Chromium and WebKit
+        if: success() || failure()
+        run: npx playwright test --config playwright.business.config.ts
+      - name: Check the business catalog on Chromium and WebKit
+        if: success() || failure()
+        run: npx playwright test --config playwright.tryamm60.config.ts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vquantum-browser-evidence
+          path: |
+            amm-omniverse/test-results/
+            amm-omniverse/playwright-report/
+          if-no-files-found: ignore

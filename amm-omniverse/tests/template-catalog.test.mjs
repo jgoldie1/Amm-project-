@@ -15,7 +15,11 @@ test('generated draft preserves customer details and phone/email links',()=>{
  const html=exports.generateWebsite(base);assert.ok(html.includes('mailto:owner@example.com'));assert.ok(html.includes('tel:+13125550100'));assert.ok(html.includes('<li>Hair</li><li>Nails</li>'));assert.ok(html.includes('checkout and AI are not activated'))
 })
 test('catalog contains unique stable template numbers and bounded package prices',()=>{
- assert.equal(exports.TEMPLATE_CATALOG.length,111);assert.equal(new Set(exports.TEMPLATE_CATALOG.map(t=>t.id)).size,111)
+ const ids = exports.TEMPLATE_CATALOG.map(template => template.id)
+ assert.equal(new Set(ids).size, ids.length)
+ for (let number = 1; number <= 136; number++) {
+  assert.ok(ids.includes(String(number).padStart(2, '0')), `Missing template ${number}`)
+ }
  assert.equal(exports.WEBSITE_PACKAGES.find(p=>p.id==='template').price,49)
  assert.equal(exports.AI_PACKAGES.find(p=>p.id==='none').monthly,0)
 })
