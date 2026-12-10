@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {newCheckpoint,advanceCheckpoint} from '../lib/world-construction-memory.mjs';
+test('retry limit survives serialization',()=>{let j=newCheckpoint('pilot');for(let i=0;i<3;i++){j=advanceCheckpoint(j,'START');j=JSON.parse(JSON.stringify(j));j=advanceCheckpoint(j,'FAIL');}assert.equal(j.state,'FAILED');assert.throws(()=>advanceCheckpoint(j,'START'));});
+test('finish requires verification',()=>{const j=advanceCheckpoint(advanceCheckpoint(newCheckpoint('pilot'),'START'),'FINISH');assert.equal(j.state,'AWAITING_VERIFICATION');assert.throws(()=>advanceCheckpoint(j,'FINISH'));});
