@@ -1,0 +1,5 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {compileWorldInstruction as compile} from '../lib/streetverse-world-director.mjs';
+test('bounded holographic world plan preserves human authority',()=>{const p=compile({id:'chicago',targets:[{id:'circle-park',kind:'district'},{id:'portal',kind:'portal'},{id:'xr',kind:'xr-preview'}]});assert.equal(p.jobs.length,3);for(const j of p.jobs){assert.equal(j.maxAttempts,3);assert.equal(j.stages.at(-1),'HUMAN_REVIEW');assert.equal(j.assurance,'SUPER_VQUANTUM');}for(const k of ['paidExecutionApproved','executionApproved','publishApproved','runtimeVerified'])assert.equal(p[k],false);});
+test('reject invalid and unbounded instructions',()=>{for(const targets of [[],[{id:'a',kind:'unknown'}],[{id:'a',kind:'district'},{id:'a',kind:'portal'}],Array.from({length:9},(_,i)=>({id:'a'+i,kind:'district'}))])assert.throws(()=>compile({id:'x',targets}));assert.throws(()=>compile({id:'x',targets:[{id:'a',kind:'district'}],maxAttempts:4}));});
