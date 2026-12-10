@@ -1,0 +1,29 @@
+name: StreetVerse world planning evidence
+on:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '15 9 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: world-plan-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/world-plan-batch.cjs
+        env:
+          WORLD_PLAN_LIMIT: '4'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: world-plan-evidence
+          path: world-plan-evidence.json
+          if-no-files-found: error
+          retention-days: 14
