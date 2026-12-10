@@ -1,5 +1,6 @@
 import {generateText} from 'ai';
 import {requireUser} from '../_lib/security.js';
+import {holoGptOpenAIKey} from '../_lib/hologpt-openai-key.js';
 
 const clean=(v,n=12000)=>String(v||'').trim().slice(0,n);
 const timeoutMs=()=>Math.max(3000,Math.min(60000,Number(process.env.HOLOGPT_TIMEOUT_MS||25000)));
@@ -37,7 +38,7 @@ Historical Internet/Time Machine evidence is observational and provenance-first.
 
 function normalizeHistory(history=[]){return history.slice(-10).map(m=>({role:m.role==='assistant'?'assistant':'user',content:clean(m.content,3000)}));}
 function retrievalPacket(mode,context){
-  const safeMode=['auto','holo','oracle','old-web','historical'].includes(String(mode))?String(mode):'auto';
+  const safeMode=['auto','fast','holo','oracle','old-web','historical'].includes(String(mode))?String(mode):'auto';
   const rows=[];
   for(const item of Array.isArray(context?.holo)?context.holo.slice(0,8):[])rows.push({
     lane:'HOLO',title:clean(item?.title,180),summary:clean(item?.summary,500),source:clean(item?.source,120),url:clean(item?.url,500),verification:clean(item?.verification,40)
@@ -107,7 +108,7 @@ async function vercelGateway(question,history){
 }
 
 async function openai(question,history){
-  const key=process.env.OPENAI_API_KEY||process.env.open_ai_keys||process.env.TRYAMM_AI_API_KEY||process.env.TRYAMM_AI_PROVIDER_KEY;if(!key)return null;
+  const key=holoGptOpenAIKey();if(!key)return null;
   const model=process.env.HOLOGPT_OPENAI_MODEL||process.env.OPENAI_MODEL||'gpt-5.4';
   const input=[...normalizeHistory(history),{role:'user',content:question}];
   const data=await fetchJson('https://api.openai.com/v1/responses',{method:'POST',headers:{'content-type':'application/json',authorization:`Bearer ${key}`},body:JSON.stringify({model,instructions:systemPrompt(),input,max_output_tokens:2200,store:false})});
@@ -180,6 +181,16 @@ export default async function handler(req,res){
   const authorization=String(req.headers.authorization||'');
   let user=null;
   if(authorization.startsWith('Bearer ')){user=await requireUser(req,res);if(!user)return;}
+  if(req.body?.providerPreference==='openai'){
+    if(!user)return res.status(401).json({ok:false,error:'Sign in to use direct OpenAI.'});
+    if(!holoGptOpenAIKey())return res.status(503).json({ok:false,error:'Direct OpenAI is not configured on this deployment.'});
+    try{
+      const result=await openai(grounded,history);
+      return res.status(200).json({ok:true,...result,degraded:false,sourceMode:retrieval.mode,retrievalCount:retrieval.rows.length,authenticated:true});
+    }catch{
+      return res.status(502).json({ok:false,error:'Direct OpenAI did not respond. Try Auto or ask the owner to check the OpenAI connection.'});
+    }
+  }
   const errors=[];
   const ownFirst=String(process.env.HOLOGPT_SELFHOST_PREFERRED||'').toLowerCase()==='true';
   const cloudRunners=[

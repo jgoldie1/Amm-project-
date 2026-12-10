@@ -1,3 +1,5 @@
+import {holoGptOpenAIKey} from '../_lib/hologpt-openai-key.js';
+
 export default async function handler(req,res){
   res.setHeader('Cache-Control','no-store');
   if(req.method!=='GET')return res.status(405).json({ok:false,error:'Method not allowed'});
@@ -6,7 +8,7 @@ export default async function handler(req,res){
   const selfHostedPreferred=String(process.env.HOLOGPT_SELFHOST_PREFERRED||'').toLowerCase()==='true';
   const gateway=Boolean(process.env.AI_GATEWAY_API_KEY||process.env.VERCEL_OIDC_TOKEN);
   const gemini=Boolean(process.env.GEMINI_API_KEY||process.env.GOOGLE_API_KEY);
-  const openai=Boolean(process.env.OPENAI_API_KEY);
+  const openai=Boolean(holoGptOpenAIKey());
   const claude=Boolean(process.env.ANTHROPIC_API_KEY);
   const glm=Boolean(process.env.ZAI_API_KEY||process.env.GLM_API_KEY);
   const deepseek=Boolean(process.env.DEEPSEEK_API_KEY);
