@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { getAccessToken } from '../services/supabaseClient'
 
-type Msg={role:'user'|'assistant';content:string;provider?:string}
+type Msg={role:'user'|'assistant';content:string;provider?:string;agent?:string}
 type SourceMode='auto'|'fast'|'holo'|'oracle'|'old-web'|'historical'
 type RetrievalItem={title?:string;headline?:string;summary?:string;sourceName?:string;sourceUrl?:string|null;verification?:string;kind?:string;city?:string;representation?:string}
 type Props={showLauncher?:boolean;openOnMount?:boolean}
@@ -140,6 +140,7 @@ export default function HoloGPTAssistant({showLauncher=true,openOnMount=false}:P
   const [busy,setBusy]=useState(false)
   const [health,setHealth]=useState<Health|null>(null)
   const [sourceMode,setSourceMode]=useState<SourceMode>('auto')
+  const [agentRole,setAgentRole]=useState('hologpt')
   const [providerPreference,setProviderPreference]=useState<'auto'|'openai'>('auto')
   const [retrievalStatus,setRetrievalStatus]=useState('')
   const [historyUrl,setHistoryUrl]=useState('')
@@ -166,7 +167,7 @@ export default function HoloGPTAssistant({showLauncher=true,openOnMount=false}:P
   async function send(){
     const question=input.trim();if(!question||busy)return
     setInput('');setMessages(m=>[...m,{role:'user',content:question}])
-    const action=providerPreference==='auto'?localIntent(question):''
+    const action=providerPreference==='auto'&&agentRole==='hologpt'?localIntent(question):''
     if(action){setMessages(m=>[...m,{role:'assistant',content:`${action}\n\nNavigation is active. Consequential actions such as payments, physical rides, deliveries and drones still remain behind their safety and verification gates.`,provider:'holo-router'}]);return}
     setBusy(true)
     try{
@@ -191,11 +192,11 @@ export default function HoloGPTAssistant({showLauncher=true,openOnMount=false}:P
       }
       setRetrievalStatus('')
       const token=await getAccessToken()
-      const r=await fetch('/api/ai/answer',{method:'POST',headers:{'content-type':'application/json',...(token?{authorization:`Bearer ${token}`}:{})},body:JSON.stringify({question,history,sourceMode,retrievalContext,providerPreference})})
+      const r=await fetch('/api/ai/answer',{method:'POST',headers:{'content-type':'application/json',...(token?{authorization:`Bearer ${token}`}:{})},body:JSON.stringify({question,history,sourceMode,retrievalContext,providerPreference,role:agentRole})})
       const data=await readJson(r)
       if(!r.ok)throw new Error(data.error||`AI API ${r.status}`)
       const answer=String(data.answer||'').trim()||fallbackAnswer(question,'No answer returned by the AI service.')
-      setMessages(m=>[...m,{role:'assistant',content:answer,provider:data.provider||'diagnostic'}])
+      setMessages(m=>[...m,{role:'assistant',content:answer,provider:data.provider||'diagnostic',agent:typeof data.agent==='string'?data.agent:undefined}])
       setHealth({ok:data.degraded!==true,degraded:Boolean(data.degraded),provider:data.provider,model:data.model,error:data.degraded?'Generative provider not configured; local recovery mode is active.':undefined})
     }catch(e:any){
       const reason=e?.message||'AI connection unavailable'
@@ -216,6 +217,17 @@ export default function HoloGPTAssistant({showLauncher=true,openOnMount=false}:P
         <div style={{display:'grid',gridTemplateColumns:'repeat(5,minmax(0,1fr))',gap:5,padding:'9px 12px 0'}}>
           {([['auto','AUTO'],['fast','FAST'],['holo','HOLO'],['oracle','ORACLE'],['old-web','OLD WEB'],['historical','HISTORY']] as const).map(([id,label])=><button key={id} onClick={()=>setSourceMode(id)} style={{minHeight:34,borderRadius:9,border:sourceMode===id?'1px solid #4fe3ff':'1px solid #253647',background:sourceMode===id?'#0d3043':'#091019',color:'#dffaff',fontSize:8,fontWeight:950}}>{label}</button>)}
         </div>
+        <label style={{padding:'6px 12px',display:'flex',alignItems:'center',gap:8,fontSize:11,color:'#bdeaff'}}>
+          Ask
+          <select value={agentRole} disabled={busy} onChange={event=>setAgentRole(event.target.value)}
+            style={{minHeight:44,borderRadius:8,background:'#102034',color:'#fff',padding:'0 8px'}}>
+            <option value="hologpt">HoloGPT</option>
+            <option value="stubbs">Stubbs AI</option>
+            <option value="lyons">LyonsTec AI</option>
+            <option value="middleverse">MiddleVerse AI</option>
+            <option value="team">TRYAMM Team</option>
+          </select>
+        </label>
         <label style={{padding:'6px 12px',display:'flex',alignItems:'center',gap:8,fontSize:11,color:'#bdeaff'}}>
           AI provider
           <select value={providerPreference} disabled={busy} onChange={event=>setProviderPreference(event.target.value==='openai'?'openai':'auto')}
@@ -242,7 +254,7 @@ export default function HoloGPTAssistant({showLauncher=true,openOnMount=false}:P
         </div>}
         <div style={{flex:1,overflowY:'auto',padding:14}}>
           {messages.length===0&&<div style={{padding:16,border:'1px solid #4fe3ff22',borderRadius:14,color:'#b8cfda',lineHeight:1.6,fontSize:12}}>Ask HoloGPT a question or use it as a Holo launcher. Try “open Holoverse”, “open StreetVerse”, “open Holo Services”, “open Holo Music”, or “open Command Nexus”.</div>}
-          {messages.map((m,i)=><div key={i} style={{display:'flex',justifyContent:m.role==='user'?'flex-end':'flex-start',margin:'10px 0'}}><div style={{maxWidth:'88%',whiteSpace:'pre-wrap',lineHeight:1.55,fontSize:12,padding:'10px 12px',borderRadius:14,background:m.role==='user'?'#e8b94418':'#4fe3ff12',border:`1px solid ${m.role==='user'?'#e8b94444':'#4fe3ff33'}`,color:m.role==='user'?'#ffe7a0':'#e8faff'}}>{m.content}{m.provider&&<div style={{marginTop:7,fontSize:8,color:'#6f8d9e',fontFamily:'monospace'}}>{m.provider}</div>}</div></div>)}
+          {messages.map((m,i)=><div key={i} style={{display:'flex',justifyContent:m.role==='user'?'flex-end':'flex-start',margin:'10px 0'}}><div style={{maxWidth:'88%',whiteSpace:'pre-wrap',lineHeight:1.55,fontSize:12,padding:'10px 12px',borderRadius:14,background:m.role==='user'?'#e8b94418':'#4fe3ff12',border:`1px solid ${m.role==='user'?'#e8b94444':'#4fe3ff33'}`,color:m.role==='user'?'#ffe7a0':'#e8faff'}}>{m.content}{(m.agent||m.provider)&&<div style={{marginTop:7,fontSize:8,color:'#6f8d9e',fontFamily:'monospace'}}>{[m.agent,m.provider].filter(Boolean).join(" · ")}</div>}</div></div>)}
           {busy&&<div style={{color:'#4fe3ff',fontFamily:'monospace',fontSize:11}}>HOLOGPT IS THINKING…</div>}<div ref={end}/>
         </div>
         <div style={{padding:12,borderTop:'1px solid #4fe3ff22',display:'flex',gap:8}}><textarea aria-label="Message HoloGPT" value={input} onChange={e=>setInput(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}}} placeholder="Ask HoloGPT or say open Holoverse…" rows={2} style={{flex:1,resize:'none',borderRadius:12,border:'1px solid #334b5b',background:'#050912',color:'#fff',padding:10,fontFamily:'inherit'}}/><button onClick={send} disabled={disabled} style={{border:0,borderRadius:12,padding:'0 15px',background:'#4fe3ff',color:'#041018',fontWeight:950,cursor:disabled?'not-allowed':'pointer',opacity:disabled?.55:1}}>SEND</button></div>

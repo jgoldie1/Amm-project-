@@ -27,18 +27,22 @@ test('existing key alias supports authenticated direct OpenAI with no silent fal
     if(url==='https://hologpt.test.invalid/auth/v1/user')return Response.json({id:'hologpt-test'})
     assert.equal(url,'https://api.openai.com/v1/responses')
     assert.equal(options.headers.authorization,'Bearer test-only')
-    assert.equal(JSON.parse(options.body).store,false)
+    const body=JSON.parse(options.body)
+    assert.equal(body.store,false)
+    assert.match(body.input.at(-1).content,/TRYAMM advisory role: LyonsTec AI/)
     return failProvider ? Response.json({error:{message:'private provider failure'}},{status:500})
       : Response.json({output_text:'Ready',model:'test-model'})
   })
   assert.equal((await request(health,{method:'GET'})).payload.providers.openai,true)
-  const req={method:'POST',body:{question:'Test',providerPreference:'openai',sourceMode:'fast'}}
+  const req={method:'POST',body:{question:'Test',providerPreference:'openai',sourceMode:'fast',role:'lyons'}}
   assert.equal((await request(answer,{...req,headers:{}})).status,401)
+  assert.equal((await request(answer,{...req,headers:{},body:{...req.body,role:'__proto__'}})).status,400)
   assert.equal(providerFetch.mock.callCount(),0)
   const authenticated={...req,headers:{authorization:'Bearer test-session'}}
   const success=await request(answer,authenticated)
   assert.equal(success.status,200)
   assert.equal(success.payload.provider,'openai')
+  assert.equal(success.payload.agent,'LyonsTec AI')
   assert.equal(success.payload.sourceMode,'fast')
   failProvider=true
   const failure=await request(answer,authenticated)

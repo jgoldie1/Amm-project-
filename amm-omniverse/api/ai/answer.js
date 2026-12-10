@@ -1,6 +1,7 @@
 import {generateText} from 'ai';
 import {requireUser} from '../_lib/security.js';
 import {holoGptOpenAIKey} from '../_lib/hologpt-openai-key.js';
+import {getHoloGptRole,routeHoloGptQuestion} from '../_lib/hologpt-agent-roles.js';
 
 const clean=(v,n=12000)=>String(v||'').trim().slice(0,n);
 const timeoutMs=()=>Math.max(3000,Math.min(60000,Number(process.env.HOLOGPT_TIMEOUT_MS||25000)));
@@ -177,7 +178,11 @@ export default async function handler(req,res){
   const question=clean(req.body?.question);if(!question)return res.status(400).json({ok:false,error:'question is required'});
   const history=Array.isArray(req.body?.history)?req.body.history.filter(x=>x&&['user','assistant'].includes(x.role)&&x.content).slice(-10):[];
   const retrieval=retrievalPacket(req.body?.sourceMode,req.body?.retrievalContext||{});
-  const grounded=groundedQuestion(question,retrieval);
+  const role=req.body?.role??'hologpt';
+  const selectedAgent=getHoloGptRole(role);
+  if(!selectedAgent)return res.status(400).json({ok:false,error:'Unknown AI role'});
+  const agent={role,agent:selectedAgent.name};
+  const grounded=groundedQuestion(routeHoloGptQuestion(question,role),retrieval);
   const authorization=String(req.headers.authorization||'');
   let user=null;
   if(authorization.startsWith('Bearer ')){user=await requireUser(req,res);if(!user)return;}
@@ -186,7 +191,7 @@ export default async function handler(req,res){
     if(!holoGptOpenAIKey())return res.status(503).json({ok:false,error:'Direct OpenAI is not configured on this deployment.'});
     try{
       const result=await openai(grounded,history);
-      return res.status(200).json({ok:true,...result,degraded:false,sourceMode:retrieval.mode,retrievalCount:retrieval.rows.length,authenticated:true});
+      return res.status(200).json({ok:true,...result,...agent,degraded:false,sourceMode:retrieval.mode,retrievalCount:retrieval.rows.length,authenticated:true});
     }catch{
       return res.status(502).json({ok:false,error:'Direct OpenAI did not respond. Try Auto or ask the owner to check the OpenAI connection.'});
     }
@@ -207,9 +212,9 @@ export default async function handler(req,res){
   for(const runner of runners){
     try{
       const result=await runner();
-      if(result)return res.status(200).json({ok:true,...result,degraded:false,sourceMode:retrieval.mode,retrievalCount:retrieval.rows.length,crawler:retrieval.crawler,authenticated:Boolean(user),userId:user?.id||null,time:new Date().toISOString()});
+      if(result)return res.status(200).json({ok:true,...result,...agent,degraded:false,sourceMode:retrieval.mode,retrievalCount:retrieval.rows.length,crawler:retrieval.crawler,authenticated:Boolean(user),userId:user?.id||null,time:new Date().toISOString()});
     }catch(error){errors.push(clean(error?.message,300));}
   }
   const fallback=diagnostic(question,errors);
-  return res.status(200).json({ok:true,...fallback,degraded:true,sourceMode:retrieval.mode,retrievalCount:retrieval.rows.length,crawler:retrieval.crawler,authenticated:Boolean(user),userId:user?.id||null,providerErrors:errors,time:new Date().toISOString()});
+  return res.status(200).json({ok:true,...fallback,...agent,degraded:true,sourceMode:retrieval.mode,retrievalCount:retrieval.rows.length,crawler:retrieval.crawler,authenticated:Boolean(user),userId:user?.id||null,providerErrors:errors,time:new Date().toISOString()});
 }
