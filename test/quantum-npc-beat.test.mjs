@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {appendDialogue,beatTimeline} from '../lib/quantum-npc-beat.mjs';
+test('bounded alternating dialogue',()=>{let h=[];for(let i=0;i<20;i++)h=appendDialogue(h,i%2?'npc':'player','turn '+i);assert.equal(h.length,12);assert.equal(h[0].message,'turn 8');assert.throws(()=>appendDialogue(h,'npc','duplicate'));assert.throws(()=>appendDialogue(h,'player','x'.repeat(1001)));});
+test('original beat timing and bounds',()=>{const b=beatTimeline({bpm:120,bars:2});assert.equal(b.length,8);assert.equal(b[1].offsetMs,500);assert.equal(b[4].accent,true);assert.throws(()=>beatTimeline({bpm:0}));assert.throws(()=>beatTimeline({bars:33}));});

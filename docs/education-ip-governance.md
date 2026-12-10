@@ -1,0 +1,4 @@
+# TRYAMM education IP governance — draft for owner review
+Core education remains free; commercial licensing is separate.
+Inventory original QPH, academy, learning session and browser code; record authorship and contributor agreements. HoloTeacher, HoloProfessor, Classroom, Curriculum, Assessment, Trade Simulator, Virtual Laboratory, Research, Student Memory, Library, Offline Academy, Translator, Accessibility, Career Bridge, Apprenticeship, Sponsorship and Security remain development targets.
+Require dependency and asset license inventory, signed release provenance, secret scanning, youth privacy review and browser acceptance. Public repository history is not confidential. Review trademark availability and patentability with counsel before further confidential disclosure. No ownership assignment or license change is enacted by this draft.
