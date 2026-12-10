@@ -47,12 +47,25 @@ export const CHICAGO_MUSIC_LEGACY_ARTISTS:ChicagoMusicLegacyArtist[]=[
 
 export const chicagoMusicLegacyMissionId=(artistId:string)=>`chicago-music-legacy-${artistId}`
 
+// Original fictional mentor dialogue, not quotations or biographical reenactments.
+const careerThemes:Record<string,[string,string,string]>={
+ twista:['Precision under pressure','Practice a timed original verse','Deliver a clear rapid-flow performance'],
+ common:['Artistic identity','Write an original community-centered verse','Perform a spoken-word showcase'],
+ 'lupe-fiasco':['Creative independence','Develop an original concept track','Present your creative vision'],
+ 'da-brat':['Breaking barriers','Prepare a confident original showcase','Lead the headline performance'],
+ shawnna:['Performance development','Rehearse an original rhythmic verse','Deliver a stage-ready set'],
+ 'crucial-conflict':['Group collaboration','Coordinate original group verses','Perform a synchronized group set'],
+ 'chief-keef':['Independent distribution','Plan an original digital release','Present an independent release showcase'],
+ 'chance-the-rapper':['Independent artistry','Plan a community music showcase','Present your independent project'],
+ tink:['Rap and R&B versatility','Develop an original melodic hook','Perform your original crossover track'],
+};
 export function createChicagoMusicLegacySteps(artist:ChicagoMusicLegacyArtist){
+ const [theme,studio,stage]=careerThemes[artist.id]||[artist.legacyLabel,'Develop an original track in this musical lane','Present an original performance'];
  return [
-  {speaker:'Bennie',text:`Chicago music history is active. Follow the route for ${artist.displayName}: ${artist.legacyLabel}.`,objective:'Reach the Chicago music legacy marker',x:28,z:-12},
-  {speaker:'Music Legacy Guide',text:'Learn the lane, then build something original instead of copying a record, image or performance.',objective:'Visit the 64-Track Studio learning stop',x:-42,z:-30},
-  {speaker:'Creator Guide',text:'Turn the inspiration into your own performance, interview, commentary, beat, verse or Reel.',objective:'Create an original StreetVerse music moment',x:20,z:28},
-  {speaker:'Bennie',text:'Legacy route complete. Publish only original or cleared media.',objective:'Finish at the Creator Stage',x:38,z:38},
+  {speaker:'Bennie',text:`This fictional career challenge explores ${artist.displayName}'s musical lane: ${theme}. Your story begins with your own work.`,objective:'Reach the Chicago music legacy marker',x:28,z:-12},
+  {speaker:'Studio Mentor',text:`Studio time is limited. ${studio}. Make every rehearsal count.`,objective:studio,x:-42,z:-30},
+  {speaker:'Independent Producer',text:'The budget is tight and the audience is waiting. Prepare your own promotional moment without copying another artist.',objective:'Create an original StreetVerse music moment',x:20,z:28},
+  {speaker:'Stage Manager',text:`The doors are open. ${stage}. This is your fictional career story, not a reenactment or endorsement.`,objective:stage,x:38,z:38},
  ]
 }
 
