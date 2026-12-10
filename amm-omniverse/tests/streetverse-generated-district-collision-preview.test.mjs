@@ -32,3 +32,8 @@ assert.throws(()=>buildConstructionGeometry({...district,buildings:[{...district
 assert.throws(()=>buildConstructionGeometry({...district,buildings:Array(65).fill(district.buildings[0])}))
 preview.traverse(object=>{if(object.isMesh){object.geometry.dispose();object.material.dispose()}})
 console.log('Super VQuantum construction geometry and collision regression passed')
+
+for(const dimension of ['width','depth'])assert.throws(()=>buildConstructionGeometry({...district,buildings:[{...district.buildings[0],[dimension]:100}]}),/Invalid geometry dimensions/)
+const boundary=buildConstructionGeometry({...district,buildings:[{...district.buildings[0],width:90,depth:90}]})
+assert.equal(buildGeneratedDistrictCollisionBoxes(boundary).length,1)
+boundary.traverse(object=>{if(object.isMesh){object.geometry.dispose();object.material.dispose()}})
