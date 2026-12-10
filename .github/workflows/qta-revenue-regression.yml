@@ -16,3 +16,6 @@ jobs:
           node-version: '22'
       - run: node --check lib/qta-revenue.mjs
       - run: node --test test/qta-revenue.test.mjs
+
+      - run: node --check lib/qta-creator-payout.mjs
+      - run: node --test test/qta-creator-payout.test.mjs
