@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {negotiateDevice as n} from '../lib/quantum-device-capabilities.mjs';
+test('printer negotiation does not authorize execution',()=>{const p=n({deviceId:'p1',type:'printer2d',advertised:['print'],requested:['print','status']});assert.deepEqual(p.missing,['status']);assert.equal(p.compatible,false);assert.equal(p.executionApproved,false);});
+test('reject incompatible device capabilities and inherited types',()=>{for(const type of ['holotv','constructor'])assert.throws(()=>n({deviceId:'p1',type,advertised:['print'],requested:['print']}));});
