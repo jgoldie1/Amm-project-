@@ -15,4 +15,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test test/world-checkpoint-crypto.test.mjs test/world-checkpoint-vault.test.mjs test/world-integrated-construction.test.mjs test/super-vquantum-world-regression.test.mjs
+      - run: node --test test/world-checkpoint-crypto.test.mjs test/world-checkpoint-vault.test.mjs test/world-secure-construction.test.mjs test/world-integrated-construction.test.mjs test/super-vquantum-world-regression.test.mjs
