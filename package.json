@@ -28,7 +28,7 @@
     "test:recursive-improvement": "node test/recursive-improvement-smoke.js",
     "test:world": "node test/world-compiler-smoke.js && node test/world-certification-smoke.js && node test/velocity-planner-smoke.js && node test/my-world-smoke.js && node test/benny-velocity-command-center-smoke.js && node test/faith-world-preservation-smoke.js && node test/founder-alpha-90-release-smoke.js",
     "test:stubbs-ai": "node test/prompt-engine-smoke.js && node test/stubbs-ai-remediation-smoke.js && node test/stubbs-ai-second-brain-smoke.js && node test/stubbs-ai-tribrain-smoke.js && node test/stubbs-ai-runtime-smoke.js && node test/hologpt-chat-smoke.js && node test/ai-factory-smoke.js && node test/ai-training-smoke.js && node test/recursive-improvement-smoke.js",
-    "test:golden-era": "node --test test/golden-era-population.test.cjs test/golden-era-daily-life.test.cjs test/quantum-world-passport.test.cjs"
+    "test:golden-era": "node --test test/golden-era-population.test.cjs test/golden-era-daily-life.test.cjs test/quantum-world-passport.test.cjs test/quantum-agent-lifecycle.test.cjs"
   },
   "dependencies": {
     "express": "^4.21.2",
