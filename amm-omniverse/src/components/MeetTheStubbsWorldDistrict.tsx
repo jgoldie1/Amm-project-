@@ -64,10 +64,17 @@ const CHARACTERS:Character[]=[
  {name:'Asia Watson',role:'Family / StreetVerse',color:0x59e7ff,skin:0x9a674d,accent:0xf2ffff,x:18,z:2},
  {name:'Benny',role:'Family / Omni Host',color:0x66f0c2,skin:0x86563d,accent:0xeafff8,x:24,z:-5},
  {name:'Simone J',role:'Family / Postal Worker',color:0x5b8cff,skin:0x8f5b40,accent:0xffffff,x:30,z:2},
+ // Original procedural gameplay placeholders, not approved likenesses.
+ {name:'Nikki',role:'Friend / Original character preview',color:0x9d86ef,skin:0xa36b4b,accent:0xffffff,x:-24,z:12},
+ {name:'Jacobie Stubbs',role:'Student / Athlete / Placeholder',color:0x458ed9,skin:0x8a5638,accent:0xffffff,x:-12,z:12},
+ {name:'Coach',role:'Sports / Tutorial',color:0x66d9a8,skin:0x9a674d,accent:0xffffff,x:0,z:12},
+ {name:'Isaiah Stubbs',role:'Creator / Placeholder',color:0xe8b944,skin:0x8a5638,accent:0xffffff,x:12,z:12},
  ...SOCIAL_CREATOR_CHARACTERS,
  {name:'Cash Bae',role:'BIGO Host / Philadelphia',color:0xff6fae,skin:0x9a674d,accent:0xffffff,x:27,z:8,nativeAsset:'residentD'},
 ]
 const DIALOGUE:Record<string,string[]>={
+ Nikki:['Welcome to StreetVerse. Explore the neighborhood and meet the cast.'],
+ Coach:['Practice walking and running, then explore the neighborhood.'],
  // Original game dialogue, not quotations from the real host.
  'Cash Bae':['Welcome to my Philly creator lane. Meet the community and choose a creator activity.','Finish the welcome mission, then create a Reel from your StreetVerse story.'],
  'BJ Stubbs':['StreetVerse is moving. Pick a mission and build your lane.','The family district connects to the whole TRYAMM world.'],
