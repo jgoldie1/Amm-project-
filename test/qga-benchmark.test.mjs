@@ -6,3 +6,5 @@ test('percentiles and slow frames',()=>{const a=[40,10,20,30];const r=summarizeF
 test('invalid samples rejected',()=>{for(const a of [null,[],[1],[0,1],[-1,1],[NaN,1],[Infinity,1],['1',2]])assert.throws(()=>summarizeFrames(a),RangeError);});
 test('browser required',async()=>{await assert.rejects(measureFrames(),/Browser required/);});
 test('invalid options',async()=>{await assert.rejects(measureFrames({count:0}),RangeError);});
+
+test('sparse samples rejected',()=>{assert.throws(()=>summarizeFrames([16,,20]),RangeError);assert.throws(()=>summarizeFrames(Array(3)),RangeError);});
