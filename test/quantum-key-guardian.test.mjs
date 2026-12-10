@@ -1,0 +1,5 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {randomBytes} from 'node:crypto';
+import {createKeyGuardian} from '../lib/quantum-key-guardian.mjs';
+test('key rotation preserves old records and rejects retired keys',()=>{const a=randomBytes(32),b=randomBytes(32),payload={id:'city',revision:3};const old=createKeyGuardian(new Map([['a',a]]),'a');const record=old.seal('city',payload);const rotating=createKeyGuardian(new Map([['a',a],['b',b]]),'b');assert.deepEqual(rotating.open('city',record),payload);const next=rotating.rewrap('city',record);assert.equal(next.keyId,'b');const retired=createKeyGuardian(new Map([['b',b]]),'b');assert.deepEqual(retired.open('city',next),payload);assert.throws(()=>retired.open('city',record));assert.throws(()=>rotating.open('other',record));assert.throws(()=>rotating.open('city',{...record,keyId:'b'}));assert.throws(()=>rotating.open('city',{...record,envelope:{...record.envelope,tag:'00'.repeat(16)}}));assert.deepEqual(old.open('city',record),payload);});
