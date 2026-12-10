@@ -40,6 +40,9 @@ on:
       - 'amm-omniverse/streetverse-global-builder.html'
       - 'amm-omniverse/src/streetverse-global-builder.mjs'
       - 'amm-omniverse/tests/e2e/global-builder-preview.spec.ts'
+      - 'amm-omniverse/tests/e2e/global-builder-acceptance.spec.ts'
+      - 'amm-omniverse/scripts/global-builder-release-report.mjs'
+      - 'lib/district-release-gate.mjs'
       - 'amm-omniverse/vite.config.ts'
       - 'amm-omniverse/vercel.json'
       - 'amm-omniverse/package.json'
@@ -85,6 +88,9 @@ on:
       - 'amm-omniverse/streetverse-global-builder.html'
       - 'amm-omniverse/src/streetverse-global-builder.mjs'
       - 'amm-omniverse/tests/e2e/global-builder-preview.spec.ts'
+      - 'amm-omniverse/tests/e2e/global-builder-acceptance.spec.ts'
+      - 'amm-omniverse/scripts/global-builder-release-report.mjs'
+      - 'lib/district-release-gate.mjs'
       - 'amm-omniverse/vite.config.ts'
       - 'amm-omniverse/vercel.json'
       - 'amm-omniverse/package.json'
@@ -139,10 +145,19 @@ jobs:
           cache: npm
           cache-dependency-path: amm-omniverse/package-lock.json
       - run: npm ci --ignore-scripts --no-audit --no-fund
-      - run: node scripts/global-builder-preview.mjs public/generated-assets/global-builder
+      - run: node scripts/global-builder-worker.mjs public/generated-assets/global-builder
       - run: npx vite build
       - run: npm install --no-save --package-lock=false --ignore-scripts @playwright/test@1.56.1
       - run: npx playwright install --with-deps chromium
+      - name: Super VQuantum district acceptance
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: acceptance-evidence/district-playwright.json
+        run: npx playwright test tests/e2e/global-builder-acceptance.spec.ts --reporter=json --output=acceptance-test-results
+      - name: Report production release evidence
+        if: always()
+        run: >-
+          node scripts/global-builder-release-report.mjs public/generated-assets/global-builder
+          acceptance-evidence/district-playwright.json "$GITHUB_SHA" acceptance-evidence/district-release.json
       - run: npx playwright test tests/e2e/global-builder-preview.spec.ts
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
@@ -150,5 +165,7 @@ jobs:
           name: global-builder-browser-evidence
           path: |
             amm-omniverse/test-results/
+            amm-omniverse/acceptance-evidence/
+            amm-omniverse/acceptance-test-results/
             amm-omniverse/playwright-report/
           if-no-files-found: warn
