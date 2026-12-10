@@ -1,6 +1,8 @@
-import {useEffect,useMemo,useState} from 'react'
+import {lazy,Suspense,useEffect,useMemo,useState} from 'react'
 import StreetVerseRPActionSearch from './StreetVerseRPActionSearch'
 import StreetVerseRPOmnibar from './StreetVerseRPOmnibar'
+
+const StreetVerseServiceTraining=lazy(()=>import('./StreetVerseServiceTraining'))
 
 type SortMode='smart'|'nearby'|'mission'|'price'|'owned'
 type ActionId='quick'|'use'|'give'|'buy'|'sell'|'trade'|'pickup'|'drop'|'inspect'|'diagnose'|'repair'|'verify'|'open'|'enter'|'fuel'|'upgrade'|'customize'|'work'|'mission'|'call'|'dance'|'wave'|'tip'|'live'|'reel'
@@ -32,6 +34,7 @@ export default function StreetVerseActionCarousel(){
  const [sort,setSort]=useState<SortMode>('smart')
  const [page,setPage]=useState(0)
  const startInRP=typeof window!=='undefined'&&new URLSearchParams(window.location.search).get('open')==='rp'
+ const [trainingOpen,setTrainingOpen]=useState(false)
  const [open,setOpen]=useState(()=>startInRP)
  const [rpOpen,setRpOpen]=useState(startInRP)
  const [rpgState,setRpgState]=useState<{level?:number;xp?:number;activeQuestIds?:string[]}|null>(null)
@@ -101,6 +104,9 @@ export default function StreetVerseActionCarousel(){
   }
   dispatchEvent(new CustomEvent('tryamm:streetverse-context-action',{detail:{action:id,...ctx,sort}}))
  }
+ if(trainingOpen)return <Suspense fallback={<p role="status" style={{position:'fixed',top:'40%',left:'50%',zIndex:49001,background:'#091827',color:'#fff',padding:12}}>Loading training…</p>}>
+   <StreetVerseServiceTraining onClose={()=>{setTrainingOpen(false);setOpen(false)}}/>
+  </Suspense>
  if(!open)return <div aria-label="StreetVerse compact action launchers" style={{position:'fixed',right:'max(8px,env(safe-area-inset-right))',bottom:'calc(env(safe-area-inset-bottom, 0px) + 150px)',zIndex:39950,display:'grid',gap:7}}>
   <button aria-label="Open StreetVerse RP RPG emoji and GIF actions" onClick={()=>{setOpen(true);setRpOpen(true)}} style={{minHeight:46,borderRadius:12,border:'2px solid #c4a3ff',background:'#1a0a35ee',color:'#fff',font:'950 11px system-ui',padding:'0 12px'}}>🎭 RP / GIF</button>
   <button
@@ -113,6 +119,7 @@ export default function StreetVerseActionCarousel(){
    <div><div style={{fontSize:9,fontWeight:950,letterSpacing:1.4,color:'#67e8f9'}}>HOLO ACTIONS</div><div style={{fontSize:11,fontWeight:900}}>{ctx.label||'WORLD INTERACTION'}{ctx.broken?' • REPAIR REQUIRED':''}</div></div>
    <div style={{display:'flex',gap:8,flexShrink:0}}><button type="button" aria-label="Return to gameplay and collapse Holo Actions" onClick={()=>{setOpen(false);setRpOpen(false)}} style={playBtn}>🎮 PLAY</button><button type="button" aria-label="Close Holo Actions panel" onClick={()=>{setOpen(false);setRpOpen(false)}} style={closeBtn}>✕ CLOSE</button></div>
   </div>
+  <button type="button" onClick={()=>setTrainingOpen(true)} style={{...toolBtn,minHeight:44,marginBottom:8}}>Community Service Training</button>
   {mobile&&<div style={{display:'flex',gap:5,marginBottom:7}}><select aria-label="Sort actions" value={sort} onChange={e=>{setSort(e.target.value as SortMode);setPage(0)}} style={{flex:1,borderRadius:10,padding:'7px 8px',background:'#101827',color:'#fff',border:'1px solid #ffffff33',fontSize:9,fontWeight:900}}><option value="smart">SMART</option><option value="nearby">NEARBY</option><option value="mission">MISSION</option><option value="price">PRICE</option><option value="owned">OWNED</option></select><button onClick={()=>setRpOpen(v=>!v)} style={toolBtn}>{rpOpen?'HIDE RP':'🎭 RP / GENII'}</button></div>}
   <div style={{display:'grid',gridTemplateColumns:'28px repeat(5,minmax(0,1fr)) 28px',gap:5,alignItems:'stretch'}}>
    <button aria-label="Previous actions" onClick={()=>setPage(p=>(p-1+pages)%pages)} style={nav}>‹</button>
