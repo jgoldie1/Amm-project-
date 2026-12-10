@@ -15,4 +15,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test test/streetverse-world-director.test.mjs test/streetverse-immersive-capabilities.test.mjs test/streetverse-director-certification.test.mjs test/streetverse-world-execution.test.mjs test/quantum-universal-game-director.test.mjs test/quantum-game-studio-catalog.test.mjs test/quantum-game-studio-workspace.test.mjs test/quantum-game-studio-browser-integrity.test.mjs test/quantum-scene-editor.test.mjs test/quantum-editor-registry.test.mjs test/quantum-manufacturing-catalog.test.mjs
+      - run: node --test test/streetverse-world-director.test.mjs test/streetverse-immersive-capabilities.test.mjs test/streetverse-director-certification.test.mjs test/streetverse-world-execution.test.mjs test/quantum-universal-game-director.test.mjs test/quantum-game-studio-catalog.test.mjs test/quantum-game-studio-workspace.test.mjs test/quantum-game-studio-browser-integrity.test.mjs test/quantum-scene-editor.test.mjs test/quantum-editor-registry.test.mjs test/quantum-manufacturing-catalog.test.mjs test/quantum-manufacturing-compiler.test.mjs
