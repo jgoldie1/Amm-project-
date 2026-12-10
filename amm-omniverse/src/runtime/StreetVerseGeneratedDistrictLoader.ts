@@ -10,15 +10,15 @@ const allowed=new Set<GeneratedDistrictId>(['chicago','tampa','detroit'])
 /** Integrates original synthetic preview assets into the StreetVerse world scene.
  * This is not a finished real-city map or production-certified level.
  */
-export async function loadStreetVerseGeneratedDistrict(cityId:GeneratedDistrictId):Promise<GeneratedDistrictResult>{
+export async function loadStreetVerseGeneratedDistrict(cityId:GeneratedDistrictId,signal?:AbortSignal):Promise<GeneratedDistrictResult>{
  if(!allowed.has(cityId))throw new Error('Unsupported generated district')
  const base='/generated-assets/global-builder/'+cityId+'/'
- const manifestResponse=await fetch(base+'manifest.json',{cache:'no-store'})
+ const manifestResponse=await fetch(base+'manifest.json',{cache:'no-store',signal})
  if(!manifestResponse.ok)throw new Error('Generated district manifest unavailable')
  const manifest=await manifestResponse.json()
  if(manifest.cityId!==cityId||manifest.schema!=='tryamm.global-builder.synthetic-preview.v1'||manifest.productionCertified!==false||manifest.publishAuthority!==false||manifest.realWorldReconstruction!==false||manifest.geometry?.file!=='preview.glb'||!Array.isArray(manifest.buildings))throw new Error('Rejected district manifest or authority flags')
  assertGeometryProofQuality(manifest.quality)
- const assetResponse=await fetch(base+'preview.glb',{cache:'no-store'})
+ const assetResponse=await fetch(base+'preview.glb',{cache:'no-store',signal})
  if(!assetResponse.ok)throw new Error('Generated district GLB unavailable')
  const bytes=await assetResponse.arrayBuffer()
  const view=new DataView(bytes)

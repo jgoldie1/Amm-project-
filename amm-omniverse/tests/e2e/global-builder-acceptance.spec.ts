@@ -31,3 +31,19 @@ for (const [city, name] of [['chicago','Chicago'],['tampa','Tampa'],['detroit','
     await expect(inspect).toContainText('Overhead')
   })
 }
+
+test('immersive viewport keeps the latest generated district when requests overlap', async ({page}) => {
+  await page.route('**/chicago/manifest.json', async route => {
+    await page.waitForResponse(response => response.url().endsWith('/tampa/manifest.json'))
+    await route.continue().catch(() => {})
+  })
+  await page.goto('/xr')
+  const load = page.getByRole('button', {name:'LOAD BUILDER DISTRICT INTO WORLD'})
+  const chicagoRequested = page.waitForRequest('**/chicago/manifest.json')
+  await load.click()
+  await chicagoRequested
+  await page.getByLabel('Generated district city').selectOption('tampa')
+  await load.click()
+  await expect(page.getByRole('status').filter({hasText:'synthetic district attached'}))
+    .toContainText('Tampa synthetic district attached', {timeout:20_000})
+})
