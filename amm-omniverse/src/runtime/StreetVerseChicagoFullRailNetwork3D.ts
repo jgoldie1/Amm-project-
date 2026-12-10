@@ -16,16 +16,45 @@ export function addStreetVerseChicagoFullRailNetwork3D(scene:THREE.Scene){
  const boardVisible=(t:ReturnType<typeof active>)=>{if(!t)return;const ps=crowds.get(t.line.id)||[], riders=onboard.get(t.line.id)||[];while(ps.length&&riders.length<8){const p=ps.shift()!;root.remove(p);p.position.set(-5+(riders.length%4)*3,0.1,(riders.length%2?-.65:.65));p.scale.setScalar(.82);t.g.add(p);riders.push(p)}onboard.set(t.line.id,riders);window.dispatchEvent(new CustomEvent('tryamm:transit-onboard-riders',{detail:{lineId:t.line.id,count:riders.length}}))}
  const evacuateVisible=(t:ReturnType<typeof active>)=>{if(!t)return;const riders=onboard.get(t.line.id)||[], ps=crowds.get(t.line.id)||[];riders.splice(0).forEach((p,i)=>{t.g.remove(p);p.scale.setScalar(1);p.position.set(t.g.position.x-4+i*1.4,t.line.y+1.2,t.line.z-4.5);root.add(p);p.userData.targetX=t.g.position.x+(i%2?14:-14);ps.push(p)});onboard.set(t.line.id,[])}
  const emitState=(t:NonNullable<ReturnType<typeof active>>,extra:any={})=>window.dispatchEvent(new CustomEvent('tryamm:l-train-state',{detail:{lineId:t.line.id,x:t.g.position.x,speed:t.speed,doorsOpen:t.doors,throttle:t.throttle,brake:t.brake,disabled:t.disabled,onboard:(onboard.get(t.line.id)||[]).length,distanceToStation:t.targetX===null?Infinity:Math.abs(t.targetX-t.g.position.x),station:t.station,...extra}}))
- const onLine=(e:Event)=>{const d=(e as CustomEvent).detail||{},t=active(d.lineId);if(!t)return;t.manual=true;t.disabled=false;t.doors=false;t.station=d.stop;const count=Math.max(1,Number(d.stopIndex)+1),step=(t.line.length-36)/Math.max(2,count+2);t.targetX=Math.min(t.line.length/2-18,-t.line.length/2+18+step*count);t.speed=0;t.throttle=0;t.brake=1;emitState(t)}
+ const onLine=(e:Event)=>{const d=(e as CustomEvent).detail||{},t=active(d.lineId);if(!t)return;cancelBoarding(t.line.id);t.manual=true;t.disabled=false;t.doors=false;t.g.userData.doorsOpen=false;t.g.traverse(o=>{if(o.userData?.doorSide)o.position.x=0});t.station=d.stop;const count=Math.max(1,Number(d.stopIndex)+1),step=(t.line.length-36)/Math.max(2,count+2);t.targetX=Math.min(t.line.length/2-18,-t.line.length/2+18+step*count);t.speed=0;t.throttle=0;t.brake=1;emitState(t)}
  const onControl=(e:Event)=>{const d=(e as CustomEvent).detail||{},t=active(d.lineId);if(!t||t.disabled)return;t.manual=true;t.throttle=Math.max(0,Math.min(1,Number(d.throttle)||0));t.brake=Math.max(0,Math.min(1,Number(d.brake)||0));if(t.doors)t.throttle=0;emitState(t)}
- const onDoors=(e:Event)=>{const d=(e as CustomEvent).detail||{},t=active(d.lineId);if(!t)return;t.manual=true;t.doors=!!d.open;if(t.doors){t.throttle=0;t.brake=1;t.speed=0}else t.brake=Math.max(t.brake,.25);t.g.userData.doorsOpen=t.doors;t.g.traverse(o=>{if(o.userData?.doorSide)o.position.x=t.doors?o.userData.doorSide*.38:0});animateCrowd(t.line.id,t.g.position.x,t.doors);if(t.doors)setTimeout(()=>boardVisible(t),700);emitState(t,{station:d.station})}
+ const boardingTimers=new Map<string, ReturnType<typeof setTimeout>>()
+ function cancelBoarding(lineId:string){
+  const timer=boardingTimers.get(lineId)
+  if(timer!==undefined)clearTimeout(timer)
+  boardingTimers.delete(lineId)
+ }
+ const onDoors=(event:Event)=>{
+  const detail=(event as CustomEvent).detail||{}
+  const train=active(detail.lineId)
+  if(!train||typeof detail.open!=='boolean')return
+  const atStation=train.targetX!==null&&Math.abs(train.targetX-train.g.position.x)<=3.5
+  if(detail.open&&(train.disabled||!atStation||train.speed>.8)){
+   emitState(train)
+   return
+  }
+  if(train.doors===detail.open)return
+  cancelBoarding(train.line.id)
+  train.manual=true
+  train.doors=detail.open
+  if(train.doors){train.throttle=0;train.brake=1;train.speed=0}
+  else train.brake=Math.max(train.brake,.25)
+  train.g.userData.doorsOpen=train.doors
+  train.g.traverse(object=>{if(object.userData?.doorSide)object.position.x=train.doors?object.userData.doorSide*.38:0})
+  animateCrowd(train.line.id,train.g.position.x,train.doors)
+  if(train.doors)boardingTimers.set(train.line.id,setTimeout(()=>{
+   boardingTimers.delete(train.line.id)
+   if(train.doors&&!train.disabled)boardVisible(train)
+  },700))
+  emitState(train)
+ }
  const onAnnouncement=(e:Event)=>{const d=(e as CustomEvent).detail||{};if(typeof d.text!=='string')return;window.dispatchEvent(new CustomEvent('tryamm:transit-announcement-live',{detail:d}));try{if('speechSynthesis'in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(d.text);u.rate=.96;u.pitch=.95;speechSynthesis.speak(u)}}catch{}}
  const onBossStop=()=>{const t=active('red');if(!t)return;t.manual=true;t.disabled=true;t.throttle=0;t.brake=1;t.speed=0;t.targetX=t.g.position.x;emitState(t)}
  const onEvac=()=>{const t=active('red');if(!t)return;t.doors=true;t.g.traverse(o=>{if(o.userData?.doorSide)o.position.x=o.userData.doorSide*.38});evacuateVisible(t);animateCrowd('red',t.g.position.x,false);emitState(t,{evacuating:true});window.dispatchEvent(new CustomEvent('tryamm:transit-evacuation-active',{detail:{lineId:'red',passengers:(crowds.get('red')||[]).length}}))}
  const onReroute=()=>{const b=active('blue');if(!b)return;b.manual=true;b.disabled=false;b.brake=0;b.throttle=.65;b.targetX=Math.min(b.line.length/2-18,b.g.position.x+42);emitState(b,{rerouted:true})}
- const onRestore=()=>{trains.forEach(t=>{t.disabled=false;t.manual=false;t.doors=false;t.throttle=0;t.brake=0;t.station=undefined;t.targetX=null;t.g.traverse(o=>{if(o.userData?.doorSide)o.position.x=0})});window.dispatchEvent(new CustomEvent('tryamm:transit-network-live',{detail:{lines:LINES.length}}))}
+ const onRestore=()=>{trains.forEach(t=>{cancelBoarding(t.line.id);t.disabled=false;t.manual=false;t.doors=false;t.g.userData.doorsOpen=false;t.throttle=0;t.brake=0;t.station=undefined;t.targetX=null;t.g.traverse(o=>{if(o.userData?.doorSide)o.position.x=0})});window.dispatchEvent(new CustomEvent('tryamm:transit-network-live',{detail:{lines:LINES.length}}))}
  window.addEventListener('tryamm:transit-line-active',onLine);window.addEventListener('tryamm:transit-operator-control',onControl);window.addEventListener('tryamm:l-train-doors',onDoors);window.addEventListener('tryamm:transit-announcement',onAnnouncement);window.addEventListener('tryamm:transit-emergency-stop',onBossStop);window.addEventListener('tryamm:transit-evacuation',onEvac);window.addEventListener('tryamm:transit-reroute',onReroute);window.addEventListener('tryamm:transit-network-restored',onRestore)
  const clock=new THREE.Clock();let raf=0,last=clock.getElapsedTime(),stateTimer=0;const tick=()=>{const now=clock.getElapsedTime(),dt=Math.min(.05,now-last);last=now;stateTimer+=dt;trains.forEach(t=>{const brakeLights=t.g.userData.brakeLights as THREE.PointLight[]|undefined;if(brakeLights)brakeLights.forEach(l=>l.intensity=t.brake>0?.9:.15);if(!t.disabled){if(t.manual){if(!t.doors){const accel=t.throttle*5.4-t.brake*8.5;t.speed=Math.max(0,Math.min(11,t.speed+accel*dt));if(t.targetX!==null){const dx=t.targetX-t.g.position.x;if(Math.abs(dx)<.25&&t.speed<1.2){t.g.position.x=t.targetX;t.speed=0;t.brake=1}else if(t.speed>0)t.g.position.x+=Math.sign(dx)*t.speed*dt}else t.g.position.x+=t.speed*dt}}else{const span=t.line.length-30;t.g.position.x=-span/2+((now*8+t.phase)%span);t.speed=8}}});if(stateTimer>=.12){stateTimer=0;trains.filter(t=>t.manual||t.disabled).forEach(t=>emitState(t))}crowds.forEach(ps=>ps.forEach(p=>{if(Number.isFinite(p.userData?.targetX)){const dx=p.userData.targetX-p.position.x;p.position.x+=Math.sign(dx)*Math.min(Math.abs(dx),dt*2.2)}}));raf=requestAnimationFrame(tick)};tick()
  window.dispatchEvent(new CustomEvent('tryamm:streetverse-rail-network-ready',{detail:{lines:LINES.map(l=>({id:l.id,name:l.name,mode:l.mode})),subway:['red','blue'],elevated:['brown','green','orange','pink','purple'],surface:['yellow'],missionControlled:true,visiblePlatformCrowds:true,visibleOnboardRiders:true,bossControlled:true,manualThrottleBrake:true,stationAnnouncements:true,signals:true,trainLights:true,physicalStationInterlock:true}}))
- return {group:root,lines:LINES.length,subwayLines:2,visiblePassengers:Array.from(crowds.values()).reduce((n,p)=>n+p.length,0),dispose:()=>{cancelAnimationFrame(raf);window.removeEventListener('tryamm:transit-line-active',onLine);window.removeEventListener('tryamm:transit-operator-control',onControl);window.removeEventListener('tryamm:l-train-doors',onDoors);window.removeEventListener('tryamm:transit-announcement',onAnnouncement);window.removeEventListener('tryamm:transit-emergency-stop',onBossStop);window.removeEventListener('tryamm:transit-evacuation',onEvac);window.removeEventListener('tryamm:transit-reroute',onReroute);window.removeEventListener('tryamm:transit-network-restored',onRestore);scene.remove(root);root.traverse(o=>{const m=o as THREE.Mesh;m.geometry?.dispose?.();const material=m.material as THREE.Material|THREE.Material[]|undefined;if(Array.isArray(material))material.forEach(x=>x.dispose());else material?.dispose?.()})}}
+ return {group:root,lines:LINES.length,subwayLines:2,visiblePassengers:Array.from(crowds.values()).reduce((n,p)=>n+p.length,0),dispose:()=>{cancelAnimationFrame(raf);boardingTimers.forEach(clearTimeout);boardingTimers.clear();window.removeEventListener('tryamm:transit-line-active',onLine);window.removeEventListener('tryamm:transit-operator-control',onControl);window.removeEventListener('tryamm:l-train-doors',onDoors);window.removeEventListener('tryamm:transit-announcement',onAnnouncement);window.removeEventListener('tryamm:transit-emergency-stop',onBossStop);window.removeEventListener('tryamm:transit-evacuation',onEvac);window.removeEventListener('tryamm:transit-reroute',onReroute);window.removeEventListener('tryamm:transit-network-restored',onRestore);scene.remove(root);root.traverse(o=>{const m=o as THREE.Mesh;m.geometry?.dispose?.();const material=m.material as THREE.Material|THREE.Material[]|undefined;if(Array.isArray(material))material.forEach(x=>x.dispose());else material?.dispose?.()})}}
 }
