@@ -33,7 +33,7 @@ jobs:
 
   browser:
     name: Application build and browser regression
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 40
     defaults:
       run:
@@ -58,6 +58,7 @@ jobs:
           node tests/business-entry-bundle.mjs
           node --test tests/tryamm-integrated-release-preservation.test.mjs
       - name: Install browser test tooling
+        id: browser-tooling
         run: |
           npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund @playwright/test@1.57.0
           npx playwright install --with-deps chromium webkit
@@ -65,10 +66,10 @@ jobs:
         run: |
           npx playwright test core-launchers marketplace-feature-wiring holohuman global-builder-preview
       - name: Check storefront selection and catalog on Chromium and WebKit
-        if: success() || failure()
+        if: ${{ !cancelled() && steps.browser-tooling.outcome == 'success' }}
         run: npx playwright test --config playwright.business.config.ts
       - name: Check the business catalog on Chromium and WebKit
-        if: success() || failure()
+        if: ${{ !cancelled() && steps.browser-tooling.outcome == 'success' }}
         run: npx playwright test --config playwright.tryamm60.config.ts
       - uses: actions/upload-artifact@v4
         if: always()
@@ -78,3 +79,4 @@ jobs:
             amm-omniverse/test-results/
             amm-omniverse/playwright-report/
           if-no-files-found: ignore
+
