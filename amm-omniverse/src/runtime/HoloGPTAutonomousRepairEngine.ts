@@ -1,3 +1,4 @@
+import { beginRepairAttempt, validateBudget, type ResearchBudget } from '../lib/holoresearch/policy'
 export type RepairLayer='SOURCE'|'DEPENDENCY'|'TYPECHECK'|'TEST'|'CI'|'CONFIG'|'BUILD'|'DEPLOYMENT'|'PROVIDER'|'DATA'|'UNKNOWN'
 export type RepairAttempt={id:string;signature:string;layer:RepairLayer;changeSummary:string;result:'PLANNED'|'PASS'|'FAIL';evidence:string[]}
 export type RepairCase={id:string;errorSignature:string;layer:RepairLayer;attempts:RepairAttempt[];maxAttempts:number;checkpointId?:string}
@@ -61,4 +62,14 @@ export function nextRepairAction(c:RepairCase,log:string){
  guardAgainstRepairLoop(c,signature)
  const layer=detectRepairLayer(log)
  return{caseId:c.id,signature,layer,action:'inspect-smallest-relevant-source-and-create-reversible-patch',requiresCheckpoint:true}
+}
+
+/** Read-only research handoff. External workers must enforce their own authorization. */
+export function prepareRepairResearch(c: RepairCase, log: string, budget: ResearchBudget) {
+ validateBudget(budget)
+ const plan = nextRepairAction(c, log)
+ const incident = {id:c.id,stage:'researched' as const,attempts:c.attempts.length,maxAttempts:c.maxAttempts,evidence:[]}
+ // Reserve an attempt in the returned proposal; caller must persist atomically before dispatch.
+ const reservation = beginRepairAttempt(incident)
+ return { ...plan, mode:'engineering' as const, budget:{...budget}, reservedAttempt:reservation.attempts, requiresHumanReleaseApproval:true, readOnly:true }
 }
