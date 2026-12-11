@@ -24,6 +24,8 @@ const destinations = [
   {command:'open streetverse',name:'StreetVerse Safe Mode',url:'/streetverse?safe=1'},
   {command:'open world builder',name:'StreetVerse Global Builder',url:'/streetverse/global-builder'},
   {command:'open stubbs ai',name:'Stubbs AI Business OS',url:'/business-os'},
+  {command:'open aria',name:'ARIA',url:'/holohuman.html?mode=holographic'},
+  {command:'open nova',name:'NOVA',url:'/holohuman.html?mode=holographic&guide=nova'},
   {command:'open holo lab',name:'Holo Lab',url:'/holo-lab'},
 ] as const
 
@@ -65,10 +67,10 @@ export default function JarvisLocalPanel() {
     if(!command)return
     setInput('')
     setStatus('')
-    const target=destinations.find(item=>item.command===command)
+    const target=destinations.find(item=>item.command===command.replace(/^open (?:holographic )?(?:meta|holo) ?human$/, 'open aria'))
     setDestination(target)
     const response=target ? `I found ${target.name}. Use the link below to open it.`
-      : 'I can open StreetVerse, World Builder, Stubbs AI, or Holo Lab. Try “open” followed by the name.'
+      : 'I can open StreetVerse, World Builder, Stubbs AI, ARIA, NOVA, or Holo Lab. Try “open” followed by the name.'
     setReply(response)
     speak(response)
   }

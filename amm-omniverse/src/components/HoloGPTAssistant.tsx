@@ -5,7 +5,7 @@ import { getAccessToken } from '../services/supabaseClient'
 type Msg={role:'user'|'assistant';content:string;provider?:string;agent?:string}
 type SourceMode='auto'|'fast'|'holo'|'oracle'|'old-web'|'historical'
 type RetrievalItem={title?:string;headline?:string;summary?:string;sourceName?:string;sourceUrl?:string|null;verification?:string;kind?:string;city?:string;representation?:string}
-type Props={showLauncher?:boolean;openOnMount?:boolean}
+type Props={guide?:"ARIA"|"NOVA";onDismiss?:()=>void;showLauncher?:boolean;openOnMount?:boolean}
 type Health={ok:boolean;provider?:string;model?:string;error?:string;degraded?:boolean}
 const KEY='tryamm_hologpt_history_v1'
 
@@ -13,6 +13,12 @@ function loadHistory():Msg[]{try{const v=JSON.parse(localStorage.getItem(KEY)||'
 function invoke(name:string){const fn=(window as any)[name];if(typeof fn==='function'){fn();return true}return false}
 function localIntent(question:string){
   const q=question.toLowerCase().trim()
+  const match=q.match(/^(?:open|launch|show me) (?:the )?(?:holographic )?(meta ?human|holo ?human|aria|nova)[.!]?$/)
+  if(match){
+    window.location.assign('/holohuman.html?mode=holographic&guide='+(match[1]==='nova'?'nova':'aria'))
+    return 'Opening HoloHuman Studio.'
+  }
+
   if (/^(?:please\s+)?(?:open|launch|show me|go to)\s+(?:the\s+)?(?:streetverse\s+)?(?:global builder|world builder|district previews)[.!]?$/i.test(q)) {
     window.location.assign('/streetverse/global-builder')
     return 'Opening the StreetVerse district previews.'
@@ -134,7 +140,7 @@ function compactRetrieval(items:RetrievalItem[],limit=8){
   }))
 }
 
-export default function HoloGPTAssistant({showLauncher=true,openOnMount=false}:Props){
+export default function HoloGPTAssistant({guide,onDismiss,showLauncher=true,openOnMount=false}:Props){
   const [open,setOpen]=useState(openOnMount)
   const [jarvisLocal,setJarvisLocal]=useState(false)
   const [messages,setMessages]=useState<Msg[]>(loadHistory)
@@ -194,7 +200,9 @@ export default function HoloGPTAssistant({showLauncher=true,openOnMount=false}:P
       }
       setRetrievalStatus('')
       const token=await getAccessToken()
-      const r=await fetch('/api/ai/answer',{method:'POST',headers:{'content-type':'application/json',...(token?{authorization:`Bearer ${token}`}:{})},body:JSON.stringify({question,history,sourceMode,retrievalContext,providerPreference,role:agentRole})})
+      const r=await fetch('/api/ai/answer',{method:'POST',headers:{'content-type':'application/json',...(token?{authorization:`Bearer ${token}`}:{})},body:JSON.stringify({question:guide && agentRole==='hologpt'
+        ? (guide==='ARIA'?'As ARIA, an executive assistant, organize the answer into practical next steps.':'As NOVA, an instructor, explain the answer using a short example.')+'\n'+question
+        : question,history,sourceMode,retrievalContext,providerPreference,role:agentRole})})
       const data=await readJson(r)
       if(!r.ok)throw new Error(data.error||`AI API ${r.status}`)
       const answer=String(data.answer||'').trim()||fallbackAnswer(question,'No answer returned by the AI service.')
@@ -212,9 +220,9 @@ export default function HoloGPTAssistant({showLauncher=true,openOnMount=false}:P
   const statusColor=health?.ok?'#78ffb4':'#e8b944'
   return <>
     {showLauncher&&<button aria-label="Open HoloGPT" onClick={()=>setOpen(true)} style={{position:'fixed',right:12,bottom:18,zIndex:10030,border:'1px solid #4fe3ffaa',borderRadius:999,padding:'12px 16px',background:'linear-gradient(135deg,#061c29,#171128)',color:'#4fe3ff',fontFamily:'monospace',fontWeight:950,fontSize:11,cursor:'pointer',boxShadow:'0 0 28px #4fe3ff33'}}>◈ HOLOGPT</button>}
-    {open&&<div role="dialog" aria-label="HoloGPT" style={{position:'fixed',inset:0,zIndex:12000,background:'rgba(1,3,10,.82)',backdropFilter:'blur(8px)',display:'flex',alignItems:'flex-end',justifyContent:'flex-end',padding:12}} onClick={()=>setOpen(false)}>
-      <div onClick={e=>e.stopPropagation()} style={{width:'min(96vw,460px)',height:'min(82vh,690px)',background:'linear-gradient(160deg,#06101a,#080615)',border:'1px solid #4fe3ff77',borderRadius:22,display:'flex',flexDirection:'column',overflow:'hidden',boxShadow:'0 28px 90px #000d'}}>
-        <header style={{padding:'14px 16px',borderBottom:'1px solid #4fe3ff22',display:'flex',alignItems:'center',gap:10}}><div style={{fontSize:27}}>◈</div><div style={{flex:1}}><div style={{color:'#fff',fontWeight:950}}>HoloGPT</div><div style={{fontSize:9,color:statusColor,fontFamily:'monospace'}}>{status}{health?.provider?` · ${health.provider}`:''}</div></div><button aria-label="Close HoloGPT" onClick={()=>setOpen(false)} style={{background:'transparent',border:'1px solid #334',color:'#fff',borderRadius:'50%',width:34,height:34,cursor:'pointer'}}>×</button></header>
+    {open&&<div role="dialog" aria-label="HoloGPT" style={{position:'fixed',inset:0,zIndex:12000,background:'rgba(1,3,10,.82)',backdropFilter:'blur(8px)',display:'flex',alignItems:'flex-end',justifyContent:'flex-end',padding:12}} onClick={()=>{setOpen(false);onDismiss?.()}}>
+      <div onClick={e=>e.stopPropagation()} style={{width:'min(96vw,460px)',height:'min(82vh,690px)',background:'linear-gradient(160deg,#06101a,#080615)',border:'1px solid #4fe3ff77',borderRadius:22,display:'flex',flexDirection:'column',overflowY:'auto',boxShadow:'0 28px 90px #000d'}}>
+        <header style={{padding:'14px 16px',borderBottom:'1px solid #4fe3ff22',display:'flex',alignItems:'center',gap:10}}><div style={{fontSize:27}}>◈</div><div style={{flex:1}}><div style={{color:'#fff',fontWeight:950}}>HoloGPT{guide && ' · '+guide}</div><div style={{fontSize:9,color:statusColor,fontFamily:'monospace'}}>{status}{health?.provider?` · ${health.provider}`:''}</div></div><button aria-label="Close HoloGPT" onClick={()=>{setOpen(false);onDismiss?.()}} style={{background:'transparent',border:'1px solid #334',color:'#fff',borderRadius:'50%',width:34,height:34,cursor:'pointer'}}>×</button></header>
         <button type="button" aria-pressed={jarvisLocal} disabled={busy} onClick={()=>setJarvisLocal(value=>!value)}
           style={{minHeight:44,margin:'8px 12px',borderRadius:10,border:'1px solid #7ce3ef',background:'#123048',color:'#fff'}}>
           {jarvisLocal?'Return to HoloGPT':'Open Jarvis Local'}
@@ -264,7 +272,7 @@ export default function HoloGPTAssistant({showLauncher=true,openOnMount=false}:P
           {messages.map((m,i)=><div key={i} style={{display:'flex',justifyContent:m.role==='user'?'flex-end':'flex-start',margin:'10px 0'}}><div style={{maxWidth:'88%',whiteSpace:'pre-wrap',lineHeight:1.55,fontSize:12,padding:'10px 12px',borderRadius:14,background:m.role==='user'?'#e8b94418':'#4fe3ff12',border:`1px solid ${m.role==='user'?'#e8b94444':'#4fe3ff33'}`,color:m.role==='user'?'#ffe7a0':'#e8faff'}}>{m.content}{(m.agent||m.provider)&&<div style={{marginTop:7,fontSize:8,color:'#6f8d9e',fontFamily:'monospace'}}>{[m.agent,m.provider].filter(Boolean).join(" · ")}</div>}</div></div>)}
           {busy&&<div style={{color:'#4fe3ff',fontFamily:'monospace',fontSize:11}}>HOLOGPT IS THINKING…</div>}<div ref={end}/>
         </div>
-        <div style={{padding:12,borderTop:'1px solid #4fe3ff22',display:'flex',gap:8}}><textarea aria-label="Message HoloGPT" value={input} onChange={e=>setInput(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}}} placeholder="Ask HoloGPT or say open Holoverse…" rows={2} style={{flex:1,resize:'none',borderRadius:12,border:'1px solid #334b5b',background:'#050912',color:'#fff',padding:10,fontFamily:'inherit'}}/><button onClick={send} disabled={disabled} style={{border:0,borderRadius:12,padding:'0 15px',background:'#4fe3ff',color:'#041018',fontWeight:950,cursor:disabled?'not-allowed':'pointer',opacity:disabled?.55:1}}>SEND</button></div>
+        <div style={{padding:12,borderTop:'1px solid #4fe3ff22',display:'flex',gap:8}}><textarea aria-label="Message HoloGPT" value={input} onChange={e=>setInput(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}}} placeholder="Ask HoloGPT or say open Holoverse…" rows={2} style={{flex:1,minWidth:0,resize:'none',borderRadius:12,border:'1px solid #334b5b',background:'#050912',color:'#fff',padding:10,fontFamily:'inherit'}}/><button onClick={send} disabled={disabled} style={{border:0,borderRadius:12,padding:'0 15px',background:'#4fe3ff',color:'#041018',fontWeight:950,cursor:disabled?'not-allowed':'pointer',opacity:disabled?.55:1}}>SEND</button></div>
         </>}
       </div>
     </div>}

@@ -84,7 +84,7 @@ export default function TryammHoloVerseHome(){
       ['Sparrow Map','/legacy?open=sparrow'],
       ['Living Worlds','/legacy?open=holoverse'],
       ['Marketplace','/marketplace'],
-      ['ARIA & NOVA · HoloHuman','/holohuman.html'],
+      ['ARIA & NOVA · HoloHuman','/holohuman.html?mode=holographic'],
       ['Ask HoloGPT','/legacy?open=hologpt'],
       ['Talk to Jarvis','/jarvis'],
       ['Accessibility','/accessibility'],

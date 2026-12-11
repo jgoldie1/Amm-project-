@@ -13,6 +13,7 @@ export default function HoloverseHub({onClose}:Props){
   useEffect(()=>{const esc=(e:KeyboardEvent)=>{if(e.key==='Escape')onClose()};window.addEventListener('keydown',esc);return()=>window.removeEventListener('keydown',esc)},[onClose])
   const setScreen=useGameStore(s=>s.setScreen)
   const launches:Launch[]=[
+    {icon:'✧',label:'HoloHuman',description:'Meet ARIA and NOVA in holographic mode.',status:'BETA',open:()=>location.assign('/holohuman.html?mode=holographic')},
     {icon:'◈',label:'HoloGPT',description:'Unified TRYAMM assistant across worlds and services.',status:'LIVE',open:()=>{if(!invoke('__showHoloGPT'))event('tryamm:open-hologpt')}},
     {icon:'🏙',label:'StreetVerse',description:'Playable living world, missions, businesses, creator commerce and mobility.',status:'BETA',open:()=>{window.location.href='/streetverse'}},
     {icon:'🎭',label:'StreetVerse RP/RPG',description:'Role-play missions, XP, faction influence, emoji, animation, GIF discovery and social story scenes.',status:'BETA',open:()=>{window.location.href='/streetverse?open=rp'}},
@@ -39,7 +40,7 @@ export default function HoloverseHub({onClose}:Props){
     {icon:'✦',label:'Command Nexus',description:'Inspect controls, telemetry and readiness across TRYAMM.',status:'BETA',open:()=>{if(!invoke('__showCommandNexus'))event('tryamm:open-command-nexus')}},
   ]
   const workflow=[
-    {title:'01 • ENTER & PLAY',labels:['HoloGPT','StreetVerse','StreetVerse RP/RPG']},
+    {title:'01 • ENTER & PLAY',labels:['HoloGPT','HoloHuman','StreetVerse','StreetVerse RP/RPG']},
     {title:'02 • CREATE & BROADCAST',labels:['Holo Reels','Holo Music','Holo Drama','Holo TV + Network']},
     {title:'03 • COMMERCE & EARNINGS',labels:['Holo Marketplace','Holographic Gallery','Holo Style','Holo Ads']},
     {title:'04 • DELIVERY & SERVICE',labels:['Holo Delivery','Holo Ride + Drone','Holo Fridge','Holo Care','Holo Services']},
