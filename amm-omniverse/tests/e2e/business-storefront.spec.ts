@@ -6,8 +6,8 @@ test.beforeEach(async({page})=>{
 test('business home exposes all demos and never loads the game',async({page},info)=>{
  const requests:string[]=[];page.on('request',request=>requests.push(request.url()))
  await page.goto('/business-app.html')
- await expect(page.getByRole('heading',{name:'Choose a business. Try its demo.'})).toBeVisible()
- await expect(page.locator('.catalog-card')).toHaveCount(16)
+ await expect(page.getByRole('heading',{name:'Choose a business. Open its full website.'})).toBeVisible()
+ await expect(page.locator('.catalog-card')).toHaveCount(136)
  for(const name of ids)await expect(page.getByRole('button',{name:'Try '+name+' demo',exact:true})).toBeAttached()
  await expect(page.getByRole('link',{name:'StreetVerse · optional game ↗'})).toHaveAttribute('href','/streetverse')
  expect(requests.filter(url=>/vendor-three|rapier|maplibre|StreetVerse.*\.js/i.test(url))).toEqual([])
@@ -36,7 +36,7 @@ test('appointment demo validates input and hands off the chosen template',async(
  await demo.getByRole('button',{name:'Customize template #01',exact:true}).click()
  await expect(page.getByText('Template #01 selected. Add your details below.',{exact:true})).toBeVisible()
 })
-test('all sixteen demos open and return to the catalog',async({page})=>{
+test('all sixteen original demos open and return to the catalog',async({page})=>{
  await page.goto('/business-app.html')
  for(const name of ids){
   await page.getByRole('button',{name:'Try '+name+' demo',exact:true}).click()
@@ -69,7 +69,7 @@ test('pilot exports an honest-review draft without advertising consent or submis
 test('search finds a new business demo',async({page})=>{
  await page.goto('/business-app.html')
  await page.getByLabel('Find a business template').fill('cleaning')
- await expect(page.locator('.catalog-card')).toHaveCount(1)
+ await expect(page.locator('.catalog-card').filter({has:page.getByRole('heading',{name:'Cleaning & Home Care',exact:true})})).toHaveCount(1)
  await page.getByRole('button',{name:'Try Cleaning & Home Care demo',exact:true}).click()
  const demo=page.getByRole('region',{name:'Fresh Start Cleaning interactive demo'})
  await demo.getByLabel('Your name for this demo').fill('Sample client')
@@ -79,7 +79,7 @@ test('search finds a new business demo',async({page})=>{
 test('owner drafts can be previewed and downloaded without granting publication',async({page})=>{
  await page.goto('/business-app.html#template-manager')
  const studio=page.locator('#template-manager')
- if(await studio.locator('details').first().getAttribute('open')===null)await studio.locator('details').first().locator('summary').click()
+ const toggle=studio.getByText('Create or manage a template listing',{exact:true});if(await toggle.locator('..').getAttribute('open')===null)await toggle.click()
  await studio.getByLabel('Start from a template',{exact:true}).selectOption('11')
  await studio.getByRole('button',{name:'Start a new listing from this template',exact:true}).click()
  await studio.getByLabel('Template name',{exact:true}).fill('My cleaning template')
@@ -107,7 +107,7 @@ test('a published owner template appears with its server price and customization
  await page.goto('/business-app.html?demo='+id)
  const demo=page.getByRole('region',{name:'Your Travel Studio interactive demo'})
  await expect(demo).toBeVisible()
- await expect(page.locator('.catalog-card')).toHaveCount(17)
+ await expect(page.locator('.catalog-card')).toHaveCount(137)
  await demo.getByRole('button',{name:'Customize template #'+id,exact:true}).click()
  await expect(page.locator('#template-store')).toContainText('Proposed price: $79 once + $0/month')
  await expect(page.locator('#template-store').getByLabel('Headline',{exact:true})).toHaveValue('Plan your next journey.')

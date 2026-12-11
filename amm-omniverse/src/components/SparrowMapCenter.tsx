@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import {createPortal} from 'react-dom'
 import * as maplibregl from 'maplibre-gl'
 import type { Map as MapLibreMap } from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
@@ -187,7 +188,7 @@ export default function SparrowMapCenter({onClose}:{onClose:()=>void}){
     if(typeof nav==='function'){onClose();nav(path)}
   }
 
-  return <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label="TRYAMM Sparrow Map" style={{position:'fixed',inset:0,zIndex:10060,background:'#020711',color:'#fff',display:'grid',gridTemplateRows:'auto 1fr',fontFamily:'Inter,system-ui,sans-serif'}}>
+  return createPortal(<div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label="TRYAMM Sparrow Map" style={{position:'fixed',inset:0,zIndex:2147483647,background:'#020711',color:'#fff',display:'grid',gridTemplateRows:'auto 1fr',fontFamily:'Inter,system-ui,sans-serif'}}>
     <header style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:12,padding:'12px 14px',borderBottom:'1px solid #193244',background:'linear-gradient(90deg,#07131f,#111022)'}}>
       <div>
         <div style={{fontSize:10,letterSpacing:2.5,fontWeight:900,color:'#4fe3ff'}}>TRYAMM • STREETVERSE</div>
@@ -243,5 +244,5 @@ export default function SparrowMapCenter({onClose}:{onClose:()=>void}){
         </div>
       </aside>
     </div>
-  </div>
+  </div>,document.body)
 }
