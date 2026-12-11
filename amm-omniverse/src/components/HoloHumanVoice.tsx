@@ -5,7 +5,7 @@ interface Dictation {
   stop(): void
   abort(): void
   onresult: (event: {results: SpeechRecognitionResultList}) => void
-  onerror: () => void
+  onerror: (event?: {error?: string}) => void
   onend: () => void
 }
 
@@ -19,12 +19,14 @@ type Props = {
   onCaption: (caption: string) => void
   onDictate: (text: string) => void
   onListening: (active: boolean) => void
+  onKeyboardDictation: () => void
 }
 
-export default function HoloHumanVoice({reply, onCaption, onDictate, onListening}: Props) {
+export default function HoloHumanVoice({reply, onCaption, onDictate, onListening, onKeyboardDictation}: Props) {
   const browser = window as VoiceWindow
   const Recognition = browser.SpeechRecognition || browser.webkitSpeechRecognition
   const mic = useRef<Dictation | null>(null)
+  const micTimeout = useRef<number | undefined>(undefined)
   const speech = useRef<SpeechSynthesisUtterance | null>(null)
   const [listening, setListening] = useState(false)
   const [reading, setReading] = useState(false)
@@ -35,10 +37,11 @@ export default function HoloHumanVoice({reply, onCaption, onDictate, onListening
     function release() {
       const active = mic.current
       mic.current = null
+      window.clearTimeout(micTimeout.current)
       active?.abort()
       if (speech.current) {
         speech.current = null
-        synth.cancel()
+        synth?.cancel()
       }
       onCaption('')
       onListening(false)
@@ -56,24 +59,40 @@ export default function HoloHumanVoice({reply, onCaption, onDictate, onListening
   function mute() {
     if (!speech.current) return
     speech.current = null
-    synth.cancel()
+    synth?.cancel()
     onCaption('')
     setReading(false)
     setStatus('Muted')
   }
 
+  function keyboardDictation() {
+    const active = mic.current
+    mic.current = null
+    window.clearTimeout(micTimeout.current)
+    active?.abort()
+    setListening(false)
+    onListening(false)
+    setStatus('Tap the microphone on your iPhone keyboard, dictate, then press SEND.')
+    onKeyboardDictation()
+  }
+
   function dictate() {
-    if (!Recognition) return
+    if (!Recognition) { keyboardDictation(); return }
     if (mic.current) {
       mic.current.stop()
       return
     }
     mute()
-    const session = new Recognition()
+    let session: Dictation
+    try { session = new Recognition() } catch {
+      keyboardDictation()
+      return
+    }
     mic.current = session
     function finish(message: string) {
       if (session !== mic.current) return
       mic.current = null
+      window.clearTimeout(micTimeout.current)
       onListening(false)
       setListening(false)
       setStatus(message)
@@ -88,12 +107,19 @@ export default function HoloHumanVoice({reply, onCaption, onDictate, onListening
         session.abort()
       }
     }
-    session.onerror = () => finish('Dictation unavailable. Check microphone access or type.')
-    session.onend = () => finish('No speech detected. Try again or type.')
+    session.onerror = event => finish(event?.error === 'not-allowed' || event?.error === 'service-not-allowed'
+      ? 'Microphone permission denied or speech service unavailable. Use Keyboard mic or check Safari microphone settings.'
+      : 'Dictation unavailable. Try Keyboard mic instead.')
+    session.onend = () => finish('No speech detected. Try Keyboard mic or start again.')
     try {
       onListening(true)
       setListening(true)
       setStatus('Listening…')
+      micTimeout.current = window.setTimeout(() => {
+        if (mic.current !== session) return
+        finish('Microphone timed out. Try Keyboard mic instead.')
+        session.abort()
+      }, 20000)
       session.start()
     } catch {
       session.onerror()
@@ -105,13 +131,11 @@ export default function HoloHumanVoice({reply, onCaption, onDictate, onListening
     const voices = synth.getVoices().filter(voice => voice.localService)
     const voice = voices.find(item => item.lang === navigator.language) ||
       voices.find(item => item.lang.startsWith('en')) || voices[0]
-    if (!voice) {
-      setStatus('No local voice available. Read the reply in chat.')
-      return
-    }
+    // Safari may initially return no voices. Let the browser choose its default.
+    // HoloHuman playback may use an online browser voice; JARVIS remains local-only.
     const line = new SpeechSynthesisUtterance(reply)
-    line.voice = voice
-    line.lang = voice.lang
+    if (voice) { line.voice = voice; line.lang = voice.lang }
+    else line.lang = navigator.language || 'en-US'
     speech.current = line
     // Some local voices only emit start and end events.
     line.onstart = () => {
@@ -135,7 +159,7 @@ export default function HoloHumanVoice({reply, onCaption, onDictate, onListening
     line.onend = () => finish('')
     line.onerror = () => finish('Playback unavailable. Read the reply in chat.')
     setReading(true)
-    setStatus('Reading reply…')
+    setStatus(voice ? 'Reading reply…' : 'Reading with browser default voice…')
     try {
       synth.speak(line)
     } catch {
@@ -144,9 +168,10 @@ export default function HoloHumanVoice({reply, onCaption, onDictate, onListening
   }
 
   return <div className="host-voice">
-    <button disabled={!Recognition} aria-pressed={listening} onClick={dictate}>{listening ? 'Stop mic' : 'Tap to talk'}</button>
+    <button aria-pressed={listening} onClick={dictate}>{listening ? 'Stop mic' : 'Tap to talk'}</button>
+    <button type="button" onClick={keyboardDictation}>Keyboard mic</button>
     <button disabled={!reply || !synth || reading || listening} onClick={readReply}>Read reply</button>
     <button disabled={!reading} onClick={mute}>Mute</button>
-    <small role="status">{status || (Recognition ? 'Your browser may process dictation online.' : 'Use keyboard dictation or type.')}</small>
+    <small role="status">{status || (Recognition ? 'Browser dictation and playback may use online services. Keyboard mic is an alternative.' : 'Tap Keyboard mic and use your keyboard microphone. Browser playback may use online services.')}</small>
   </div>
 }
