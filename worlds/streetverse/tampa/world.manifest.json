@@ -1,0 +1,187 @@
+{
+  "schemaVersion": 1,
+  "worldId": "streetverse-us-fl-tampa",
+  "name": "StreetVerse Tampa",
+  "status": "development_manifest_not_deployed",
+  "parentWorld": "streetverse-earth",
+  "geo": {
+    "country": "US",
+    "region": "FL",
+    "city": "Tampa",
+    "latitude": 27.9506,
+    "longitude": -82.4572
+  },
+  "worldBounds": {
+    "radiusKm": 15,
+    "coordinateSystem": "local-enu",
+    "originLatitude": 27.9506,
+    "originLongitude": -82.4572
+  },
+  "districts": [
+    {
+      "id": "riverwalk",
+      "name": "Downtown Tampa Riverwalk",
+      "theme": "waterfront-walking-cycling-boating-business",
+      "status": "planned",
+      "buildPriority": 0
+    },
+    {
+      "id": "channelside",
+      "name": "Channelside",
+      "theme": "housing-shopping-waterfront",
+      "status": "planned",
+      "buildPriority": 1
+    },
+    {
+      "id": "ybor-city",
+      "name": "Ybor City",
+      "theme": "culture-entertainment-restaurants",
+      "status": "planned",
+      "buildPriority": 2
+    },
+    {
+      "id": "airport",
+      "name": "Tampa airport arrival",
+      "theme": "simulated-air-travel-ground-transport",
+      "status": "planned",
+      "buildPriority": 1
+    }
+  ],
+  "landmarks": [
+    {
+      "id": "lateasia-beauty-house",
+      "name": "LaTeasia Monroe Beauty House",
+      "kind": "business-passport",
+      "districtId": "riverwalk",
+      "placement": "virtual_showcase_not_physical_address",
+      "website": "/lateasia-beauty-house.html",
+      "ownerApproval": "pending",
+      "enabled": false
+    },
+    {
+      "id": "lateasia-mansion",
+      "name": "LaTeasia flagship mansion",
+      "kind": "virtual-residence",
+      "districtId": "channelside",
+      "placement": "fictional_virtual_property",
+      "enabled": false
+    },
+    {
+      "id": "fashion-district",
+      "name": "Fashion and Beauty Network",
+      "kind": "virtual-commerce",
+      "districtId": "riverwalk",
+      "placement": "fictional_virtual_property",
+      "website": "/jacobie-visions.html",
+      "enabled": false
+    },
+    {
+      "id": "beauty-academy",
+      "name": "Beauty Academy",
+      "kind": "virtual-education",
+      "districtId": "riverwalk",
+      "enabled": false
+    }
+  ],
+  "generation": {
+    "worldForger": {
+      "requested": true,
+      "adapter": "pending_inventory",
+      "tiles": "streamed-by-district",
+      "deterministicSeed": "streetverse-tampa-riverwalk-v1"
+    },
+    "assetForger": {
+      "requested": true,
+      "adapter": "pending_inventory",
+      "assets": [
+        "roads",
+        "walkways",
+        "river",
+        "parks",
+        "trees",
+        "buildings",
+        "interiors",
+        "pedestrians",
+        "vehicles",
+        "boats",
+        "airport",
+        "storefronts"
+      ],
+      "licenseVerificationRequired": true
+    }
+  },
+  "performance": {
+    "mobileFirst": true,
+    "streamingChunks": true,
+    "distanceLod": true,
+    "instancing": true,
+    "fallback2d": true
+  },
+  "globalExpansion": {
+    "worldIndex": "streetverse-earth",
+    "cityManifestFormat": "versioned",
+    "activation": "requires_validation"
+  },
+  "safety": {
+    "noRegression": true,
+    "doNotReplaceExistingCity": true,
+    "productionEnabled": false,
+    "requiresOwnerApproval": true
+  },
+  "buildSequence": [
+    "riverwalk",
+    "airport",
+    "channelside",
+    "ybor-city"
+  ],
+  "firstPlayableSlice": {
+    "districts": [
+      "riverwalk",
+      "airport"
+    ],
+    "status": "build-jobs-only",
+    "requires": [
+      "licensed-boundaries",
+      "road-network",
+      "building-assets",
+      "player-spawn",
+      "collision",
+      "mobile-render-proof",
+      "persistence",
+      "character-profile-isolation",
+      "flight-handoff"
+    ]
+  },
+  "missionChapter": [
+    "depart-chicago",
+    "fly-to-tampa",
+    "collect-luggage",
+    "ground-transport",
+    "arrive-riverwalk",
+    "explore-neighborhood",
+    "visit-beauty-house",
+    "customize-avatar",
+    "visit-mansion",
+    "live-showcase",
+    "capture-reel",
+    "save-progress"
+  ],
+  "sharedCapabilities": [
+    "universal-character-factory",
+    "one-hand-controller",
+    "vehicle-system",
+    "npc-system",
+    "beauty-cosmetics",
+    "live",
+    "holoreels",
+    "business-passport"
+  ],
+  "travel": {
+    "enabled": false,
+    "status": "requires-scene-and-handoff-certification"
+  },
+  "commerce": {
+    "enabled": false,
+    "status": "requires-verified-merchant-and-payment-readiness"
+  }
+}

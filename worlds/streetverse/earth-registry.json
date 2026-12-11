@@ -105,8 +105,8 @@
       "id": "us-fl-tampa",
       "name": "Tampa",
       "country": "US",
-      "status": "planned",
-      "manifest": null
+      "status": "development",
+      "manifest": "worlds/streetverse/tampa/world.manifest.json"
     },
     {
       "id": "us-tx-houston",
