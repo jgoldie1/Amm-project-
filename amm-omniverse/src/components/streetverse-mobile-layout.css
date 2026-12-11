@@ -397,3 +397,16 @@ body:has([data-streetverse-world-root][data-control-side="right"]) #sv-store-ope
 [data-streetverse-living-stores] > #sv-retail-open[aria-expanded="false"] {
   position: fixed;
 }
+
+/* Real-device clean screen: explicit hidden state must override component inline display. */
+[data-streetverse-world-root] [data-streetverse-optional-diagnostics][hidden],
+[data-streetverse-world-root] [data-streetverse-optional-launcher][hidden],
+[data-streetverse-world-root] [data-streetverse-life-missions][hidden],
+[data-streetverse-world-root] [data-bj-anatomy-controls][hidden] {
+  display: none !important;
+}
+/* Preserve room for the joystick in either hand configuration. */
+[data-streetverse-world-root][data-hud-focus="true"] [aria-label="StreetVerse quick navigation"] {
+  max-height: min(560px, calc(100dvh - 230px));
+  overscroll-behavior: contain;
+}
