@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import {clone as cloneSkeleton} from 'three/examples/jsm/utils/SkeletonUtils.js'
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
 import {
   CIRCLE_PARK_NATIVE_PREVIEW_PLACEMENTS,
@@ -17,13 +18,14 @@ export interface NativeAssetLayerResult{
 type LoadFn=(url:string)=>Promise<THREE.Group>
 
 function cloneForPlacement(source:THREE.Group){
-  const clone=source.clone(true)
+  // SkeletonUtils remaps bones to each independently cloned character.
+  const clone=cloneSkeleton(source) as THREE.Group
   clone.traverse(object=>{
     const mesh=object as THREE.Mesh
     if(mesh.isMesh){
       mesh.castShadow=true
       mesh.receiveShadow=true
-      mesh.frustumCulled=true
+      mesh.frustumCulled=!(mesh as THREE.SkinnedMesh).isSkinnedMesh
     }
   })
   return clone
