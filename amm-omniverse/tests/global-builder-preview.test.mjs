@@ -330,3 +330,17 @@ test('shared game assets require scoped rights and exact byte integrity',async()
  await assert.rejects(verifyQuantumAssetBytes(asset,new Uint8Array([3,2,1]).buffer),/digest mismatch/);
  assert.equal(catalog.publishAuthority,false);
 })
+
+import {createQuantumGameBuildManifest} from '../src/data/QuantumGameBuildManifest.ts'
+test('portable build manifests pin assets, enforce game scope and distinguish planning from compilation',()=>{
+ const a={id:'shared-city',version:'1.0.0',kind:'glb',sha256:'a'.repeat(64),bytes:120,source:'fixture',license:'original fixture',rights:'approved',games:['streetverse','campus']};
+ const input={id:'streetverse',profile:'streetverse',worldKind:'geographic',targets:['webxr','web'],assets:[{id:a.id,version:a.version}]};
+ const m=createQuantumGameBuildManifest(input,[a]);
+ assert.equal(m.totalAssetBytes,120);assert.equal(m.assets[0].sha256,a.sha256);
+ assert.equal(m.compiled,false);assert.equal(m.assetsVerified,false);assert.equal(m.publishAuthority,false);
+ assert.deepEqual(m.targets,['web','webxr']);
+ assert.throws(()=>createQuantumGameBuildManifest({...input,id:'other'},[a]),/unavailable/);
+ assert.throws(()=>createQuantumGameBuildManifest({...input,assets:[...input.assets,...input.assets]},[a]),/Duplicate/);
+ assert.throws(()=>createQuantumGameBuildManifest({...input,profile:'sports'},[a]),/requires XR/);
+ assert.throws(()=>createQuantumGameBuildManifest(input,[{...a,rights:'pending'}]),/rights review/);
+})
