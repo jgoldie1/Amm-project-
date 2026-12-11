@@ -29,3 +29,11 @@ mixer.uncacheRoot(a)
 mesh.geometry.dispose()
 mesh.material.dispose()
 console.log('Independent character skeleton regression passed')
+
+const {composeMotion,validateTrackOwnership}=await import('../src/runtime/QuantumMotionComposer.mjs')
+const motions=[{channel:'locomotion',clip:'walk',priority:1,weight:1},{channel:'locomotion',clip:'run',priority:2,weight:1},{channel:'face',clip:'blink',priority:1,weight:0.5},{channel:'gaze',clip:'missing',priority:9,weight:1},{channel:'upperBody',clip:'wave',priority:1,weight:NaN}]
+assert.deepEqual(composeMotion(motions,['walk','run','blink','wave']).map(x=>x.clip),['run','blink'])
+assert.equal(validateTrackOwnership([{channel:'locomotion',tracks:['hips.position']},{channel:'face',tracks:['jaw.rotation']}]),true)
+assert.equal(validateTrackOwnership([{channel:'locomotion',tracks:['hips.position']},{channel:'upperBody',tracks:['hips.position']}]),false)
+assert.deepEqual(composeMotion([],[]),[])
+console.log('Motion composition and track ownership regression passed')
