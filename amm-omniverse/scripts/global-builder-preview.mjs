@@ -54,7 +54,7 @@ export async function writePreview(cityId,output){
 if(process.argv[1]&&import.meta.url===pathToFileURL(path.resolve(process.argv[1])).href){
  const output=process.argv[2]||'test-results/global-builder-preview'
  const ids=process.argv.slice(3)
- const requested=ids.length?ids:['chicago','tampa','detroit']
+ const requested=ids.length?ids:['chicago','tampa','detroit','cleburne']
  const manifests=[]
  for(const id of requested)manifests.push(await writePreview(id,output))
  console.log(JSON.stringify({generated:manifests.map(m=>({city:m.cityId,meshes:m.geometry.meshCount,bytes:m.geometry.bytes,sha256:m.geometry.sha256})),scope:'synthetic geometry only',productionCertified:false,publishAuthority:false},null,2))
