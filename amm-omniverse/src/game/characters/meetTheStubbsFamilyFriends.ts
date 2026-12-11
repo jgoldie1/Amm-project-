@@ -46,6 +46,8 @@ export const MEET_THE_STUBBS_FAMILY_FRIENDS:StubbsCharacterPassport[]=[
 {id:'lateasia-monroe',displayName:'LaTeasia Monroe',relationship:'community',roles:['Beauty Creator','Business'],worlds:['StreetVerse','BeautyVerse'],referencePolicy:'authorized-reference',persistent:true},
 {id:'kevon',displayName:'Kevon',relationship:'community',roles:['Filmmaker','Photography','Kevon Shot It'],worlds:['StreetVerse','CreatorVerse','StarVerse'],referencePolicy:'authorized-reference',persistent:true},
 {id:'donce',displayName:'Donce',relationship:'community',roles:['StreetVerse','Role Pending'],worlds:['StreetVerse','MeetTheStubbs'],referencePolicy:'authorized-reference',persistent:true},
+{id:'kim',displayName:'Kim',relationship:'friend',roles:['StreetVerse','Friend'],worlds:['StreetVerse','MeetTheStubbs'],referencePolicy:'authorized-reference',persistent:true},
+{id:'pretty-next-door',displayName:'Pretty Next Door',relationship:'friend',roles:['StreetVerse','Creator'],worlds:['StreetVerse','MeetTheStubbs','CreatorVerse'],referencePolicy:'authorized-reference',persistent:true},
 ...SOCIAL_CREATOR_PLACEHOLDERS,
 {id:'cash-bae',displayName:'Cash Bae',relationship:'friend',roles:['BIGO Host','Creator','Philadelphia'],worlds:['StreetVerse','MeetTheStubbs','CreatorVerse','StarVerse'],referencePolicy:'original-generated',persistent:true,homeCity:'Philadelphia, Pennsylvania',socialProfiles:[{platform:'BIGO',handle:'CashleyBankss'}]},
 ]
