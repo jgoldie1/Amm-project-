@@ -60,3 +60,8 @@ await writeFile(path.join(out,'streets.glb'),streets.bytes,{flag:'wx'})
 await writeFile(path.join(out,'street-graph.json'),JSON.stringify(streets.graph),{flag:'wx'})
 await writeFile(path.join(out,'street-manifest.json'),JSON.stringify({...streets.manifest,source:streetEndpoint.href,inputSha256:createHash('sha256').update(streetRaw).digest('hex'),acquiredOn,licenseReviewRequired:true},null,2),{flag:'wx'})
 console.log(JSON.stringify(streets.manifest))
+
+const {reviewStreetGraph}=await import('./geoclone-route-review.mjs')
+const routeReview=reviewStreetGraph(streets.graph)
+await writeFile(path.join(out,'route-review.json'),JSON.stringify(routeReview,null,2),{flag:'wx'})
+console.log(JSON.stringify(routeReview))
