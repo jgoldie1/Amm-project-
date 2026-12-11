@@ -439,3 +439,11 @@ body:has([data-streetverse-world-root][data-control-side="right"]) #sv-store-ope
   top: calc(env(safe-area-inset-top) + 60px) !important;
   z-index: 17020 !important;
 }
+
+/* Keep the root-level LIVE TEST diagnostic launcher out of the reserved
+   gameplay navigation strip. Match the observed fixed aside, not all buttons.
+   Preserve access in full HUD and outside StreetVerse. */
+body:has([data-streetverse-world-root][data-hud-focus="true"]) #root > aside[style*="2147483647"]:has(> button[aria-expanded="false"]) {
+  top: calc(env(safe-area-inset-top, 0px) + 124px) !important;
+  left: max(8px, env(safe-area-inset-left, 0px)) !important;
+}
