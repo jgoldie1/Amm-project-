@@ -15,3 +15,13 @@ export async function findRepairReferences(store:RepairMemoryStore,signature:str
  if(!signature.trim()) throw new Error('Missing failure signature')
  return (await store.findBySignature(signature)).filter(r=>r.signature===signature).map(r=>({...r,evidence:[...r.evidence]}))
 }
+
+/** Verification must come from an independently authorized evidence adapter. */
+export type RepairEvidenceVerifier = (receipt:Readonly<RepairReceipt>)=>Promise<boolean>
+export async function recordVerifiedRepair(store:RepairMemoryStore,receipt:RepairReceipt,verify:RepairEvidenceVerifier):Promise<void>{
+ const snapshot={...receipt,evidence:[...receipt.evidence]}
+ validateRepairReceipt(snapshot)
+ if(snapshot.outcome==='failed') throw new Error('Expected verified repair outcome')
+ if(await verify(Object.freeze({...snapshot,evidence:Object.freeze([...snapshot.evidence])}))!==true) throw new Error('Independent repair evidence verification failed')
+ await recordRepairReceipt(store,snapshot)
+}
