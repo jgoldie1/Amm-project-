@@ -1,0 +1,53 @@
+name: GeoClone Circle Park geographic review
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'amm-omniverse/scripts/acquire-circle-park.mjs'
+      - 'amm-omniverse/scripts/geoclone-*.mjs'
+      - 'amm-omniverse/tests/global-builder-preview.test.mjs'
+      - '.github/workflows/geoclone-circle-park-review.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  acquire-review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: amm-omniverse
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Super VQuantum construction regression
+        run: node --test tests/global-builder-preview.test.mjs tests/global-builder-worker.test.mjs
+      - name: Retrieve original verified building snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh run download 48729744848 --repo "${GITHUB_REPOSITORY}" --name circle-park-geographic-review --dir geoclone-snapshot; then
+            rm -rf geoclone-snapshot
+            echo "Original snapshot unavailable; fresh building acquisition required."
+          fi
+      - name: Acquire streets and generate geographic review
+        run: |
+          if [ -f geoclone-snapshot/manifest.json ]; then
+            node scripts/acquire-circle-park.mjs geoclone-review geoclone-snapshot
+          else
+            node scripts/acquire-circle-park.mjs geoclone-review
+          fi
+      - name: Super VQuantum geographic baseline lock
+        run: node scripts/geoclone-regression-lock.mjs geoclone-review
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: circle-park-geographic-review
+          path: amm-omniverse/geoclone-review/
+          retention-days: 30
+          if-no-files-found: error
