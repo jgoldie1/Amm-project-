@@ -50,3 +50,11 @@ assert.deepEqual(Object.keys(profiles).sort(),artistIds.sort())
 assert.equal(new Set(Object.values(profiles).map(p=>p.title)).size,33)
 for(const p of Object.values(profiles)){assert.ok(p.source.startsWith('https://'));assert.equal(p.fictionalMission,true);assert.ok(p.fact&&p.objective)}
 assert.ok(music.includes('CHICAGO_ARTIST_CAREER_RESEARCH[artist.id]'))
+
+const prefs=fs.readFileSync(new URL('../src/data/StreetVerseArtistPreferences.ts',import.meta.url),'utf8')
+for(const id of ['justice-suge-knight','justice-sean-combs'])assert.ok(prefs.includes(id))
+assert.ok(star.includes('JUSTICE_ARTIST_MISSIONS.map'))
+assert.ok(star.includes('MISSIONS.filter(m=>!hidden.includes(m.id))'))
+assert.ok(star.includes('SKIP ARTIST'))
+assert.ok(encounter.includes('isArtistMissionHidden(d.missionId)'))
+assert.ok(encounter.includes('tryamm:streetverse-mission-cancel'))
