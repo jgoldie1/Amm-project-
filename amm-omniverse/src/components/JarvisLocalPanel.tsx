@@ -27,6 +27,15 @@ const destinations = [
   {command:'open aria',name:'ARIA',url:'/holohuman.html?mode=holographic'},
   {command:'open nova',name:'NOVA',url:'/holohuman.html?mode=holographic&guide=nova'},
   {command:'open holo lab',name:'Holo Lab',url:'/holo-lab'},
+  {command:'open live',name:'HoloLIVE',url:'/live'},
+  {command:'open reels',name:'HoloReels',url:'/reels'},
+  {command:'open holo drama',name:'Holo Drama',url:'/holo-drama'},
+  {command:'open business directory',name:'Business Directory',url:'/business'},
+  {command:'open meet the stubbs',name:'Meet the Stubbs',url:'/streetverse/meet-the-stubbs'},
+  {command:'open twin world',name:'StreetVerse Twin World',url:'/streetverse/twin-world'},
+  {command:'open chicago atlas',name:'Chicago 77 Atlas',url:'/chicago77'},
+  {command:'open xr',name:'HoloLab XR',url:'/xr'},
+  {command:'open construct',name:'SECS Construct',url:'/secs-construct'},
 ] as const
 
 export default function JarvisLocalPanel() {
@@ -70,7 +79,7 @@ export default function JarvisLocalPanel() {
     const target=destinations.find(item=>item.command===command.replace(/^open (?:holographic )?(?:meta|holo) ?human$/, 'open aria'))
     setDestination(target)
     const response=target ? `I found ${target.name}. Use the link below to open it.`
-      : 'I can open StreetVerse, World Builder, Stubbs AI, ARIA, NOVA, or Holo Lab. Try “open” followed by the name.'
+      : 'Try one of the local commands listed below. Jarvis only opens approved destinations.'
     setReply(response)
     speak(response)
   }
@@ -121,6 +130,7 @@ export default function JarvisLocalPanel() {
   return <section aria-label="Jarvis Local" style={{padding:16,overflowY:'auto',color:'#e8faff'}}>
     <h2 style={{marginTop:0}}>Jarvis Local</h2>
     <p>Talk or type to open TRYAMM tools. Jarvis handles these commands on this device.</p>
+    <details style={{marginBottom:12}}><summary>Available local commands</summary><div style={{display:'flex',flexWrap:'wrap',gap:8,marginTop:8}}>{destinations.map(item=><button type="button" key={item.command} style={button} disabled={listening} onClick={()=>runCommand(item.command)}>{item.name}</button>)}</div></details>
     <div role="status" style={{padding:12,border:'1px solid #375b6c',borderRadius:10}}>{reply}</div>
     {destination&&<a href={destination.url} style={{...button,display:'inline-grid',placeItems:'center',marginTop:8}}>{destination.name}</a>}
     <div style={{display:'flex',gap:8,flexWrap:'wrap',margin:'12px 0'}}>
