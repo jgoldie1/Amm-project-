@@ -4,6 +4,8 @@ on:
   pull_request:
     paths:
       - 'amm-omniverse/scripts/acquire-circle-park.mjs'
+      - 'amm-omniverse/scripts/geoclone-*.mjs'
+      - 'amm-omniverse/tests/global-builder-preview.test.mjs'
       - '.github/workflows/geoclone-circle-park-review.yml'
 permissions:
   contents: read
@@ -26,7 +28,8 @@ jobs:
         run: node --test tests/global-builder-preview.test.mjs tests/global-builder-worker.test.mjs
       - name: Acquire public neighborhood footprints and generate review GLB
         run: node scripts/acquire-circle-park.mjs geoclone-review
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: circle-park-geographic-review
           path: amm-omniverse/geoclone-review/
