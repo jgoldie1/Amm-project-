@@ -35,7 +35,7 @@ test('reject unknown and path traversal city ids',()=>{
  for(const id of ['unknown','../chicago','chicago/../../x'])assert.throws(()=>planPreview(id),/Unknown registered city/)
 })
 test('generated GLB includes real mesh data and matching digest',async()=>{
- for(const id of ['chicago','tampa','detroit']){
+ for(const id of ['chicago','tampa','detroit','cleburne']){
   const a=await buildPreview(id),b=await buildPreview(id)
   assert.equal(a.manifest.geometry.sha256,createHash('sha256').update(a.bytes).digest('hex'))
   assert.deepEqual(a.bytes,b.bytes)
