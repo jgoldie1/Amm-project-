@@ -21,3 +21,9 @@ Status: engineering scope, not certified geographic reconstruction. The existing
 
 ## This branch
 Adds Cleburne to the synthetic preview registry, queue, loader, selectors and browser/geometry tests. Does not yet import geographic source data, build new realistic GLBs, implement missions, publish websites, or certify the live game.
+
+## Independent source acquisition
+- Current Chicago footprints: https://data.cityofchicago.org/d/hz9b-7nh8 ; API catalog https://dev.socrata.com/foundry/data.cityofchicago.org/syp8-uezg . Confirm geometry and dataset vintage before using a downloaded GeoJSON.
+- Overture alternative: https://docs.overturemaps.org/getting-data/overturemaps-py/ ; https://docs.overturemaps.org/attribution/ . Buildings and transportation have ODbL obligations; retain notices and separate source database from proprietary gameplay.
+- USGS Chicago Cook County 2017 lidar reference: https://www.usgs.gov/media/images/geiger-mode-lidar-over-chicago-il . Verify current coverage before comparing heights.
+- Acquisition workflow: download a bounded tile with the provider's documented export/CLI, record release/date, source and license, then run `node scripts/import-geoclone-footprints.mjs input.geojson review-output "provider + dataset + release" YYYY-MM-DD longitude latitude` from amm-omniverse. Input is limited to 25 MiB, local radius to 1.5 km; output carries source hash and no publication authority. Do not commit raw third-party data until terms are reviewed. The importer is not a live download or GLB generation.
