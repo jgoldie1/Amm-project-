@@ -2,7 +2,7 @@ import {expect, test} from '@playwright/test'
 
 test.use({serviceWorkers:'block'})
 
-for (const [city, name] of [['chicago','Chicago'],['tampa','Tampa'],['detroit','Detroit']]) {
+for (const [city, name] of [['chicago','Chicago'],['tampa','Tampa'],['detroit','Detroit'],['cleburne','Cleburne']]) {
   test(`Super VQuantum district acceptance: ${city}`, async ({page}) => {
     await page.goto('/streetverse-global-builder.html')
     const load = page.getByRole('button', {name:'Load district'})
