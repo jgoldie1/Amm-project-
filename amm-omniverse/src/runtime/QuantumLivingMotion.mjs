@@ -5,6 +5,10 @@ export function createLivingMotion({mixer,clips,fadeSeconds=0.18}){
  const catalog=new Map()
  for(const clip of clips){if(!clip||typeof clip.name!=='string'||!clip.name||!Array.isArray(clip.tracks)||catalog.has(clip.name))throw new TypeError('Invalid or duplicate clip');catalog.set(clip.name,clip)}
  const active=new Map(),retired=new Map();let disposed=false
+ function registerClip(clip){
+  if(disposed||!clip||typeof clip.name!=='string'||!clip.name||!Array.isArray(clip.tracks)||catalog.has(clip.name))return false
+  catalog.set(clip.name,clip);return true
+ }
  function apply(requests){
   if(disposed)throw Error('Motion runtime disposed')
   const plan=composeMotion(requests,[...catalog.keys()]).filter(x=>x.weight>0)
@@ -17,5 +21,5 @@ export function createLivingMotion({mixer,clips,fadeSeconds=0.18}){
   return {applied:true,channels:[...active.keys()]}
  }
  function dispose(){if(disposed)return;disposed=true;for(const [name,action] of retired){action.stop();mixer.uncacheAction(catalog.get(name))}active.clear();retired.clear()}
- return {apply,dispose}
+ return {apply,dispose,registerClip}
 }
