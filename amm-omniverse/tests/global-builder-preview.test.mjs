@@ -282,3 +282,21 @@ test('geographic footprints preserve metric geometry and label uncertain heights
  assert.throws(()=>geographicFootprintPlan({...collection,features:[f,f]},opts),/Duplicate/);
  assert.throws(()=>geographicFootprintPlan(collection,{...opts,source:''}),/Source/);
 })
+
+import {buildGeoCloneGLB} from '../scripts/geoclone-glb.mjs'
+test('GeoClone generates binary polygon geometry with integrity evidence and no release authority',async()=>{
+ const ring=[[0,0],[10,0],[10,10],[0,10],[0,0]];
+ const hole=[[2,2],[2,4],[4,4],[4,2],[2,2]];
+ const plan={schema:'tryamm.geographic-footprint-plan.v1',source:'synthetic fixture',acquiredOn:'2026-12-11',origin:[-87.65,41.87],productionCertified:false,publishAuthority:false,exactDigitalTwin:false,buildings:[{id:'a',heightMeters:8,heightStatus:'estimated',polygons:[[ring,hole]]}]};
+ const {bytes,manifest}=await buildGeoCloneGLB(plan);
+ assert.equal(bytes.toString('ascii',0,4),'glTF');
+ assert.equal(bytes.readUInt32LE(8),bytes.length);
+ assert.equal(manifest.geometry.sha256,createHash('sha256').update(bytes).digest('hex'));
+ assert.equal(manifest.geometry.meshCount,1);
+ assert.equal(manifest.walkabilityVerified,false);
+ assert.equal(manifest.publishAuthority,false);
+ const json=JSON.parse(bytes.toString('utf8',20,20+bytes.readUInt32LE(12)));
+ assert.equal(json.meshes.length,1);
+ assert.ok(json.accessors.length>0);
+ await assert.rejects(buildGeoCloneGLB({...plan,publishAuthority:true}),/Invalid geographic/);
+})
