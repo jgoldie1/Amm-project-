@@ -10,7 +10,12 @@ export async function runRepairResearch(query:string, providers:readonly Researc
  try {
   for(const provider of providers) {
    meter.reserve(tokensPerRequest)
-   const rows=await provider.search(query,{signal:meter.signal,maxTokens:tokensPerRequest})
+   const rows=await new Promise<ResearchEvidence[]>((resolve,reject)=>{
+     const abort=()=>reject(new Error('Research cancelled or deadline exceeded'))
+     if(meter.signal.aborted){abort();return}
+     meter.signal.addEventListener('abort',abort,{once:true})
+     Promise.resolve().then(()=>provider.search(query,{signal:meter.signal,maxTokens:tokensPerRequest})).then(resolve,reject).finally(()=>meter.signal.removeEventListener('abort',abort))
+    })
    if(meter.signal.aborted) throw new Error('Research cancelled')
    for(const row of rows.slice(0,20)) {
     let url:URL
