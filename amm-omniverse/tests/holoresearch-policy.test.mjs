@@ -11,3 +11,11 @@ test('reject invalid research budget',()=>{for(const n of [0,-1,Infinity,NaN,1.5
 test('release requires all checks',()=>{assert.equal(p.releaseChecksComplete({unit:true}),false);assert.equal(p.releaseChecksComplete(Object.fromEntries(p.requiredReleaseChecks.map(k=>[k,true]))),true)});
 test('reject skipped stages and missing approval',()=>{assert.throws(()=>p.advance(incident,'verified','evidence'));assert.throws(()=>p.advance({...incident,stage:'reviewed'},'authorized','evidence'));assert.equal(p.advance({...incident,stage:'reviewed'},'authorized','evidence',true).stage,'authorized')});
 test('last reserved attempt may advance',()=>{assert.equal(p.advance(p.beginRepairAttempt(incident),'proposed','patch').stage,'proposed')});
+
+const meterSrc=fs.readFileSync(new URL('../src/lib/holoresearch/meter.ts',import.meta.url),'utf8');
+const policyUrl='data:text/javascript;base64,'+Buffer.from(js).toString('base64');
+const meterJs=ts.transpileModule(meterSrc,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText.replace(/from ['"]\.\/policy['"]/g,'from '+JSON.stringify(policyUrl));
+const {createResearchMeter}=await import('data:text/javascript;base64,'+Buffer.from(meterJs).toString('base64'));
+test('meter enforces request and token reservations',()=>{const m=createResearchMeter({maxRequests:2,maxTokens:10,maxMilliseconds:1000});try{m.reserve(6);assert.throws(()=>m.reserve(5));m.reserve(4);assert.throws(()=>m.reserve(1));assert.equal(m.snapshot().reservedTokens,10)}finally{m.close()}});
+test('meter deadline and cancellation stop new work',()=>{let now=0;const m=createResearchMeter({maxRequests:2,maxTokens:10,maxMilliseconds:1000},()=>now);try{now=1000;assert.throws(()=>m.reserve(1));assert.equal(m.signal.aborted,true)}finally{m.close()}});
+test('explicit close cancels work',()=>{const m=createResearchMeter({maxRequests:1,maxTokens:1,maxMilliseconds:1000});m.close();assert.throws(()=>m.reserve(1));assert.equal(m.signal.aborted,true)});
