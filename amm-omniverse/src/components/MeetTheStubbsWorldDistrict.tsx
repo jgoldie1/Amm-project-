@@ -1,6 +1,6 @@
 import {useEffect,useRef,useState} from 'react'
 import * as THREE from 'three'
-import {getStubbsPassport} from '../game/characters/meetTheStubbsFamilyFriends'
+import {getStubbsPassport,MEET_THE_STUBBS_FAMILY_FRIENDS} from '../game/characters/meetTheStubbsFamilyFriends'
 import {rememberStubbsInteraction} from '../game/characters/meetTheStubbsRelationshipMemory'
 import {acceptStubbsFamilyMission,advanceStubbsFamilyMissionObjective,availableStubbsFamilyMissions,markStubbsFamilyMissionComplete,readStubbsFamilyMissionProgress,STUBBS_FAMILY_MISSIONS} from '../game/characters/meetTheStubbsMissionBridge'
 import {disposeNativeAssetLayer,loadTryammNativeCircleParkLayer} from '../runtime/TryammNativeAssetRuntime'
@@ -46,9 +46,9 @@ const SOCIAL_CREATOR_CHARACTERS:Character[]=Array.from({length:10},(_,i)=>({
  x:-36+(i%5)*18,
  z:i<5?28:36,
 }))
-const CHARACTERS:Character[]=[
- {name:'BJ Stubbs',role:'Founder / StreetVerse',color:0x4fe3ff,skin:0x8a5638,accent:0xffffff,x:-18,z:2},
- {name:'Marcus',role:'StreetVerse Friend • role pending',color:0x72d8ff,skin:0x8b5a3c,accent:0xe8f8ff,x:-15,z:-7},
+const BASE_CHARACTERS:Character[]=[
+ {name:'BJ Stubbs',role:'Founder / CEO / StreetVerse',color:0x4fe3ff,skin:0x8a5638,accent:0xffffff,x:-18,z:2},
+ {name:'Marcus',role:'Artist / Rapper',color:0x72d8ff,skin:0x8b5a3c,accent:0xe8f8ff,x:-15,z:-7},
  {name:'Al B',role:'Family / StreetVerse',color:0xe8b944,skin:0x7a472f,accent:0x20242b,x:-12,z:-5},
  {name:'Tatti',role:'Creator • role pending',color:0xff6fae,skin:0xa36b4b,accent:0xffe6f2,x:-9,z:4},
  {name:'Brielle',role:'Creator • role pending',color:0xa68bff,skin:0xc88d68,accent:0xf1eaff,x:-3,z:-6},
@@ -57,21 +57,28 @@ const CHARACTERS:Character[]=[
  {name:'Jasmine',role:'Creator • role pending',color:0xe86cff,skin:0x9a674d,accent:0xffeaff,x:15,z:4},
  {name:'Aniyah Stubbs',role:'64-Track Studio / Creator',color:0xffc65b,skin:0x9a674d,accent:0xfff3d4,x:18,z:-10},
  {name:'Tae Monroe',role:'Creator • role pending',color:0x5be7ff,skin:0x8f5b40,accent:0xeaffff,x:21,z:-6},
- {name:'Kenosha',role:'Mom / Legacy',color:0xff6fae,skin:0x9a6443,accent:0xffd8e8,x:-6,z:3},
+ {name:'Kenosha Pennifor',role:'Family / Legacy',color:0xff6fae,skin:0x9a6443,accent:0xffd8e8,x:-6,z:3},
  {name:'Raymond Jarreau',role:'Uncle / Legacy',color:0x77d98b,skin:0x75472f,accent:0xf3efe6,x:0,z:-5},
  {name:'Shawndell Shelton',role:'Sister / Legacy',color:0xa68bff,skin:0x9b6647,accent:0xe9dcff,x:6,z:3},
  {name:'Deon Ham',role:'Family / StreetVerse',color:0xff8b5c,skin:0x815039,accent:0x252a33,x:12,z:-5},
  {name:'Asia Watson',role:'Family / StreetVerse',color:0x59e7ff,skin:0x9a674d,accent:0xf2ffff,x:18,z:2},
  {name:'Benny',role:'Family / Omni Host',color:0x66f0c2,skin:0x86563d,accent:0xeafff8,x:24,z:-5},
- {name:'Simone J',role:'Family / Postal Worker',color:0x5b8cff,skin:0x8f5b40,accent:0xffffff,x:30,z:2},
+ {name:'Simone Johnson',role:'Family / Postal Worker',color:0x5b8cff,skin:0x8f5b40,accent:0xffffff,x:30,z:2},
  ...SOCIAL_CREATOR_CHARACTERS,
  {name:'Cash Bae',role:'BIGO Host / Philadelphia',color:0xff6fae,skin:0x9a674d,accent:0xffffff,x:27,z:8,nativeAsset:'residentD'},
+]
+const BASE_NAMES=new Set(BASE_CHARACTERS.map(c=>c.name))
+const CHARACTERS:Character[]=[
+ ...BASE_CHARACTERS,
+ ...MEET_THE_STUBBS_FAMILY_FRIENDS.filter(c=>!BASE_NAMES.has(c.displayName)).map((c,i):Character=>({
+ name:c.displayName,role:c.roles.join(' / '),color:[0x58e8ff,0xffcf67,0x75e08e,0xa68bff][i%4],skin:0x9a674d,accent:0xffffff,x:-32+(i%9)*8,z:12+Math.floor(i/9)*6
+ })),
 ]
 const DIALOGUE:Record<string,string[]>={
  // Original game dialogue, not quotations from the real host.
  'Cash Bae':['Welcome to my Philly creator lane. Meet the community and choose a creator activity.','Finish the welcome mission, then create a Reel from your StreetVerse story.'],
  'BJ Stubbs':['StreetVerse is moving. Pick a mission and build your lane.','The family district connects to the whole TRYAMM world.'],
- Marcus:['The city opens through people, missions and movement. Let me show you the next stop.','Start with the block, then build outward.'],
+ Marcus:['Every original verse starts with a story. Meet me at the creator stage.','Rehearse your own performance and finish the open mic mission.'],
  Tatti:['My creator lane is ready. Assign my final role later and the story can grow with it.','Let the mission create a Reel when we finish.'],
  Brielle:['Check in with me, then open 64-Track Studio and make one creator moment.','Your mission is simple: studio activity, Reel or LIVE capture, then come back to finish.'],
  Mike:['Give me a final role later; for now I can meet the player and connect to the next mission.','The world should remember our interactions.'],
@@ -80,13 +87,13 @@ const DIALOGUE:Record<string,string[]>={
  'Aniyah Stubbs':['Welcome to 64-Track Studio. Pick an original project, make something, capture the session and finish the mission.','Music, Reels and creator projects should all leave you with a clear next objective.'],
  'Tae Monroe':['My creator character is live now; name, story and mission hooks can keep expanding.','BIGO, TikTok, Reels and StreetVerse should connect through the same character.'],
  'Al B':['Every block needs a purpose. Explore the stores and bring something back.','Try a race, a business mission, then capture the moment.'],
- Kenosha:['Legacy means people can walk through the story, not only read it.','Come home, build, learn and leave something for the next generation.'],
+ 'Kenosha Pennifor':['Legacy means people can walk through the story, not only read it.','Come home, build, learn and leave something for the next generation.'],
  'Raymond Jarreau':['There is always another route through the city.','Talk to everybody. The world should remember who you met.'],
  'Shawndell Shelton':['This family world should feel alive, not like a menu.','Walk with me, then check the CreatorVerse storefront.'],
  'Deon Ham':['GameVerse is open. Bring the competition into the family district.','Movement, missions and business should all connect.'],
  'Asia Watson':['The HoloVerse storefronts are part of the story now.','Explore first. The map should reveal itself through people.'],
  Benny:['I can guide you through the Omni systems and connect the family story to the wider world.','Every world needs a host who can help people find the next experience.'],
- 'Simone J':['The post office connects every neighborhood. A letter or package can become a real StreetVerse mission.','Mail routes can connect homes, businesses, creators and family stories across the city.'],
+ 'Simone Johnson':['The post office connects every neighborhood. A letter or package can become a real StreetVerse mission.','Mail routes can connect homes, businesses, creators and family stories across the city.'],
 }
 const WORLD_STORES:WorldStore[]=[
  {world:'StreetVerse',store:'All American Marketplace',description:'Walkable city commerce, missions, creators and local businesses.',action:()=>{(window as any).__showHoloMarketplace?.()}},
