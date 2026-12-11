@@ -1,3 +1,5 @@
+import { liveVerifiedCatalog } from '../_lib/live-verified-catalog.js';
+import { publicLiveShare } from '../_lib/public-live-share.js';
 import { requireUser } from '../_lib/security.js';
 import { adminRest, adminReady } from '../_lib/supabase-admin.js';
 
@@ -48,6 +50,14 @@ export default async function handler(req,res){
   const current=await roomByName(room);
   if(!current) return res.status(404).json({error:'LIVE room not found'});
 
+  if(action==='verified_catalog'){
+    try{
+      const result=await liveVerifiedCatalog({room:current,userId:user.id,read:adminRest});
+      if(!result)return res.status(403).json({error:'Catalog unavailable for this room'});
+      return res.status(200).json(result);
+    }catch{return res.status(503).json({error:'Verified catalog temporarily unavailable'});}
+  }
+
   if(action==='request_panel'){
     const controls=await adminRest('guardian_controls',{query:{child_user_id:`eq.${user.id}`,limit:1}}).catch(()=>[]);
     const control=controls?.[0]||null;
@@ -58,6 +68,12 @@ export default async function handler(req,res){
   }
 
   if(current.host_user_id!==user.id) return res.status(403).json({error:'Host permission required'});
+  if(action==='prepare_public_share'){
+    const share=publicLiveShare(current,user.id);
+    if(!share)return res.status(403).json({error:'Only explicitly public, open rooms may be shared'});
+    return res.status(200).json({share});
+  }
+
 
   if(action==='stage_mode'){
     const allowed=new Set(['talk','video','movie','music','game','shop','gift_pk']);

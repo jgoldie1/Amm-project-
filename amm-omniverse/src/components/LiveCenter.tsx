@@ -1,3 +1,5 @@
+import LiveVerifiedCatalog from './LiveVerifiedCatalog'
+import HoloTryBeforeBuy from './HoloTryBeforeBuy'
 import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import type { Room } from 'livekit-client'
@@ -36,16 +38,20 @@ function slug(value: string) {
   return value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'tryamm-live'
 }
 
-export default function LiveCenter({ onClose, initialMode='live', initialRole='host', youthViewerOnly=false }: { onClose: () => void; initialMode?: 'live'|'pk'; initialRole?: LiveRole; youthViewerOnly?: boolean }) {
+export default function LiveCenter({ onClose, initialMode='live', initialRole='host', youthViewerOnly=false, sharedRoom }: { onClose: () => void; initialMode?: 'live'|'pk'; initialRole?: LiveRole; youthViewerOnly?: boolean; sharedRoom?: string }) {
   const pkMode=initialMode==='pk'
   const [configured, setConfigured] = useState<boolean | null>(null)
   const [providerStatus,setProviderStatus]=useState<LiveProviderStatus|null>(null)
   const [format, setFormat] = useState<Format>('live')
   const [title, setTitle] = useState(pkMode?'Holographic PK Battle':'TryAMM LIVE')
-  const [role, setRole] = useState<LiveRole>(youthViewerOnly?'viewer':initialRole)
+  const [role, setRole] = useState<LiveRole>(youthViewerOnly||sharedRoom?'viewer':initialRole)
   const [displayName, setDisplayName] = useState(youthViewerOnly?'Youth Viewer':'Creator')
-  const [roomName, setRoomName] = useState(()=>`${pkMode?'tryamm-pk':'tryamm-live'}-${Math.random().toString(36).slice(2,10)}`)
+  const [roomName, setRoomName] = useState(()=>sharedRoom||`${pkMode?'tryamm-pk':'tryamm-live'}-${Math.random().toString(36).slice(2,10)}`)
   const [connected, setConnected] = useState(false)
+  const [activeRoom,setActiveRoom]=useState('')
+  const [sharePath,setSharePath]=useState('')
+  const [shareStatus,setShareStatus]=useState('')
+  const [shareBusy,setShareBusy]=useState(false)
   const [participants, setParticipants] = useState(0)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -115,7 +121,7 @@ export default function LiveCenter({ onClose, initialMode='live', initialRole='h
     setBusy(true)
     setError('')
     try {
-      if(youthViewerOnly&&role!=='viewer')throw new Error('Youth Viewer Mode keeps camera, microphone and hosting disabled in this release.')
+      if((youthViewerOnly||sharedRoom)&&role!=='viewer')throw new Error('Youth Viewer Mode keeps camera, microphone and hosting disabled in this release.')
       await preflightHostMedia()
       if(role==='host'){
         const auth=await getAccessToken()
@@ -147,6 +153,7 @@ export default function LiveCenter({ onClose, initialMode='live', initialRole='h
           }
         }
       }
+      setActiveRoom(session.room)
       setConnected(true)
       window.dispatchEvent(new CustomEvent('tryamm:live-session',{detail:{type:pkMode?'pk':'live',roomName:session.room,role:session.role,participant:session.participant,connected:true}}))
       if(pkMode)window.dispatchEvent(new CustomEvent('tryamm:pk-start',{detail:{mode:'livekit',roomName:session.room,participant:session.participant,role:session.role}}))
@@ -162,9 +169,35 @@ export default function LiveCenter({ onClose, initialMode='live', initialRole='h
     roomRef.current = null
     stageRef.current?.replaceChildren()
     setConnected(false)
+    setActiveRoom('');setSharePath('');setShareStatus('')
     setParticipants(0)
     window.dispatchEvent(new CustomEvent('tryamm:live-session-end',{detail:{roomName,role}}))
     if(pkMode)window.dispatchEvent(new CustomEvent('tryamm:pk-end',{detail:{roomName,role,reason:'leave'}}))
+  }
+
+
+  async function prepareShare(){
+    if(!connected||role!=='host'||!activeRoom||youthViewerOnly||sharedRoom)return
+    setShareBusy(true);setSharePath('');setShareStatus('')
+    try{
+      const auth=await getAccessToken()
+      if(!auth)throw new Error('Sign in required')
+      const response=await fetch('/api/live/panel',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+auth},body:JSON.stringify({action:'prepare_public_share',room:activeRoom})})
+      const data=await response.json()
+      const expected='/live?watch='+encodeURIComponent(activeRoom)
+      if(!response.ok||data.share?.path!==expected)throw new Error(data.error||'Public sharing unavailable')
+      if(!roomRef.current||roomRef.current.name!==activeRoom)return
+      setSharePath(new URL(expected,window.location.origin).href);setShareStatus('Public viewer link prepared. Recipients must sign in.')
+    }catch(e){setShareStatus(e instanceof Error?e.message:'Sharing unavailable')}
+    finally{setShareBusy(false)}
+  }
+  async function shareBroadcast(){
+    if(!sharePath)return
+    try{
+      if(navigator.share){await navigator.share({title:'TRYAMM LIVE',url:sharePath});setShareStatus('Share requested; external publication not verified.')}
+      else if(navigator.clipboard){await navigator.clipboard.writeText(sharePath);setShareStatus('Viewer link copied.')}
+      else setShareStatus('Copy the viewer link manually.')
+    }catch(e){setShareStatus(e instanceof Error&&e.name==='AbortError'?'Share cancelled':'Copy the viewer link manually.')}
   }
 
   async function toggleMic() {
@@ -204,13 +237,13 @@ export default function LiveCenter({ onClose, initialMode='live', initialRole='h
             ))}
           </div>}
 
-          <label style={styles.label}>Show title<input value={title} onChange={e => { setTitle(e.target.value); setRoomName(slug(e.target.value)) }} style={styles.input} /></label>
-          <label style={styles.label}>Room ID<input value={roomName} onChange={e => setRoomName(slug(e.target.value))} style={styles.input} /></label>
+          <label style={styles.label}>Show title<input value={title} onChange={e => { setTitle(e.target.value); if(!sharedRoom&&!connected&&!busy)setRoomName(slug(e.target.value)) }} style={styles.input} /></label>
+          <label style={styles.label}>Room ID<input value={roomName} disabled={Boolean(sharedRoom)||connected||busy} onChange={e => setRoomName(slug(e.target.value))} style={styles.input} /></label>
           <label style={styles.label}>Display name<input value={displayName} onChange={e => setDisplayName(e.target.value.slice(0,80))} style={styles.input} /></label>
 
           <div style={styles.row}>
-            {!youthViewerOnly&&<button onClick={() => setRole('host')} style={{ ...styles.role, ...(role === 'host' ? styles.roleActive : {}) }}>Host / Creator</button>}
-            <button onClick={() => setRole('viewer')} style={{ ...styles.role, ...(role === 'viewer' ? styles.roleActive : {}) }}>Viewer</button>
+            {!youthViewerOnly&&!sharedRoom&&<button disabled={connected||busy} onClick={() => setRole('host')} style={{ ...styles.role, ...(role === 'host' ? styles.roleActive : {}) }}>Host / Creator</button>}
+            <button disabled={connected||busy} onClick={() => setRole('viewer')} style={{ ...styles.role, ...(role === 'viewer' ? styles.roleActive : {}) }}>Viewer</button>
           </div>
 
           <button type="button" onClick={() => setEffectsOpen(v => !v)} style={styles.effectsButton}>✨ HoloFilter {effectsOpen ? '▲' : '▼'}</button>
@@ -258,6 +291,13 @@ export default function LiveCenter({ onClose, initialMode='live', initialRole='h
             <span>HoloFilter</span><span>LiveKit camera/mic</span><span>Captions-ready</span><span>Translation-ready</span><span>Sign-language companion</span><span>Report/block safety</span><span>OTT replay hook</span>
           </div>
           {connected&&!youthViewerOnly&&<details style={{marginTop:12}}><summary style={{cursor:'pointer',fontWeight:900,color:'#4fe3ff'}}>HOLO GIFTS / PK FX</summary><div style={{marginTop:10}}><HoloGiftEngine recipientId={pkMode?'pk-host':'live-host'}/></div></details>}
+          {connected&&role==='host'&&!youthViewerOnly&&!sharedRoom&&<section aria-label="Public broadcast sharing" style={{marginTop:12}}>
+            <button disabled={shareBusy} onClick={()=>void prepareShare()} style={styles.secondary}>Prepare public viewer link</button>
+            {sharePath&&<div><label style={styles.label}>Viewer link<input readOnly value={sharePath} style={styles.input}/></label><button onClick={()=>void shareBroadcast()} style={styles.secondary}>Share / copy broadcast</button></div>}
+            <p role="status" style={styles.small}>{shareStatus}</p>
+          </section>}
+          {connected&&activeRoom&&!youthViewerOnly&&<LiveVerifiedCatalog key={activeRoom} room={activeRoom}/>}
+          {!youthViewerOnly&&<details style={{marginTop:12}}><summary>TRY BEFORE YOU BUY — HOLOSTYLE</summary><HoloTryBeforeBuy/></details>}
           {!youthViewerOnly&&<div style={{marginTop:12}}><HoloCreditChannelShop channel="LIVE" title="LIVE Engagement Credits" compact/></div>}
         </section>
       </main>

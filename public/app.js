@@ -17,8 +17,8 @@ $('#liveForm').addEventListener('submit',async e=>{e.preventDefault();try{const 
 async function loadRooms(){try{const d=await api('/api/rooms');$('#rooms').innerHTML=d.rooms.length?d.rooms.map(r=>`<article class="room-card"><div class="thumb">◉</div><h3>${escapeHtml(r.title)}</h3><p class="room-meta">${escapeHtml(r.hostName)} • ${r.viewerCount} watching • ${r.ticketPriceCents?money(r.ticketPriceCents):'Free'}${r.hostStatus!=='live'?` • ${escapeHtml(r.hostStatus)}`:''}</p><button data-room="${r.id}">Join live</button></article>`).join(''):'<p class="empty">No rooms are live yet. Be the first creator to start one.</p>';$$('[data-room]').forEach(b=>b.addEventListener('click',()=>joinRoom(d.rooms.find(r=>r.id===b.dataset.room),false)))}catch(e){$('#rooms').innerHTML=`<p class="error">${escapeHtml(e.message)}</p>`}}
 $('#refreshRooms').addEventListener('click',loadRooms);
 function connectSocket(){if(!token||socket?.connected)return;socket=io({auth:{token}});socket.on('connect_error',()=>toast('Live connection needs sign-in'));socket.on('rooms:changed',loadRooms);socket.on('chat',m=>addMessage(m.from,m.text));socket.on('viewer:count',n=>$('#viewerCount').textContent=`${n} watching`);socket.on('heart',n=>toast(`❤️ ${n} hearts`));socket.on('gift',g=>{addMessage('TryAMM',`${g.from} sent ${g.gift} (${money(g.amountCents)})`);toast(`Gift sent: ${g.gift}`)});socket.on('room:status',showRoomStatus);socket.on('room:ended',()=>{toast('This live ended');leaveRoom()})}
-async function joinRoom(room,host){if(!me){openDialog('#authDialog');return}currentRoom=room;isHost=host;$('#live').classList.add('hidden');$('#roomView').classList.remove('hidden');$('#roomTitle').textContent=room.title;$('#chatMessages').innerHTML='';$('#hostBreakControls').classList.toggle('hidden',!host);socket?.emit('room:join',{roomId:room.id});showRoomStatus({status:room.hostStatus||'live',breakEndsAt:room.breakEndsAt});if(host){try{localStream=await navigator.mediaDevices.getUserMedia({video:true,audio:true});$('#localVideo').srcObject=localStream;$('#videoEmpty').classList.add('hidden')}catch{toast('Camera unavailable; room remains live with chat')}}location.hash='roomView'}
-function leaveRoom(){clearInterval(breakInterval);localStream?.getTracks().forEach(t=>t.stop());localStream=null;currentRoom=null;isHost=false;$('#localVideo').srcObject=null;$('#videoEmpty').classList.remove('hidden');$('#roomView').classList.add('hidden');$('#live').classList.remove('hidden');loadRooms()}
+async function joinRoom(room,host){if(!me){openDialog('#authDialog');return}currentRoom=room;isHost=host;void showLiveSponsorPreview(room.id);$('#live').classList.add('hidden');$('#roomView').classList.remove('hidden');$('#roomTitle').textContent=room.title;$('#chatMessages').innerHTML='';$('#hostBreakControls').classList.toggle('hidden',!host);socket?.emit('room:join',{roomId:room.id});showRoomStatus({status:room.hostStatus||'live',breakEndsAt:room.breakEndsAt});if(host){try{localStream=await navigator.mediaDevices.getUserMedia({video:true,audio:true});$('#localVideo').srcObject=localStream;$('#videoEmpty').classList.add('hidden')}catch{toast('Camera unavailable; room remains live with chat')}}location.hash='roomView'}
+function leaveRoom(){document.getElementById('holoLiveSponsorPreview')?.remove();clearInterval(breakInterval);localStream?.getTracks().forEach(t=>t.stop());localStream=null;currentRoom=null;isHost=false;$('#localVideo').srcObject=null;$('#videoEmpty').classList.remove('hidden');$('#roomView').classList.add('hidden');$('#live').classList.remove('hidden');loadRooms()}
 $('#leaveRoom').addEventListener('click',leaveRoom);
 $('#chatForm').addEventListener('submit',e=>{e.preventDefault();const input=$('#chatInput');if(currentRoom&&input.value.trim()){socket.emit('chat',{roomId:currentRoom.id,message:input.value});input.value=''}});
 function addMessage(from,text){const p=document.createElement('p');p.className='message';p.innerHTML=`<strong>${escapeHtml(from)}:</strong> ${escapeHtml(text)}`;$('#chatMessages').append(p);p.scrollIntoView({block:'nearest'})}
@@ -27,3 +27,29 @@ $$('[data-status]').forEach(b=>b.addEventListener('click',async()=>{if(!currentR
 function showRoomStatus({status='live',breakEndsAt=null}){clearInterval(breakInterval);const overlay=$('#breakOverlay');if(status==='live'){overlay.classList.add('hidden');return}overlay.classList.remove('hidden');$('#breakTitle').textContent=status==='bathroom-break'?'🚻 Bathroom Break':status.replace(/-/g,' ').toUpperCase();const update=()=>{if(!breakEndsAt)return $('#breakTimer').textContent='Host will return shortly.';const seconds=Math.max(0,Math.floor((new Date(breakEndsAt)-Date.now())/1000));$('#breakTimer').textContent=seconds?`Estimated return in ${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,'0')}`:'Host should return shortly.'};update();breakInterval=setInterval(update,1000)}
 function escapeHtml(v){return String(v||'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]))}
 refreshHealth();refreshMe();loadRooms();
+
+async function showLiveSponsorPreview(roomId){
+  const old=document.getElementById('holoLiveSponsorPreview');old?.remove();
+  const panel=document.createElement('section');panel.id='holoLiveSponsorPreview';panel.setAttribute('aria-label','Sponsored promotions');
+  const heading=document.createElement('h3');heading.textContent='Sponsored promotions';panel.append(heading);
+  const say=document.createElement('p');say.setAttribute('role','status');panel.append(say);
+  const button=(label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.style.minHeight='44px';b.addEventListener('click',fn);return b;};
+  const refresh=async()=>{
+    try{
+      const data=await api('/api/holo-live/promotions?roomId='+encodeURIComponent(roomId));
+      if(currentRoom?.id!==roomId||!panel.isConnected)return;
+      for(const child of [...panel.querySelectorAll('article')])child.remove();
+      say.textContent=data.campaigns.length?'Offers are promotional previews, not cash rewards.':'No active sponsor offers.';
+      for(const c of data.campaigns){
+        const card=document.createElement('article'),title=document.createElement('h4'),offer=document.createElement('p');
+        title.textContent=c.disclosure+' — '+c.businessName+': '+c.headline;offer.textContent=c.offer;card.append(title,offer);
+        const interest=async(type)=>{try{await api('/api/holo-live/promotions/'+encodeURIComponent(c.id)+'/engagement',{method:'POST',body:JSON.stringify({type})});say.textContent='Interest recorded; no purchase or reward verified.';}catch(err){say.textContent=err.message;}};
+        card.append(button('Interested',()=>interest('offer-interest')),button('Share promotion',async()=>{
+          const url=new URL('/holo-live-promotion.html',location.origin);url.searchParams.set('campaignId',c.id);
+          try{if(navigator.share)await navigator.share({title:c.headline,text:'Sponsored TRYAMM promotion',url:url.href});else if(navigator.clipboard)await navigator.clipboard.writeText(url.href);else{say.textContent=url.href;return;}await interest('share-intent');say.textContent='Share or copy requested; publication is not verified.';}catch(err){say.textContent=err.name==='AbortError'?'Share cancelled':'Sharing unavailable';}
+        }));panel.append(card);
+      }
+    }catch{if(panel.isConnected)panel.remove();}
+  };
+  panel.append(button('Refresh promotions',refresh));document.getElementById('roomView')?.prepend(panel);await refresh();
+}
