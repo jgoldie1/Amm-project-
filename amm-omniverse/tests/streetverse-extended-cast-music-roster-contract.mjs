@@ -42,3 +42,11 @@ const district=fs.readFileSync(new URL('../src/components/MeetTheStubbsWorldDist
 assert.ok(district.includes('MEET_THE_STUBBS_FAMILY_FRIENDS.filter(c=>!BASE_NAMES.has(c.displayName))'))
 assert.ok(district.includes("role:'Founder / CEO / StreetVerse'"))
 assert.ok(district.includes("role:'Artist / Rapper'"))
+
+const research=fs.readFileSync(new URL('../src/data/ChicagoArtistCareerResearch.ts',import.meta.url),'utf8')
+const profiles=JSON.parse(research.slice(research.indexOf('>={')+2).trim())
+const artistIds=[...music.matchAll(/\{id:'([^']+)',displayName:/g)].map(m=>m[1])
+assert.deepEqual(Object.keys(profiles).sort(),artistIds.sort())
+assert.equal(new Set(Object.values(profiles).map(p=>p.title)).size,33)
+for(const p of Object.values(profiles)){assert.ok(p.source.startsWith('https://'));assert.equal(p.fictionalMission,true);assert.ok(p.fact&&p.objective)}
+assert.ok(music.includes('CHICAGO_ARTIST_CAREER_RESEARCH[artist.id]'))
