@@ -8,7 +8,7 @@ export function composeQuantumScene(build:Build,input:{id:string;spawn:Vec;place
  if(!validId(input.id)||!vector(input.spawn,5000)||!Array.isArray(input.placements)||input.placements.length>10000)throw Error('Invalid scene')
  const assets=new Map(build.assets.map(a=>[a.id+'@'+a.version,a]))
  const ids=new Set<string>()
- const placements=input.placements.map(p=>{
+ const placements=input.placements.map((p:QuantumScenePlacement)=>{
   if(!validId(p.id)||ids.has(p.id))throw Error('Invalid or duplicate placement')
   ids.add(p.id)
   const asset=assets.get(p.assetId+'@'+p.version)
