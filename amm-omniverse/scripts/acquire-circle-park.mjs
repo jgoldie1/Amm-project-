@@ -44,7 +44,7 @@ await writeFile(path.join(out,'footprints.glb'),bytes,{flag:'wx'})
 await writeFile(path.join(out,'manifest.json'),JSON.stringify({...manifest,dataset,featureCount:normalized.features.length,scope:'exterior massing only',heightStatus:'estimated',licenseReviewRequired:true},null,2),{flag:'wx'})
 console.log(JSON.stringify({features:normalized.features.length,meshes:manifest.geometry.meshCount,sha256:manifest.geometry.sha256,publishAuthority:false}))
 
-const streetEndpoint=new URL('https://data.cityofchicago.org/resource/6imu-meau.geojson')
+const streetEndpoint=new URL('https://data.cityofchicago.org/resource/pr57-gg9e.geojson')
 streetEndpoint.searchParams.set('$where','intersects(the_geom, \'POLYGON ((-87.671 41.864, -87.660 41.864, -87.660 41.872, -87.671 41.872, -87.671 41.864))\')')
 streetEndpoint.searchParams.set('$limit','2000')
 const streetResponse=await acquirePublicData(streetEndpoint)
