@@ -1,0 +1,7 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {createLivingCity} from '../scripts/quantum-living-city.mjs'
+const graph={nodes:[{id:'a',position:[0,0]},{id:'b',position:[10,0]},{id:'c',position:[20,0]},{id:'d',position:[0,10]}],edges:[{from:'a',to:'b',lengthMeters:10},{from:'b',to:'c',lengthMeters:10}]}
+test('shortest route and disconnected destination',()=>{const city=createLivingCity(graph);assert.deepEqual(city.route('a','c'),{ids:['a','b','c'],distanceMeters:20});assert.equal(city.route('a','d'),null);assert.throws(()=>city.route('missing','c'));assert.equal(city.publishAuthority,false)})
+test('deterministic movement, arrival and no overshoot',()=>{const city=createLivingCity(graph);city.spawn({id:'car',kind:'vehicle',start:'a',end:'c'});city.spawn({id:'npc',kind:'pedestrian',start:'a',end:'c'});assert.deepEqual(city.tick(1)[0].position,[8,0]);city.tick(1);assert.deepEqual(city.tick(1)[0],{id:'car',kind:'vehicle',position:[20,0],arrived:true});assert.ok(Math.abs(city.snapshot()[1].position[0]-4.2)<1e-9);assert.throws(()=>city.tick(2));assert.throws(()=>city.spawn({id:'car',kind:'vehicle',start:'a',end:'c'}))})
+test('invalid graphs and unreachable spawn fail closed',()=>{assert.throws(()=>createLivingCity({...graph,edges:[{from:'a',to:'missing',lengthMeters:10}]}));const city=createLivingCity(graph);assert.throws(()=>city.spawn({id:'npc',kind:'pedestrian',start:'a',end:'d'}))})

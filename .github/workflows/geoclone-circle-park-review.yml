@@ -5,6 +5,8 @@ on:
     paths:
       - 'amm-omniverse/scripts/acquire-circle-park.mjs'
       - 'amm-omniverse/scripts/geoclone-*.mjs'
+      - 'amm-omniverse/scripts/quantum-living-city.mjs'
+      - 'amm-omniverse/tests/quantum-living-city.test.mjs'
       - 'amm-omniverse/tests/global-builder-preview.test.mjs'
       - '.github/workflows/geoclone-circle-park-review.yml'
 permissions:
@@ -26,7 +28,7 @@ jobs:
           node-version: 24
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Super VQuantum construction regression
-        run: node --test tests/global-builder-preview.test.mjs tests/global-builder-worker.test.mjs
+        run: node --test tests/global-builder-preview.test.mjs tests/global-builder-worker.test.mjs tests/quantum-living-city.test.mjs
       - name: Retrieve original verified building snapshot
         env:
           GH_TOKEN: ${{ github.token }}
