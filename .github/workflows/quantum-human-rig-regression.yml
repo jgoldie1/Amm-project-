@@ -1,0 +1,25 @@
+name: Super VQuantum Human Rig Regression
+on:
+  pull_request:
+    paths:
+      - 'amm-omniverse/src/runtime/TryammNativeAssetRuntime.ts'
+      - 'amm-omniverse/tests/quantum-human-rig-contract.mjs'
+      - '.github/workflows/quantum-human-rig-regression.yml'
+permissions:
+  contents: read
+jobs:
+  rig:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: amm-omniverse
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: node tests/quantum-human-rig-contract.mjs
+      - run: npm run build
