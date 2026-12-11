@@ -5,6 +5,8 @@ on:
       - 'amm-omniverse/src/runtime/TryammNativeAssetRuntime.ts'
       - 'amm-omniverse/tests/quantum-human-rig-contract.mjs'
       - 'amm-omniverse/src/runtime/QuantumMotionComposer.mjs'
+      - 'amm-omniverse/src/runtime/QuantumLivingMotion.mjs'
+      - 'amm-omniverse/tests/quantum-living-motion.test.mjs'
       - '.github/workflows/quantum-human-rig-regression.yml'
 permissions:
   contents: read
@@ -23,4 +25,5 @@ jobs:
           node-version: '24'
       - run: npm ci
       - run: node tests/quantum-human-rig-contract.mjs
+      - run: node --test tests/quantum-living-motion.test.mjs
       - run: npm run build
