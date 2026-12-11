@@ -27,3 +27,18 @@ test('Super VQuantum: Sparrow Map can be closed without loading a game',async({p
  await expect(page.getByRole('button',{name:'Close Sparrow Map'})).toHaveCount(0)
  await expect(page.getByRole('heading',{name:'NuMerica',exact:true})).toBeVisible()
 })
+
+test('Super VQuantum: modal close control is not obstructed by floating launchers',async({page})=>{
+ await page.goto('/')
+ await page.getByRole('button',{name:'Open Sparrow Map',exact:true}).click()
+ const close=page.getByRole('button',{name:'Close Sparrow Map'})
+ await expect(close).toBeVisible()
+ await expect.poll(()=>close.evaluate(el=>{
+   const r=el.getBoundingClientRect()
+   const hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)
+   return Boolean(hit&&(hit===el||el.contains(hit)))
+ })).toBe(true)
+ await close.click()
+ await expect(page.getByRole('dialog',{name:'TRYAMM Sparrow Map'})).toHaveCount(0)
+ await expect(page.getByRole('button',{name:'Open Sparrow Map',exact:true})).toBeEnabled()
+})
