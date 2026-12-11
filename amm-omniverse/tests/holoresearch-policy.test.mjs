@@ -1,0 +1,13 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import ts from 'typescript';
+import fs from 'node:fs';
+const src=fs.readFileSync(new URL('../src/lib/holoresearch/policy.ts',import.meta.url),'utf8');
+const js=ts.transpileModule(src,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;
+const p=await import('data:text/javascript;base64,'+Buffer.from(js).toString('base64'));
+const incident={id:'pilot',stage:'researched',attempts:0,maxAttempts:1,evidence:[]};
+test('attempt accounting stops exhausted dispatch',()=>{const i=p.beginRepairAttempt(incident);assert.equal(i.attempts,1);assert.throws(()=>p.beginRepairAttempt(i));assert.equal(incident.attempts,0)});
+test('reject invalid research budget',()=>{for(const n of [0,-1,Infinity,NaN,1.5])assert.throws(()=>p.validateBudget({maxRequests:n,maxTokens:100,maxMilliseconds:1000}));p.validateBudget({maxRequests:1,maxTokens:100,maxMilliseconds:1000})});
+test('release requires all checks',()=>{assert.equal(p.releaseChecksComplete({unit:true}),false);assert.equal(p.releaseChecksComplete(Object.fromEntries(p.requiredReleaseChecks.map(k=>[k,true]))),true)});
+test('reject skipped stages and missing approval',()=>{assert.throws(()=>p.advance(incident,'verified','evidence'));assert.throws(()=>p.advance({...incident,stage:'reviewed'},'authorized','evidence'));assert.equal(p.advance({...incident,stage:'reviewed'},'authorized','evidence',true).stage,'authorized')});
+test('last reserved attempt may advance',()=>{assert.equal(p.advance(p.beginRepairAttempt(incident),'proposed','patch').stage,'proposed')});
