@@ -4,6 +4,7 @@ type Props={onClose:()=>void}
 type Launch={icon:string;label:string;description:string;fn:string;status:'LIVE'|'BETA'|'SANDBOX'}
 
 const launches:Launch[]=[
+ {icon:'✧',label:'HoloHuman',description:'Meet ARIA and NOVA in holographic mode.',fn:'studio',status:'BETA'},
  {icon:'◈',label:'HoloGPT',description:'One assistant across TRYAMM, StreetVerse and Holoverse.','fn':'__showHoloGPT',status:'LIVE'},
  {icon:'🏙',label:'StreetVerse',description:'Enter the playable living-world beta.','fn':'__showPlayableBeta',status:'BETA'},
  {icon:'🔭',label:'Quantum Zoom',description:'Inspect the world across connected information scales.','fn':'__showQuantumZoom',status:'BETA'},
@@ -20,7 +21,7 @@ function launch(fn:string){const target=(window as any)[fn];if(typeof target==='
 
 export default function UnifiedHoloverseHub({onClose}:Props){
  useEffect(()=>{const esc=(e:KeyboardEvent)=>{if(e.key==='Escape')onClose()};window.addEventListener('keydown',esc);return()=>window.removeEventListener('keydown',esc)},[onClose])
- const open=(item:Launch)=>{if(item.fn==='__showHoloGPT'){onClose();setTimeout(()=>{if(!launch(item.fn))window.dispatchEvent(new CustomEvent('tryamm:open-hologpt',{detail:{source:'holoverse'}}))},0);return} if(launch(item.fn))onClose()}
+ const open=(item:Launch)=>{if(item.fn==='studio'){location.assign('/holohuman.html?mode=holographic');return}if(item.fn==='__showHoloGPT'){onClose();setTimeout(()=>{if(!launch(item.fn))window.dispatchEvent(new CustomEvent('tryamm:open-hologpt',{detail:{source:'holoverse'}}))},0);return} if(launch(item.fn))onClose()}
  return <div role="dialog" aria-label="Holoverse" style={{position:'fixed',inset:0,zIndex:11000,overflowY:'auto',background:'radial-gradient(circle at 50% 0%,#0b3540 0,#08091a 38%,#02030a 78%)',color:'#fff',fontFamily:'Inter,system-ui,sans-serif'}}>
   <div style={{maxWidth:1050,margin:'0 auto',padding:'24px 16px 80px'}}>
    <header style={{display:'flex',alignItems:'center',gap:14,marginBottom:22}}><div style={{flex:1}}><div style={{fontSize:10,letterSpacing:4,color:'#4fe3ff',fontWeight:900}}>TRYAMM · UNIFIED EXPERIENCE</div><h1 style={{margin:'5px 0',fontSize:'clamp(28px,6vw,54px)'}}>HOLOVERSE</h1><div style={{color:'#a9c4d0',maxWidth:720,lineHeight:1.55}}>One Holo layer for StreetVerse, HoloGPT, Quantum Time, Quantum Zoom, Sandbox, network and commerce. The legacy embedded HoloGPT is retired from this release path.</div></div><button onClick={onClose} aria-label="Close Holoverse" style={{width:44,height:44,borderRadius:'50%',border:'1px solid #4fe3ff66',background:'#07121d',color:'#fff',fontSize:22,cursor:'pointer'}}>×</button></header>

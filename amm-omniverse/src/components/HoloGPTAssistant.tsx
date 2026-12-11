@@ -1,17 +1,29 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import JarvisLocalPanel from './JarvisLocalPanel'
 import { getAccessToken } from '../services/supabaseClient'
 
-type Msg={role:'user'|'assistant';content:string;provider?:string}
-type SourceMode='auto'|'holo'|'oracle'|'old-web'|'historical'
+type Msg={role:'user'|'assistant';content:string;provider?:string;agent?:string}
+type SourceMode='auto'|'fast'|'holo'|'oracle'|'old-web'|'historical'
 type RetrievalItem={title?:string;headline?:string;summary?:string;sourceName?:string;sourceUrl?:string|null;verification?:string;kind?:string;city?:string;representation?:string}
-type Props={showLauncher?:boolean;openOnMount?:boolean}
+type Props={guide?:"ARIA"|"NOVA";onDismiss?:()=>void;showLauncher?:boolean;openOnMount?:boolean}
 type Health={ok:boolean;provider?:string;model?:string;error?:string;degraded?:boolean}
 const KEY='tryamm_hologpt_history_v1'
 
 function loadHistory():Msg[]{try{const v=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(v)?v.slice(-20):[]}catch{return []}}
 function invoke(name:string){const fn=(window as any)[name];if(typeof fn==='function'){fn();return true}return false}
 function localIntent(question:string){
-  const q=question.toLowerCase()
+  const q=question.toLowerCase().trim()
+  const match=q.match(/^(?:open|launch|show me) (?:the )?(?:holographic )?(meta ?human|holo ?human|aria|nova)[.!]?$/)
+  if(match){
+    window.location.assign('/holohuman.html?mode=holographic&guide='+(match[1]==='nova'?'nova':'aria'))
+    return 'Opening HoloHuman Studio.'
+  }
+
+  if (/^(?:please\s+)?(?:open|launch|show me|go to)\s+(?:the\s+)?(?:streetverse\s+)?(?:global builder|world builder|district previews)[.!]?$/i.test(q)) {
+    window.location.assign('/streetverse/global-builder')
+    return 'Opening the StreetVerse district previews.'
+  }
+  if (!/^(?:please\s+)?(?:open|launch|show me|go to|play)\s+/.test(q)) return ''
   const intents:[RegExp,string,string][]=[
     [/mobility\s*360|accessibility store|mobility shop|disability marketplace/, '__showMobility360','Opening Stubbs Mobility 360.'],
     [/streetverse|play.*game/, '__showPlayableBeta','Opening StreetVerse.'],
@@ -128,13 +140,16 @@ function compactRetrieval(items:RetrievalItem[],limit=8){
   }))
 }
 
-export default function HoloGPTAssistant({showLauncher=true,openOnMount=false}:Props){
+export default function HoloGPTAssistant({guide,onDismiss,showLauncher=true,openOnMount=false}:Props){
   const [open,setOpen]=useState(openOnMount)
+  const [jarvisLocal,setJarvisLocal]=useState(false)
   const [messages,setMessages]=useState<Msg[]>(loadHistory)
   const [input,setInput]=useState(openOnMount && new URLSearchParams(window.location.search).get('context')==='mobility360'?'Help me explore the Stubbs Mobility 360 accessibility marketplace. I understand products are not approved for sale yet.':'')
   const [busy,setBusy]=useState(false)
   const [health,setHealth]=useState<Health|null>(null)
   const [sourceMode,setSourceMode]=useState<SourceMode>('auto')
+  const [agentRole,setAgentRole]=useState('hologpt')
+  const [providerPreference,setProviderPreference]=useState<'auto'|'openai'>('auto')
   const [retrievalStatus,setRetrievalStatus]=useState('')
   const [historyUrl,setHistoryUrl]=useState('')
   const [historyFrom,setHistoryFrom]=useState('')
@@ -160,19 +175,22 @@ export default function HoloGPTAssistant({showLauncher=true,openOnMount=false}:P
   async function send(){
     const question=input.trim();if(!question||busy)return
     setInput('');setMessages(m=>[...m,{role:'user',content:question}])
-    const action=localIntent(question)
+    const action=providerPreference==='auto'&&agentRole==='hologpt'?localIntent(question):''
     if(action){setMessages(m=>[...m,{role:'assistant',content:`${action}\n\nNavigation is active. Consequential actions such as payments, physical rides, deliveries and drones still remain behind their safety and verification gates.`,provider:'holo-router'}]);return}
     setBusy(true)
     try{
       setRetrievalStatus('SEARCHING '+sourceMode.toUpperCase())
       let retrievalContext:any={mode:sourceMode,holo:[],oracle:[],historical:[],crawler:null}
-      if(sourceMode==='holo'||sourceMode==='auto')retrievalContext.holo=compactRetrieval(await holoSearch(question))
-      if(sourceMode==='oracle'||sourceMode==='old-web'||sourceMode==='auto'){
+      const readOracle=async()=>{
         const oracle=await oracleSearch(question)
         retrievalContext.oracle=compactRetrieval(Array.isArray(oracle.results)?oracle.results:[])
         retrievalContext.crawler=oracle.crawler||null
         retrievalContext.oracleConfigured=oracle.configured!==false
       }
+      const readHolo=async()=>{retrievalContext.holo=compactRetrieval(await holoSearch(question))}
+      if(sourceMode==='auto')await Promise.allSettled([readHolo(),readOracle()])
+      else if(sourceMode==='holo')await readHolo()
+      else if(sourceMode==='oracle'||sourceMode==='old-web')await readOracle()
       const autoHistory=sourceMode==='auto'&&Boolean(extractLikelyUrl(question))&&/(archive|history|historical|old (?:web|website|internet)|past|then|advertis|campaign|mandela|what .*looked like|\b(?:18|19|20)\d{2}\b)/i.test(question)
       if(sourceMode==='historical'||autoHistory){
         const historical=await historicalSearch(question,historyUrl,historyFrom,historyTo)
@@ -182,11 +200,13 @@ export default function HoloGPTAssistant({showLauncher=true,openOnMount=false}:P
       }
       setRetrievalStatus('')
       const token=await getAccessToken()
-      const r=await fetch('/api/ai/answer',{method:'POST',headers:{'content-type':'application/json',...(token?{authorization:`Bearer ${token}`}:{})},body:JSON.stringify({question,history,sourceMode,retrievalContext})})
+      const r=await fetch('/api/ai/answer',{method:'POST',headers:{'content-type':'application/json',...(token?{authorization:`Bearer ${token}`}:{})},body:JSON.stringify({question:guide && agentRole==='hologpt'
+        ? (guide==='ARIA'?'As ARIA, an executive assistant, organize the answer into practical next steps.':'As NOVA, an instructor, explain the answer using a short example.')+'\n'+question
+        : question,history,sourceMode,retrievalContext,providerPreference,role:agentRole})})
       const data=await readJson(r)
       if(!r.ok)throw new Error(data.error||`AI API ${r.status}`)
       const answer=String(data.answer||'').trim()||fallbackAnswer(question,'No answer returned by the AI service.')
-      setMessages(m=>[...m,{role:'assistant',content:answer,provider:data.provider||'diagnostic'}])
+      setMessages(m=>[...m,{role:'assistant',content:answer,provider:data.provider||'diagnostic',agent:typeof data.agent==='string'?data.agent:undefined}])
       setHealth({ok:data.degraded!==true,degraded:Boolean(data.degraded),provider:data.provider,model:data.model,error:data.degraded?'Generative provider not configured; local recovery mode is active.':undefined})
     }catch(e:any){
       const reason=e?.message||'AI connection unavailable'
@@ -200,13 +220,37 @@ export default function HoloGPTAssistant({showLauncher=true,openOnMount=false}:P
   const statusColor=health?.ok?'#78ffb4':'#e8b944'
   return <>
     {showLauncher&&<button aria-label="Open HoloGPT" onClick={()=>setOpen(true)} style={{position:'fixed',right:12,bottom:18,zIndex:10030,border:'1px solid #4fe3ffaa',borderRadius:999,padding:'12px 16px',background:'linear-gradient(135deg,#061c29,#171128)',color:'#4fe3ff',fontFamily:'monospace',fontWeight:950,fontSize:11,cursor:'pointer',boxShadow:'0 0 28px #4fe3ff33'}}>◈ HOLOGPT</button>}
-    {open&&<div role="dialog" aria-label="HoloGPT" style={{position:'fixed',inset:0,zIndex:12000,background:'rgba(1,3,10,.82)',backdropFilter:'blur(8px)',display:'flex',alignItems:'flex-end',justifyContent:'flex-end',padding:12}} onClick={()=>setOpen(false)}>
-      <div onClick={e=>e.stopPropagation()} style={{width:'min(96vw,460px)',height:'min(82vh,690px)',background:'linear-gradient(160deg,#06101a,#080615)',border:'1px solid #4fe3ff77',borderRadius:22,display:'flex',flexDirection:'column',overflow:'hidden',boxShadow:'0 28px 90px #000d'}}>
-        <header style={{padding:'14px 16px',borderBottom:'1px solid #4fe3ff22',display:'flex',alignItems:'center',gap:10}}><div style={{fontSize:27}}>◈</div><div style={{flex:1}}><div style={{color:'#fff',fontWeight:950}}>HoloGPT</div><div style={{fontSize:9,color:statusColor,fontFamily:'monospace'}}>{status}{health?.provider?` · ${health.provider}`:''}</div></div><button aria-label="Close HoloGPT" onClick={()=>setOpen(false)} style={{background:'transparent',border:'1px solid #334',color:'#fff',borderRadius:'50%',width:34,height:34,cursor:'pointer'}}>×</button></header>
+    {open&&<div role="dialog" aria-label="HoloGPT" style={{position:'fixed',inset:0,zIndex:12000,background:'rgba(1,3,10,.82)',backdropFilter:'blur(8px)',display:'flex',alignItems:'flex-end',justifyContent:'flex-end',padding:12}} onClick={()=>{setOpen(false);onDismiss?.()}}>
+      <div onClick={e=>e.stopPropagation()} style={{width:'min(96vw,460px)',height:'min(82vh,690px)',background:'linear-gradient(160deg,#06101a,#080615)',border:'1px solid #4fe3ff77',borderRadius:22,display:'flex',flexDirection:'column',overflowY:'auto',boxShadow:'0 28px 90px #000d'}}>
+        <header style={{padding:'14px 16px',borderBottom:'1px solid #4fe3ff22',display:'flex',alignItems:'center',gap:10}}><div style={{fontSize:27}}>◈</div><div style={{flex:1}}><div style={{color:'#fff',fontWeight:950}}>HoloGPT{guide && ' · '+guide}</div><div style={{fontSize:9,color:statusColor,fontFamily:'monospace'}}>{status}{health?.provider?` · ${health.provider}`:''}</div></div><button aria-label="Close HoloGPT" onClick={()=>{setOpen(false);onDismiss?.()}} style={{background:'transparent',border:'1px solid #334',color:'#fff',borderRadius:'50%',width:34,height:34,cursor:'pointer'}}>×</button></header>
+        <button type="button" aria-pressed={jarvisLocal} disabled={busy} onClick={()=>setJarvisLocal(value=>!value)}
+          style={{minHeight:44,margin:'8px 12px',borderRadius:10,border:'1px solid #7ce3ef',background:'#123048',color:'#fff'}}>
+          {jarvisLocal?'Return to HoloGPT':'Open Jarvis Local'}
+        </button>
+        {jarvisLocal?<JarvisLocalPanel/>:<>
         {health?.degraded&&<div style={{margin:'10px 12px 0',padding:'9px 10px',border:'1px solid #e8b94455',borderRadius:11,background:'#e8b9440d',fontSize:10,color:'#ffe281',lineHeight:1.45}}>Generative AI is not connected on this deployment yet. Holo navigation remains usable and HoloGPT now fails softly instead of showing a raw runtime-error message.</div>}
         <div style={{display:'grid',gridTemplateColumns:'repeat(5,minmax(0,1fr))',gap:5,padding:'9px 12px 0'}}>
-          {([['auto','AUTO'],['holo','HOLO'],['oracle','ORACLE'],['old-web','OLD WEB'],['historical','HISTORY']] as const).map(([id,label])=><button key={id} onClick={()=>setSourceMode(id)} style={{minHeight:34,borderRadius:9,border:sourceMode===id?'1px solid #4fe3ff':'1px solid #253647',background:sourceMode===id?'#0d3043':'#091019',color:'#dffaff',fontSize:8,fontWeight:950}}>{label}</button>)}
+          {([['auto','AUTO'],['fast','FAST'],['holo','HOLO'],['oracle','ORACLE'],['old-web','OLD WEB'],['historical','HISTORY']] as const).map(([id,label])=><button key={id} onClick={()=>setSourceMode(id)} style={{minHeight:34,borderRadius:9,border:sourceMode===id?'1px solid #4fe3ff':'1px solid #253647',background:sourceMode===id?'#0d3043':'#091019',color:'#dffaff',fontSize:8,fontWeight:950}}>{label}</button>)}
         </div>
+        <label style={{padding:'6px 12px',display:'flex',alignItems:'center',gap:8,fontSize:11,color:'#bdeaff'}}>
+          Ask
+          <select value={agentRole} disabled={busy} onChange={event=>setAgentRole(event.target.value)}
+            style={{minHeight:44,borderRadius:8,background:'#102034',color:'#fff',padding:'0 8px'}}>
+            <option value="hologpt">HoloGPT</option>
+            <option value="stubbs">Stubbs AI</option>
+            <option value="lyons">LyonsTec AI</option>
+            <option value="middleverse">MiddleVerse AI</option>
+            <option value="team">TRYAMM Team</option>
+          </select>
+        </label>
+        <label style={{padding:'6px 12px',display:'flex',alignItems:'center',gap:8,fontSize:11,color:'#bdeaff'}}>
+          AI provider
+          <select value={providerPreference} disabled={busy} onChange={event=>setProviderPreference(event.target.value==='openai'?'openai':'auto')}
+            style={{minHeight:36,borderRadius:8,background:'#102034',color:'#fff',padding:'0 8px'}}>
+            <option value="auto">Auto</option>
+            <option value="openai">OpenAI · sign-in required</option>
+          </select>
+        </label>
         {sourceMode==='historical'&&<div style={{padding:'8px 12px 0'}}>
           <div style={{fontSize:8,color:'#9bd8e8',fontFamily:'monospace',marginBottom:5}}>INTERNET TIME MACHINE • archived observations, not complete Internet history</div>
           <input aria-label="Historical website or domain" value={historyUrl} onChange={e=>setHistoryUrl(e.target.value)} placeholder="Website/domain • example.com" style={{width:'100%',boxSizing:'border-box',minHeight:38,borderRadius:9,border:'1px solid #29495a',background:'#07111b',color:'#fff',padding:'7px 9px',fontSize:11}}/>
@@ -225,10 +269,11 @@ export default function HoloGPTAssistant({showLauncher=true,openOnMount=false}:P
         </div>}
         <div style={{flex:1,overflowY:'auto',padding:14}}>
           {messages.length===0&&<div style={{padding:16,border:'1px solid #4fe3ff22',borderRadius:14,color:'#b8cfda',lineHeight:1.6,fontSize:12}}>Ask HoloGPT a question or use it as a Holo launcher. Try “open Holoverse”, “open StreetVerse”, “open Holo Services”, “open Holo Music”, or “open Command Nexus”.</div>}
-          {messages.map((m,i)=><div key={i} style={{display:'flex',justifyContent:m.role==='user'?'flex-end':'flex-start',margin:'10px 0'}}><div style={{maxWidth:'88%',whiteSpace:'pre-wrap',lineHeight:1.55,fontSize:12,padding:'10px 12px',borderRadius:14,background:m.role==='user'?'#e8b94418':'#4fe3ff12',border:`1px solid ${m.role==='user'?'#e8b94444':'#4fe3ff33'}`,color:m.role==='user'?'#ffe7a0':'#e8faff'}}>{m.content}{m.provider&&<div style={{marginTop:7,fontSize:8,color:'#6f8d9e',fontFamily:'monospace'}}>{m.provider}</div>}</div></div>)}
+          {messages.map((m,i)=><div key={i} style={{display:'flex',justifyContent:m.role==='user'?'flex-end':'flex-start',margin:'10px 0'}}><div style={{maxWidth:'88%',whiteSpace:'pre-wrap',lineHeight:1.55,fontSize:12,padding:'10px 12px',borderRadius:14,background:m.role==='user'?'#e8b94418':'#4fe3ff12',border:`1px solid ${m.role==='user'?'#e8b94444':'#4fe3ff33'}`,color:m.role==='user'?'#ffe7a0':'#e8faff'}}>{m.content}{(m.agent||m.provider)&&<div style={{marginTop:7,fontSize:8,color:'#6f8d9e',fontFamily:'monospace'}}>{[m.agent,m.provider].filter(Boolean).join(" · ")}</div>}</div></div>)}
           {busy&&<div style={{color:'#4fe3ff',fontFamily:'monospace',fontSize:11}}>HOLOGPT IS THINKING…</div>}<div ref={end}/>
         </div>
-        <div style={{padding:12,borderTop:'1px solid #4fe3ff22',display:'flex',gap:8}}><textarea aria-label="Message HoloGPT" value={input} onChange={e=>setInput(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}}} placeholder="Ask HoloGPT or say open Holoverse…" rows={2} style={{flex:1,resize:'none',borderRadius:12,border:'1px solid #334b5b',background:'#050912',color:'#fff',padding:10,fontFamily:'inherit'}}/><button onClick={send} disabled={disabled} style={{border:0,borderRadius:12,padding:'0 15px',background:'#4fe3ff',color:'#041018',fontWeight:950,cursor:disabled?'not-allowed':'pointer',opacity:disabled?.55:1}}>SEND</button></div>
+        <div style={{padding:12,borderTop:'1px solid #4fe3ff22',display:'flex',gap:8}}><textarea aria-label="Message HoloGPT" value={input} onChange={e=>setInput(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}}} placeholder="Ask HoloGPT or say open Holoverse…" rows={2} style={{flex:1,minWidth:0,resize:'none',borderRadius:12,border:'1px solid #334b5b',background:'#050912',color:'#fff',padding:10,fontFamily:'inherit'}}/><button onClick={send} disabled={disabled} style={{border:0,borderRadius:12,padding:'0 15px',background:'#4fe3ff',color:'#041018',fontWeight:950,cursor:disabled?'not-allowed':'pointer',opacity:disabled?.55:1}}>SEND</button></div>
+        </>}
       </div>
     </div>}
   </>

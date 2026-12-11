@@ -1,5 +1,7 @@
 import {generateText} from 'ai';
 import {requireUser} from '../_lib/security.js';
+import {holoGptOpenAIKey} from '../_lib/hologpt-openai-key.js';
+import {getHoloGptRole,routeHoloGptQuestion} from '../_lib/hologpt-agent-roles.js';
 
 const clean=(v,n=12000)=>String(v||'').trim().slice(0,n);
 const timeoutMs=()=>Math.max(3000,Math.min(60000,Number(process.env.HOLOGPT_TIMEOUT_MS||25000)));
@@ -37,7 +39,7 @@ Historical Internet/Time Machine evidence is observational and provenance-first.
 
 function normalizeHistory(history=[]){return history.slice(-10).map(m=>({role:m.role==='assistant'?'assistant':'user',content:clean(m.content,3000)}));}
 function retrievalPacket(mode,context){
-  const safeMode=['auto','holo','oracle','old-web','historical'].includes(String(mode))?String(mode):'auto';
+  const safeMode=['auto','fast','holo','oracle','old-web','historical'].includes(String(mode))?String(mode):'auto';
   const rows=[];
   for(const item of Array.isArray(context?.holo)?context.holo.slice(0,8):[])rows.push({
     lane:'HOLO',title:clean(item?.title,180),summary:clean(item?.summary,500),source:clean(item?.source,120),url:clean(item?.url,500),verification:clean(item?.verification,40)
@@ -107,7 +109,7 @@ async function vercelGateway(question,history){
 }
 
 async function openai(question,history){
-  const key=process.env.OPENAI_API_KEY||process.env.open_ai_keys||process.env.TRYAMM_AI_API_KEY||process.env.TRYAMM_AI_PROVIDER_KEY;if(!key)return null;
+  const key=holoGptOpenAIKey();if(!key)return null;
   const model=process.env.HOLOGPT_OPENAI_MODEL||process.env.OPENAI_MODEL||'gpt-5.4';
   const input=[...normalizeHistory(history),{role:'user',content:question}];
   const data=await fetchJson('https://api.openai.com/v1/responses',{method:'POST',headers:{'content-type':'application/json',authorization:`Bearer ${key}`},body:JSON.stringify({model,instructions:systemPrompt(),input,max_output_tokens:2200,store:false})});
@@ -176,10 +178,24 @@ export default async function handler(req,res){
   const question=clean(req.body?.question);if(!question)return res.status(400).json({ok:false,error:'question is required'});
   const history=Array.isArray(req.body?.history)?req.body.history.filter(x=>x&&['user','assistant'].includes(x.role)&&x.content).slice(-10):[];
   const retrieval=retrievalPacket(req.body?.sourceMode,req.body?.retrievalContext||{});
-  const grounded=groundedQuestion(question,retrieval);
+  const role=req.body?.role??'hologpt';
+  const selectedAgent=getHoloGptRole(role);
+  if(!selectedAgent)return res.status(400).json({ok:false,error:'Unknown AI role'});
+  const agent={role,agent:selectedAgent.name};
+  const grounded=groundedQuestion(routeHoloGptQuestion(question,role),retrieval);
   const authorization=String(req.headers.authorization||'');
   let user=null;
   if(authorization.startsWith('Bearer ')){user=await requireUser(req,res);if(!user)return;}
+  if(req.body?.providerPreference==='openai'){
+    if(!user)return res.status(401).json({ok:false,error:'Sign in to use direct OpenAI.'});
+    if(!holoGptOpenAIKey())return res.status(503).json({ok:false,error:'Direct OpenAI is not configured on this deployment.'});
+    try{
+      const result=await openai(grounded,history);
+      return res.status(200).json({ok:true,...result,...agent,degraded:false,sourceMode:retrieval.mode,retrievalCount:retrieval.rows.length,authenticated:true});
+    }catch{
+      return res.status(502).json({ok:false,error:'Direct OpenAI did not respond. Try Auto or ask the owner to check the OpenAI connection.'});
+    }
+  }
   const errors=[];
   const ownFirst=String(process.env.HOLOGPT_SELFHOST_PREFERRED||'').toLowerCase()==='true';
   const cloudRunners=[
@@ -196,9 +212,9 @@ export default async function handler(req,res){
   for(const runner of runners){
     try{
       const result=await runner();
-      if(result)return res.status(200).json({ok:true,...result,degraded:false,sourceMode:retrieval.mode,retrievalCount:retrieval.rows.length,crawler:retrieval.crawler,authenticated:Boolean(user),userId:user?.id||null,time:new Date().toISOString()});
+      if(result)return res.status(200).json({ok:true,...result,...agent,degraded:false,sourceMode:retrieval.mode,retrievalCount:retrieval.rows.length,crawler:retrieval.crawler,authenticated:Boolean(user),userId:user?.id||null,time:new Date().toISOString()});
     }catch(error){errors.push(clean(error?.message,300));}
   }
   const fallback=diagnostic(question,errors);
-  return res.status(200).json({ok:true,...fallback,degraded:true,sourceMode:retrieval.mode,retrievalCount:retrieval.rows.length,crawler:retrieval.crawler,authenticated:Boolean(user),userId:user?.id||null,providerErrors:errors,time:new Date().toISOString()});
+  return res.status(200).json({ok:true,...fallback,...agent,degraded:true,sourceMode:retrieval.mode,retrievalCount:retrieval.rows.length,crawler:retrieval.crawler,authenticated:Boolean(user),userId:user?.id||null,providerErrors:errors,time:new Date().toISOString()});
 }
