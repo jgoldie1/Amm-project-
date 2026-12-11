@@ -1,8 +1,10 @@
+import {isArtistMissionHidden,ARTIST_PREFERENCE_EVENT} from '../data/StreetVerseArtistPreferences'
 import {useEffect,useState} from 'react'
 
 type Dialogue={missionId?:string;speaker?:string;objective?:string;step?:number}
 type Pos={x?:number;z?:number}
 const targetFor=(missionId:string|undefined,step=0)=>{
+ if(missionId?.startsWith('justice-')||missionId==='chicago-music-legacy-r-kelly')return [{x:28,z:-12,label:'HISTORY REVIEW'},{x:-42,z:-30,label:'ACCOUNTABILITY WORKSHOP'}][step]
  if(missionId?.startsWith('chicago-music-legacy-')){
   const legacy=[
    {x:28,z:-12,label:'CHICAGO MUSIC LEGACY MARKER'},
@@ -24,7 +26,7 @@ const targetFor=(missionId:string|undefined,step=0)=>{
 }
 export default function StreetVerseStarMissionEncounterLayer(){
  const [dialogue,setDialogue]=useState<Dialogue|null>(null),[pos,setPos]=useState({x:0,z:0})
- useEffect(()=>{const onD=(e:Event)=>setDialogue((e as CustomEvent<Dialogue>).detail||null),onP=(e:Event)=>{const d=(e as CustomEvent<Pos>).detail||{};setPos({x:Number(d.x||0),z:Number(d.z||0)})},onDone=()=>setDialogue(null);addEventListener('tryamm:streetverse-dialogue',onD);addEventListener('tryamm:streetverse-player-position',onP);addEventListener('tryamm:streetverse-mission-complete',onDone);return()=>{removeEventListener('tryamm:streetverse-dialogue',onD);removeEventListener('tryamm:streetverse-player-position',onP);removeEventListener('tryamm:streetverse-mission-complete',onDone)}},[])
+ useEffect(()=>{const onD=(e:Event)=>{const d=(e as CustomEvent<Dialogue>).detail;setDialogue(d?.missionId&&isArtistMissionHidden(d.missionId)?null:d||null)},onP=(e:Event)=>{const d=(e as CustomEvent<Pos>).detail||{};setPos({x:Number(d.x||0),z:Number(d.z||0)})},onDone=()=>setDialogue(null);addEventListener('tryamm:streetverse-dialogue',onD);addEventListener('tryamm:streetverse-player-position',onP);addEventListener('tryamm:streetverse-mission-complete',onDone);addEventListener('tryamm:streetverse-mission-cancel',onDone);addEventListener(ARTIST_PREFERENCE_EVENT,onDone);return()=>{removeEventListener('tryamm:streetverse-dialogue',onD);removeEventListener('tryamm:streetverse-player-position',onP);removeEventListener('tryamm:streetverse-mission-complete',onDone);removeEventListener('tryamm:streetverse-mission-cancel',onDone);removeEventListener(ARTIST_PREFERENCE_EVENT,onDone)}},[])
  const t=targetFor(dialogue?.missionId,dialogue?.step||0);if(!dialogue||!t)return null
  const d=Math.hypot(pos.x-t.x,pos.z-t.z),bearing=Math.atan2(t.x-pos.x,t.z-pos.z)*180/Math.PI
  return <div style={{position:'fixed',left:'50%',bottom:90,transform:'translateX(-50%)',zIndex:16997,fontFamily:'system-ui',pointerEvents:'none',color:'#fff',textAlign:'center'}}>

@@ -26,3 +26,35 @@ for(const lane of ['Chicago Rap / Open Mic','Chicago Singer / Live Stage','Music
 }
 
 console.log('streetverse extended cast + Chicago music roster contract OK')
+
+for(const name of ['Alton Stubbs','LaTeasia Monroe','Kevon','Kenny Stubbs','Donce'])assert.ok(cast.includes("displayName:'"+name+"'"),'Missing priority cast: '+name)
+assert.match(cast,/id:'marcus'[^\n]+roles:\['StreetVerse','Friend','Artist','Rapper'\]/)
+assert.match(playable,/id:'marcus'[^\n]+missionLane:'Chicago Rap \/ Open Mic'/)
+const ids=[...cast.matchAll(/\{id:'([^']+)',displayName:/g)].map(m=>m[1]);assert.equal(new Set(ids).size,ids.length)
+assert.ok(!playable.includes('b.innerHTML='),'Editable character labels must not be interpreted as HTML')
+
+const bridge=fs.readFileSync(new URL('../src/game/characters/meetTheStubbsMissionBridge.ts',import.meta.url),'utf8')
+for(const name of ['Kim','Pretty Next Door','Mike','Alphonso','Jasmine'])assert.ok(cast.includes("displayName:'"+name+"'"))
+for(const id of ['stubbs-marcus-open-mic','stubbs-alton-heir','stubbs-kevon-film','stubbs-lateasia-beauty'])assert.ok(bridge.includes(id))
+assert.ok(bridge.includes('MEET_THE_STUBBS_FAMILY_FRIENDS.filter(c=>!CURATED_CHARACTER_IDS.has(c.id))'))
+
+const district=fs.readFileSync(new URL('../src/components/MeetTheStubbsWorldDistrict.tsx',import.meta.url),'utf8')
+assert.ok(district.includes('MEET_THE_STUBBS_FAMILY_FRIENDS.filter(c=>!BASE_NAMES.has(c.displayName))'))
+assert.ok(district.includes("role:'Founder / CEO / StreetVerse'"))
+assert.ok(district.includes("role:'Artist / Rapper'"))
+
+const research=fs.readFileSync(new URL('../src/data/ChicagoArtistCareerResearch.ts',import.meta.url),'utf8')
+const profiles=JSON.parse(research.slice(research.indexOf('>={')+2).trim())
+const artistIds=[...music.matchAll(/\{id:'([^']+)',displayName:/g)].map(m=>m[1])
+assert.deepEqual(Object.keys(profiles).sort(),artistIds.sort())
+assert.equal(new Set(Object.values(profiles).map(p=>p.title)).size,33)
+for(const p of Object.values(profiles)){assert.ok(p.source.startsWith('https://'));assert.equal(p.fictionalMission,true);assert.ok(p.fact&&p.objective)}
+assert.ok(music.includes('CHICAGO_ARTIST_CAREER_RESEARCH[artist.id]'))
+
+const prefs=fs.readFileSync(new URL('../src/data/StreetVerseArtistPreferences.ts',import.meta.url),'utf8')
+for(const id of ['justice-suge-knight','justice-sean-combs'])assert.ok(prefs.includes(id))
+assert.ok(star.includes('JUSTICE_ARTIST_MISSIONS.map'))
+assert.ok(star.includes('MISSIONS.filter(m=>!hidden.includes(m.id))'))
+assert.ok(star.includes('SKIP ARTIST'))
+assert.ok(encounter.includes('isArtistMissionHidden(d.missionId)'))
+assert.ok(encounter.includes('tryamm:streetverse-mission-cancel'))

@@ -1,6 +1,6 @@
 import type {GameplayAction} from '../simulation/gameplaySimulationBridge'
 import {completeStubbsCharacterMission, readStubbsRelationshipLedger} from './meetTheStubbsRelationshipMemory'
-import {getStubbsPassport} from './meetTheStubbsFamilyFriends'
+import {getStubbsPassport,MEET_THE_STUBBS_FAMILY_FRIENDS} from './meetTheStubbsFamilyFriends'
 
 export type StubbsFamilyMission={
  id:string
@@ -16,7 +16,7 @@ const SOCIAL_CREATOR_STARTER_MISSIONS:StubbsFamilyMission[]=Array.from({length:1
  const slot=String(index+1).padStart(2,'0')
  return {id:`stubbs-social-creator-${slot}-first-live`,characterId:`social-creator-${slot}`,title:`Creator Slot ${slot}: First Live`,objective:'Meet the creator, complete one creator activity, and capture a Reel or LIVE moment.',action:'host-creator-event',milestone:`social-creator-${slot}-introduced`,minMeetings:1,objectiveTarget:3}
 })
-export const STUBBS_FAMILY_MISSIONS:StubbsFamilyMission[]=[
+const CURATED_STUBBS_FAMILY_MISSIONS:StubbsFamilyMission[]=[
  {id:'stubbs-benny-omni-guide',characterId:'benny',title:'Omni Guide',objective:'Guide a player from the family district into a connected TRYAMM experience.',action:'host-creator-event',milestone:'omni-guide',minMeetings:1,objectiveTarget:3},
  {id:'stubbs-simone-postal-route',characterId:'simone-johnson',title:'Family Postal Route',objective:'Complete a neighborhood mail and package route connecting homes and businesses.',action:'complete-delivery',milestone:'postal-connector',minMeetings:1,objectiveTarget:3},
  {id:'stubbs-alb-block-purpose',characterId:'al-b',title:'Purpose on the Block',objective:'Complete a neighborhood business-building mission.',action:'open-business',milestone:'block-builder',minMeetings:1,objectiveTarget:3},
@@ -34,8 +34,19 @@ export const STUBBS_FAMILY_MISSIONS:StubbsFamilyMission[]=[
  {id:'stubbs-jasmine-creator-intro',characterId:'jasmine',title:'Jasmine: Creator Introduction',objective:'Complete a creator showcase and capture a Reel or LIVE moment.',action:'host-creator-event',milestone:'jasmine-creator-intro',minMeetings:1,objectiveTarget:3},
  {id:'stubbs-aniyah-64-track-first-session',characterId:'aniyah-stubbs',title:'Aniyah: First 64-Track Session',objective:'Open 64-Track Studio, start one original creator project, and capture the session as a Reel or LIVE moment.',action:'host-creator-event',milestone:'aniyah-64-track-first-session',minMeetings:1,objectiveTarget:3},
  {id:'stubbs-tae-monroe-creator-intro',characterId:'tae-monroe',title:'Tae Monroe: Creator Introduction',objective:'Complete a creator showcase and connect it to BIGO, TikTok, Reels or LIVE.',action:'host-creator-event',milestone:'tae-monroe-creator-intro',minMeetings:1,objectiveTarget:3},
+ {id:'stubbs-marcus-open-mic',characterId:'marcus',title:'Marcus: From Verse to Stage',objective:'Prepare an original verse, rehearse and perform at a virtual creator event.',action:'host-creator-event',milestone:'marcus-open-mic',minMeetings:1,objectiveTarget:3},
+ {id:'stubbs-alton-heir',characterId:'alton-stubbs',title:'Alton: The Heir',objective:'Stage a fictional House of Ellington family-history scene and capture the performance.',action:'host-creator-event',milestone:'alton-heir',minMeetings:1,objectiveTarget:3},
+ {id:'stubbs-kevon-film',characterId:'kevon',title:'Kevon: Behind the Lens',objective:'Plan a virtual shoot, stage the scene and complete a creator showcase.',action:'host-creator-event',milestone:'kevon-film',minMeetings:1,objectiveTarget:3},
+ {id:'stubbs-lateasia-beauty',characterId:'lateasia-monroe',title:'LaTeasia: Beauty Showcase',objective:'Prepare a virtual salon showcase and host a creator event.',action:'host-creator-event',milestone:'lateasia-beauty',minMeetings:1,objectiveTarget:3},
  ...SOCIAL_CREATOR_STARTER_MISSIONS,
  {id:'stubbs-cash-bae-first-live',characterId:'cash-bae',title:'Cash Bae: Philly Creator Welcome',objective:'Meet Cash Bae, complete three creator activities, and return to finish the welcome mission.',action:'host-creator-event',milestone:'cash-bae-creator-welcome',minMeetings:1,objectiveTarget:3},
+]
+const CURATED_CHARACTER_IDS=new Set(CURATED_STUBBS_FAMILY_MISSIONS.map(m=>m.characterId))
+export const STUBBS_FAMILY_MISSIONS:StubbsFamilyMission[]=[
+ ...CURATED_STUBBS_FAMILY_MISSIONS,
+ ...MEET_THE_STUBBS_FAMILY_FRIENDS.filter(c=>!CURATED_CHARACTER_IDS.has(c.id)).map((c):StubbsFamilyMission=>({
+ id:'stubbs-'+c.id+'-welcome',characterId:c.id,title:c.displayName+': Neighborhood Welcome',objective:'Meet the character and complete a fictional neighborhood creator activity.',action:'host-creator-event',milestone:c.id+'-welcome',minMeetings:1,objectiveTarget:3
+ })),
 ]
 export function availableStubbsFamilyMissions(characterNameOrId:string){
  const passport=getStubbsPassport(characterNameOrId)

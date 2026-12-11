@@ -34,7 +34,7 @@ export function genericVisualSlotForCharacter(id:string){
 
 export function familyCharacterVisualStatus(character:StubbsCharacterPassport):FamilyVisualStatus{
   if(character.id==='bj-stubbs')return 'authorized-reference-pending'
-  return character.referencePolicy==='authorized-reference'?'authorized-reference-pending':'generated-original-ready'
+  return character.referencePolicy==='authorized-reference'?'authorized-reference-pending':'generated-original-pending'
 }
 
 export const STREETVERSE_FAMILY_CHARACTER_PRODUCTION=MEET_THE_STUBBS_FAMILY_FRIENDS
@@ -49,7 +49,7 @@ export const STREETVERSE_FAMILY_CHARACTER_PRODUCTION=MEET_THE_STUBBS_FAMILY_FRIE
     visualStatus:familyCharacterVisualStatus(character),
     visualSlot:genericVisualSlotForCharacter(character.id),
     realPersonLikeness:character.id==='bj-stubbs'?false:false,
-    standInUntilAuthorizedReference:character.referencePolicy==='authorized-reference',
+    standInUntilAuthorizedReference:true,
     persistent:character.persistent,
   }))
 

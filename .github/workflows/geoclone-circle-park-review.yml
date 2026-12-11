@@ -5,6 +5,10 @@ on:
     paths:
       - 'amm-omniverse/scripts/acquire-circle-park.mjs'
       - 'amm-omniverse/scripts/geoclone-*.mjs'
+      - 'amm-omniverse/src/game/characters/meetTheStubbsFamilyFriends.ts'
+      - 'amm-omniverse/src/data/StreetVerseFamilyCharacterProduction.ts'
+      - 'amm-omniverse/src/runtime/StreetVersePlayableCharactersRuntime.ts'
+      - 'amm-omniverse/tests/streetverse-extended-cast-music-roster-contract.mjs'
       - 'amm-omniverse/scripts/quantum-living-city.mjs'
       - 'amm-omniverse/tests/quantum-living-city.test.mjs'
       - 'amm-omniverse/tests/global-builder-preview.test.mjs'
@@ -29,6 +33,8 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Super VQuantum construction regression
         run: node --test tests/global-builder-preview.test.mjs tests/global-builder-worker.test.mjs tests/quantum-living-city.test.mjs
+      - name: Super VQuantum extended cast contract
+        run: node tests/streetverse-extended-cast-music-roster-contract.mjs
       - name: Retrieve original verified building snapshot
         env:
           GH_TOKEN: ${{ github.token }}
