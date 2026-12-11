@@ -1,5 +1,6 @@
 import {useEffect, useRef, useState} from 'react'
 import type {CSSProperties} from 'react'
+import {destinations,resolveJarvisLocalCommand} from '../runtime/JarvisLocalCommands'
 
 type Recognition = {
   processLocally?: boolean
@@ -20,23 +21,7 @@ function localRecognitionConstructor() {
   return Recognition && 'processLocally' in Recognition.prototype ? Recognition : undefined
 }
 
-const destinations = [
-  {command:'open streetverse',name:'StreetVerse Safe Mode',url:'/streetverse?safe=1'},
-  {command:'open world builder',name:'StreetVerse Global Builder',url:'/streetverse/global-builder'},
-  {command:'open stubbs ai',name:'Stubbs AI Business OS',url:'/business-os'},
-  {command:'open aria',name:'ARIA',url:'/holohuman.html?mode=holographic'},
-  {command:'open nova',name:'NOVA',url:'/holohuman.html?mode=holographic&guide=nova'},
-  {command:'open holo lab',name:'Holo Lab',url:'/holo-lab'},
-  {command:'open live',name:'HoloLIVE',url:'/live'},
-  {command:'open reels',name:'HoloReels',url:'/reels'},
-  {command:'open holo drama',name:'Holo Drama',url:'/holo-drama'},
-  {command:'open business directory',name:'Business Directory',url:'/business'},
-  {command:'open meet the stubbs',name:'Meet the Stubbs',url:'/streetverse/meet-the-stubbs'},
-  {command:'open twin world',name:'StreetVerse Twin World',url:'/streetverse/twin-world'},
-  {command:'open chicago atlas',name:'Chicago 77 Atlas',url:'/chicago77'},
-  {command:'open xr',name:'HoloLab XR',url:'/xr'},
-  {command:'open construct',name:'SECS Construct',url:'/secs-construct'},
-] as const
+
 
 export default function JarvisLocalPanel() {
   const [input,setInput] = useState('')
@@ -76,7 +61,7 @@ export default function JarvisLocalPanel() {
     if(!command)return
     setInput('')
     setStatus('')
-    const target=destinations.find(item=>item.command===command.replace(/^open (?:holographic )?(?:meta|holo) ?human$/, 'open aria'))
+    const target=resolveJarvisLocalCommand(text)
     setDestination(target)
     const response=target ? `I found ${target.name}. Use the link below to open it.`
       : 'Try one of the local commands listed below. Jarvis only opens approved destinations.'
