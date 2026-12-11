@@ -1,10 +1,16 @@
-import {lazy,Suspense,useEffect,useMemo,useRef,useState} from 'react'
+import {Component,lazy,Suspense,useEffect,useMemo,useRef,useState,type ReactNode} from 'react'
 const HoloMarketplaceCenter=lazy(()=>import('./HoloMarketplaceCenter'))
 const HoloDeliveryCenter=lazy(()=>import('./HoloDeliveryCenter'))
 const HoloGPTAssistant=lazy(()=>import('./HoloGPTAssistant'))
 const HolographicVerseCarousel=lazy(()=>import('./HolographicVerseCarousel'))
 const SparrowMapCenter=lazy(()=>import('./SparrowMapCenter'))
 const JarvisLocalPanel=lazy(()=>import('./JarvisLocalPanel'))
+
+class QuantumPanelRecovery extends Component<{children:ReactNode;onClose:()=>void},{failed:boolean}>{
+ state={failed:false}
+ static getDerivedStateFromError(){return {failed:true}}
+ render(){return this.state.failed?<section role="alert" style={{padding:16,border:'1px solid #e4a96a',borderRadius:12}}><h2>Panel unavailable</h2><p>The home remains available. Close this panel and try again. No saved data was changed by recovery.</p><button type="button" style={{minHeight:48}} onClick={this.props.onClose}>Return to home</button></section>:this.props.children}
+}
 
 type Mode='PLAY'|'CREATE'|'LIVE'|'EARN'|'LEARN'|'DISCOVER'|'MY WORLD'
 const modes:Record<Mode,{tagline:string;items:Array<[string,string,string]>}>={
@@ -163,12 +169,14 @@ export default function TryammHoloVerseHome(){
 
    <a href="/streetverse?core=1&bj=v15" style={{...button,minHeight:66,display:'grid',placeItems:'center',textDecoration:'none',fontSize:18,background:'linear-gradient(135deg,#174d8d,#652a9a)',borderColor:'#d9cfff'}}>▶ ENTER STREETVERSE CORE</a>
   </section>
-  <Suspense fallback={<p role="status">Opening TRYAMM tool…</p>}>
-   {modal&&<dialog ref={panel} aria-label={tool==='carousel'?'Holographic world selection':'Jarvis commands'} onCancel={()=>setTool(null)} style={{width:'min(94vw,900px)',maxHeight:'90dvh',overflow:'auto',background:'#071020',color:'white',border:'1px solid #68d6eb',borderRadius:16,padding:12}}><button type="button" style={button} onClick={()=>setTool(null)}>Close holographic panel</button>{tool==='carousel'?<HolographicVerseCarousel/>:<JarvisLocalPanel/>}</dialog>}
+  <QuantumPanelRecovery key={tool||'home'} onClose={()=>setTool(null)}>
+   <Suspense fallback={<p role="status">Opening TRYAMM tool…</p>}>
+   {modal&&<dialog ref={panel} aria-label={tool==='carousel'?'Holographic world selection':'Jarvis commands'} onCancel={()=>setTool(null)} style={{width:'min(94vw,900px)',maxHeight:'90dvh',overflow:'auto',background:'#071020',color:'white',border:'1px solid #68d6eb',borderRadius:16,padding:12}}><button type="button" style={button} onClick={()=>setTool(null)}>Close holographic panel</button><Suspense fallback={<p role="status">Opening holographic panel…</p>}>{tool==='carousel'?<HolographicVerseCarousel/>:<JarvisLocalPanel/>}</Suspense></dialog>}
    {tool==='sparrow'&&<SparrowMapCenter onClose={()=>setTool(null)}/>}
    {tool==='marketplace'&&<HoloMarketplaceCenter onClose={()=>setTool(null)} onDelivery={()=>setTool('delivery')} onAssistant={()=>setTool('assistant')}/>}
    {tool==='delivery'&&<HoloDeliveryCenter onClose={()=>setTool(null)}/>}
    {tool==='assistant'&&<HoloGPTAssistant openOnMount showLauncher={false} onDismiss={()=>setTool(null)}/>}
-  </Suspense>
+   </Suspense>
+  </QuantumPanelRecovery>
  </main>
 }
