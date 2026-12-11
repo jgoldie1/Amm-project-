@@ -316,3 +316,17 @@ test('universal game creation plans preserve dependencies and independent releas
  assert.throws(()=>createQuantumGamePlan({id:'../bad',profile:'sandbox',worldKind:'fictional'}),/Invalid game ID/)
  assert.throws(()=>createQuantumGamePlan({id:'game',profile:'sandbox',worldKind:'fictional',modules:['unknown']}),/Unknown game module/)
 })
+
+import {registerQuantumAssets,verifyQuantumAssetBytes} from '../src/data/QuantumSharedAssetLibrary.ts'
+test('shared game assets require scoped rights and exact byte integrity',async()=>{
+ const data=new Uint8Array([1,2,3]);
+ const asset={id:'demo-building',version:'1.0.0',kind:'glb',sha256:createHash('sha256').update(data).digest('hex'),bytes:3,source:'synthetic fixture',license:'original test fixture',rights:'approved',games:['streetverse','campus']};
+ const catalog=registerQuantumAssets([asset]);
+ assert.equal(catalog.resolve(asset.id,asset.version,'campus').sha256,asset.sha256);
+ assert.throws(()=>catalog.resolve(asset.id,asset.version,'racing'),/unavailable/);
+ assert.throws(()=>registerQuantumAssets([{...asset,rights:'pending'}]).resolve(asset.id,asset.version,'campus'),/rights review/);
+ assert.throws(()=>registerQuantumAssets([asset,asset]),/Duplicate/);
+ assert.equal(await verifyQuantumAssetBytes(asset,data.buffer),true);
+ await assert.rejects(verifyQuantumAssetBytes(asset,new Uint8Array([3,2,1]).buffer),/digest mismatch/);
+ assert.equal(catalog.publishAuthority,false);
+})
