@@ -1,7 +1,10 @@
-import {lazy,Suspense,useMemo,useState} from 'react'
+import {lazy,Suspense,useEffect,useMemo,useRef,useState} from 'react'
 const HoloMarketplaceCenter=lazy(()=>import('./HoloMarketplaceCenter'))
 const HoloDeliveryCenter=lazy(()=>import('./HoloDeliveryCenter'))
 const HoloGPTAssistant=lazy(()=>import('./HoloGPTAssistant'))
+const HolographicVerseCarousel=lazy(()=>import('./HolographicVerseCarousel'))
+const SparrowMapCenter=lazy(()=>import('./SparrowMapCenter'))
+const JarvisLocalPanel=lazy(()=>import('./JarvisLocalPanel'))
 
 type Mode='PLAY'|'CREATE'|'LIVE'|'EARN'|'LEARN'|'DISCOVER'|'MY WORLD'
 const modes:Record<Mode,{tagline:string;items:Array<[string,string,string]>}>={
@@ -59,7 +62,10 @@ export default function TryammHoloVerseHome(){
  const [mode,setMode]=useState<Mode>('PLAY')
  const [age,setAge]=useState<'K-12'|'TEEN'|'ADULT'>('ADULT')
  const current=useMemo(()=>modes[mode],[mode])
- const [tool,setTool]=useState<'marketplace'|'delivery'|'assistant'|null>(()=>new URLSearchParams(window.location.search).get('open')==='hologpt'?'assistant':null)
+ const [tool,setTool]=useState<'marketplace'|'delivery'|'assistant'|'carousel'|'sparrow'|'jarvis'|null>(()=>{const intent=new URLSearchParams(window.location.search).get('open');return intent==='hologpt'?'assistant':intent==='carousel'||intent==='holoverse'?'carousel':intent==='sparrow'?'sparrow':null})
+ const panel=useRef<HTMLDialogElement>(null)
+ const modal=tool==='carousel'||tool==='jarvis'
+ useEffect(()=>{const node=panel.current;if(modal&&node&&!node.open)node.showModal();return()=>{if(node?.open)node.close()}},[modal,tool])
  return <main data-tryamm-holoverse-home="level-200k-v1" style={shell}>
   <section style={{maxWidth:1060,margin:'0 auto',display:'grid',gap:16}}>
    <header style={{display:'grid',gap:7,textAlign:'center',justifyItems:'center'}}>
@@ -84,17 +90,18 @@ export default function TryammHoloVerseHome(){
     <h2 style={{margin:0}}>Quantum Living Interface</h2>
     <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(145px,1fr))',gap:8}}>
      {[
-      ['Holographic Carousel','/legacy?open=carousel'],
-      ['Sparrow Map','/legacy?open=sparrow'],
-      ['Living Worlds','/legacy?open=holoverse'],
+
 
       ['ARIA & NOVA · HoloHuman','/holohuman.html?mode=holographic'],
 
-      ['Talk to Jarvis','/jarvis'],
+
       ['Accessibility','/accessibility'],
       ['Business Omniverse · Explore businesses','/business-app.html#business-omniverse'],
       ['Business Funding','/business-app'],
      ].map(([label,href])=><a key={label} href={href} style={{...button,display:'grid',placeItems:'center',textAlign:'center',textDecoration:'none'}}>{label}</a>)}
+     <button type="button" style={button} onClick={()=>setTool('carousel')}>Open Holographic Carousel</button>
+     <button type="button" style={button} onClick={()=>setTool('sparrow')}>Open Sparrow Map</button>
+     <button type="button" style={button} onClick={()=>setTool('jarvis')}>Talk to Jarvis</button>
      <button type="button" style={button} onClick={()=>setTool('marketplace')}>Open Holo Marketplace</button>
      <button type="button" style={button} onClick={()=>setTool('assistant')}>Ask HoloGPT</button>
     </div>
@@ -157,6 +164,8 @@ export default function TryammHoloVerseHome(){
    <a href="/streetverse?core=1&bj=v15" style={{...button,minHeight:66,display:'grid',placeItems:'center',textDecoration:'none',fontSize:18,background:'linear-gradient(135deg,#174d8d,#652a9a)',borderColor:'#d9cfff'}}>▶ ENTER STREETVERSE CORE</a>
   </section>
   <Suspense fallback={<p role="status">Opening TRYAMM tool…</p>}>
+   {modal&&<dialog ref={panel} aria-label={tool==='carousel'?'Holographic world selection':'Jarvis commands'} onCancel={()=>setTool(null)} style={{width:'min(94vw,900px)',maxHeight:'90dvh',overflow:'auto',background:'#071020',color:'white',border:'1px solid #68d6eb',borderRadius:16,padding:12}}><button type="button" style={button} onClick={()=>setTool(null)}>Close holographic panel</button>{tool==='carousel'?<HolographicVerseCarousel/>:<JarvisLocalPanel/>}</dialog>}
+   {tool==='sparrow'&&<SparrowMapCenter onClose={()=>setTool(null)}/>}
    {tool==='marketplace'&&<HoloMarketplaceCenter onClose={()=>setTool(null)} onDelivery={()=>setTool('delivery')} onAssistant={()=>setTool('assistant')}/>}
    {tool==='delivery'&&<HoloDeliveryCenter onClose={()=>setTool(null)}/>}
    {tool==='assistant'&&<HoloGPTAssistant openOnMount showLauncher={false} onDismiss={()=>setTool(null)}/>}
