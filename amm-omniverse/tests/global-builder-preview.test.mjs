@@ -357,3 +357,19 @@ test('scene composer pins reusable GLBs and rejects invalid placements',()=>{
  assert.throws(()=>composeQuantumScene(build,{...scene,placements:[{...p,scale:[0,1,1]}]}),/transform/);
  assert.throws(()=>composeQuantumScene(build,{...scene,placements:[{...p,version:'2.0.0'}]}),/locked GLB/);
 })
+
+import {verifySceneGLB,loadQuantumScene} from '../src/runtime/QuantumSceneRuntime.ts'
+test('scene runtime rejects tampered GLB and loads original synthetic geometry',async()=>{
+ const {bytes}=await buildGeoCloneGLB({schema:'tryamm.geographic-footprint-plan.v1',source:'fixture',acquiredOn:'2026-12-11',origin:[0,0],productionCertified:false,publishAuthority:false,exactDigitalTwin:false,buildings:[{id:'a',heightMeters:4,heightStatus:'estimated',polygons:[[[[0,0],[4,0],[4,4],[0,4],[0,0]]]]}]});
+ const data=Uint8Array.from(bytes).buffer;
+ const a={id:'block',version:'1.0.0',kind:'glb',sha256:createHash('sha256').update(bytes).digest('hex'),bytes:bytes.length,source:'fixture',license:'original fixture',rights:'approved',games:['streetverse']};
+ const build=createQuantumGameBuildManifest({id:'streetverse',profile:'streetverse',worldKind:'fictional',targets:['web'],assets:[{id:a.id,version:a.version}]},[a]);
+ const plan=composeQuantumScene(build,{id:'scene',spawn:[-5,1.6,0],placements:[{id:'building',assetId:a.id,version:a.version,position:[10,0,0],rotation:[0,0,0],scale:[1,1,1],collision:'static'}]});
+ assert.equal(await verifySceneGLB(build.assets[0],data),true);
+ await assert.rejects(verifySceneGLB({...build.assets[0],sha256:'0'.repeat(64)},data),/hash mismatch/);
+ const runtime=await loadQuantumScene(build,plan,async()=>data);
+ assert.equal(runtime.root.children.length,1);assert.equal(runtime.staticColliders.length,1);assert.equal(runtime.root.children[0].position.x,10);assert.equal(runtime.publishAuthority,false);
+ runtime.dispose();
+ const aborted=new AbortController();aborted.abort();
+ await assert.rejects(loadQuantumScene(build,plan,async()=>data,aborted.signal),/aborted/);
+})
