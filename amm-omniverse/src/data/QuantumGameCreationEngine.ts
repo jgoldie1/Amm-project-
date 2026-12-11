@@ -18,11 +18,11 @@ export const QUANTUM_GAME_PROFILES={
 export type QuantumGameProfile=keyof typeof QUANTUM_GAME_PROFILES
 export function createQuantumGamePlan(input:{id:string;profile:QuantumGameProfile;modules?:readonly QuantumGameModule[];worldKind:'fictional'|'geographic'}){
  if(!/^[a-z0-9][a-z0-9-]{0,63}$/.test(input.id))throw Error('Invalid game ID')
- if(!Object.hasOwn(QUANTUM_GAME_PROFILES,input.profile))throw Error('Unknown game profile')
+ if(!Object.prototype.hasOwnProperty.call(QUANTUM_GAME_PROFILES,input.profile))throw Error('Unknown game profile')
  if(input.worldKind!=='fictional'&&input.worldKind!=='geographic')throw Error('Unknown world kind')
  const ordered:QuantumGameModule[]=[],visited=new Set<QuantumGameModule>()
  function visit(m:QuantumGameModule){
-  if(!Object.hasOwn(QUANTUM_GAME_MODULES,m))throw Error('Unknown game module')
+  if(!Object.prototype.hasOwnProperty.call(QUANTUM_GAME_MODULES,m))throw Error('Unknown game module')
   if(visited.has(m))return
   visited.add(m)
   for(const dependency of QUANTUM_GAME_MODULES[m])visit(dependency)
