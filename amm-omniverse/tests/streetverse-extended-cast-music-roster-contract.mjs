@@ -32,3 +32,8 @@ assert.match(cast,/id:'marcus'[^\n]+roles:\['StreetVerse','Friend','Artist','Rap
 assert.match(playable,/id:'marcus'[^\n]+missionLane:'Chicago Rap \/ Open Mic'/)
 const ids=[...cast.matchAll(/\{id:'([^']+)',displayName:/g)].map(m=>m[1]);assert.equal(new Set(ids).size,ids.length)
 assert.ok(!playable.includes('b.innerHTML='),'Editable character labels must not be interpreted as HTML')
+
+const bridge=fs.readFileSync(new URL('../src/game/characters/meetTheStubbsMissionBridge.ts',import.meta.url),'utf8')
+for(const name of ['Kim','Pretty Next Door','Mike','Alphonso','Jasmine'])assert.ok(cast.includes("displayName:'"+name+"'"))
+for(const id of ['stubbs-marcus-open-mic','stubbs-alton-heir','stubbs-kevon-film','stubbs-lateasia-beauty'])assert.ok(bridge.includes(id))
+assert.ok(bridge.includes('MEET_THE_STUBBS_FAMILY_FRIENDS.filter(c=>!CURATED_CHARACTER_IDS.has(c.id))'))
