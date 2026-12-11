@@ -16,7 +16,7 @@ export const SOCIAL_CREATOR_PLACEHOLDERS:StubbsCharacterPassport[]=Array.from({l
 export const MEET_THE_STUBBS_FAMILY_FRIENDS:StubbsCharacterPassport[]=[
 {id:'bj-stubbs',displayName:'BJ Stubbs',relationship:'core-family',roles:['StreetVerse','Family'],worlds:['StreetVerse','MeetTheStubbs'],referencePolicy:'authorized-reference',persistent:true},
 {id:'al-b',displayName:'Al B',relationship:'family-connected',roles:['StreetVerse','Family'],worlds:['StreetVerse','MeetTheStubbs'],referencePolicy:'authorized-reference',persistent:true},
-{id:'marcus',displayName:'Marcus',relationship:'friend',roles:['StreetVerse','Friend','Role Pending'],worlds:['StreetVerse','MeetTheStubbs'],referencePolicy:'original-generated',persistent:true},
+{id:'marcus',displayName:'Marcus',relationship:'friend',roles:['StreetVerse','Friend','Artist','Rapper'],worlds:['StreetVerse','MeetTheStubbs','CreatorVerse','StarVerse'],referencePolicy:'original-generated',persistent:true},
 {id:'tatti',displayName:'Tatti',relationship:'friend',roles:['StreetVerse','Creator','Role Pending'],worlds:['StreetVerse','MeetTheStubbs','CreatorVerse'],referencePolicy:'original-generated',persistent:true},
 {id:'brielle',displayName:'Brielle',relationship:'friend',roles:['StreetVerse','Creator','Role Pending'],worlds:['StreetVerse','MeetTheStubbs','CreatorVerse'],referencePolicy:'original-generated',persistent:true},
 {id:'mike',displayName:'Mike',relationship:'friend',roles:['StreetVerse','Friend','Role Pending'],worlds:['StreetVerse','MeetTheStubbs'],referencePolicy:'original-generated',persistent:true},
@@ -42,6 +42,10 @@ export const MEET_THE_STUBBS_FAMILY_FRIENDS:StubbsCharacterPassport[]=[
 {id:'kenny-stubbs',displayName:'Kenny Stubbs',relationship:'extended-family',roles:['Family','Legacy'],worlds:['StreetVerse','MeetTheStubbs','TimeMachine'],referencePolicy:'authorized-reference',persistent:true},
 {id:'don-cario-stubbs',displayName:'Don Cario Stubbs',relationship:'extended-family',roles:['Family','Legacy'],worlds:['StreetVerse','MeetTheStubbs'],referencePolicy:'authorized-reference',persistent:true},
 {id:'simone-johnson',displayName:'Simone Johnson',relationship:'extended-family',roles:['Aunt','Family','Postal Worker'],worlds:['StreetVerse','MeetTheStubbs','TimeMachine'],referencePolicy:'authorized-reference',persistent:true},
+{id:'alton-stubbs',displayName:'Alton Stubbs',relationship:'family-connected',roles:['Family','Acting','Holo Drama'],worlds:['StreetVerse','MeetTheStubbs','HouseOfEllington'],referencePolicy:'authorized-reference',persistent:true},
+{id:'lateasia-monroe',displayName:'LaTeasia Monroe',relationship:'community',roles:['Beauty Creator','Business'],worlds:['StreetVerse','BeautyVerse'],referencePolicy:'authorized-reference',persistent:true},
+{id:'kevon',displayName:'Kevon',relationship:'community',roles:['Filmmaker','Photography','Kevon Shot It'],worlds:['StreetVerse','CreatorVerse','StarVerse'],referencePolicy:'authorized-reference',persistent:true},
+{id:'donce',displayName:'Donce',relationship:'community',roles:['StreetVerse','Role Pending'],worlds:['StreetVerse','MeetTheStubbs'],referencePolicy:'authorized-reference',persistent:true},
 ...SOCIAL_CREATOR_PLACEHOLDERS,
 {id:'cash-bae',displayName:'Cash Bae',relationship:'friend',roles:['BIGO Host','Creator','Philadelphia'],worlds:['StreetVerse','MeetTheStubbs','CreatorVerse','StarVerse'],referencePolicy:'original-generated',persistent:true,homeCity:'Philadelphia, Pennsylvania',socialProfiles:[{platform:'BIGO',handle:'CashleyBankss'}]},
 ]
