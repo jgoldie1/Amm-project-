@@ -2,10 +2,10 @@ import * as THREE from 'three'
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
 import {assertGeometryProofQuality} from '../data/StreetVerseQualityTarget'
 
-export type GeneratedDistrictId='chicago'|'tampa'|'detroit'
+export type GeneratedDistrictId='chicago'|'tampa'|'detroit'|'cleburne'
 export type GeneratedDistrictResult={group:THREE.Group;cityName:string;meshCount:number;sha256:string}
 
-const allowed=new Set<GeneratedDistrictId>(['chicago','tampa','detroit'])
+const allowed=new Set<GeneratedDistrictId>(['chicago','tampa','detroit','cleburne'])
 
 /** Integrates original synthetic preview assets into the StreetVerse world scene.
  * This is not a finished real-city map or production-certified level.
