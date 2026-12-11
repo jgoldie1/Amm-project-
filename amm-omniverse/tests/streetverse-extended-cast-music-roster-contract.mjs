@@ -37,3 +37,8 @@ const bridge=fs.readFileSync(new URL('../src/game/characters/meetTheStubbsMissio
 for(const name of ['Kim','Pretty Next Door','Mike','Alphonso','Jasmine'])assert.ok(cast.includes("displayName:'"+name+"'"))
 for(const id of ['stubbs-marcus-open-mic','stubbs-alton-heir','stubbs-kevon-film','stubbs-lateasia-beauty'])assert.ok(bridge.includes(id))
 assert.ok(bridge.includes('MEET_THE_STUBBS_FAMILY_FRIENDS.filter(c=>!CURATED_CHARACTER_IDS.has(c.id))'))
+
+const district=fs.readFileSync(new URL('../src/components/MeetTheStubbsWorldDistrict.tsx',import.meta.url),'utf8')
+assert.ok(district.includes('MEET_THE_STUBBS_FAMILY_FRIENDS.filter(c=>!BASE_NAMES.has(c.displayName))'))
+assert.ok(district.includes("role:'Founder / CEO / StreetVerse'"))
+assert.ok(district.includes("role:'Artist / Rapper'"))
