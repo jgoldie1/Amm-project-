@@ -1,4 +1,6 @@
 import {useEffect,useMemo,useState} from 'react'
+import {createQuantumLeap} from '../runtime/QuantumLeapTransition.mjs'
+import {carouselDestination} from '../runtime/HoloverseCarouselRuntime'
 
 type TransitDetail={
   id:string
@@ -14,29 +16,43 @@ export default function HolographicVerseTransitOverlay(){
   const reduced=useMemo(()=>typeof window!=='undefined'&&Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches),[])
 
   useEffect(()=>{
-    let timer=0
-    const onTransit=(event:Event)=>{
-      const e=event as CustomEvent<TransitDetail>
-      if(!e.detail?.route)return
-      e.preventDefault()
-      window.clearTimeout(timer)
-      setDetail(e.detail)
-      timer=window.setTimeout(()=>{
+    const engine=createQuantumLeap<TransitDetail>({
+      reducedMotion:reduced,
+      timeoutMs:3000,
+      prepare:(id,{signal})=>new Promise((resolve,reject)=>{
+        const destination=carouselDestination(id)
+        if(!destination){reject(Error('Unavailable destination'));return}
+        const timer=window.setTimeout(()=>resolve(destination),reduced?120:760)
+        signal.addEventListener('abort',()=>{window.clearTimeout(timer);reject(Error('Cancelled'))},{once:true})
+      }),
+      commit:(destination)=>{
         const navigate=(window as typeof window&{__tryammNavigate?:(route:string)=>void}).__tryammNavigate
         setDetail(null)
-        if(typeof navigate==='function')navigate(e.detail.route)
-        else if(window.location.pathname!==e.detail.route)window.location.href=e.detail.route
-      },reduced?120:760)
+        if(typeof navigate==='function')navigate(destination.route)
+        else if(window.location.pathname!==destination.route)window.location.href=destination.route
+      },
+      discard:()=>{},
+      notify:({phase})=>{if(phase==='failed')setDetail(null)}
+    })
+    const onTransit=(event:Event)=>{
+      const e=event as CustomEvent<TransitDetail>
+      const destination=carouselDestination(e.detail?.id)
+      if(!destination)return
+      e.preventDefault()
+      setDetail(destination)
+      void engine.leap(destination.id)
     }
+    const cancel=(event:KeyboardEvent)=>{if(event.key==='Escape'){engine.cancel();setDetail(null)}}
     addEventListener('tryamm:holo-verse-transit-request',onTransit)
-    return()=>{removeEventListener('tryamm:holo-verse-transit-request',onTransit);window.clearTimeout(timer)}
+    addEventListener('keydown',cancel)
+    return()=>{removeEventListener('tryamm:holo-verse-transit-request',onTransit);removeEventListener('keydown',cancel);engine.dispose()}
   },[reduced])
 
   if(!detail)return null
   return <div aria-live="polite" aria-label={'Entering '+detail.label} style={backdrop}>
     <style>{'@keyframes tryammVerseFly{0%{transform:translate3d(0,36px,-240px) scale(.3);opacity:0;filter:blur(16px)}42%{opacity:1;filter:blur(0)}75%{transform:translate3d(0,0,0) scale(1);opacity:1}100%{transform:translate3d(0,-12px,130px) scale(1.32);opacity:0}}@keyframes tryammVerseRing{to{transform:rotate(360deg)}}@keyframes tryammVersePulse{50%{opacity:.55;transform:scale(1.08)}}'}</style>
     <div style={{...portal,animation:reduced?'none':'tryammVerseFly 760ms cubic-bezier(.18,.78,.18,1) both'}}>
-      <div style={ringOuter}/><div style={ringInner}/>
+      <div style={{...ringOuter,animation:reduced?'none':ringOuter.animation}}/><div style={{...ringInner,animation:reduced?'none':ringInner.animation}}/>
       <div style={{position:'relative',zIndex:2,textAlign:'center',padding:24,maxWidth:430}}>
         <div style={{fontSize:10,letterSpacing:3.2,fontWeight:950,color:'#8af4ff'}}>HOLOGRAPHIC TRANSIT</div>
         <div style={{fontSize:'clamp(28px,7vw,58px)',lineHeight:1,fontWeight:1000,marginTop:8,textShadow:'0 0 28px #50e7ff'}}>{detail.label}</div>
