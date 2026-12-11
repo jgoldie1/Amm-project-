@@ -10,6 +10,15 @@ test('iPhone-sized StreetVerse starts with optional HUD hidden and movement reac
  const joystick=root.getByLabel('StreetVerse analog joystick',{exact:true})
  await expect(joystick).toBeVisible()
  await expect.poll(()=>joystick.evaluate(el=>{const r=el.getBoundingClientRect();const hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return !!hit&&(hit===el||el.contains(hit))})).toBe(true)
+ for(const name of ['Open StreetVerse quick menu','Exit StreetVerse','Open Holo FON']){
+   const control=root.getByRole('button',{name,exact:true})
+   await expect(control).toBeVisible()
+   await expect.poll(()=>control.evaluate(el=>{
+     const r=el.getBoundingClientRect()
+     const hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)
+     return !!hit&&(hit===el||el.contains(hit))
+   }),{message:name+' must receive input without an overlapping launcher'}).toBe(true)
+ }
  await page.screenshot({path:'test-results/streetverse-clean-portrait.png'})
  await root.getByRole('button',{name:'Open StreetVerse quick menu'}).click()
  await root.getByRole('menuitem',{name:/SHOW FULL HUD/}).click()
