@@ -62,6 +62,7 @@ if(process.env.HOLO_LIVE_PROMOTIONS_PILOT==='true'&&process.env.HOLO_LIVE_PROMOT
  }catch{console.error('LIVE promotion storage unavailable; pilot disabled');}
 }
 require('./lib/holo-live-promotions').registerLivePromotions({app,auth,getStore:()=>store,enabled:Boolean(livePromotionStorage),storage:livePromotionStorage});
+require('./lib/crossverse-live-invite-routes').registerCrossVerseLiveInvites({app,auth,getStore:()=>store,enabled:process.env.CROSSVERSE_ARENA_PILOT==='true'});
 
 require('./lib/financial-marketplace-routes')({app,getStore:()=>store});
 
