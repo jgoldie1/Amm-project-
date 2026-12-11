@@ -265,3 +265,20 @@ test('Print provider probes are read-only, redact account details and fail close
  assert.equal(denied.status,'insufficient-scope')
  assert.equal(denied.authenticated,false)
 })
+
+import {geographicFootprintPlan} from '../scripts/geographic-footprint-plan.mjs'
+test('geographic footprints preserve metric geometry and label uncertain heights',()=>{
+ const origin=[-87.65,41.87],ring=[origin,[-87.6499,41.87],[-87.6499,41.8701],[-87.65,41.8701],origin];
+ const f={type:'Feature',id:'sample',geometry:{type:'Polygon',coordinates:[ring]},properties:{}};
+ const collection={type:'FeatureCollection',features:[f]};
+ const opts={origin,source:'synthetic test fixture',acquiredOn:'2026-12-11'};
+ const plan=geographicFootprintPlan(collection,opts);
+ assert.equal(plan.buildings[0].heightStatus,'estimated');
+ assert.ok(plan.buildings[0].polygons[0][0][1][0]>8);
+ assert.ok(plan.buildings[0].polygons[0][0][2][1]<-11);
+ assert.equal(plan.exactDigitalTwin,false);
+ assert.equal(plan.publishAuthority,false);
+ assert.throws(()=>geographicFootprintPlan(collection,{...opts,maxRadius:1}),/outside local bounds/);
+ assert.throws(()=>geographicFootprintPlan({...collection,features:[f,f]},opts),/Duplicate/);
+ assert.throws(()=>geographicFootprintPlan(collection,{...opts,source:''}),/Source/);
+})
