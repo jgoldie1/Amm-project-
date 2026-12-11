@@ -3,6 +3,8 @@ on:
   pull_request:
     paths:
       - 'server.js'
+      - 'lib/crossverse-arena-invite.js'
+      - 'test/crossverse-arena-invite.test.js'
       - 'lib/crossverse-arena-policy.js'
       - 'test/crossverse-arena-policy.test.js'
       - 'lib/holo-live-promotion*.js'
@@ -21,4 +23,4 @@ jobs:
         with:
           node-version: '24'
       - run: node --check server.js
-      - run: node --test test/holo-live-promotions.test.js test/crossverse-arena-policy.test.js
+      - run: node --test test/holo-live-promotions.test.js test/crossverse-arena-policy.test.js test/crossverse-arena-invite.test.js
