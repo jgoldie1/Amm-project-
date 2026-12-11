@@ -1,3 +1,4 @@
+import {CHICAGO_ARTIST_CAREER_RESEARCH} from './ChicagoArtistCareerResearch'
 export type ChicagoMusicLegacyArtist={
  id:string
  displayName:string
@@ -48,10 +49,13 @@ export const CHICAGO_MUSIC_LEGACY_ARTISTS:ChicagoMusicLegacyArtist[]=[
 export const chicagoMusicLegacyMissionId=(artistId:string)=>`chicago-music-legacy-${artistId}`
 
 export function createChicagoMusicLegacySteps(artist:ChicagoMusicLegacyArtist){
+ const research=CHICAGO_ARTIST_CAREER_RESEARCH[artist.id]
+ if(!research)throw new Error('Missing artist career research: '+artist.id)
+ if(artist.id==='r-kelly')return [{speaker:'Safeguarding Guide',text:research.fact,objective:'Review documented historical context',x:28,z:-12},{speaker:'Safeguarding Guide',text:'Fictional training: protect participants and report misconduct through appropriate channels.',objective:research.objective,x:-42,z:-30}]
  return [
-  {speaker:'Bennie',text:`Chicago music history is active. Follow the route for ${artist.displayName}: ${artist.legacyLabel}.`,objective:'Reach the Chicago music legacy marker',x:28,z:-12},
+  {speaker:'Bennie',text:`${artist.displayName}: ${research.fact}`,objective:'Reach the Chicago music legacy marker',x:28,z:-12},
   {speaker:'Music Legacy Guide',text:'Learn the lane, then build something original instead of copying a record, image or performance.',objective:'Visit the 64-Track Studio learning stop',x:-42,z:-30},
-  {speaker:'Creator Guide',text:'Turn the inspiration into your own performance, interview, commentary, beat, verse or Reel.',objective:'Create an original StreetVerse music moment',x:20,z:28},
+  {speaker:'Creator Guide',text:`Fictional mission: ${research.title}. ${research.objective}`,objective:research.objective,x:20,z:28},
   {speaker:'Bennie',text:'Legacy route complete. Publish only original or cleared media.',objective:'Finish at the Creator Stage',x:38,z:38},
  ]
 }
