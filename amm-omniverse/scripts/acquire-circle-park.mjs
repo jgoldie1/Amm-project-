@@ -4,6 +4,19 @@ import path from 'node:path'
 import {geographicFootprintPlan} from './geographic-footprint-plan.mjs'
 import {buildGeoCloneGLB} from './geoclone-glb.mjs'
 
+// Retry only transient provider failures, with bounded backoff; never substitute fictional data.
+async function acquirePublicData(url,options={}){
+ for(let attempt=0;attempt<4;attempt++){
+  let response
+  try{response=await fetch(url,{...options,signal:AbortSignal.timeout(60000),redirect:'error'})}
+  catch(error){if(attempt===3)throw error;await new Promise(resolve=>setTimeout(resolve,1000*2**attempt));continue}
+  if(response.ok||![429,500,502,503,504].includes(response.status)||attempt===3)return response
+  await response.body?.cancel()
+  await new Promise(resolve=>setTimeout(resolve,1000*2**attempt))
+ }
+ throw Error('Public dataset unavailable')
+}
+
 // Approximate public neighborhood center, not surveyed coordinates.
 const origin=[-87.6658059,41.8678719]
 const dataset='syp8-uezg'
@@ -12,7 +25,7 @@ endpoint.searchParams.set('$where','within_box(the_geom,41.872,-87.671,41.864,-8
 endpoint.searchParams.set('$limit','2000')
 const out=process.argv[2]
 if(!out)throw Error('Usage: node acquire-circle-park.mjs new-output-directory')
-const response=await fetch(endpoint,{signal:AbortSignal.timeout(60000),redirect:'error',headers:{Accept:'application/geo+json, application/json'}})
+const response=await acquirePublicData(endpoint,{headers:{Accept:'application/geo+json, application/json'}})
 if(!response.ok)throw Error('Chicago dataset HTTP '+response.status)
 const reader=response.body?.getReader()
 if(!reader)throw Error('Missing geographic response')
@@ -34,7 +47,7 @@ console.log(JSON.stringify({features:normalized.features.length,meshes:manifest.
 const streetEndpoint=new URL('https://data.cityofchicago.org/resource/6imu-meau.geojson')
 streetEndpoint.searchParams.set('$where','intersects(the_geom, \'POLYGON ((-87.671 41.864, -87.660 41.864, -87.660 41.872, -87.671 41.872, -87.671 41.864))\')')
 streetEndpoint.searchParams.set('$limit','2000')
-const streetResponse=await fetch(streetEndpoint,{signal:AbortSignal.timeout(60000),redirect:'error'})
+const streetResponse=await acquirePublicData(streetEndpoint)
 if(!streetResponse.ok)throw Error('Chicago street dataset HTTP '+streetResponse.status)
 const streetReader=streetResponse.body?.getReader()
 if(!streetReader)throw Error('Missing street response')
