@@ -1,4 +1,4 @@
-import {mkdir,writeFile} from 'node:fs/promises'
+import {mkdir,writeFile,readFile} from 'node:fs/promises'
 import {createHash} from 'node:crypto'
 import path from 'node:path'
 import {geographicFootprintPlan} from './geographic-footprint-plan.mjs'
@@ -25,6 +25,19 @@ endpoint.searchParams.set('$where','within_box(the_geom,41.872,-87.671,41.864,-8
 endpoint.searchParams.set('$limit','2000')
 const out=process.argv[2]
 if(!out)throw Error('Usage: node acquire-circle-park.mjs new-output-directory')
+const acquiredOn=new Date().toISOString().slice(0,10)
+await mkdir(out,{recursive:false})
+const snapshot=process.argv[3]
+if(snapshot){
+ const [planRaw,manifestRaw,bytes]=await Promise.all(['footprint-plan.json','manifest.json','footprints.glb'].map(file=>readFile(path.join(snapshot,file))))
+ const plan=JSON.parse(planRaw.toString('utf8')),manifest=JSON.parse(manifestRaw.toString('utf8'))
+ const digest=createHash('sha256').update(bytes).digest('hex')
+ if(digest!=='10d9778ed9feb2370293a9f884ca69a61268094da88a8609d5526eeebc7eb736'||manifest.geometry?.sha256!==digest||manifest.geometry?.bytes!==bytes.length||manifest.geometry?.meshCount!==540||plan.buildings?.length!==540||plan.source!==endpoint.href||manifest.source!==plan.source||JSON.stringify(plan.origin)!==JSON.stringify(origin)||plan.publishAuthority!==false||manifest.publishAuthority!==false||plan.productionCertified!==false||manifest.productionCertified!==false||plan.exactDigitalTwin!==false||manifest.exactDigitalTwin!==false)throw Error('Rejected previous building snapshot')
+ await writeFile(path.join(out,'footprint-plan.json'),planRaw,{flag:'wx'})
+ await writeFile(path.join(out,'footprints.glb'),bytes,{flag:'wx'})
+ await writeFile(path.join(out,'manifest.json'),JSON.stringify({...manifest,reusedSnapshot:true,sourceRun:48729744848,sourceArtifact:16494311693},null,2),{flag:'wx'})
+ console.log(JSON.stringify({features:540,meshes:540,sha256:digest,reusedSnapshot:true,originalAcquisitionDate:plan.acquiredOn,publishAuthority:false}))
+}else{
 const response=await acquirePublicData(endpoint,{headers:{Accept:'application/geo+json, application/json'}})
 if(!response.ok)throw Error('Chicago dataset HTTP '+response.status)
 const reader=response.body?.getReader()
@@ -35,14 +48,16 @@ const raw=Buffer.concat(chunks)
 const collection=JSON.parse(raw.toString('utf8'))
 if(collection.type!=='FeatureCollection'||!Array.isArray(collection.features)||!collection.features.length||collection.features.length>=2000)throw Error('Empty, invalid or potentially truncated geographic tile')
 const normalized={type:'FeatureCollection',features:collection.features.map((f,i)=>({type:'Feature',id:String(f.id??f.properties?.bldg_id??i),geometry:f.geometry,properties:{}}))}
-const acquiredOn=new Date().toISOString().slice(0,10)
+
 const plan={...geographicFootprintPlan(normalized,{origin,source:endpoint.href,acquiredOn,maxRadius:1500}),inputSha256:createHash('sha256').update(raw).digest('hex'),licenseReviewRequired:true}
 const {bytes,manifest}=await buildGeoCloneGLB(plan)
-await mkdir(out,{recursive:false})
+
 await writeFile(path.join(out,'footprint-plan.json'),JSON.stringify(plan,null,2),{flag:'wx'})
 await writeFile(path.join(out,'footprints.glb'),bytes,{flag:'wx'})
 await writeFile(path.join(out,'manifest.json'),JSON.stringify({...manifest,dataset,featureCount:normalized.features.length,scope:'exterior massing only',heightStatus:'estimated',licenseReviewRequired:true},null,2),{flag:'wx'})
 console.log(JSON.stringify({features:normalized.features.length,meshes:manifest.geometry.meshCount,sha256:manifest.geometry.sha256,publishAuthority:false}))
+
+}
 
 const streetEndpoint=new URL('https://data.cityofchicago.org/resource/pr57-gg9e.geojson')
 streetEndpoint.searchParams.set('$where','intersects(the_geom, \'POLYGON ((-87.671 41.864, -87.660 41.864, -87.660 41.872, -87.671 41.872, -87.671 41.864))\')')
