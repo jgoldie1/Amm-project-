@@ -29,3 +29,9 @@ test('worker filters invalid evidence and preserves unverified status',async()=>
 test('worker stops before dispatch beyond budget',async()=>{let calls=0;const provider={id:'fixture',search:async()=>{calls++;return []}};await assert.rejects(runRepairResearch('repair',[provider,provider],budget,10));assert.equal(calls,1)});
 
 test('unresponsive provider cannot hold caller past deadline',async()=>{let signal;await assert.rejects(runRepairResearch('repair',[{id:'hung',search:(_q,o)=>{signal=o.signal;return new Promise(()=>{})}}],{maxRequests:1,maxTokens:10,maxMilliseconds:25},10),/deadline|cancelled/);assert.equal(signal.aborted,true)});
+
+const memorySrc=fs.readFileSync(new URL('../src/lib/holoresearch/repairMemory.ts',import.meta.url),'utf8');
+const memoryJs=ts.transpileModule(memorySrc,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;
+const memory=await import('data:text/javascript;base64,'+Buffer.from(memoryJs).toString('base64'));
+test('repair memory rejects malformed receipts before persistence',async()=>{let writes=0;const store={append:async()=>{writes++},findBySignature:async()=>[]};await assert.rejects(memory.recordRepairReceipt(store,{incidentId:'case',revision:'bad',signature:'failure',outcome:'branch-verified',evidence:['test']}));assert.equal(writes,0)});
+test('repair memory preserves verification scope and exact signature',async()=>{const rows=[];const store={append:async r=>rows.push(r),findBySignature:async()=>rows};const receipt={incidentId:'case',revision:'a'.repeat(40),signature:'failure',outcome:'branch-verified',evidence:['test']};await memory.recordRepairReceipt(store,receipt);receipt.evidence.push('mutation');const found=await memory.findRepairReferences(store,'failure');assert.equal(found[0].outcome,'branch-verified');assert.deepEqual(found[0].evidence,['test']);assert.deepEqual(await memory.findRepairReferences(store,'other'),[])});
