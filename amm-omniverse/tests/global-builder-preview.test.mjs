@@ -300,3 +300,19 @@ test('GeoClone generates binary polygon geometry with integrity evidence and no 
  assert.ok(json.accessors.length>0);
  await assert.rejects(buildGeoCloneGLB({...plan,publishAuthority:true}),/Invalid geographic/);
 })
+
+import {createQuantumGamePlan,QUANTUM_GAME_PROFILES} from '../src/data/QuantumGameCreationEngine.ts'
+test('universal game creation plans preserve dependencies and independent release gates',()=>{
+ for(const profile of Object.keys(QUANTUM_GAME_PROFILES)){
+  const plan=createQuantumGamePlan({id:'test-'+profile,profile,worldKind:'fictional'})
+  const seen=new Set()
+  for(const m of plan.modules){assert.ok(m.dependencies.every(d=>seen.has(d)));assert.ok(!seen.has(m.id));seen.add(m.id);assert.equal(m.status,'integration-required')}
+  assert.ok(seen.has('accessibility')&&seen.has('assurance'))
+  assert.equal(plan.publishAuthority,false);assert.equal(plan.canCharge,false)
+ }
+ const plan=createQuantumGamePlan({id:'custom-world',profile:'sandbox',worldKind:'geographic',modules:['cinema','holographic']})
+ assert.ok(plan.modules.some(m=>m.id==='cinema'))
+ assert.equal(plan.assetPolicy,'source-and-license-review-required')
+ assert.throws(()=>createQuantumGamePlan({id:'../bad',profile:'sandbox',worldKind:'fictional'}),/Invalid game ID/)
+ assert.throws(()=>createQuantumGamePlan({id:'game',profile:'sandbox',worldKind:'fictional',modules:['unknown']}),/Unknown game module/)
+})
