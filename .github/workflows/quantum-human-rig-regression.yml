@@ -4,6 +4,7 @@ on:
     paths:
       - 'amm-omniverse/src/runtime/TryammNativeAssetRuntime.ts'
       - 'amm-omniverse/tests/quantum-human-rig-contract.mjs'
+      - 'amm-omniverse/src/runtime/QuantumMotionComposer.mjs'
       - '.github/workflows/quantum-human-rig-regression.yml'
 permissions:
   contents: read
