@@ -5,3 +5,7 @@
 @media(min-width:760px){
   .holohuman-conversation{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 }
+.host-voice{display:grid;grid-template-columns:1.2fr 1.2fr 1fr;gap:6px;padding:8px 10px 0}
+.host-voice button{padding:6px;font-size:14px}
+.host-voice small{grid-column:1/-1;color:#c6dbee}
+.host-caption{padding:10px;background:#060d18;color:#fff;overflow-wrap:anywhere;border-radius:8px}

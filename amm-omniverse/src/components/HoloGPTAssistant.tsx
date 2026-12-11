@@ -1,10 +1,11 @@
+import HoloHumanVoice from './HoloHumanVoice'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { getAccessToken } from '../services/supabaseClient'
 
 type Msg={role:'user'|'assistant';content:string;provider?:string}
 type SourceMode='auto'|'holo'|'oracle'|'old-web'|'historical'
 type RetrievalItem={title?:string;headline?:string;summary?:string;sourceName?:string;sourceUrl?:string|null;verification?:string;kind?:string;city?:string;representation?:string}
-type Props={showLauncher?:boolean;openOnMount?:boolean;character?:'ARIA'|'NOVA'}
+type Props={showLauncher?:boolean;openOnMount?:boolean;character?:'ARIA'|'NOVA';onCaption?:(text:string)=>void}
 const characterInstructions={
   ARIA:'Respond as ARIA, the TRYAMM executive assistant. Help organize work into practical next steps.',
   NOVA:'Respond as NOVA, the TRYAMM instructor. Explain concepts clearly and offer a practical example when useful.',
@@ -132,7 +133,7 @@ function compactRetrieval(items:RetrievalItem[],limit=8){
   }))
 }
 
-export default function HoloGPTAssistant({showLauncher=true,openOnMount=false,character}:Props){
+export default function HoloGPTAssistant({showLauncher=true,openOnMount=false,character,onCaption}:Props){
   const [open,setOpen]=useState(openOnMount)
   const [messages,setMessages]=useState<Msg[]>(loadHistory)
   const [input,setInput]=useState(openOnMount && new URLSearchParams(window.location.search).get('context')==='mobility360'?'Help me explore the Stubbs Mobility 360 accessibility marketplace. I understand products are not approved for sale yet.':'')
@@ -164,7 +165,7 @@ export default function HoloGPTAssistant({showLauncher=true,openOnMount=false,ch
   useEffect(()=>{let cancelled=false;fetch('/api/ai/health',{cache:'no-store'}).then(async r=>({r,d:await readJson(r)})).then(({r,d})=>{if(!cancelled)setHealth({...d,ok:r.ok&&d.ok&&!d.degraded,degraded:Boolean(d.degraded)})}).catch(e=>{if(!cancelled)setHealth({ok:false,degraded:true,error:e instanceof Error?e.message:'AI connection unavailable'})});return()=>{cancelled=true}},[])
 
   async function send(){
-    const question=input.trim();if(!question||busy)return
+    const question=input.trim();if(!question||busy||listening)return
     setInput('');setMessages(m=>[...m,{role:'user',content:question}])
     const action=localIntent(question)
     if(action){setMessages(m=>[...m,{role:'assistant',content:`${action}\n\nNavigation is active. Consequential actions such as payments, physical rides, deliveries and drones still remain behind their safety and verification gates.`,provider:'holo-router'}]);return}
@@ -202,12 +203,21 @@ export default function HoloGPTAssistant({showLauncher=true,openOnMount=false,ch
     } finally {setRetrievalStatus('');setBusy(false)}
   }
 
-  const disabled=busy||!input.trim()
+  const [listening,setListening]=useState(false)
+  const lastMessage=messages[messages.length-1]
+  const disabled=busy||listening||!input.trim()
   const status=health?.ok?'INTELLIGENCE ONLINE':health?.degraded?'RECOVERY MODE':'CHECKING AI'
   const statusColor=health?.ok?'#78ffb4':'#e8b944'
   const panel=(
-      <div onClick={e=>e.stopPropagation()} style={{width:character?'100%':'min(96vw,460px)',height:character?'min(72dvh,620px)':'min(82vh,690px)',background:'linear-gradient(160deg,#06101a,#080615)',border:'1px solid #4fe3ff77',borderRadius:22,display:'flex',flexDirection:'column',overflow:'hidden',boxShadow:'0 28px 90px #000d'}}>
+      <div onClick={e=>e.stopPropagation()} style={{width:character?'100%':'min(96vw,460px)',height:character?'clamp(600px,85dvh,730px)':'min(82vh,690px)',background:'linear-gradient(160deg,#06101a,#080615)',border:'1px solid #4fe3ff77',borderRadius:22,display:'flex',flexDirection:'column',overflow:character?'auto':'hidden',boxShadow:'0 28px 90px #000d'}}>
         <header style={{padding:'14px 16px',borderBottom:'1px solid #4fe3ff22',display:'flex',alignItems:'center',gap:10}}><div style={{fontSize:27}}>◈</div><div style={{flex:1}}><div style={{color:'#fff',fontWeight:950}}>{character?character+' · HoloGPT':'HoloGPT'}</div><div role="status" style={{fontSize:9,color:statusColor,fontFamily:'monospace'}}>{status}{health?.provider?` · ${health.provider}`:''}</div></div>{!character&&<><a href="/holohuman.html?mode=holographic" style={{color:'#a8efff',fontSize:12,padding:8}}>HoloHuman</a><button aria-label="Close HoloGPT" onClick={()=>setOpen(false)} style={{background:'transparent',border:'1px solid #334',color:'#fff',borderRadius:'50%',width:34,height:34,cursor:'pointer'}}>×</button></>}</header>
+        {character && onCaption && <HoloHumanVoice
+          key={character}
+          reply={lastMessage?.role==='assistant' ? lastMessage.content : ''}
+          onCaption={onCaption}
+          onListening={setListening}
+          onDictate={text=>setInput(current=>[current.trim(),text].filter(Boolean).join(' '))}
+        />}
         {health?.degraded&&<div style={{margin:'10px 12px 0',padding:'9px 10px',border:'1px solid #e8b94455',borderRadius:11,background:'#e8b9440d',fontSize:10,color:'#ffe281',lineHeight:1.45}}>{character?'HoloGPT is in recovery mode. You can still use the character stage and sample conversations.':'Generative AI is not connected on this deployment yet. Holo navigation remains usable and HoloGPT now fails softly instead of showing a raw runtime-error message.'}</div>}
         <div style={{display:'grid',gridTemplateColumns:'repeat(5,minmax(0,1fr))',gap:5,padding:'9px 12px 0'}}>
           {([['auto','AUTO'],['holo','HOLO'],['oracle','ORACLE'],['old-web','OLD WEB'],['historical','HISTORY']] as const).map(([id,label])=><button key={id} onClick={()=>setSourceMode(id)} style={{minHeight:34,borderRadius:9,border:sourceMode===id?'1px solid #4fe3ff':'1px solid #253647',background:sourceMode===id?'#0d3043':'#091019',color:'#dffaff',fontSize:8,fontWeight:950}}>{label}</button>)}
@@ -228,7 +238,7 @@ export default function HoloGPTAssistant({showLauncher=true,openOnMount=false,ch
             {item.sourceUrl&&<a href={String(item.sourceUrl)} target="_blank" rel="noopener noreferrer" style={{display:'inline-block',marginTop:4,fontSize:8,color:'#76e8ff',fontWeight:950}}>OPEN ARCHIVE ↗</a>}
           </div>)}
         </div>}
-        <div ref={transcript} role={character?'log':undefined} aria-label={character?'HoloGPT conversation':undefined} style={{flex:1,overflowY:'auto',padding:14}}>
+        <div ref={transcript} role={character?'log':undefined} aria-label={character?'HoloGPT conversation':undefined} style={{flex:1,minHeight:character?140:0,overflowY:'auto',padding:14}}>
           {messages.length===0&&<div style={{padding:16,border:'1px solid #4fe3ff22',borderRadius:14,color:'#b8cfda',lineHeight:1.6,fontSize:12}}>{character?'Send a message to '+character+'.':'Ask HoloGPT a question or use it as a Holo launcher. Try “open Holoverse”, “open StreetVerse”, “open Holo Services”, “open Holo Music”, or “open Command Nexus”.'}</div>}
           {messages.map((m,i)=><div key={i} style={{display:'flex',justifyContent:m.role==='user'?'flex-end':'flex-start',margin:'10px 0'}}><div style={{maxWidth:'88%',whiteSpace:'pre-wrap',lineHeight:1.55,fontSize:12,padding:'10px 12px',borderRadius:14,background:m.role==='user'?'#e8b94418':'#4fe3ff12',border:`1px solid ${m.role==='user'?'#e8b94444':'#4fe3ff33'}`,color:m.role==='user'?'#ffe7a0':'#e8faff'}}>{m.content}{m.provider&&<div style={{marginTop:7,fontSize:8,color:'#6f8d9e',fontFamily:'monospace'}}>{m.provider}</div>}</div></div>)}
           {busy&&<div style={{color:'#4fe3ff',fontFamily:'monospace',fontSize:11}}>HOLOGPT IS THINKING…</div>}<div ref={end}/>

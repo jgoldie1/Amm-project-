@@ -67,3 +67,36 @@ test('HoloVerse opens the holographic stage and the selected host chats through 
  await expect(chat).toContainText('Provider unavailable')
  await expect(page.getByRole('link',{name:'HoloVerse',exact:true})).toHaveAttribute('href','/holoverse')
 })
+
+test('voice drafts require Send and mute clears the stage caption', async ({page}) => {
+ await page.addInitScript(() => {
+  class Mic {
+   onresult?: (event:unknown)=>void
+   start(){this.onresult?.({results:[{isFinal:true,0:{transcript:'Help plan my day'}}]})}
+   abort(){}
+  }
+  Object.defineProperty(window,'SpeechRecognition',{value:Mic})
+  Object.defineProperty(window,'SpeechSynthesisUtterance',{value:class {constructor(public text:string){}}})
+  Object.defineProperty(window,'speechSynthesis',{value:{
+   getVoices:()=>[{localService:true,lang:'en-US'}],
+   speak:(line:{onstart:()=>void})=>line.onstart(),
+   cancel(){},addEventListener(){},removeEventListener(){}
+  }})
+ })
+ await page.route('**/api/ai/health',route=>route.fulfill({json:{ok:true}}))
+ await page.route('**/api/oracle/search',route=>route.fulfill({json:{results:[]}}))
+ await page.route('**/api/ai/answer',route=>route.fulfill({json:{answer:'Choose a priority.'}}))
+ await page.goto('/holohuman.html?mode=holographic')
+ const button=(name:string)=>page.getByRole('button',{name,exact:true})
+ await button('Tap to talk').click()
+ await expect(page.getByLabel('Message HoloGPT')).toHaveValue('Help plan my day')
+ await expect(button('Read reply')).toBeDisabled()
+ await button('SEND').click()
+ await button('Read reply').click()
+ await expect(page.locator('.host-caption')).toHaveText('Choose a priority.')
+ await button('Mute').click()
+ await expect(page.locator('.host-caption')).toHaveCount(0)
+ await button('Read reply').click()
+ await button('NOVA · Interactive instructor').click()
+ await expect(page.locator('.host-caption')).toHaveCount(0)
+})
