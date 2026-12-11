@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import {createLivingMotion} from './QuantumLivingMotion.mjs'
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
 import {
   STREETVERSE_MESHY_CHARACTER_SLOTS,
@@ -166,7 +167,16 @@ export async function loadStreetVerseMeshyCharacter(slotId:string,options:{defer
       walk:find([/walk/i,/locomotion/i]),
       run:find([/run/i,/jog/i,/sprint/i]),
     }
-    let active='';let activeAction:THREE.AnimationAction|null=null;let previousNow=performance.now()
+    let active='';let previousNow=performance.now()
+    // Unique internal names avoid duplicate names in imported companion GLBs.
+    const motionClips=new Map<THREE.AnimationClip,string>()
+    const motionBridge=mixer?createLivingMotion({mixer,clips:[],fadeSeconds:.16}):null
+    const registerMotion=(clip:THREE.AnimationClip)=>{
+      const existing=motionClips.get(clip);if(existing)return existing
+      const copy=clip.clone();copy.name=`resident-motion-${motionClips.size}`
+      if(!motionBridge?.registerClip(copy))return null
+      motionClips.set(clip,copy.name);return copy.name
+    }
     let disposed=false
     const requestedCompanions=new Set<string>()
     // On iPhone, show the real 12MB character before pulling extra 25MB of
@@ -193,18 +203,18 @@ export async function loadStreetVerseMeshyCharacter(slotId:string,options:{defer
       if(state.running)requestMotionCompanion('run')
       else if(state.moving)requestMotionCompanion('walk')
       const motion=state.running?'run':state.moving?'walk':'idle'
-      if(mixer&&active!==motion){
+      if(motionBridge&&active!==motion){
         const clip=animationMap[motion]||animationMap.walk||animationMap.idle||clips[0]
         if(clip){
-          const next=mixer.clipAction(clip);next.enabled=true;next.reset().play()
-          if(activeAction&&activeAction!==next)activeAction.crossFadeTo(next,.16,false)
-          activeAction=next;active=motion
+          const name=registerMotion(clip)
+          if(name&&motionBridge.apply([{channel:'locomotion',clip:name,priority:1,weight:1}]).applied)active=motion
         }
       }
       const dt=THREE.MathUtils.clamp((nowMs-previousNow)/1000,0,.05);previousNow=nowMs;mixer?.update(dt)
     }
     const dispose=()=>{
       disposed=true
+      motionBridge?.dispose()
       mixer?.stopAllAction()
       object.traverse(node=>{
         if(!(node instanceof THREE.Mesh))return
