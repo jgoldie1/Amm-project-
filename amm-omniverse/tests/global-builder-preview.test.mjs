@@ -344,3 +344,16 @@ test('portable build manifests pin assets, enforce game scope and distinguish pl
  assert.throws(()=>createQuantumGameBuildManifest({...input,profile:'sports'},[a]),/requires XR/);
  assert.throws(()=>createQuantumGameBuildManifest(input,[{...a,rights:'pending'}]),/rights review/);
 })
+
+import {composeQuantumScene} from '../src/data/QuantumSceneComposer.ts'
+test('scene composer pins reusable GLBs and rejects invalid placements',()=>{
+ const a={id:'building',version:'1.0.0',kind:'glb',sha256:'a'.repeat(64),bytes:120,source:'fixture',license:'original fixture',rights:'approved',games:['streetverse']};
+ const build=createQuantumGameBuildManifest({id:'streetverse',profile:'streetverse',worldKind:'geographic',targets:['web'],assets:[{id:a.id,version:a.version}]},[a]);
+ const p={id:'building-one',assetId:a.id,version:a.version,position:[10,0,20],rotation:[0,0,0],scale:[1,1,1],collision:'static'};
+ const scene={id:'test-district',spawn:[0,1.6,0],placements:[p]};
+ const result=composeQuantumScene(build,scene);
+ assert.equal(result.placements[0].sha256,a.sha256);assert.equal(result.runtimeLoaded,false);assert.equal(result.walkabilityVerified,false);
+ assert.throws(()=>composeQuantumScene(build,{...scene,placements:[p,p]}),/duplicate/);
+ assert.throws(()=>composeQuantumScene(build,{...scene,placements:[{...p,scale:[0,1,1]}]}),/transform/);
+ assert.throws(()=>composeQuantumScene(build,{...scene,placements:[{...p,version:'2.0.0'}]}),/locked GLB/);
+})
