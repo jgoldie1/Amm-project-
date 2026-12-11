@@ -3,6 +3,14 @@ on:
   pull_request:
     paths:
       - 'amm-omniverse/scripts/global-builder-preview.mjs'
+      - 'amm-omniverse/scripts/geographic-footprint-plan.mjs'
+      - 'amm-omniverse/scripts/import-geoclone-footprints.mjs'
+      - 'amm-omniverse/scripts/geoclone-glb.mjs'
+      - 'amm-omniverse/src/data/QuantumGame*.ts'
+      - 'amm-omniverse/src/data/QuantumSharedAssetLibrary.ts'
+      - 'amm-omniverse/src/data/QuantumSceneComposer.ts'
+      - 'amm-omniverse/src/runtime/QuantumScene*.ts'
+      - 'amm-omniverse/src/runtime/StreetVerseXRReachRuntime.ts'
       - 'amm-omniverse/scripts/global-builder-worker.mjs'
       - 'amm-omniverse/scripts/global-builder-jobs.json'
       - 'amm-omniverse/tests/global-builder-worker.test.mjs'
@@ -53,6 +61,14 @@ on:
     branches: [main, feature/global-builder-preview-execution-20261208]
     paths:
       - 'amm-omniverse/scripts/global-builder-preview.mjs'
+      - 'amm-omniverse/scripts/geographic-footprint-plan.mjs'
+      - 'amm-omniverse/scripts/import-geoclone-footprints.mjs'
+      - 'amm-omniverse/scripts/geoclone-glb.mjs'
+      - 'amm-omniverse/src/data/QuantumGame*.ts'
+      - 'amm-omniverse/src/data/QuantumSharedAssetLibrary.ts'
+      - 'amm-omniverse/src/data/QuantumSceneComposer.ts'
+      - 'amm-omniverse/src/runtime/QuantumScene*.ts'
+      - 'amm-omniverse/src/runtime/StreetVerseXRReachRuntime.ts'
       - 'amm-omniverse/scripts/global-builder-worker.mjs'
       - 'amm-omniverse/scripts/global-builder-jobs.json'
       - 'amm-omniverse/tests/global-builder-worker.test.mjs'

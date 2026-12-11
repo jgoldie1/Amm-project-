@@ -37,6 +37,7 @@ export const STREETVERSE_GLOBAL_CITIES:StreetVerseCity[]=[
  {id:'philadelphia',name:'Philadelphia',country:'United States',region:'Pennsylvania',status:'planned',spawn:{x:0,z:0},features:['history','medical academy','virtual hospital prototype']},
  {id:'memphis',name:'Memphis',country:'United States',region:'Tennessee',status:'planned',spawn:{x:0,z:0},features:['music','family life','virtual hospital prototype']},
  {id:'atlanta',name:'Atlanta',country:'United States',region:'Georgia',status:'planned',spawn:{x:0,z:0},features:['film','business','virtual hospital prototype']},
+ {id:'cleburne',name:'Cleburne',country:'United States',region:'Texas',status:'building',spawn:{x:0,z:0},features:['fictional fulfillment center','Kevon Shot It creator studio','logistics careers','film production']},
  {id:'greenville',name:'Greenville',country:'United States',region:'Illinois',status:'planned',spawn:{x:0,z:0},features:['campus life','student services','virtual hospital prototype']},
 ]
 

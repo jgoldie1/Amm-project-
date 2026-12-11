@@ -35,7 +35,7 @@ test('reject unknown and path traversal city ids',()=>{
  for(const id of ['unknown','../chicago','chicago/../../x'])assert.throws(()=>planPreview(id),/Unknown registered city/)
 })
 test('generated GLB includes real mesh data and matching digest',async()=>{
- for(const id of ['chicago','tampa','detroit']){
+ for(const id of ['chicago','tampa','detroit','cleburne']){
   const a=await buildPreview(id),b=await buildPreview(id)
   assert.equal(a.manifest.geometry.sha256,createHash('sha256').update(a.bytes).digest('hex'))
   assert.deepEqual(a.bytes,b.bytes)
@@ -264,4 +264,112 @@ test('Print provider probes are read-only, redact account details and fail close
  }})
  assert.equal(denied.status,'insufficient-scope')
  assert.equal(denied.authenticated,false)
+})
+
+import {geographicFootprintPlan} from '../scripts/geographic-footprint-plan.mjs'
+test('geographic footprints preserve metric geometry and label uncertain heights',()=>{
+ const origin=[-87.65,41.87],ring=[origin,[-87.6499,41.87],[-87.6499,41.8701],[-87.65,41.8701],origin];
+ const f={type:'Feature',id:'sample',geometry:{type:'Polygon',coordinates:[ring]},properties:{}};
+ const collection={type:'FeatureCollection',features:[f]};
+ const opts={origin,source:'synthetic test fixture',acquiredOn:'2026-12-11'};
+ const plan=geographicFootprintPlan(collection,opts);
+ assert.equal(plan.buildings[0].heightStatus,'estimated');
+ assert.ok(plan.buildings[0].polygons[0][0][1][0]>8);
+ assert.ok(plan.buildings[0].polygons[0][0][2][1]<-11);
+ assert.equal(plan.exactDigitalTwin,false);
+ assert.equal(plan.publishAuthority,false);
+ assert.throws(()=>geographicFootprintPlan(collection,{...opts,maxRadius:1}),/outside local bounds/);
+ assert.throws(()=>geographicFootprintPlan({...collection,features:[f,f]},opts),/Duplicate/);
+ assert.throws(()=>geographicFootprintPlan(collection,{...opts,source:''}),/Source/);
+})
+
+import {buildGeoCloneGLB} from '../scripts/geoclone-glb.mjs'
+test('GeoClone generates binary polygon geometry with integrity evidence and no release authority',async()=>{
+ const ring=[[0,0],[10,0],[10,10],[0,10],[0,0]];
+ const hole=[[2,2],[2,4],[4,4],[4,2],[2,2]];
+ const plan={schema:'tryamm.geographic-footprint-plan.v1',source:'synthetic fixture',acquiredOn:'2026-12-11',origin:[-87.65,41.87],productionCertified:false,publishAuthority:false,exactDigitalTwin:false,buildings:[{id:'a',heightMeters:8,heightStatus:'estimated',polygons:[[ring,hole]]}]};
+ const {bytes,manifest}=await buildGeoCloneGLB(plan);
+ assert.equal(bytes.toString('ascii',0,4),'glTF');
+ assert.equal(bytes.readUInt32LE(8),bytes.length);
+ assert.equal(manifest.geometry.sha256,createHash('sha256').update(bytes).digest('hex'));
+ assert.equal(manifest.geometry.meshCount,1);
+ assert.equal(manifest.walkabilityVerified,false);
+ assert.equal(manifest.publishAuthority,false);
+ const json=JSON.parse(bytes.toString('utf8',20,20+bytes.readUInt32LE(12)));
+ assert.equal(json.meshes.length,1);
+ assert.ok(json.accessors.length>0);
+ await assert.rejects(buildGeoCloneGLB({...plan,publishAuthority:true}),/Invalid geographic/);
+})
+
+import {createQuantumGamePlan,QUANTUM_GAME_PROFILES} from '../src/data/QuantumGameCreationEngine.ts'
+test('universal game creation plans preserve dependencies and independent release gates',()=>{
+ for(const profile of Object.keys(QUANTUM_GAME_PROFILES)){
+  const plan=createQuantumGamePlan({id:'test-'+profile,profile,worldKind:'fictional'})
+  const seen=new Set()
+  for(const m of plan.modules){assert.ok(m.dependencies.every(d=>seen.has(d)));assert.ok(!seen.has(m.id));seen.add(m.id);assert.equal(m.status,'integration-required')}
+  assert.ok(seen.has('accessibility')&&seen.has('assurance'))
+  assert.equal(plan.publishAuthority,false);assert.equal(plan.canCharge,false)
+ }
+ const plan=createQuantumGamePlan({id:'custom-world',profile:'sandbox',worldKind:'geographic',modules:['cinema','holographic']})
+ assert.ok(plan.modules.some(m=>m.id==='cinema'))
+ assert.equal(plan.assetPolicy,'source-and-license-review-required')
+ assert.throws(()=>createQuantumGamePlan({id:'../bad',profile:'sandbox',worldKind:'fictional'}),/Invalid game ID/)
+ assert.throws(()=>createQuantumGamePlan({id:'game',profile:'sandbox',worldKind:'fictional',modules:['unknown']}),/Unknown game module/)
+})
+
+import {registerQuantumAssets,verifyQuantumAssetBytes} from '../src/data/QuantumSharedAssetLibrary.ts'
+test('shared game assets require scoped rights and exact byte integrity',async()=>{
+ const data=new Uint8Array([1,2,3]);
+ const asset={id:'demo-building',version:'1.0.0',kind:'glb',sha256:createHash('sha256').update(data).digest('hex'),bytes:3,source:'synthetic fixture',license:'original test fixture',rights:'approved',games:['streetverse','campus']};
+ const catalog=registerQuantumAssets([asset]);
+ assert.equal(catalog.resolve(asset.id,asset.version,'campus').sha256,asset.sha256);
+ assert.throws(()=>catalog.resolve(asset.id,asset.version,'racing'),/unavailable/);
+ assert.throws(()=>registerQuantumAssets([{...asset,rights:'pending'}]).resolve(asset.id,asset.version,'campus'),/rights review/);
+ assert.throws(()=>registerQuantumAssets([asset,asset]),/Duplicate/);
+ assert.equal(await verifyQuantumAssetBytes(asset,data.buffer),true);
+ await assert.rejects(verifyQuantumAssetBytes(asset,new Uint8Array([3,2,1]).buffer),/digest mismatch/);
+ assert.equal(catalog.publishAuthority,false);
+})
+
+import {createQuantumGameBuildManifest} from '../src/data/QuantumGameBuildManifest.ts'
+test('portable build manifests pin assets, enforce game scope and distinguish planning from compilation',()=>{
+ const a={id:'shared-city',version:'1.0.0',kind:'glb',sha256:'a'.repeat(64),bytes:120,source:'fixture',license:'original fixture',rights:'approved',games:['streetverse','campus']};
+ const input={id:'streetverse',profile:'streetverse',worldKind:'geographic',targets:['webxr','web'],assets:[{id:a.id,version:a.version}]};
+ const m=createQuantumGameBuildManifest(input,[a]);
+ assert.equal(m.totalAssetBytes,120);assert.equal(m.assets[0].sha256,a.sha256);
+ assert.equal(m.compiled,false);assert.equal(m.assetsVerified,false);assert.equal(m.publishAuthority,false);
+ assert.deepEqual(m.targets,['web','webxr']);
+ assert.throws(()=>createQuantumGameBuildManifest({...input,id:'other'},[a]),/unavailable/);
+ assert.throws(()=>createQuantumGameBuildManifest({...input,assets:[...input.assets,...input.assets]},[a]),/Duplicate/);
+ assert.throws(()=>createQuantumGameBuildManifest({...input,profile:'sports'},[a]),/requires XR/);
+ assert.throws(()=>createQuantumGameBuildManifest(input,[{...a,rights:'pending'}]),/rights review/);
+})
+
+import {composeQuantumScene} from '../src/data/QuantumSceneComposer.ts'
+test('scene composer pins reusable GLBs and rejects invalid placements',()=>{
+ const a={id:'building',version:'1.0.0',kind:'glb',sha256:'a'.repeat(64),bytes:120,source:'fixture',license:'original fixture',rights:'approved',games:['streetverse']};
+ const build=createQuantumGameBuildManifest({id:'streetverse',profile:'streetverse',worldKind:'geographic',targets:['web'],assets:[{id:a.id,version:a.version}]},[a]);
+ const p={id:'building-one',assetId:a.id,version:a.version,position:[10,0,20],rotation:[0,0,0],scale:[1,1,1],collision:'static'};
+ const scene={id:'test-district',spawn:[0,1.6,0],placements:[p]};
+ const result=composeQuantumScene(build,scene);
+ assert.equal(result.placements[0].sha256,a.sha256);assert.equal(result.runtimeLoaded,false);assert.equal(result.walkabilityVerified,false);
+ assert.throws(()=>composeQuantumScene(build,{...scene,placements:[p,p]}),/duplicate/);
+ assert.throws(()=>composeQuantumScene(build,{...scene,placements:[{...p,scale:[0,1,1]}]}),/transform/);
+ assert.throws(()=>composeQuantumScene(build,{...scene,placements:[{...p,version:'2.0.0'}]}),/locked GLB/);
+})
+
+import {verifySceneGLB,loadQuantumScene} from '../src/runtime/QuantumSceneRuntime.ts'
+test('scene runtime rejects tampered GLB and loads original synthetic geometry',async()=>{
+ const {bytes}=await buildGeoCloneGLB({schema:'tryamm.geographic-footprint-plan.v1',source:'fixture',acquiredOn:'2026-12-11',origin:[0,0],productionCertified:false,publishAuthority:false,exactDigitalTwin:false,buildings:[{id:'a',heightMeters:4,heightStatus:'estimated',polygons:[[[[0,0],[4,0],[4,4],[0,4],[0,0]]]]}]});
+ const data=Uint8Array.from(bytes).buffer;
+ const a={id:'block',version:'1.0.0',kind:'glb',sha256:createHash('sha256').update(bytes).digest('hex'),bytes:bytes.length,source:'fixture',license:'original fixture',rights:'approved',games:['streetverse']};
+ const build=createQuantumGameBuildManifest({id:'streetverse',profile:'streetverse',worldKind:'fictional',targets:['web'],assets:[{id:a.id,version:a.version}]},[a]);
+ const plan=composeQuantumScene(build,{id:'scene',spawn:[-5,1.6,0],placements:[{id:'building',assetId:a.id,version:a.version,position:[10,0,0],rotation:[0,0,0],scale:[1,1,1],collision:'static'}]});
+ assert.equal(await verifySceneGLB(build.assets[0],data),true);
+ await assert.rejects(verifySceneGLB({...build.assets[0],sha256:'0'.repeat(64)},data),/hash mismatch/);
+ const runtime=await loadQuantumScene(build,plan,async()=>data);
+ assert.equal(runtime.root.children.length,1);assert.equal(runtime.staticColliders.length,1);assert.equal(runtime.root.children[0].position.x,10);assert.equal(runtime.publishAuthority,false);
+ runtime.dispose();
+ const aborted=new AbortController();aborted.abort();
+ await assert.rejects(loadQuantumScene(build,plan,async()=>data,aborted.signal),/aborted/);
 })

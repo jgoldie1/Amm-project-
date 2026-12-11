@@ -2,7 +2,7 @@ import {assertGeometryProofQuality} from './data/StreetVerseQualityTarget'
 import * as THREE from 'three'
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
 const get=id=>document.getElementById(id)
-const cities=new Set(['chicago','tampa','detroit'])
+const cities=new Set(['chicago','tampa','detroit','cleburne'])
 const buttons=['walk','left','right','reset','overview'].map(get)
 const setEnabled=enabled=>buttons.forEach(b=>b.disabled=!enabled)
 const status=get('status'), viewport=get('viewport'), inspect=get('inspect')

@@ -89,6 +89,7 @@ export function installStreetVerseXRReach({
   const activeInteractables=()=>currentPresentation==='immersive-ar'
     ?[...staticInteractables,...tabletopWorldInteractables]
     :staticInteractables
+  const isHeld=(object:THREE.Object3D)=>handStates.some(state=>state.grabbed===object)||controllerGrabbed.includes(object)
   const allowedForCurrentPresentation=(object:THREE.Object3D|null)=>{
     if(!object)return false
     const scope=String(object.userData?.xrGrabScope||'all')
@@ -109,7 +110,7 @@ export function installStreetVerseXRReach({
     for(const object of activeInteractables()){
       object.getWorldPosition(tmpObject)
       const distance=tmpObject.distanceTo(point)
-      if(distance<bestDistance&&allowedForCurrentPresentation(object)){best=object;bestDistance=distance}
+      if(!isHeld(object)&&distance<bestDistance&&allowedForCurrentPresentation(object)){best=object;bestDistance=distance}
     }
     return best
   }
@@ -119,7 +120,7 @@ export function installStreetVerseXRReach({
   }
   const tickHand=(hand:THREE.Group,state:GrabState)=>{
     const thumb=handJoint(hand,'thumb-tip'),index=handJoint(hand,'index-finger-tip')
-    if(!thumb||!index)return
+    if(!hand.visible||!thumb||!index||!thumb.visible||!index.visible){releaseToWorld(state.grabbed);state.grabbed=null;state.pinching=false;return}
     thumb.getWorldPosition(tmpThumb);index.getWorldPosition(tmpIndex)
     const distance=tmpThumb.distanceTo(tmpIndex)
     tmpPinch.copy(tmpThumb).add(tmpIndex).multiplyScalar(.5)
@@ -135,12 +136,13 @@ export function installStreetVerseXRReach({
   }
 
   const onControllerSelectStart=(index:number)=>{
+    if(!currentPresentation||controllerGrabbed[index])return
     const controller=controllers[index]
     rayOrigin.setFromMatrixPosition(controller.matrixWorld)
     rayDirection.set(0,0,-1).transformDirection(controller.matrixWorld)
     raycaster.set(rayOrigin,rayDirection)
     const hits=raycaster.intersectObjects(activeInteractables(),true)
-    const candidate=grabbableRoot(hits[0]?.object||null)
+    const candidate=hits.map(hit=>grabbableRoot(hit.object)).find(object=>object&&!isHeld(object)&&allowedForCurrentPresentation(object))||null
     if(candidate&&allowedForCurrentPresentation(candidate)){controllerGrabbed[index]=candidate;grabInto(controller,candidate)}
   }
   const onControllerSelectEnd=(index:number)=>{
@@ -155,6 +157,10 @@ export function installStreetVerseXRReach({
   })
 
   const setPresentation=(mode:StreetVerseXRPresentation)=>{
+    if(mode!==currentPresentation){
+      handStates.forEach(state=>{releaseToWorld(state.grabbed);state.grabbed=null;state.pinching=false})
+      controllerGrabbed.forEach((object,index)=>{releaseToWorld(object);controllerGrabbed[index]=null})
+    }
     currentPresentation=mode
     refreshTabletopWorldInteractables()
     if(mode==='immersive-ar'){
@@ -177,7 +183,7 @@ export function installStreetVerseXRReach({
   }
 
   return{
-    tick:()=>{tickHand(hands[0],handStates[0]);tickHand(hands[1],handStates[1])},
+    tick:()=>{if(!currentPresentation||!renderer.xr.isPresenting)return;tickHand(hands[0],handStates[0]);tickHand(hands[1],handStates[1])},
     setPresentation,
     dispose:()=>{
       handStates.forEach(state=>{releaseToWorld(state.grabbed);state.grabbed=null})
