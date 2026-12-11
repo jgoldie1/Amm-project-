@@ -27,3 +27,5 @@ const {runRepairResearch}=await import('data:text/javascript;base64,'+Buffer.fro
 const budget={maxRequests:1,maxTokens:10,maxMilliseconds:1000};
 test('worker filters invalid evidence and preserves unverified status',async()=>{const row={sourceUrl:'https://example.org/docs',excerpt:'Evidence',retrievedAt:'2026-01-01T00:00:00Z'};const r=await runRepairResearch('repair',[{id:'fixture',search:async()=>[row,{...row,sourceUrl:'file:///secret'},{...row,retrievedAt:'invalid'}]}],budget,10);assert.deepEqual(r.evidence,[row]);assert.equal(r.status,'unverified-evidence');assert.equal(r.usage.requests,1)});
 test('worker stops before dispatch beyond budget',async()=>{let calls=0;const provider={id:'fixture',search:async()=>{calls++;return []}};await assert.rejects(runRepairResearch('repair',[provider,provider],budget,10));assert.equal(calls,1)});
+
+test('unresponsive provider cannot hold caller past deadline',async()=>{let signal;await assert.rejects(runRepairResearch('repair',[{id:'hung',search:(_q,o)=>{signal=o.signal;return new Promise(()=>{})}}],{maxRequests:1,maxTokens:10,maxMilliseconds:25},10),/deadline|cancelled/);assert.equal(signal.aborted,true)});
