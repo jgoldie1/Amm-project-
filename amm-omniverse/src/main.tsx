@@ -61,6 +61,7 @@ const KingdomYahisraelCenter=lazy(()=>import('./components/KingdomYahisraelCente
 const KingdomWorkbookCenter=lazy(()=>import('./components/KingdomWorkbookCenter'))
 const TimeMachineWorldFoundryCenter=lazy(()=>import('./components/TimeMachineWorldFoundryCenter'))
 const HoloLabGateway=lazy(()=>import('./components/HoloLabGateway'))
+const JarvisLocalPanel=lazy(()=>import('./components/JarvisLocalPanel'))
 const ImmersiveWorldViewport=lazy(()=>import('./components/ImmersiveWorldViewport'))
 const SECSConstructCenter=lazy(()=>import('./components/SECSConstructCenter'))
 const Chicago77HolographicAtlas=lazy(()=>import('./components/Chicago77HolographicAtlas'))
@@ -203,6 +204,14 @@ try {
   else if(isKingdomWorkbook)routeContent=<Suspense fallback={routeFallback}><KingdomWorkbookCenter /></Suspense>
   else if(isKingdomDistrict)routeContent=<Suspense fallback={routeFallback}><KingdomDistrictRoute /></Suspense>
   else if(isTimeMachineFoundry)routeContent=<Suspense fallback={routeFallback}><TimeMachineWorldFoundryCenter /></Suspense>
+  else if(currentPath==='/jarvis'||currentPath==='/jarvis/')routeContent=<Suspense fallback={routeFallback}>
+    <main style={{minHeight:'100dvh',boxSizing:'border-box',padding:'max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))',background:'#091827',color:'#fff',fontFamily:'system-ui'}}>
+      <div style={{maxWidth:640,margin:'0 auto'}}>
+        <a href="/" style={{color:'#a7eaff',display:'inline-flex',alignItems:'center',minHeight:44,paddingInline:16}}>TRYAMM Home</a>
+        <JarvisLocalPanel/>
+      </div>
+    </main>
+  </Suspense>
   else if(isHoloLabStandalone)routeContent=<Suspense fallback={routeFallback}><HoloLabGateway onClose={()=>{window.location.href='/'}} /></Suspense>
   else if(isHoloXRStandalone)routeContent=<StreetVerseMobileErrorBoundary name="HoloLab XR"><Suspense fallback={routeFallback}><ImmersiveWorldViewport onClose={()=>{window.location.href='/holo-lab'}} /></Suspense></StreetVerseMobileErrorBoundary>
   else if(isSECSConstruct)routeContent=<Suspense fallback={routeFallback}><SECSConstructCenter onClose={()=>{window.location.href='/holo-lab'}} /></Suspense>

@@ -50,7 +50,7 @@ test('HoloVerse opens the holographic stage and the selected host chats through 
   return route.fulfill({json:{answer:host+' test reply',provider:'test-provider'}})
  })
  await page.goto('/holoverse')
- await page.getByRole('button',{name:/HoloHuman Studio/}).click()
+ await page.getByRole('button',{name:/HoloHuman/}).click()
  await expect(page).toHaveURL(/\/holohuman\.html\?mode=holographic$/)
  await expect(page.locator('.stage')).toHaveAttribute('data-appearance','Holographic')
 
