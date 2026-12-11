@@ -1,5 +1,18 @@
 [
-  {"id":"chicago-district-preview","cityId":"chicago"},
-  {"id":"tampa-district-preview","cityId":"tampa"},
-  {"id":"detroit-district-preview","cityId":"detroit"}
+  {
+    "id": "chicago-district-preview",
+    "cityId": "chicago"
+  },
+  {
+    "id": "tampa-district-preview",
+    "cityId": "tampa"
+  },
+  {
+    "id": "detroit-district-preview",
+    "cityId": "detroit"
+  },
+  {
+    "id": "cleburne-district-preview",
+    "cityId": "cleburne"
+  }
 ]
