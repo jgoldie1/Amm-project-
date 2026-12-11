@@ -48,6 +48,21 @@ registerQuantumCrawlerRoutes({app,manager:omniNewsOracleManager,auth,admin});
 require('./music-api')({app,auth,clean,id,getStore:()=>store,saveStore,io});
 require('./lib/omniverse-radio-routes')({app,auth,clean,id,getStore:()=>store,saveStore,io});
 require('./lib/daily-business-boost-routes')({app,auth,clean,id,getStore:()=>store,saveStore,io});
+
+let livePromotionStorage=null;
+if(process.env.HOLO_LIVE_PROMOTIONS_PILOT==='true'&&process.env.HOLO_LIVE_PROMOTIONS_SINGLE_INSTANCE==='true'){
+ try{
+  const file=process.env.HOLO_LIVE_PROMOTIONS_FILE;
+  if(typeof file!=='string'||!path.isAbsolute(file))throw Error('Private absolute file required');
+  const publicRoot=fs.realpathSync(path.join(__dirname,'public'));
+  const dir=fs.realpathSync(path.dirname(file));
+  const resolved=path.join(dir,path.basename(file));
+  if(dir===publicRoot||dir.startsWith(publicRoot+path.sep)||resolved===path.resolve(DATA_FILE)||(fs.existsSync(resolved)&&fs.lstatSync(resolved).isSymbolicLink()))throw Error('Private separate file required');
+  livePromotionStorage=require('./lib/holo-live-promotion-storage').openPromotionStorage(resolved);
+ }catch{console.error('LIVE promotion storage unavailable; pilot disabled');}
+}
+require('./lib/holo-live-promotions').registerLivePromotions({app,auth,getStore:()=>store,enabled:Boolean(livePromotionStorage),storage:livePromotionStorage});
+
 require('./lib/financial-marketplace-routes')({app,getStore:()=>store});
 
 const {registerFaithVerseCommerce}=require('./lib/faithverse-commerce-routes');
