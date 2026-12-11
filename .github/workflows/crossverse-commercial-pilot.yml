@@ -3,6 +3,8 @@ on:
   pull_request:
     paths:
       - 'server.js'
+      - 'lib/crossverse-platform-respect.js'
+      - 'test/crossverse-platform-respect.test.js'
       - 'lib/crossverse-live-invite-routes.js'
       - 'test/crossverse-live-invite-routes.test.js'
       - 'lib/crossverse-team-battle.js'
@@ -27,4 +29,4 @@ jobs:
         with:
           node-version: '24'
       - run: node --check server.js
-      - run: node --test test/holo-live-promotions.test.js test/crossverse-arena-policy.test.js test/crossverse-arena-invite.test.js test/crossverse-team-battle.test.js test/crossverse-live-invite-routes.test.js
+      - run: node --test test/holo-live-promotions.test.js test/crossverse-arena-policy.test.js test/crossverse-arena-invite.test.js test/crossverse-team-battle.test.js test/crossverse-live-invite-routes.test.js test/crossverse-platform-respect.test.js
