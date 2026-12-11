@@ -18,3 +18,7 @@ test('conflicting tracks rejected without replacing active action',()=>{
  assert.equal(b.apply([req('locomotion','walk'),req('upperBody','other')]).applied,false)
  mixer.update(.5);assert.ok(Math.abs(root.position.x-1)<1e-6);b.dispose()
 })
+
+test('deferred clip registration preserves mixer and rejects duplicate names',()=>{
+ const root=new THREE.Group(),mixer=new THREE.AnimationMixer(root),b=createLivingMotion({mixer,clips:[],fadeSeconds:0});const walk=clip('deferred','.position[x]',[0,2]);assert.equal(b.registerClip(walk),true);assert.equal(b.registerClip(walk),false);assert.equal(b.apply([req('locomotion','deferred')]).applied,true);mixer.update(.5);assert.ok(Math.abs(root.position.x-1)<1e-6);b.dispose();assert.equal(b.registerClip(walk),false)
+})
