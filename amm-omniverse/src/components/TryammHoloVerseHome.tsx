@@ -1,4 +1,7 @@
-import {useMemo,useState} from 'react'
+import {lazy,Suspense,useMemo,useState} from 'react'
+const HoloMarketplaceCenter=lazy(()=>import('./HoloMarketplaceCenter'))
+const HoloDeliveryCenter=lazy(()=>import('./HoloDeliveryCenter'))
+const HoloGPTAssistant=lazy(()=>import('./HoloGPTAssistant'))
 
 type Mode='PLAY'|'CREATE'|'LIVE'|'EARN'|'LEARN'|'DISCOVER'|'MY WORLD'
 const modes:Record<Mode,{tagline:string;items:Array<[string,string,string]>}>={
@@ -56,6 +59,7 @@ export default function TryammHoloVerseHome(){
  const [mode,setMode]=useState<Mode>('PLAY')
  const [age,setAge]=useState<'K-12'|'TEEN'|'ADULT'>('ADULT')
  const current=useMemo(()=>modes[mode],[mode])
+ const [tool,setTool]=useState<'marketplace'|'delivery'|'assistant'|null>(()=>new URLSearchParams(window.location.search).get('open')==='hologpt'?'assistant':null)
  return <main data-tryamm-holoverse-home="level-200k-v1" style={shell}>
   <section style={{maxWidth:1060,margin:'0 auto',display:'grid',gap:16}}>
    <header style={{display:'grid',gap:7,textAlign:'center',justifyItems:'center'}}>
@@ -83,14 +87,16 @@ export default function TryammHoloVerseHome(){
       ['Holographic Carousel','/legacy?open=carousel'],
       ['Sparrow Map','/legacy?open=sparrow'],
       ['Living Worlds','/legacy?open=holoverse'],
-      ['Marketplace','/marketplace'],
+
       ['ARIA & NOVA · HoloHuman','/holohuman.html?mode=holographic'],
-      ['Ask HoloGPT','/legacy?open=hologpt'],
+
       ['Talk to Jarvis','/jarvis'],
       ['Accessibility','/accessibility'],
       ['Business Omniverse · Explore businesses','/business-app.html#business-omniverse'],
       ['Business Funding','/business-app'],
      ].map(([label,href])=><a key={label} href={href} style={{...button,display:'grid',placeItems:'center',textAlign:'center',textDecoration:'none'}}>{label}</a>)}
+     <button type="button" style={button} onClick={()=>setTool('marketplace')}>Open Holo Marketplace</button>
+     <button type="button" style={button} onClick={()=>setTool('assistant')}>Ask HoloGPT</button>
     </div>
    </section>
 
@@ -150,5 +156,10 @@ export default function TryammHoloVerseHome(){
 
    <a href="/streetverse?core=1&bj=v15" style={{...button,minHeight:66,display:'grid',placeItems:'center',textDecoration:'none',fontSize:18,background:'linear-gradient(135deg,#174d8d,#652a9a)',borderColor:'#d9cfff'}}>▶ ENTER STREETVERSE CORE</a>
   </section>
+  <Suspense fallback={<p role="status">Opening TRYAMM tool…</p>}>
+   {tool==='marketplace'&&<HoloMarketplaceCenter onClose={()=>setTool(null)} onDelivery={()=>setTool('delivery')} onAssistant={()=>setTool('assistant')}/>}
+   {tool==='delivery'&&<HoloDeliveryCenter onClose={()=>setTool(null)}/>}
+   {tool==='assistant'&&<HoloGPTAssistant openOnMount showLauncher={false} onDismiss={()=>setTool(null)}/>}
+  </Suspense>
  </main>
 }
