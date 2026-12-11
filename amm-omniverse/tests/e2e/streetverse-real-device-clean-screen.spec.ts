@@ -1,0 +1,18 @@
+import {test,expect} from '@playwright/test'
+test('iPhone-sized StreetVerse starts with optional HUD hidden and movement reachable',async({page})=>{
+ await page.setViewportSize({width:375,height:550})
+ await page.goto('/streetverse?core=1&bj=v15')
+ const root=page.locator('[data-streetverse-world-root]')
+ await expect(root).toHaveAttribute('data-hud-focus','true',{timeout:60000})
+ const optional=root.locator('[data-streetverse-optional-diagnostics]')
+ expect(await optional.count()).toBeGreaterThanOrEqual(25)
+ await expect(root.locator('[data-streetverse-optional-diagnostics]:visible')).toHaveCount(0)
+ const joystick=root.getByLabel('StreetVerse analog joystick',{exact:true})
+ await expect(joystick).toBeVisible()
+ await expect.poll(()=>joystick.evaluate(el=>{const r=el.getBoundingClientRect();const hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return !!hit&&(hit===el||el.contains(hit))})).toBe(true)
+ await page.screenshot({path:'test-results/streetverse-clean-portrait.png'})
+ await root.getByRole('button',{name:'Open StreetVerse quick menu'}).click()
+ await root.getByRole('menuitem',{name:/SHOW FULL HUD/}).click()
+ await expect(root).toHaveAttribute('data-hud-focus','false')
+ await expect(root.locator('[data-streetverse-optional-diagnostics][hidden]')).toHaveCount(0)
+})
