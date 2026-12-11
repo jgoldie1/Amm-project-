@@ -26,3 +26,9 @@ for(const lane of ['Chicago Rap / Open Mic','Chicago Singer / Live Stage','Music
 }
 
 console.log('streetverse extended cast + Chicago music roster contract OK')
+
+for(const name of ['Alton Stubbs','LaTeasia Monroe','Kevon','Kenny Stubbs','Donce'])assert.ok(cast.includes("displayName:'"+name+"'"),'Missing priority cast: '+name)
+assert.match(cast,/id:'marcus'[^\n]+roles:\['StreetVerse','Friend','Artist','Rapper'\]/)
+assert.match(playable,/id:'marcus'[^\n]+missionLane:'Chicago Rap \/ Open Mic'/)
+const ids=[...cast.matchAll(/\{id:'([^']+)',displayName:/g)].map(m=>m[1]);assert.equal(new Set(ids).size,ids.length)
+assert.ok(!playable.includes('b.innerHTML='),'Editable character labels must not be interpreted as HTML')
