@@ -1,10 +1,12 @@
 import {useEffect,useRef,useState} from 'react'
 import * as THREE from 'three'
-type Props={person:'ARIA'|'NOVA';holographic:boolean;motion:boolean;customization?:{outfit:string;hair:string;skin:string;expression:string}}
-export default function HoloHumanRigPreview({person,holographic,motion,customization}:Props){
+type Props={person:'ARIA'|'NOVA';holographic:boolean;motion:boolean;speaking?:boolean;customization?:{outfit:string;hair:string;skin:string;expression:string}}
+export default function HoloHumanRigPreview({person,holographic,motion,speaking=false,customization}:Props){
  const outfit=customization?.outfit, hair=customization?.hair, skinColor=customization?.skin, expression=customization?.expression
  const host=useRef<HTMLDivElement>(null)
  const active=useRef(motion)
+ const talking=useRef(speaking)
+ useEffect(()=>{talking.current=speaking},[speaking])
  const [error,setError]=useState('')
  useEffect(()=>{active.current=motion},[motion])
  useEffect(()=>{
@@ -76,6 +78,8 @@ export default function HoloHumanRigPreview({person,holographic,motion,customiza
   function render(time:number){
    const moving=active.current&&!reduce.matches
    const t=time/1000
+   const restingMouth=expression==='Serious'?.08:1
+   mouth.scale.y=talking.current&&!reduce.matches ? 1.4+.8*Math.sin(t*22)+.4*Math.sin(t*35) : restingMouth
    root.rotation.y=moving?Math.sin(t*.7)*.20:0
    head.rotation.y=moving?Math.sin(t*1.2)*.12:0
    arms[1].shoulder.rotation.z=moving?1.9:.15

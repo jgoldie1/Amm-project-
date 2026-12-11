@@ -13,7 +13,7 @@ test('HoloHuman appearance, customization, local exports and commerce gates',asy
  await modes.getByRole('button',{name:'Manga / Anime',exact:true}).click()
  await page.getByRole('checkbox',{name:'Enable custom character'}).check()
  await page.getByLabel('Character name',{exact:true}).fill('Test original')
- await page.getByLabel('Expression',{exact:true}).selectOption('Serious')
+ await page.getByRole('combobox',{name:'Expression',exact:true}).selectOption('Serious')
  await expect(page.locator('.stage h3')).toContainText('Test original')
  await page.getByRole('button',{name:'Animate greeting',exact:true}).click()
  await page.getByRole('button',{name:'Stop motion',exact:true}).click()
@@ -39,4 +39,64 @@ test('HoloHuman appearance, customization, local exports and commerce gates',asy
  const listing=await exported('Download character listing draft')
  expect(listing).toMatchObject({published:false,paymentEnabled:false,payoutAuthorized:false,licenseIssued:false,rightsVerified:false})
  expect(listing.creatorShareCents+listing.platformShareCents).toBe(listing.priceCents)
+})
+
+test('HoloVerse opens the holographic stage and the selected host chats through HoloGPT', async ({page}) => {
+ await page.route('**/api/ai/health', route => route.fulfill({json:{ok:true,provider:'test-provider'}}))
+ await page.route('**/api/oracle/search', route => route.fulfill({json:{results:[]}}))
+ await page.route('**/api/ai/answer', route => {
+  const {question} = route.request().postDataJSON()
+  const host = question.includes('Respond as NOVA') ? 'NOVA' : 'ARIA'
+  return route.fulfill({json:{answer:host+' test reply',provider:'test-provider'}})
+ })
+ await page.goto('/holoverse')
+ await page.getByRole('button',{name:/HoloHuman/}).click()
+ await expect(page).toHaveURL(/\/holohuman\.html\?mode=holographic$/)
+ await expect(page.locator('.stage')).toHaveAttribute('data-appearance','Holographic')
+
+ const chat = page.getByRole('log',{name:'HoloGPT conversation'})
+ await page.getByRole('button',{name:'NOVA · Interactive instructor',exact:true}).click()
+ await page.getByRole('textbox',{name:'Message HoloGPT'}).fill('Explain a musical scale.')
+ await page.getByRole('button',{name:'SEND',exact:true}).click()
+ await expect(chat).toContainText('NOVA test reply')
+ await expect(chat).toContainText('Explain a musical scale.')
+
+ await page.route('**/api/ai/answer', route => route.fulfill({status:503,json:{error:'Provider unavailable'}}))
+ await page.getByRole('textbox',{name:'Message HoloGPT'}).fill('Give me another example.')
+ await page.getByRole('button',{name:'SEND',exact:true}).click()
+ await expect(chat).toContainText('Provider unavailable')
+ await expect(page.getByRole('link',{name:'HoloVerse',exact:true})).toHaveAttribute('href','/holoverse')
+})
+
+test('voice drafts require Send and mute clears the stage caption', async ({page}) => {
+ await page.addInitScript(() => {
+  class Mic {
+   onresult?: (event:unknown)=>void
+   start(){this.onresult?.({results:[{isFinal:true,0:{transcript:'Help plan my day'}}]})}
+   abort(){}
+  }
+  Object.defineProperty(window,'SpeechRecognition',{value:Mic})
+  Object.defineProperty(window,'SpeechSynthesisUtterance',{value:class {constructor(public text:string){}}})
+  Object.defineProperty(window,'speechSynthesis',{value:{
+   getVoices:()=>[{localService:true,lang:'en-US'}],
+   speak:(line:{onstart:()=>void})=>line.onstart(),
+   cancel(){},addEventListener(){},removeEventListener(){}
+  }})
+ })
+ await page.route('**/api/ai/health',route=>route.fulfill({json:{ok:true}}))
+ await page.route('**/api/oracle/search',route=>route.fulfill({json:{results:[]}}))
+ await page.route('**/api/ai/answer',route=>route.fulfill({json:{answer:'Choose a priority.'}}))
+ await page.goto('/holohuman.html?mode=holographic')
+ const button=(name:string)=>page.getByRole('button',{name,exact:true})
+ await button('Tap to talk').click()
+ await expect(page.getByLabel('Message HoloGPT')).toHaveValue('Help plan my day')
+ await expect(button('Read reply')).toBeDisabled()
+ await button('SEND').click()
+ await button('Read reply').click()
+ await expect(page.locator('.host-caption')).toHaveText('Choose a priority.')
+ await button('Mute').click()
+ await expect(page.locator('.host-caption')).toHaveCount(0)
+ await button('Read reply').click()
+ await button('NOVA · Interactive instructor').click()
+ await expect(page.locator('.host-caption')).toHaveCount(0)
 })
