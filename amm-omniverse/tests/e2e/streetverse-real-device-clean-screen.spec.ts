@@ -16,8 +16,8 @@ test('iPhone-sized StreetVerse starts with optional HUD hidden and movement reac
    await expect.poll(()=>control.evaluate(el=>{
      const r=el.getBoundingClientRect()
      const hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)
-     return !!hit&&(hit===el||el.contains(hit))
-   }),{message:name+' must receive input without an overlapping launcher'}).toBe(true)
+     return hit&&(hit===el||el.contains(hit)) ? 'reachable' : JSON.stringify({target:el.outerHTML.slice(0,400),rect:{x:r.x,y:r.y,width:r.width,height:r.height},blockers:document.elementsFromPoint(r.x+r.width/2,r.y+r.height/2).slice(0,8).map(node=>({tag:node.tagName,id:node.id,label:node.getAttribute('aria-label'),className:node.getAttribute('class'),zIndex:getComputedStyle(node).zIndex,position:getComputedStyle(node).position}))})
+   }),{message:name+' must receive input without an overlapping launcher'}).toBe('reachable')
  }
  await page.screenshot({path:'test-results/streetverse-clean-portrait.png'})
  await root.getByRole('button',{name:'Open StreetVerse quick menu'}).click()
