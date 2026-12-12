@@ -410,3 +410,59 @@ body:has([data-streetverse-world-root][data-control-side="right"]) #sv-store-ope
   max-height: min(560px, calc(100dvh - 230px));
   overscroll-behavior: contain;
 }
+
+/* Quantum Interface Guardian: reserve a dedicated navigation strip in focused play.
+   Keep the exit independent of the status-chip stacking context. */
+[data-streetverse-world-root][data-hud-focus="true"] [aria-label="Exit StreetVerse"],
+[data-streetverse-world-root][data-hud-focus="true"] [aria-label="Open StreetVerse quick menu"],
+[data-streetverse-world-root][data-hud-focus="true"] [aria-label="Open Holo FON"] {
+  position: fixed !important;
+  top: calc(env(safe-area-inset-top) + 8px) !important;
+  width: 48px !important;
+  height: 48px !important;
+  min-width: 48px !important;
+  min-height: 48px !important;
+  pointer-events: auto !important;
+  z-index: 51000 !important;
+}
+[data-streetverse-world-root][data-hud-focus="true"] [aria-label="Exit StreetVerse"] {
+  left: max(8px, env(safe-area-inset-left)) !important;
+  right: auto !important;
+}
+[data-streetverse-world-root][data-hud-focus="true"] [aria-label="Open StreetVerse quick menu"] {
+  right: calc(env(safe-area-inset-right) + 64px) !important;
+}
+[data-streetverse-world-root][data-hud-focus="true"] [aria-label="Open Holo FON"] {
+  right: calc(env(safe-area-inset-right) + 8px) !important;
+}
+[data-streetverse-world-root][data-hud-focus="true"] [data-streetverse-navigation-status] {
+  top: calc(env(safe-area-inset-top) + 60px) !important;
+  z-index: 17020 !important;
+}
+
+/* The device certification HUD is mounted separately from the game.
+   Its wrapper can vary between embedded and standalone routes. */
+body:has([data-streetverse-world-root]) aside[style*="2147483647"]:has(> button[aria-expanded="false"]) {
+  top: calc(env(safe-area-inset-top, 0px) + 124px) !important;
+  left: max(8px, env(safe-area-inset-left, 0px)) !important;
+}
+body:has([data-streetverse-world-root] [aria-label="StreetVerse master system test panel"]) aside[style*="2147483647"] > button[aria-expanded="false"] {
+  display: none !important;
+}
+
+[data-streetverse-world-root][data-hud-focus="false"] [aria-label="Exit StreetVerse"] {
+ position: fixed !important;
+ left: max(8px, env(safe-area-inset-left, 0px)) !important;
+ top: calc(env(safe-area-inset-top, 0px) + 8px) !important;
+ width: 48px !important;
+ height: 48px !important;
+ min-width: 48px !important;
+ min-height: 48px !important;
+ right: auto !important;
+ z-index: 2147483647 !important;
+ pointer-events: auto !important;
+ touch-action: manipulation;
+}
+[data-streetverse-world-root][data-hud-focus="false"] [data-streetverse-navigation-status] {
+ top: calc(env(safe-area-inset-top, 0px) + 60px) !important;
+}

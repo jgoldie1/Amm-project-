@@ -44,6 +44,47 @@ async function openStreetVerse(page: Page){
 }
 
 test.describe('StreetVerse compact iPhone visual evidence', () => {
+  test('Master panel returns touch access to LIVE TEST and joystick', async ({ page }) => {
+    test.setTimeout(90_000);
+    await openStreetVerse(page);
+    const joystick = page.getByLabel('StreetVerse analog joystick');
+    const quickMenu = page.getByRole('button', { name: 'Open StreetVerse quick menu' });
+    await expect(joystick).toBeVisible({timeout:20000});
+    await quickMenu.click();
+    // Verify the real master-test panel lifecycle without forcing any click.
+    const panel=page.getByRole('region',{name:'StreetVerse master system test panel'});
+    const liveTest=page.getByRole('button',{name:/^📱 LIVE TEST$/});
+    await expect(liveTest).toBeVisible();
+    const openMaster=page.getByRole('menuitem',{name:/TEST ENTIRE STREETVERSE APP/});
+    await openMaster.click();
+    await expect(panel).toBeVisible();
+    await expect(liveTest).toBeHidden();
+    await expect(panel.getByRole('button',{name:/RESTART FULL APP TEST/})).toBeEnabled();
+    const normalBox=await panel.boundingBox();
+    expect(normalBox).not.toBeNull();
+    await panel.getByRole('button',{name:'Maximize master test panel'}).click();
+    await expect(panel.getByRole('button',{name:'Restore master test panel'})).toHaveAttribute('aria-pressed','true');
+    const maxBox=await panel.boundingBox();
+    expect(maxBox).not.toBeNull();
+    expect(maxBox!.width).toBeGreaterThan(normalBox!.width);
+    await panel.getByRole('button',{name:'Restore master test panel'}).click();
+    await expect(panel.getByRole('button',{name:'Maximize master test panel'})).toHaveAttribute('aria-pressed','false');
+    await panel.getByRole('button',{name:'Collapse master test panel'}).click();
+    await expect(panel).toBeHidden();
+    await expect(liveTest).toBeVisible();
+    await liveTest.tap({trial:true,timeout:10000});
+    await joystick.click({trial:true});
+    await quickMenu.click();
+    await openMaster.click();
+    await expect(panel).toBeVisible();
+    await expect(liveTest).toBeHidden();
+    await panel.getByRole('button',{name:'Minimize master test and return to gameplay'}).click();
+    await expect(panel).toBeHidden();
+    await expect(liveTest).toBeVisible();
+    await liveTest.tap({trial:true,timeout:10000});
+    await joystick.click({trial:true});
+  });
+
   test('Circle Park renders with one compact mobile control layer', async ({ page }, testInfo) => {
     test.setTimeout(90_000);
     await openStreetVerse(page);
@@ -74,31 +115,6 @@ test.describe('StreetVerse compact iPhone visual evidence', () => {
     await expect(travel).toBeHidden();
     await expect(stores).toBeHidden();
     await expect(enterStore).toBeHidden();
-    await quickMenu.click();
-    // Verify the real master-test panel lifecycle without forcing any click.
-    const panel=page.getByRole('region',{name:'StreetVerse master system test panel'});
-    const openMaster=page.getByRole('menuitem',{name:/TEST ENTIRE STREETVERSE APP/});
-    await openMaster.click();
-    await expect(panel).toBeVisible();
-    await expect(panel.getByRole('button',{name:/RESTART FULL APP TEST/})).toBeEnabled();
-    const normalBox=await panel.boundingBox();
-    expect(normalBox).not.toBeNull();
-    await panel.getByRole('button',{name:'Maximize master test panel'}).click();
-    await expect(panel.getByRole('button',{name:'Restore master test panel'})).toHaveAttribute('aria-pressed','true');
-    const maxBox=await panel.boundingBox();
-    expect(maxBox).not.toBeNull();
-    expect(maxBox!.width).toBeGreaterThan(normalBox!.width);
-    await panel.getByRole('button',{name:'Restore master test panel'}).click();
-    await expect(panel.getByRole('button',{name:'Maximize master test panel'})).toHaveAttribute('aria-pressed','false');
-    await panel.getByRole('button',{name:'Collapse master test panel'}).click();
-    await expect(panel).toBeHidden();
-    await joystick.click({trial:true});
-    await quickMenu.click();
-    await openMaster.click();
-    await expect(panel).toBeVisible();
-    await panel.getByRole('button',{name:'Minimize master test and return to gameplay'}).click();
-    await expect(panel).toBeHidden();
-    await joystick.click({trial:true});
     await quickMenu.click();
     await page.getByRole('menuitem', { name: /SHOW FULL HUD/ }).click();
     await expect(world).toHaveAttribute('data-hud-focus', 'false');
