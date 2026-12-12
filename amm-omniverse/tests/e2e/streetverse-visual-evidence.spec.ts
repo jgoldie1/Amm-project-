@@ -44,36 +44,12 @@ async function openStreetVerse(page: Page){
 }
 
 test.describe('StreetVerse compact iPhone visual evidence', () => {
-  test('Circle Park renders with one compact mobile control layer', async ({ page }, testInfo) => {
+  test('Master panel returns touch access to LIVE TEST and joystick', async ({ page }) => {
     test.setTimeout(90_000);
     await openStreetVerse(page);
     const joystick = page.getByLabel('StreetVerse analog joystick');
-    await expect(joystick).toBeVisible({ timeout: 20_000 });
-
     const quickMenu = page.getByRole('button', { name: 'Open StreetVerse quick menu' });
-    await expect(quickMenu).toBeVisible({ timeout: 20_000 });
-    await expect(page.getByRole('button', { name: 'Open Holo FON' })).toBeVisible({ timeout: 20_000 });
-
-    // Retired shell/proof controls must not cover the actual 3D world.
-    await expect(page.locator('[data-streetverse-mobile-shell]')).toHaveCount(0);
-    await expect(page.getByLabel('StreetVerse always visible joystick')).toHaveCount(0);
-    await expect(page.getByRole('button', { name: '☰ TOOLS' })).toHaveCount(0);
-    await expect(page.getByText('IPHONE FIRST JOURNEY', { exact: true })).toHaveCount(0);
-    await expect(page.getByText('FAME • UNKNOWN', { exact: false })).toHaveCount(0);
-    await expect(page.getByLabel('StreetVerse cognition gameplay proof')).toHaveCount(0);
-
-    const mission = page.getByRole('button', { name: /Start or focus mission/i });
-    await expect(mission).toBeVisible({ timeout: 20_000 });
-
-    type Rect={x:number;y:number;width:number;height:number};
-    const travel=page.getByRole('button',{name:'Travel to Taylor Street UIC Medical District'});
-    const stores=page.locator('#sv-retail-open');
-    const enterStore=page.locator('#sv-store-open');
-    const world = page.locator('[data-streetverse-world-root]');
-    await expect(world).toHaveAttribute('data-hud-focus', 'true');
-    await expect(travel).toBeHidden();
-    await expect(stores).toBeHidden();
-    await expect(enterStore).toBeHidden();
+    await expect(joystick).toBeVisible({timeout:20000});
     await quickMenu.click();
     // Verify the real master-test panel lifecycle without forcing any click.
     const panel=page.getByRole('region',{name:'StreetVerse master system test panel'});
@@ -107,6 +83,38 @@ test.describe('StreetVerse compact iPhone visual evidence', () => {
     await expect(liveTest).toBeVisible();
     await liveTest.tap({trial:true,timeout:10000});
     await joystick.click({trial:true});
+  });
+
+  test('Circle Park renders with one compact mobile control layer', async ({ page }, testInfo) => {
+    test.setTimeout(90_000);
+    await openStreetVerse(page);
+    const joystick = page.getByLabel('StreetVerse analog joystick');
+    await expect(joystick).toBeVisible({ timeout: 20_000 });
+
+    const quickMenu = page.getByRole('button', { name: 'Open StreetVerse quick menu' });
+    await expect(quickMenu).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByRole('button', { name: 'Open Holo FON' })).toBeVisible({ timeout: 20_000 });
+
+    // Retired shell/proof controls must not cover the actual 3D world.
+    await expect(page.locator('[data-streetverse-mobile-shell]')).toHaveCount(0);
+    await expect(page.getByLabel('StreetVerse always visible joystick')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: '☰ TOOLS' })).toHaveCount(0);
+    await expect(page.getByText('IPHONE FIRST JOURNEY', { exact: true })).toHaveCount(0);
+    await expect(page.getByText('FAME • UNKNOWN', { exact: false })).toHaveCount(0);
+    await expect(page.getByLabel('StreetVerse cognition gameplay proof')).toHaveCount(0);
+
+    const mission = page.getByRole('button', { name: /Start or focus mission/i });
+    await expect(mission).toBeVisible({ timeout: 20_000 });
+
+    type Rect={x:number;y:number;width:number;height:number};
+    const travel=page.getByRole('button',{name:'Travel to Taylor Street UIC Medical District'});
+    const stores=page.locator('#sv-retail-open');
+    const enterStore=page.locator('#sv-store-open');
+    const world = page.locator('[data-streetverse-world-root]');
+    await expect(world).toHaveAttribute('data-hud-focus', 'true');
+    await expect(travel).toBeHidden();
+    await expect(stores).toBeHidden();
+    await expect(enterStore).toBeHidden();
     await quickMenu.click();
     await page.getByRole('menuitem', { name: /SHOW FULL HUD/ }).click();
     await expect(world).toHaveAttribute('data-hud-focus', 'false');
