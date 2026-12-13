@@ -1,0 +1,9 @@
+// Global payment integration inventory; not a provider availability list or payment authority.
+export const methods=Object.freeze(["card","bank-transfer","ach","stablecoin","crypto-checkout","mobile-money","qr-handoff","contactless","recurring","usage-billing","supplier-settlement","creator-payout","ownership-proof"]);
+const map=Object.freeze(Object.fromEntries(Object.entries({"numerica":["card","bank-transfer","ach","stablecoin","crypto-checkout","mobile-money","qr-handoff","recurring","supplier-settlement"],"holostudios":["card","stablecoin","recurring","usage-billing","creator-payout","ownership-proof"],"streetverse":["card","stablecoin","ownership-proof"],"holomusic":["card","stablecoin","creator-payout","ownership-proof"],"kingdompress":["card","stablecoin","ownership-proof"],"university":["card","bank-transfer","recurring","ownership-proof"],"holohuman":["card","stablecoin","recurring","ownership-proof"],"kiosk":["qr-handoff","contactless","card","stablecoin","mobile-money"],"cloud":["card","bank-transfer","stablecoin","recurring","usage-billing"],"qocb":["ownership-proof"]}).map(([k,v])=>[k,Object.freeze(v)])));
+export function paymentPlan({business,method,market}){
+ if(typeof business!=="string"||!Object.hasOwn(map,business)||!methods.includes(method))throw Error("Unknown business or method");
+ if(typeof market!=="string"||!/^[A-Z]{2}$/.test(market))throw Error("Invalid market identifier");
+ const supported=map[business].includes(method);
+ return {business,market,method,planningSupported:supported,channel:method==="ownership-proof"?"evidence-only":method==="qr-handoff"?"personal-device-handoff":method==="supplier-settlement"||method==="creator-payout"?"provider-payout-review":"provider-hosted-payment",status:supported?"requires-provider-and-market-review":"unsupported",paymentEnabled:false,custodyEnabled:false,payoutEnabled:false,chainWriteEnabled:false,advisoryOnly:true};
+}
