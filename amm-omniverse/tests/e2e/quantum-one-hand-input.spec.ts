@@ -31,3 +31,17 @@ test('XR viewport exposes collapsible one-hand navigation and right-hand selecti
  await page.getByRole('button',{name:'SHOW ALL CONTROLS'}).click()
  await expect(nav).toHaveCount(0)
 })
+
+test('hand and appearance preferences survive reload and carry into HoloLab',async({page})=>{
+ test.setTimeout(90000)
+ await page.goto('/vibe-code')
+ const ide=page.getByRole('region',{name:'Quantum Browser IDE'})
+ await ide.getByText('Open QPH HoloKeyboard',{exact:true}).click()
+ await ide.getByLabel('Key alignment').selectOption('right')
+ await ide.getByLabel('Holographic appearance').uncheck()
+ await page.goto('/holo-lab')
+ const lab=page.getByRole('region',{name:'One-hand holographic input lab'})
+ await lab.getByText('Open QPH HoloKeyboard',{exact:true}).click()
+ await expect(lab.getByLabel('Key alignment')).toHaveValue('right')
+ await expect(lab.getByLabel('Holographic appearance')).not.toBeChecked()
+})
