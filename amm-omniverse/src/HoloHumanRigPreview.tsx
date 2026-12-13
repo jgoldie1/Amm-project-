@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState} from 'react'
 import * as THREE from 'three'
-type Props={person:'ARIA'|'NOVA';holographic:boolean;motion:boolean;speaking?:boolean;customization?:{outfit:string;hair:string;skin:string;expression:string}}
-export default function HoloHumanRigPreview({person,holographic,motion,speaking=false,customization}:Props){
+type Props={person:'ARIA'|'NOVA';displayName?:string;holographic:boolean;motion:boolean;speaking?:boolean;customization?:{outfit:string;hair:string;skin:string;expression:string}}
+export default function HoloHumanRigPreview({person,displayName,holographic,motion,speaking=false,customization}:Props){
  const outfit=customization?.outfit, hair=customization?.hair, skinColor=customization?.skin, expression=customization?.expression
  const host=useRef<HTMLDivElement>(null)
  const active=useRef(motion)
@@ -18,7 +18,7 @@ export default function HoloHumanRigPreview({person,holographic,motion,speaking=
   try{renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'})}catch{setError('3D is unavailable on this device. Choose Animated or Classic.');return}
   renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5))
   el.appendChild(renderer.domElement)
-  renderer.domElement.setAttribute('aria-label',person+' articulated 3D character preview')
+  renderer.domElement.setAttribute('aria-label',(displayName||person)+' articulated 3D character preview')
   const scene=new THREE.Scene()
   const camera=new THREE.PerspectiveCamera(36,1,.1,30)
   camera.position.set(2.3,1.65,5.4);camera.lookAt(0,1.25,0)
@@ -91,6 +91,6 @@ export default function HoloHumanRigPreview({person,holographic,motion,speaking=
   renderer.domElement.addEventListener('webglcontextlost',contextLost)
   frame=requestAnimationFrame(render)
   return()=>{cancelAnimationFrame(frame);observer.disconnect();renderer.domElement.removeEventListener('webglcontextlost',contextLost);const materials=new Set<THREE.Material>();scene.traverse(o=>{if(o instanceof THREE.Mesh||o instanceof THREE.Line){o.geometry.dispose();(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>materials.add(m))}});materials.forEach(m=>m.dispose());renderer.dispose();renderer.domElement.remove()}
- },[person,holographic,outfit,hair,skinColor,expression])
+ },[person,displayName,holographic,outfit,hair,skinColor,expression])
  return <div><div ref={host} style={{width:'100%',maxWidth:480,height:360,margin:'auto'}}/><p role="status">{error||'Procedural jointed 3D prototype — original geometry, not a photorealistic or skinned production model.'}</p></div>
 }
