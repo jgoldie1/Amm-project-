@@ -17,6 +17,10 @@ on:
       - 'amm-omniverse/src/components/QPHGraduationReview.tsx'
       - 'amm-omniverse/src/components/QPHTeacherStudio.tsx'
       - 'amm-omniverse/src/components/StreetVerseCampusCodeQuest.tsx'
+      - 'amm-omniverse/src/runtime/StreetVerseNovaCampusRuntime.ts'
+      - 'amm-omniverse/src/runtime/StreetVerseGreenvilleCampusBirthdayRuntime.ts'
+      - 'amm-omniverse/src/runtime/NovaProductionModelAudit.ts'
+      - 'amm-omniverse/tests/nova-campus-model.test.mjs'
       - 'amm-omniverse/src/components/StreetVerseGreenvilleBirthdayHUD.tsx'
       - 'amm-omniverse/tests/qph-campus-adventure.test.mjs'
       - 'amm-omniverse/tests/e2e/qph-campus-adventure.spec.ts'
@@ -81,6 +85,7 @@ jobs:
           cache: npm
           cache-dependency-path: amm-omniverse/package-lock.json
       - run: npm ci --no-audit --no-fund
+      - run: node --test tests/nova-campus-model.test.mjs
       - run: npm run typecheck
       - run: npm run assets:prebuild
       - run: npx vite build
