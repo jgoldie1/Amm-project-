@@ -1,5 +1,5 @@
 import {complianceControls,reviewComplianceEvidence} from './TRYAMMComplianceEvidence.mjs'
-export const LEGAL_PRACTICE_PROFILES=Object.freeze(['patent','probate','copyright','trademark','trade-secret','contracts','employment','tax','international','litigation','biometric','construction','aerospace','regulatory','corporate'])
+export const LEGAL_PRACTICE_PROFILES=Object.freeze(['patent','probate','copyright','trademark','trade-secret','contracts','employment','tax','international','litigation','biometric','construction','aerospace','regulatory','corporate','un-human-rights','reparations','civil-rights','land-property','public-records','nonprofit','humanitarian','indigenous-rights','immigration','disability-rights'])
 const sources=Object.freeze({
  patent:'https://www.uspto.gov/patents/basics/patent-process-overview',
  trademark:'https://www.uspto.gov/trademarks/basics',
