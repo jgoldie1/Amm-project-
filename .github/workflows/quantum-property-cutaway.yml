@@ -24,6 +24,8 @@ on:
       - 'amm-omniverse/tests/quantum-building-services.test.mjs'
       - 'amm-omniverse/src/lib/quantum-property-fabrication.mjs'
       - 'amm-omniverse/tests/quantum-property-fabrication.test.mjs'
+      - 'amm-omniverse/src/runtime/StreetVerseMultiMediumVehicleDynamics.mjs'
+      - 'amm-omniverse/tests/streetverse-flying-car-landing.test.mjs'
       - '.github/workflows/quantum-property-cutaway.yml'
 permissions:
   contents: read
@@ -38,3 +40,5 @@ jobs:
         run: npm install --prefix "$RUNNER_TEMP/tryamm-property-loader" --no-save --package-lock=false --ignore-scripts --no-audit --no-fund three@0.184.0
       - name: Verify GLB with actual Three.js loader
         run: TRYAMM_THREE_LOADER="$RUNNER_TEMP/tryamm-property-loader/node_modules/three/examples/jsm/loaders/GLTFLoader.js" node --test amm-omniverse/tests/quantum-property-import.test.mjs amm-omniverse/tests/streetverse-property-exhibit.test.mjs
+      - name: Verify simulated flying-car landing
+        run: node --test amm-omniverse/tests/streetverse-flying-car-landing.test.mjs
