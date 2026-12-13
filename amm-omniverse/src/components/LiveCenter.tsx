@@ -1,3 +1,4 @@
+import CrossVerseAgencyGuardianPanel from './CrossVerseAgencyGuardianPanel'
 import HoloLiveSafetyDesk from './HoloLiveSafetyDesk'
 import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
@@ -268,6 +269,7 @@ export default function LiveCenter({ onClose, initialMode='live', initialRole='h
         </section>
       </main>
 
+      {!youthViewerOnly&&<details style={{maxWidth:1200,margin:'12px auto'}}><summary style={{minHeight:48,cursor:'pointer'}}>CrossVerse agency safety and destination review</summary><CrossVerseAgencyGuardianPanel/></details>}
       <LiveGenerationIntelligence format={format} />
     </div>
   )
