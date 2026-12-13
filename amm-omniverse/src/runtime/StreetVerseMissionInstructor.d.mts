@@ -1,0 +1,1 @@
+export function prepareMissionInstructor(missionId:string,phase:'briefing'|'assessment'):{missionId:string;phase:'briefing'|'assessment';role:{name:string;profession:string;preview:'NOVA'|'ARIA'|null};text:string;source:'scripted-lesson';microphoneAllowed:false;externalExecutionAllowed:false;liveDialogue:false};
