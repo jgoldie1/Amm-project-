@@ -32,6 +32,7 @@ export default function VibeCodeAcademy(){
  <header><a href="/" style={{color:'#a8dcff'}}>Return home</a><h1>Quantum Vibe Code Army</h1><p>Learn, build, test and prepare original projects for independent review. Local training preview — no account enrollment or paid work is activated.</p></header>
  <QuantumHebrewKeyboard />
  <QPHCodeQuest />
+ <a href="/streetverse?core=1&amp;character=jacobie&amp;world=greenville&amp;codequest=1" style={{...button,textDecoration:"none",display:"block"}}>Play StreetVerse campus Hebrew coding adventure</a>
  <details><summary style={{minHeight:48,cursor:'pointer'}}>Open Teacher Studio</summary><QPHTeacherStudio /></details>
  <QPHBeginnerClassroom />
  <QuantumBrowserIDE />
