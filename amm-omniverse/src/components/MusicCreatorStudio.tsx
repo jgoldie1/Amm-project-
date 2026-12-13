@@ -1,5 +1,7 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { GENRE_PROFILES, MUSIC_PROJECT_TYPES } from '../lib/music/universalImmersiveMusic';
+
+import { renderInstrumental } from '../lib/music/instrumental-preview.mjs';
 
 type Action = 'ai-producer' | 'preview' | 'keep' | 'undo' | 'redo' | 'rollback' | 'history' | 'immersive' | 'release';
 
@@ -10,6 +12,24 @@ export default function MusicCreatorStudio() {
   const [status, setStatus] = useState('Ready — describe what you want to create.');
   const [advanced, setAdvanced] = useState(false);
 
+  const [audio, setAudio] = useState<Blob | null>(null);
+  const [audioUrl, setAudioUrl] = useState('');
+  const [bpm, setBpm] = useState(100);
+  useEffect(() => {
+    if (!audio) return;
+    const url = URL.createObjectURL(audio);
+    setAudioUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [audio]);
+  const createInstrumental = () => {
+    try {
+      const result = renderInstrumental({ bpm });
+      setAudio(new Blob([result.wav], { type: 'audio/wav' }));
+      setStatus('Original procedural instrumental ready. AI prompt and genre generation are not connected.');
+    } catch {
+      setStatus('Instrumental rendering failed. Your original recordings are unchanged.');
+    }
+  };
   const genreLabel = useMemo(() => genre.replaceAll('-', ' / '), [genre]);
 
   const run = (action: Action) => {
@@ -53,6 +73,13 @@ export default function MusicCreatorStudio() {
           <textarea value={prompt} onChange={(e) => setPrompt(e.target.value)} rows={4} placeholder="Example: Make an uplifting gospel song with piano, choir and cinematic strings." style={{ display: 'block', width: '100%', marginTop: 8, fontSize: 18 }} />
         </label>
         <button type="button" onClick={() => run('ai-producer')} style={{ minHeight: 52, width: '100%', marginTop: 12, fontSize: 18 }}>AI Producer — Create / Change</button>
+      </section>
+
+      <section aria-label="Instrumental preview" style={{ marginTop: 24 }}>
+        <h2>Original instrumental preview</h2>
+        <label>Tempo (BPM) <input type="number" min={60} max={180} value={bpm} onChange={e => setBpm(Number(e.target.value))} /></label>
+        <button type="button" onClick={createInstrumental} style={{ minHeight: 52, width: '100%' }}>Generate instrumental</button>
+        {audioUrl && <><audio controls src={audioUrl} style={{ width: '100%' }} /><a href={audioUrl} download="aniyah-instrumental.wav">Download WAV</a></>}
       </section>
 
       <section aria-label="Safe editing controls" style={{ marginTop: 24 }}>
