@@ -1,4 +1,4 @@
-import {HEBREW_KEYS,HEBREW_FINAL_KEYS} from './quantumKeyboard';
+import {HEBREW_KEYS,HEBREW_FINAL_KEYS} from './quantumKeyboard.ts';
 export type InputLayer='english'|'modern'|'paleo'|'coding';
 const physical=['KeyQ','KeyW','KeyE','KeyR','KeyT','KeyY','KeyU','KeyI','KeyO','KeyP','KeyA','KeyS','KeyD','KeyF','KeyG','KeyH','KeyJ','KeyK','KeyL','KeyZ','KeyX','KeyC','KeyV','KeyB','KeyN','KeyM'] as const;
 export function mapInputKey(code:string,layer:InputLayer,shift=false):string|null{
