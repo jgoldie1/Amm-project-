@@ -12,6 +12,7 @@ const workflows={
  content:['researcher','creator','marketer','critic','guardian'],
  operations:['architect','operator','critic','guardian'],
  sales:['researcher','marketer','sales','critic','guardian'],
+ compliance:['researcher','memory','critic','guardian'],
  learning:['memory','critic','evolver','guardian']
 } as const satisfies Record<string,readonly Role[]>
 const outputs:Record<Role,string>={
