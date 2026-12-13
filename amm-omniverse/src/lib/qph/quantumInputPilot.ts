@@ -7,11 +7,13 @@ export function mapInputKey(code:string,layer:InputLayer,shift=false):string|nul
  if(code==='Enter')return '\n';
  if(code==='Backspace')return 'Backspace';
  if(/^Digit[0-9]$/.test(code))return code.slice(-1);
+ if(layer==='modern'&&code==='BracketLeft')return HEBREW_FINAL_KEYS[4];
  const index=(physical as readonly string[]).indexOf(code);
  if(index<0)return null;
  const letter=code.slice(-1);
  if(layer==='english')return shift?letter:letter.toLowerCase();
  if(layer==='coding'){
+  if(shift)return letter;
   if(code==='KeyQ')return '𐤀 ';
   if(code==='KeyW')return '𐤁 ';
   if(code==='KeyE')return '𐤂 ';
