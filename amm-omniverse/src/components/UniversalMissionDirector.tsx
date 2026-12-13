@@ -1,3 +1,4 @@
+import {LIFE_LESSONS,checkLifeAnswer,lifeLearningXp} from '../runtime/StreetVerseLifeAcademy.mjs'
 import {useEffect,useMemo,useState} from 'react'
 import {
   FAMILY_TO_UNIVERSAL_MISSION,
@@ -95,19 +96,27 @@ function completeStoredMission(current:MissionProgress,mission:UniversalMission)
     history:[{missionId:mission.id,title:mission.title,world:mission.world,tags,completedAt},...previous.history].slice(0,40),
   }
   saveWorldState(next)
+  // Education progress is local and nonredeemable. Do not emit generic gameplay
+  // reward events or create cash, credentials, or external authority.
+  if(mission.learningOnly)return {progress:done,worldState:next}
   dispatchEvent(new CustomEvent('tryamm:universal-mission-complete',{detail:{missionId:mission.id,title:mission.title,world:mission.world,rewardXp:mission.rewardXp,financialReward:false,tags,choices:current.choices}}))
   dispatchEvent(new CustomEvent('tryamm:world-consequence-apply',{detail:{missionId:mission.id,world:mission.world,tags,choices:current.choices,completedAt}}))
   dispatchEvent(new CustomEvent('tryamm:streetverse-mission-complete',{detail:{missionId:mission.id,id:mission.id,label:mission.title,xp:mission.rewardXp,financialReward:false,source:'universal-mission-director',tags}}))
   return {progress:done,worldState:next}
 }
 
-function advanceStoredMission(expectedMissionId?:string,expectedStep?:number){
+function advanceStoredMission(expectedMissionId?:string,expectedStep?:number,learningAnswer?:number){
   const current=readProgress()
   if(!current||current.status!=='active')return current
   if(expectedMissionId&&current.missionId!==expectedMissionId)return current
   if(expectedStep!==undefined&&current.step!==expectedStep)return current
   const mission=getUniversalMission(current.missionId)
   if(!mission)return current
+  const currentStep=mission.steps[current.step]
+  if(!currentStep)return current
+  if(currentStep.learningLessonId){
+    if(learningAnswer===undefined||!checkLifeAnswer(currentStep.learningLessonId,learningAnswer).correct)return current
+  }
   if(current.step>=mission.steps.length-1)return completeStoredMission(current,mission).progress
   const next:MissionProgress={...current,step:current.step+1}
   saveProgress(next)
@@ -189,6 +198,7 @@ function signalFromBrowserEvent(name:string,detail:any):UniversalMissionEvent|nu
 export default function UniversalMissionDirector({defaultWorld='streetverse'}:{defaultWorld?:UniversalMissionWorld}){
   const [open,setOpen]=useState(false)
   const [maximized,setMaximized]=useState(false)
+  const [learningFeedback,setLearningFeedback]=useState('')
   const [world,setWorld]=useState<UniversalMissionWorld>(defaultWorld)
   const [progress,setProgress]=useState<MissionProgress|null>(()=>readProgress())
   const [worldState,setWorldState]=useState<WorldState>(()=>readWorldState())
@@ -197,18 +207,30 @@ export default function UniversalMissionDirector({defaultWorld='streetverse'}:{d
   const step=active&&progress?active.steps[Math.min(progress.step,active.steps.length-1)]:undefined
   const activeSignal=step&&progress?expectedEvent(step,progress):'manual'
   const activeAction=step&&progress?expectedAction(step,progress):undefined
+  const lesson=LIFE_LESSONS.find(l=>l.id===step?.learningLessonId)
 
   const start=(mission:UniversalMission)=>{
     const next:MissionProgress={missionId:mission.id,step:0,status:'active',startedAt:new Date().toISOString(),choices:{}}
-    saveProgress(next);setProgress(next);setWorld(mission.world);setOpen(true)
+    saveProgress(next);setProgress(next);setWorld(mission.world);setOpen(true);setLearningFeedback('')
+    if(mission.learningOnly)return
     dispatchEvent(new CustomEvent('tryamm:universal-mission-start',{detail:{missionId:mission.id,title:mission.title,world:mission.world,steps:mission.steps.length,rewardXp:mission.rewardXp,dynamic:Boolean(mission.dynamic),coOp:Boolean(mission.coOp)}}))
     dispatchEvent(new CustomEvent('tryamm:streetverse-mission-start',{detail:{missionId:mission.id,id:mission.id,title:mission.title,objective:mission.steps[0]?.detail||mission.summary,source:'universal-mission-director'}}))
   }
 
   const advance=()=>{
+    setLearningFeedback('')
     const next=advanceStoredMission()
     if(next)setProgress(next)
     setWorldState(readWorldState())
+  }
+
+  const answerLearning=(answer:number)=>{
+    if(!lesson||!active||!progress||progress.status!=='active')return
+    const current=readProgress()
+    if(current?.missionId!==active.id||current.step!==progress.step||current.status!=='active')return
+    const result=checkLifeAnswer(lesson.id,answer)
+    setLearningFeedback((result.correct?'Correct. ':'Review and try again. ')+result.feedback)
+    if(result.correct){const next=advanceStoredMission(active.id,progress.step,answer);if(next)setProgress(next);setWorldState(readWorldState())}
   }
 
   const choose=(stepId:string,choiceId:string)=>{
@@ -304,13 +326,16 @@ export default function UniversalMissionDirector({defaultWorld='streetverse'}:{d
         <div style={{fontSize:11,color:'#d7d0b1',marginTop:5}}>Objective {progress.step+1}/{active.steps.length}: <b>{step.label}</b></div>
         <div style={{fontSize:10,lineHeight:1.45,marginTop:4,color:'#b9c6d0'}}>{step.detail}</div>
         {step.choices?.length?<div style={{display:'grid',gap:6,marginTop:9}}>{step.choices.map(choice=><button key={choice.id} onClick={()=>choose(step.id,choice.id)} style={{...btn,textAlign:'left',borderColor:'#b794ff88',background:'#130d22'}}><b>{choice.label}</b><span style={{display:'block',fontSize:9,opacity:.75,marginTop:2}}>{choice.detail}</span></button>)}</div>:null}
-        {!step.choices&&<div style={{display:'grid',gridTemplateColumns:activeAction?'1fr 1fr':'1fr',gap:6,marginTop:8}}>
+        {lesson&&<div style={{display:'grid',gap:8,marginTop:9}}>{lesson.options.map((option,i)=><button type="button" key={option} onClick={()=>answerLearning(i)} style={{...btn,minHeight:48,fontSize:14,textAlign:'left'}}>{option}</button>)}</div>}
+        {learningFeedback&&active.learningOnly&&<p role="status" style={{fontSize:13,lineHeight:1.5}}>{learningFeedback}</p>}
+        {!step.choices&&!lesson&&<div style={{display:'grid',gridTemplateColumns:activeAction?'1fr 1fr':'1fr',gap:6,marginTop:8}}>
           {activeAction?<button onClick={()=>{setOpen(false);runAction(activeAction)}} style={btn}>GO / OPEN</button>:null}
           {activeSignal==='manual'?<button onClick={advance} style={{...btn,borderColor:'#78ffb488',color:'#bfffd8'}}>{progress.step===active.steps.length-1?'FINISH MISSION':'OBJECTIVE DONE'}</button>:<div aria-live="polite" style={{...btn,display:'grid',placeItems:'center',borderColor:'#5be7ff66',color:'#aeefff',cursor:'default'}}>AUTO-CHECK • {activeSignal.replaceAll('-',' ').toUpperCase()}</div>}
         </div>}
         {Object.keys(progress.choices).length>0&&<div style={{fontSize:9,color:'#bca8ff',marginTop:8}}>Story choices: {Object.values(progress.choices).join(' • ')}</div>}
       </section>}
-      {active&&progress?.status==='complete'&&<section style={{padding:11,border:'1px solid #78ffb466',borderRadius:14,background:'#07170e',marginBottom:10}}><b style={{color:'#9dffc2'}}>MISSION COMPLETE ✓</b><div style={{fontSize:10,marginTop:4}}>{active.title} • {active.rewardXp} XP mission reward record created.</div></section>}
+      {active&&progress?.status==='complete'&&<section style={{padding:11,border:'1px solid #78ffb466',borderRadius:14,background:'#07170e',marginBottom:10}}><b style={{color:'#9dffc2'}}>MISSION COMPLETE ✓</b><div style={{fontSize:10,marginTop:4}}>{active.title} • {active.learningOnly?'Learning completed. Local knowledge XP only; no gameplay payout.':active.rewardXp+' XP mission reward record created.'}</div></section>}
+      {world==='streetverse-global'&&<section style={{padding:10,border:'1px solid #304f43',borderRadius:12,marginBottom:9}}><b>Life Academy · {lifeLearningXp(worldState.completedMissionIds)/100}/{LIFE_LESSONS.length} learning missions</b><p style={{fontSize:12}}>Local learning XP: {lifeLearningXp(worldState.completedMissionIds)}. No cash, tokens, investment authority or accredited credentials.</p></section>}
       {worldState.consequenceTags.length>0&&<section style={{padding:9,border:'1px solid #304f43',borderRadius:12,background:'#07140e',marginBottom:9}}><b style={{fontSize:9,color:'#9dffc2'}}>WORLD CONSEQUENCES REMEMBERED</b><div style={{fontSize:9,color:'#a9c3b2',marginTop:4,lineHeight:1.45}}>{worldState.consequenceTags.slice(-8).join(' • ')}</div></section>}
       <div style={{display:'flex',gap:5,overflowX:'auto',paddingBottom:7}}>
         {(Object.keys(UNIVERSAL_MISSION_WORLD_LABELS) as UniversalMissionWorld[]).map(key=><button key={key} onClick={()=>setWorld(key)} style={{...btn,whiteSpace:'nowrap',minHeight:36,background:world===key?'#123047':'#09131c',borderColor:world===key?'#5be7ff':'#294252'}}>{UNIVERSAL_MISSION_WORLD_LABELS[key]}</button>)}
@@ -319,7 +344,7 @@ export default function UniversalMissionDirector({defaultWorld='streetverse'}:{d
         {missions.map(m=>{
           const locked=Boolean(m.requiresAnyTags?.length&&!m.requiresAnyTags.some(tag=>worldState.consequenceTags.includes(tag)))
           return <article key={m.id} style={{padding:10,border:'1px solid #22394a',borderRadius:13,background:locked?'#0b0d10':'#07121b',opacity:locked?0.72:1}}>
-            <div style={{display:'flex',justifyContent:'space-between',gap:8}}><b style={{fontSize:12}}>{m.title}</b><span style={{fontSize:9,color:locked?'#7e8998':'#8effb7'}}>{locked?'LOCKED':m.rewardXp+' XP'}</span></div>
+            <div style={{display:'flex',justifyContent:'space-between',gap:8}}><b style={{fontSize:12}}>{m.title}</b><span style={{fontSize:9,color:locked?'#7e8998':'#8effb7'}}>{locked?'LOCKED':m.learningOnly?(worldState.completedMissionIds.includes(m.id)?'LEARNED':'100 LEARNING XP'):m.rewardXp+' XP'}</span></div>
             <div style={{fontSize:10,color:'#a8bac7',lineHeight:1.45,marginTop:4}}>{m.summary}</div>
             <div style={{display:'flex',gap:5,flexWrap:'wrap',fontSize:8,marginTop:6,color:'#9fb2c0'}}><span>{m.steps.length} OBJECTIVES</span>{m.dynamic&&<span>• DYNAMIC STORY</span>}{m.coOp&&<span>• CO-OP</span>}{m.night&&<span>• AFTER DARK</span>}{m.adultOnly&&<span>• 21+ GATE</span>}{worldState.completedMissionIds.includes(m.id)&&<span style={{color:'#9dffc2'}}>• COMPLETED BEFORE</span>}</div>
             {locked?<div style={{fontSize:9,color:'#d7b98d',marginTop:5}}>Story unlock: complete an earlier route that creates {m.requiresAnyTags?.join(' / ')}</div>:null}
