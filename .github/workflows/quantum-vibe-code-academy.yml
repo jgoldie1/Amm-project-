@@ -9,6 +9,9 @@ on:
       - 'amm-omniverse/src/components/QPHBeginnerClassroom.tsx'
       - 'amm-omniverse/src/components/QuantumBrowserIDE.tsx'
       - 'amm-omniverse/src/components/QPHIntentStudio.tsx'
+      - 'amm-omniverse/src/components/QPHCodeQuest.tsx'
+      - 'amm-omniverse/tests/qph-codequest.test.mjs'
+      - 'amm-omniverse/tests/e2e/qph-codequest.spec.ts'
       - 'amm-omniverse/tests/qph-intent-bridge.test.mjs'
       - 'amm-omniverse/src/components/QuantumHebrewKeyboard.tsx'
       - 'amm-omniverse/src/components/QuantumHoloQphPad.tsx'
@@ -47,7 +50,7 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 24
-      - run: node --test amm-omniverse/tests/quantum-vibe-code-academy.test.mjs amm-omniverse/tests/vibe-code-starter-workshop.test.mjs amm-omniverse/tests/qph-browser-ide.test.mjs amm-omniverse/tests/quantum-hebrew-keyboard.test.mjs amm-omniverse/tests/quantum-one-hand-input.test.mjs amm-omniverse/tests/quantum-accessibility-preferences.test.mjs amm-omniverse/tests/qph-intent-bridge.test.mjs
+      - run: node --test amm-omniverse/tests/quantum-vibe-code-academy.test.mjs amm-omniverse/tests/vibe-code-starter-workshop.test.mjs amm-omniverse/tests/qph-browser-ide.test.mjs amm-omniverse/tests/quantum-hebrew-keyboard.test.mjs amm-omniverse/tests/quantum-one-hand-input.test.mjs amm-omniverse/tests/quantum-accessibility-preferences.test.mjs amm-omniverse/tests/qph-intent-bridge.test.mjs amm-omniverse/tests/qph-codequest.test.mjs
   browser:
     needs: training
     runs-on: ubuntu-latest
@@ -70,4 +73,4 @@ jobs:
       - run: npx vite build
       - run: npm install --no-save --no-package-lock @playwright/test@1.63.0
       - run: npx playwright install --with-deps chromium
-      - run: npx playwright test tests/e2e/vibe-code-academy.spec.ts tests/e2e/qph-browser-ide.spec.ts tests/e2e/quantum-hebrew-keyboard.spec.ts tests/e2e/quantum-one-hand-input.spec.ts --project=desktop-chromium --project=mobile-chromium --workers=1
+      - run: npx playwright test tests/e2e/vibe-code-academy.spec.ts tests/e2e/qph-browser-ide.spec.ts tests/e2e/quantum-hebrew-keyboard.spec.ts tests/e2e/quantum-one-hand-input.spec.ts tests/e2e/qph-codequest.spec.ts --project=desktop-chromium --project=mobile-chromium --workers=1
