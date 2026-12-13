@@ -6,6 +6,8 @@ on:
     paths:
       - 'lib/qdcos-*.mjs'
       - 'lib/hologpt-qdcos-recovery.mjs'
+      - 'lib/tryamm-signed-evidence.mjs'
+      - 'test/tryamm-signed-evidence.test.mjs'
       - 'test/hologpt-qdcos-recovery.test.mjs'
       - 'amm-omniverse/src/runtime/HoloGPT*.ts'
       - 'amm-omniverse/src/runtime/HoloGPT*.mjs'
@@ -28,4 +30,4 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 24
-      - run: node --test amm-omniverse/tests/tryamm-reparations-reserve.test.mjs amm-omniverse/tests/tryamm-reparatory-justice.test.mjs amm-omniverse/tests/tryamm-legal-matter.test.mjs amm-omniverse/tests/tryamm-compliance-evidence.test.mjs amm-omniverse/tests/hologpt-request-budget.test.mjs test/hologpt-qdcos-recovery.test.mjs amm-omniverse/tests/hologpt-objective-worker.test.mjs amm-omniverse/tests/hologpt-master-orchestrator.test.mjs amm-omniverse/tests/hologpt-workforce.test.mjs amm-omniverse/tests/hologpt-improvement-review.test.mjs amm-omniverse/tests/scout-sales.test.mjs amm-omniverse/tests/hologpt-human-authority-contract.mjs amm-omniverse/tests/hologpt-autonomous-repair-contract.mjs amm-omniverse/tests/hologpt-build-guardian-contract.mjs
+      - run: node --test test/tryamm-signed-evidence.test.mjs amm-omniverse/tests/tryamm-reparations-reserve.test.mjs amm-omniverse/tests/tryamm-reparatory-justice.test.mjs amm-omniverse/tests/tryamm-legal-matter.test.mjs amm-omniverse/tests/tryamm-compliance-evidence.test.mjs amm-omniverse/tests/hologpt-request-budget.test.mjs test/hologpt-qdcos-recovery.test.mjs amm-omniverse/tests/hologpt-objective-worker.test.mjs amm-omniverse/tests/hologpt-master-orchestrator.test.mjs amm-omniverse/tests/hologpt-workforce.test.mjs amm-omniverse/tests/hologpt-improvement-review.test.mjs amm-omniverse/tests/scout-sales.test.mjs amm-omniverse/tests/hologpt-human-authority-contract.mjs amm-omniverse/tests/hologpt-autonomous-repair-contract.mjs amm-omniverse/tests/hologpt-build-guardian-contract.mjs
