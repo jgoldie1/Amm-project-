@@ -5,6 +5,7 @@ on:
   pull_request:
     paths:
       - 'amm-omniverse/src/runtime/HoloGPTWorkforceRouter.ts'
+      - 'amm-omniverse/src/runtime/HoloGPTMasterOrchestrator.mjs'
       - 'amm-omniverse/src/runtime/HoloGPTImprovementReview.ts'
       - 'amm-omniverse/src/runtime/HoloGPTHumanAuthorityKernel.ts'
       - 'amm-omniverse/src/runtime/HoloGPTAutonomousRepairEngine.ts'
@@ -27,4 +28,4 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 24
-      - run: node --test tests/hologpt-workforce.test.mjs tests/hologpt-improvement-review.test.mjs tests/scout-sales.test.mjs tests/hologpt-human-authority-contract.mjs tests/hologpt-autonomous-repair-contract.mjs tests/hologpt-build-guardian-contract.mjs
+      - run: node --test tests/hologpt-master-orchestrator.test.mjs tests/hologpt-workforce.test.mjs tests/hologpt-improvement-review.test.mjs tests/scout-sales.test.mjs tests/hologpt-human-authority-contract.mjs tests/hologpt-autonomous-repair-contract.mjs tests/hologpt-build-guardian-contract.mjs
