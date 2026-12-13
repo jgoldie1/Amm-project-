@@ -8,7 +8,7 @@ export const IMPACT_PROGRAMS=Object.freeze({
 } as const)
 export type ImpactProgram=keyof typeof IMPACT_PROGRAMS
 export function reviewImpact(input:{program:ImpactProgram;mode:'simulation'|'operator-reported';participants:number;completed:number;costMinor:number;target:number}){
- if(!input||!Object.hasOwn(IMPACT_PROGRAMS,input.program)||!['simulation','operator-reported'].includes(input.mode))throw Error('Unknown impact program or mode')
+ if(!input||!Object.prototype.hasOwnProperty.call(IMPACT_PROGRAMS,input.program)||!['simulation','operator-reported'].includes(input.mode))throw Error('Unknown impact program or mode')
  const {participants,completed,costMinor,target}=input
  if(![participants,completed,target].every(n=>Number.isSafeInteger(n)&&n>=0&&n<=1000000)||completed>participants||target<1||!Number.isSafeInteger(costMinor)||costMinor<0||costMinor>100000000000)throw Error('Invalid aggregate counts or cost')
  return {program:input.program,mode:input.mode,participants,completed,costMinor,target,
