@@ -3,7 +3,8 @@ on:
   pull_request:
     paths:
       - 'tools/quantum_world_gate.py'
-      - 'tools/test_quantum_world_gate.py'
+      - 'tools/test_quantum*.py'
+      - 'tools/quantum*.py'
       - '.github/workflows/quantum-world-evidence.yml'
   push:
     branches: ['feat/quantum-world-evidence-gate']
@@ -19,4 +20,4 @@ jobs:
         with:
           persist-credentials: false
       - name: Run evidence validator tests
-        run: python3 -m unittest discover -s tools -p test_quantum_world_gate.py -v
+        run: python3 -m unittest discover -s tools -p 'test_quantum*.py' -v
