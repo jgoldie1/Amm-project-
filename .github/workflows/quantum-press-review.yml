@@ -5,6 +5,8 @@ on:
   pull_request:
     paths:
       - 'amm-omniverse/src/services/quantumPressReview.ts'
+      - 'lib/quantum-press-ci-evidence.mjs'
+      - 'test/quantum-press-ci-evidence.test.mjs'
       - 'amm-omniverse/tests/quantum-press-review.test.mjs'
       - '.github/workflows/quantum-press-review.yml'
 permissions:
@@ -20,4 +22,4 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 24
-      - run: node --test amm-omniverse/tests/quantum-press-review.test.mjs
+      - run: node --test amm-omniverse/tests/quantum-press-review.test.mjs test/quantum-press-ci-evidence.test.mjs
