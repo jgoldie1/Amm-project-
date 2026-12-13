@@ -46,6 +46,7 @@ const modes:Record<Mode,{tagline:string;items:Array<[string,string,string]>}>={
  LEARN:{tagline:'All American University from K-12 through careers.',items:[
   ['ALL AMERICAN UNIVERSITY','K-12 • trade school • college','/all-american-university'],
   ['VIBE CODE ARMY','Developer training • build your first website','/vibe-code'],
+  ['HEBREW CODEQUEST','Campus adventure • Hebrew and QPH','/streetverse?core=1&character=jacobie&world=greenville&codequest=1'],
   ['CAMPUSVERSE','Student RP and university worlds','/streetverse?core=1&world=campus'],
   ['HOLO LAB','Science • design • engineering','/holo-lab'],
   ['ACCESSIBILITY','One-hand • voice • captions • mobility','/accessibility'],
