@@ -12,5 +12,5 @@ export function oneHandNavigationStep(action:NavigationStep,yaw:number){
  if(action==='stop')return {x:0,z:0,yawDelta:0}
  const forward=action==='forward'?1:action==='backward'?-1:0
  const side=action==='right'?1:action==='left'?-1:0
- return {x:distance*(forward*Math.sin(yaw)+side*Math.cos(yaw)),z:distance*(-forward*Math.cos(yaw)+side*Math.sin(yaw)),yawDelta:0}
+ return {x:distance*(-forward*Math.sin(yaw)+side*Math.cos(yaw)),z:distance*(-forward*Math.cos(yaw)-side*Math.sin(yaw)),yawDelta:0}
 }
