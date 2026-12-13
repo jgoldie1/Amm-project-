@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import {permitsXRHand,type PreferredHand} from './QuantumOneHandXR'
 import {XRHandModelFactory} from 'three/addons/webxr/XRHandModelFactory.js'
 import {XRControllerModelFactory} from 'three/addons/webxr/XRControllerModelFactory.js'
 
@@ -8,6 +9,7 @@ type GrabState={pinching:boolean;grabbed:THREE.Object3D|null}
 type XRReachHandle={
   tick:(now:number,frame?:unknown)=>void
   setPresentation:(mode:StreetVerseXRPresentation)=>void
+  setPreferredHand:(hand:PreferredHand)=>void
   dispose:()=>void
 }
 
@@ -51,6 +53,8 @@ export function installStreetVerseXRReach({
   const controllerGrabbed:[THREE.Object3D|null,THREE.Object3D|null]=[null,null]
   const originalBackground=scene.background
   let currentPresentation:StreetVerseXRPresentation=null
+  let preferredHand:PreferredHand='both'
+  const handSources:unknown[]=[null,null],controllerSources:unknown[]=[null,null]
   const tabletopWorldInteractables:THREE.Object3D[]=[]
   const raycaster=new THREE.Raycaster()
   const rayOrigin=new THREE.Vector3()
@@ -118,7 +122,8 @@ export function installStreetVerseXRReach({
     const joints=(hand as unknown as {joints?:Record<string,THREE.Object3D>}).joints
     return joints?.[name]||hand.getObjectByName(name)||null
   }
-  const tickHand=(hand:THREE.Group,state:GrabState)=>{
+  const tickHand=(hand:THREE.Group,state:GrabState,index:number)=>{
+    if(!permitsXRHand(preferredHand,handSources[index])){releaseToWorld(state.grabbed);state.grabbed=null;state.pinching=false;return}
     const thumb=handJoint(hand,'thumb-tip'),index=handJoint(hand,'index-finger-tip')
     if(!hand.visible||!thumb||!index||!thumb.visible||!index.visible){releaseToWorld(state.grabbed);state.grabbed=null;state.pinching=false;return}
     thumb.getWorldPosition(tmpThumb);index.getWorldPosition(tmpIndex)
@@ -136,7 +141,7 @@ export function installStreetVerseXRReach({
   }
 
   const onControllerSelectStart=(index:number)=>{
-    if(!currentPresentation||controllerGrabbed[index])return
+    if(!currentPresentation||controllerGrabbed[index]||!permitsXRHand(preferredHand,controllerSources[index]))return
     const controller=controllers[index]
     rayOrigin.setFromMatrixPosition(controller.matrixWorld)
     rayDirection.set(0,0,-1).transformDirection(controller.matrixWorld)
@@ -156,6 +161,19 @@ export function installStreetVerseXRReach({
     return {controller,start,end}
   })
 
+  const releaseAll=()=>{
+    handStates.forEach(state=>{releaseToWorld(state.grabbed);state.grabbed=null;state.pinching=false})
+    controllerGrabbed.forEach((object,index)=>{releaseToWorld(object);controllerGrabbed[index]=null})
+  }
+  const sourceListeners=[...hands.map((space,index)=>({space,index,kind:'hand' as const})),...controllers.map((space,index)=>({space,index,kind:'controller' as const}))].map(({space,index,kind})=>{
+    const sources=kind==='hand'?handSources:controllerSources
+    const clear=()=>{sources[index]=null;if(kind==='hand'){releaseToWorld(handStates[index].grabbed);handStates[index].grabbed=null;handStates[index].pinching=false}else onControllerSelectEnd(index)}
+    const connect=(event:Event)=>{clear();sources[index]=(event as Event & {data?:{handedness?:string}}).data?.handedness??null}
+    const target=space as unknown as EventTarget
+    target.addEventListener('connected',connect);target.addEventListener('disconnected',clear)
+    return {target,connect,clear}
+  })
+  const setPreferredHand=(hand:PreferredHand)=>{if(!['both','left','right'].includes(hand)||hand===preferredHand)return;releaseAll();preferredHand=hand}
   const setPresentation=(mode:StreetVerseXRPresentation)=>{
     if(mode!==currentPresentation){
       handStates.forEach(state=>{releaseToWorld(state.grabbed);state.grabbed=null;state.pinching=false})
@@ -183,9 +201,11 @@ export function installStreetVerseXRReach({
   }
 
   return{
-    tick:()=>{if(!currentPresentation||!renderer.xr.isPresenting)return;tickHand(hands[0],handStates[0]);tickHand(hands[1],handStates[1])},
+    tick:()=>{if(!currentPresentation||!renderer.xr.isPresenting)return;tickHand(hands[0],handStates[0],0);tickHand(hands[1],handStates[1],1)},
     setPresentation,
+    setPreferredHand,
     dispose:()=>{
+      sourceListeners.forEach(({target,connect,clear})=>{target.removeEventListener('connected',connect);target.removeEventListener('disconnected',clear)})
       handStates.forEach(state=>{releaseToWorld(state.grabbed);state.grabbed=null})
       controllerGrabbed.forEach(object=>releaseToWorld(object))
       controllerListeners.forEach(({controller,start,end})=>{
