@@ -51,6 +51,7 @@ const AccountPrivacyCenter=lazy(()=>import('./components/AccountPrivacyCenter'))
 const LegalComplianceCenter=lazy(()=>import('./components/TRYAMMComplianceCenter'))
 const QuantumCrewMeeting=lazy(()=>import('./components/QuantumCrewMeeting'))
 const VibeCodeAcademy=lazy(()=>import('./components/VibeCodeAcademy'))
+const AllAmericanUniversity=lazy(()=>import('./components/AllAmericanUniversity'))
 const HoloDramaHub=lazy(()=>import('./components/HoloDramaHub'))
 const OmniBoxStoryStudio=lazy(()=>import('./components/OmniBoxStoryStudio'))
 const StreetVerseCinematicMissions=lazy(()=>import('./components/StreetVerseCinematicMissions'))
@@ -191,6 +192,7 @@ try {
   else if(isAniyahStudio)routeContent=<Suspense fallback={routeFallback}><Aniyah64TrackStudio onClose={()=>{window.location.href='/'}} /></Suspense>
   else if(isLive)routeContent=<Suspense fallback={routeFallback}><LiveCenter onClose={()=>{window.location.href='/'}} /></Suspense>
   else if(isGuardian)routeContent=<Suspense fallback={routeFallback}><GuardianCommandCenter /></Suspense>
+  else if(currentPath==='/all-american-university'||currentPath==='/all-american-university/')routeContent=<Suspense fallback={routeFallback}><AllAmericanUniversity onClose={()=>{window.location.href='/'}} /></Suspense>
   else if(currentPath==='/vibe-code'||currentPath==='/vibe-code/')routeContent=<Suspense fallback={routeFallback}><VibeCodeAcademy /></Suspense>
   else if(currentPath==='/quantum-crew'||currentPath==='/quantum-crew/')routeContent=<Suspense fallback={routeFallback}><QuantumCrewMeeting /></Suspense>
   else if(currentPath==='/compliance'||currentPath==='/compliance/')routeContent=<Suspense fallback={routeFallback}><LegalComplianceCenter onClose={()=>{window.location.href='/'}} /></Suspense>
