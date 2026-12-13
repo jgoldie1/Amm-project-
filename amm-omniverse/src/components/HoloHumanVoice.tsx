@@ -105,7 +105,7 @@ export default function HoloHumanVoice({reply, onCaption, onDictate, onListening
   }
 
   function readReply() {
-    if (!synth || !reply || reading || listening) return
+    if (!synth || !reply || reading || listening || speech.current || mic.current) return
     const voices = synth.getVoices().filter(voice => voice.localService)
     const voice = voices.find(item => item.lang === navigator.language) ||
       voices.find(item => item.lang.startsWith('en')) || voices[0]
@@ -125,7 +125,7 @@ export default function HoloHumanVoice({reply, onCaption, onDictate, onListening
     let captionEnd = 0
     line.onboundary = event => {
       const start = event.charIndex
-      if (speech.current !== line) return
+      if (speech.current !== line || mic.current) return
       if(event.name==='word')onSpeechCue?.(boundaryMouthCue(reply,start,event.elapsedTime,performance.now()))
       if (start < captionEnd || start >= reply.length) return
       const lastSpace = reply.lastIndexOf(' ', start + 80)
@@ -154,7 +154,7 @@ export default function HoloHumanVoice({reply, onCaption, onDictate, onListening
   }
 
   return <div className="host-voice">
-    <button disabled={!Recognition} aria-pressed={listening} onClick={dictate}>{listening ? 'Stop mic' : 'Tap to talk'}</button>
+    <button disabled={!Recognition} aria-pressed={listening} onClick={dictate}>{listening ? 'Stop mic' : reading ? 'Interrupt & talk' : 'Tap to talk'}</button>
     <button disabled={!reply || !synth || reading || listening} onClick={readReply}>Read reply</button>
     <button disabled={!reading} onClick={mute}>Mute</button>
     <small role="status">{status || (Recognition ? 'Your browser may process dictation online.' : 'Use keyboard dictation or type.')}</small>
