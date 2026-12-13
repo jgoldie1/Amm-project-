@@ -1,3 +1,4 @@
+import {inspectGlbEnvelope} from './quantum-glb-envelope.mjs';
 const SUPABASE_URL=()=>process.env.VITE_SUPABASE_URL||process.env.NEXT_PUBLIC_SUPABASE_URL||process.env.SUPABASE_URL||'';
 const SERVICE_ROLE=()=>process.env.SUPABASE_SERVICE_ROLE_KEY||'';
 export const STREETVERSE_ASSET_BUCKET='streetverse-assets';
@@ -33,6 +34,7 @@ export async function uploadGlb(path,bytes){
   if(!clean||!clean.endsWith('.glb'))throw Object.assign(new Error('invalid_asset_path'),{status:400,code:'invalid_asset_path'});
   const body=Buffer.isBuffer(bytes)?bytes:Buffer.from(bytes);
   if(!body.length||body.length>MAX_GLB_BYTES)throw Object.assign(new Error('glb_size_invalid'),{status:413,code:'glb_size_invalid'});
+  try{inspectGlbEnvelope(body)}catch{throw Object.assign(new Error('glb_envelope_review_failed'),{status:422,code:'glb_envelope_review_failed'})}
   const response=await fetch(`${SUPABASE_URL().replace(/\/$/,'')}/storage/v1/object/${STREETVERSE_ASSET_BUCKET}/${encodePath(clean)}`,{
     method:'POST',
     headers:{
