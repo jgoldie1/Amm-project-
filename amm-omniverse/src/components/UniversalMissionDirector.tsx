@@ -93,7 +93,7 @@ function completeStoredMission(current:MissionProgress,mission:UniversalMission)
   const next:WorldState={
     completedMissionIds:Array.from(new Set([...previous.completedMissionIds,mission.id])),
     consequenceTags:Array.from(new Set([...previous.consequenceTags,...tags])),
-    history:[{missionId:mission.id,title:mission.title,world:mission.world,tags,completedAt},...previous.history].slice(0,40),
+    history:mission.learningOnly&&previous.completedMissionIds.includes(mission.id)?previous.history:[{missionId:mission.id,title:mission.title,world:mission.world,tags,completedAt},...previous.history].slice(0,40),
   }
   saveWorldState(next)
   // Education progress is local and nonredeemable. Do not emit generic gameplay
@@ -334,7 +334,7 @@ export default function UniversalMissionDirector({defaultWorld='streetverse'}:{d
         </div>}
         {Object.keys(progress.choices).length>0&&<div style={{fontSize:9,color:'#bca8ff',marginTop:8}}>Story choices: {Object.values(progress.choices).join(' • ')}</div>}
       </section>}
-      {active&&progress?.status==='complete'&&<section style={{padding:11,border:'1px solid #78ffb466',borderRadius:14,background:'#07170e',marginBottom:10}}><b style={{color:'#9dffc2'}}>MISSION COMPLETE ✓</b><div style={{fontSize:10,marginTop:4}}>{active.title} • {active.learningOnly?'Learning completed. Local knowledge XP only; no gameplay payout.':active.rewardXp+' XP mission reward record created.'}</div></section>}
+      {active&&progress?.status==='complete'&&<section style={{padding:11,border:'1px solid #78ffb466',borderRadius:14,background:'#07170e',marginBottom:10}}><b style={{color:'#9dffc2'}}>MISSION COMPLETE ✓</b><div style={{fontSize:10,marginTop:4}}>{active.title} • {active.learningOnly?'Learning completed. Local knowledge XP only; no gameplay payout.':active.rewardXp+' XP mission reward record created.'}</div>{active.learningOnly&&learningFeedback&&<p role="status">{learningFeedback}</p>}</section>}
       {world==='streetverse-global'&&<section style={{padding:10,border:'1px solid #304f43',borderRadius:12,marginBottom:9}}><b>Life Academy · {lifeLearningXp(worldState.completedMissionIds)/100}/{LIFE_LESSONS.length} learning missions</b><p style={{fontSize:12}}>Local learning XP: {lifeLearningXp(worldState.completedMissionIds)}. No cash, tokens, investment authority or accredited credentials.</p></section>}
       {worldState.consequenceTags.length>0&&<section style={{padding:9,border:'1px solid #304f43',borderRadius:12,background:'#07140e',marginBottom:9}}><b style={{fontSize:9,color:'#9dffc2'}}>WORLD CONSEQUENCES REMEMBERED</b><div style={{fontSize:9,color:'#a9c3b2',marginTop:4,lineHeight:1.45}}>{worldState.consequenceTags.slice(-8).join(' • ')}</div></section>}
       <div style={{display:'flex',gap:5,overflowX:'auto',paddingBottom:7}}>
