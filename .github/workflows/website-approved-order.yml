@@ -1,0 +1,24 @@
+name: Website Approved Order Regression
+on:
+  push:
+    branches: [fix/website-approved-order-checkout]
+  pull_request:
+    paths:
+      - 'amm-omniverse/api/_lib/website-*.mjs'
+      - 'amm-omniverse/tests/website-*.test.mjs'
+      - '.github/workflows/website-approved-order.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: node --test tests/website-order-readiness.test.mjs tests/website-approved-order.test.mjs
+        working-directory: amm-omniverse
