@@ -75,6 +75,14 @@ const CHARACTERS:Character[]=[
  })),
 ]
 const DIALOGUE:Record<string,string[]>={
+ // Fictional character dialogue, not statements by real people.
+ "Alton Stubbs":["Welcome to the fictional drama rehearsal. Choose a scene and prepare your performance.","Complete the scene before returning to the family district."],
+ "Kevon":["Let's plan a Detroit-themed virtual film shoot.","Choose a scene and complete a creator showcase."],
+ "Kenny Stubbs":["Explore the family district and discover its fictional legacy landmarks.","Return when you finish the route."],
+ "Donce":["Join our fictional community event and meet the neighbors.","Complete the creator activity to finish the mission."],
+ "Isaiah Stubbs":["Welcome to the virtual broadcast studio. Plan an original story segment.","Complete the simulated broadcast without publishing real media."],
+ "Nikki":["Welcome to the neighborhood. Let's organize a virtual community event.","Come back after the activity."],
+ "Sarah":["Let's create a fictional family story scene together.","Complete the showcase and return to the district."],
  // Original game dialogue, not quotations from the real host.
  'Cash Bae':['Welcome to my Philly creator lane. Meet the community and choose a creator activity.','Finish the welcome mission, then create a Reel from your StreetVerse story.'],
  'BJ Stubbs':['StreetVerse is moving. Pick a mission and build your lane.','The family district connects to the whole TRYAMM world.'],
