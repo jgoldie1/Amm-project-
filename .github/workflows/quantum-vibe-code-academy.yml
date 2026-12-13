@@ -8,6 +8,8 @@ on:
       - 'amm-omniverse/src/lib/qph/**'
       - 'amm-omniverse/src/components/QPHBeginnerClassroom.tsx'
       - 'amm-omniverse/src/components/QuantumBrowserIDE.tsx'
+      - 'amm-omniverse/src/components/QPHIntentStudio.tsx'
+      - 'amm-omniverse/tests/qph-intent-bridge.test.mjs'
       - 'amm-omniverse/src/components/QuantumHebrewKeyboard.tsx'
       - 'amm-omniverse/src/components/QuantumHoloQphPad.tsx'
       - 'amm-omniverse/src/components/QuantumHoloInputLab.tsx'
@@ -45,7 +47,7 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 24
-      - run: node --test amm-omniverse/tests/quantum-vibe-code-academy.test.mjs amm-omniverse/tests/vibe-code-starter-workshop.test.mjs amm-omniverse/tests/qph-browser-ide.test.mjs amm-omniverse/tests/quantum-hebrew-keyboard.test.mjs amm-omniverse/tests/quantum-one-hand-input.test.mjs amm-omniverse/tests/quantum-accessibility-preferences.test.mjs
+      - run: node --test amm-omniverse/tests/quantum-vibe-code-academy.test.mjs amm-omniverse/tests/vibe-code-starter-workshop.test.mjs amm-omniverse/tests/qph-browser-ide.test.mjs amm-omniverse/tests/quantum-hebrew-keyboard.test.mjs amm-omniverse/tests/quantum-one-hand-input.test.mjs amm-omniverse/tests/quantum-accessibility-preferences.test.mjs amm-omniverse/tests/qph-intent-bridge.test.mjs
   browser:
     needs: training
     runs-on: ubuntu-latest
