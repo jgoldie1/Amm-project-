@@ -1,5 +1,5 @@
 import {useState} from 'react';
-import {LETTER_QUESTS,WORD_QUESTS,CODING_QUESTS,assessCodeQuest,reviewCodeQuest,exportCodeQuestCompletion,type QuestSubmission} from '../lib/qph/qphCodeQuest';
+import {LETTER_QUESTS,WORD_QUESTS,CODING_QUESTS,assessCodeQuest,reviewCodeQuest,exportCodeQuestCompletion,renderCodeQuestPracticeCertificate,type QuestSubmission} from '../lib/qph/qphCodeQuest';
 import QuantumHoloQphPad from './QuantumHoloQphPad';
 import {applyHoloQphKey} from '../lib/qph/holoInput';
 type Track='letters'|'words'|'coding';
@@ -21,7 +21,7 @@ export default function QPHCodeQuest(){
  };
  const move=(t:Track,i:number)=>{setTrack(t);setIndex(i);setFeedback('');if(t==='coding')setCode(CODING_QUESTS[i].starter+'\n')};
  const next=()=>{if(index+1<total)move(track,index+1);else if(track==='letters')move('words',0);else if(track==='words')move('coding',0)};
- const download=()=>{const data=exportCodeQuestCompletion(submissions);const url=URL.createObjectURL(new Blob([data],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='qph-codequest-practice-completion.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+ const download=(certificate=false)=>{const data=certificate?renderCodeQuestPracticeCertificate(submissions):exportCodeQuestCompletion(submissions);const url=URL.createObjectURL(new Blob([data],{type:certificate?'text/html':'application/json'}));const a=document.createElement('a');a.href=url;a.download=certificate?'qph-practice-certificate.html':'qph-codequest-practice-completion.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
  return <section aria-label="QPH Hebrew CodeQuest" style={{display:'grid',gap:12,padding:16,border:'1px solid #7494bb',borderRadius:12,minWidth:0}}>
  <h2>QPH Hebrew CodeQuest</h2><p>Learn Paleo-Hebrew-compatible letters, modern Hebrew vocabulary and QPH coding. Letter shapes use the Unicode Phoenician block; word mappings are consonantal writing exercises, not verified ancient spellings. Modern readings are introductory transliterations.</p>
  <p aria-label="CodeQuest progress">{progress.passed}/{progress.total} quests · {progress.xp} XP</p><progress aria-label="Quest completion" value={progress.passed} max={progress.total}/><p>Alphabet {progress.letters}/22 · Vocabulary {progress.words}/5 · Coding {progress.coding}/3</p>
@@ -33,7 +33,7 @@ export default function QPHCodeQuest(){
  <p role="status">{feedback|| (cleared?'Already completed. Practice again anytime.':'Complete this quest to earn XP.')}</p>
  <div style={{display:'flex',gap:8,flexWrap:'wrap'}}><button type="button" style={btn} disabled={index===0} onClick={()=>move(track,index-1)}>Previous quest</button><button type="button" style={btn} disabled={!cleared||(track==='coding'&&index===total-1)} onClick={next}>Next quest</button></div>
  <h3>Learning badges</h3><p>{progress.badges.join(' · ')||'Complete a learning world to earn a badge.'}</p>
- <button type="button" style={btn} disabled={!progress.completed} onClick={download}>Download practice completion record</button><p>XP is educational only, not money or blockchain tokens. Progress is session-only. Completion is a local self-assessment, not an independently verified or accredited credential. Mentor review and identity verification are required before issuing a formal certificate.</p>
+ <button type="button" style={btn} disabled={!progress.completed} onClick={()=>download()}>Download practice completion record</button><button type="button" style={btn} disabled={!progress.completed} onClick={()=>download(true)}>Download printable practice certificate</button><p>XP is educational only, not money or blockchain tokens. Progress is session-only. Completion is a local self-assessment, not an independently verified or accredited credential. Mentor review and identity verification are required before issuing a formal certificate.</p>
  <button type="button" style={btn} onClick={()=>{if(window.confirm('Reset this session of CodeQuest progress?')){setSubmissions([]);move('letters',0)}}}>Reset quest progress</button>
  </section>
 }
