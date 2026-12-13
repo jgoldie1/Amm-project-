@@ -41,7 +41,7 @@ export default function QuantumCrewMeeting(){
    </div>
    <button type="button" style={button} disabled={busy||!task.trim()} onClick={()=>void run()}>{busy?'Reviewing reports…':'Review meeting'}</button>
    {error&&<p role="alert">{error}</p>}
-   {result&&<section aria-label="Meeting results"><h2 role="status">Disposition: {result.disposition}</h2><p>Human review required. No execution or trade authorized.</p>{result.results.map(r=><article key={r.role} style={{padding:10,borderBottom:'1px solid #55769c',overflowWrap:'anywhere'}}><strong>{title(r.role)}: {r.status} · {r.position}</strong><p>{r.summary}</p></article>)}</section>}
+   {result&&<section aria-label="Meeting results"><h2>Disposition: {result.disposition}</h2><p role="status">Meeting review completed: {result.disposition}</p><p>Human review required. No execution or trade authorized.</p>{result.results.map(r=><article key={r.role} style={{padding:10,borderBottom:'1px solid #55769c',overflowWrap:'anywhere'}}><strong>{title(r.role)}: {r.status} · {r.position}</strong><p>{r.summary}</p></article>)}</section>}
   </section>
  </main>
 }
