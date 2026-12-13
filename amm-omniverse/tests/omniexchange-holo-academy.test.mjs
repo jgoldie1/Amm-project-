@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {HOLO_MISSIONS,holoMarketReplay,reviewHoloMission} from '../src/runtime/OmniExchangeHoloAcademy.mjs'
 test('knowledge awards are idempotent, not cash or credentials',()=>{
+ assert.equal(HOLO_MISSIONS.length,8)
  let completed=[]
  for(const m of HOLO_MISSIONS){
   const r=reviewHoloMission(completed,m.id,m.answer)
@@ -9,7 +10,7 @@ test('knowledge awards are idempotent, not cash or credentials',()=>{
   assert.equal(r.cashValueMinor,0);assert.equal(r.credentialAwarded,false);assert.equal(r.realTrading,false)
   assert.deepEqual(reviewHoloMission(completed,m.id,m.answer).completed,completed)
  }
- assert.equal(reviewHoloMission(completed,HOLO_MISSIONS[0].id,1).xp,300)
+ assert.equal(reviewHoloMission(completed,HOLO_MISSIONS[0].id,1).xp,800)
 })
 test('wrong answers and invalid progress cannot award extra XP',()=>{
  assert.equal(reviewHoloMission([],HOLO_MISSIONS[0].id,0).xp,0)
