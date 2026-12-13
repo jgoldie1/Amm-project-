@@ -9,6 +9,8 @@ import {compilePropertyProject,PROPERTY_TYPES} from '../amm-omniverse/src/lib/qu
 import {compilePropertyNavigation,routePropertyRoom,canOccupyPropertyPoint} from '../amm-omniverse/src/lib/quantum-property-navigation.mjs';
 import {compileBuildingServices,BUILDING_SERVICE_TYPES} from '../amm-omniverse/src/lib/quantum-building-services.mjs';
 import {prepareScaleModelComponent} from '../amm-omniverse/src/lib/quantum-property-fabrication.mjs';
+import {compilePropertyTimeline,propertyStateAt} from '../amm-omniverse/src/lib/quantum-property-timeline.mjs';
+import {exportPropertyGLB} from '../amm-omniverse/src/lib/quantum-property-glb.mjs';
 import {runFoundryWorker,runFoundryJob} from '../lib/qdcos-foundry-worker.mjs';
 import {openCheckpointStore} from '../lib/qdcos-checkpoint-store.mjs';
 const {GLTFLoader}=await import(process.env.TRYAMM_THREE_LOADER?pathToFileURL(process.env.TRYAMM_THREE_LOADER).href:'three/addons/loaders/GLTFLoader.js');
@@ -80,4 +82,21 @@ test('full workflow recovers encrypted asset, imports it and prepares a review-o
   await writeFile(join(out,'scale-component-review.stl'),Buffer.from(stl.bytes));
   await writeFile(join(out,'review-evidence.json'),JSON.stringify({schema:'tryamm.industrial-review.v1',revision:process.env.GITHUB_SHA??'local',glbSha256:sha(glb),stl:stl.manifest,loaderVerified:true,recoveryVerified:true,gameplayVerified:false,engineeringApproved:false,publishApproved:false},null,2));
  }
+});
+
+test('4D timeline exports real stage geometry and a review-only time manifest',async()=>{
+ const timeline=compilePropertyTimeline({type:'apartment',westFloors:2,eastFloors:3,showTransit:false});
+ const snapshots=[];
+ for(const tick of [1,2,3,7]){
+  const state=propertyStateAt(timeline,tick),bytes=Buffer.from(exportPropertyGLB(state.project));
+  await verifyScene(state.project,{base64:bytes.toString('base64'),sha256:sha(bytes)});
+  const filename='timeline-stage-'+tick+'.glb';
+  snapshots.push({tick,stage:state.stage,filename,sha256:sha(bytes),partCount:state.project.parts.length});
+  if(process.env.TRYAMM_REVIEW_ARTIFACT_DIR){
+   const out=process.env.TRYAMM_REVIEW_ARTIFACT_DIR;await mkdir(out,{recursive:true});await writeFile(join(out,filename),bytes);
+  }
+ }
+ assert.ok(snapshots[0].partCount<snapshots[1].partCount);
+ assert.equal(snapshots[2].partCount,snapshots[3].partCount);
+ if(process.env.TRYAMM_REVIEW_ARTIFACT_DIR)await writeFile(join(process.env.TRYAMM_REVIEW_ARTIFACT_DIR,'4d-timeline-review.json'),JSON.stringify({schema:'tryamm.4d-review.v1',revision:process.env.GITHUB_SHA??'local',snapshots,calendarVerified:false,engineeringApproved:false,publishApproved:false},null,2));
 });
