@@ -4,15 +4,15 @@ import {generateKeyPairSync,createHash,sign} from 'node:crypto'
 import {evidenceSigningBytes,verifySignedCompliance} from '../lib/tryamm-signed-evidence.mjs'
 import {complianceControls} from '../amm-omniverse/src/runtime/TRYAMMComplianceEvidence.mjs'
 function fixture(){
- const {publicKey,privateKey}=generateKeyPairSync('ed25519')
+ const keys=complianceControls('reparations').map(()=>generateKeyPairSync('ed25519'))
  const profile='reparations',ownerId='owner',systemId='synthetic-matter',revision='a'.repeat(40),nowMs=1000
  const artifact=Buffer.from('synthetic test evidence only')
  const artifactSha256=createHash('sha256').update(artifact).digest('hex')
- const trustedReviewers=complianceControls(profile).map((c,i)=>({keyId:'key-'+i,reviewerId:'reviewer-'+i,reviewerRole:c.reviewerRole,systemIds:[systemId],publicKeyPem:publicKey.export({type:'spki',format:'pem'}),validFromMs:0,validUntilMs:2000,revoked:false}))
+ const trustedReviewers=complianceControls(profile).map((c,i)=>({keyId:'key-'+i,reviewerId:'reviewer-'+i,reviewerRole:c.reviewerRole,systemIds:[systemId],publicKeyPem:keys[i].publicKey.export({type:'spki',format:'pem'}),validFromMs:0,validUntilMs:2000,revoked:false}))
  const envelopes=complianceControls(profile).map((c,i)=>{
   const {keyId,reviewerId,reviewerRole}=trustedReviewers[i]
   const record={controlId:c.id,reviewerId,reviewerRole,artifactSha256,revision,systemId,reviewedAtMs:500,expiresAtMs:2000,disposition:'PASS'}
-  return {keyId,record,signatureHex:sign(null,evidenceSigningBytes({profile,ownerId,keyId,record}),privateKey).toString('hex')}
+  return {keyId,record,signatureHex:sign(null,evidenceSigningBytes({profile,ownerId,keyId,record}),keys[i].privateKey).toString('hex')}
  })
  return {profile,ownerId,systemId,revision,nowMs,trustedReviewers,envelopes,artifacts:[artifact]}
 }
@@ -45,4 +45,9 @@ test('duplicate records and invalid artifacts fail closed',()=>{
  const f=fixture()
  assert.throws(()=>verifySignedCompliance({...f,envelopes:[...f.envelopes,f.envelopes[0]]}))
  assert.throws(()=>verifySignedCompliance({...f,artifacts:[Buffer.alloc(1024*1024+1)]}))
+})
+
+test('same public key cannot represent multiple independent reviewers',()=>{
+ const f=fixture();f.trustedReviewers[1].publicKeyPem=f.trustedReviewers[0].publicKeyPem
+ assert.throws(()=>verifySignedCompliance(f),/shared across identities/)
 })
