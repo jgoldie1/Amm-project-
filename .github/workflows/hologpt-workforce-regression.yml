@@ -12,6 +12,8 @@ on:
       - 'amm-omniverse/src/runtime/HoloGPTAutonomousRepairEngine.ts'
       - 'amm-omniverse/public/tryamm-growth-review.mjs'
       - 'amm-omniverse/public/tryamm-scout-sales.mjs'
+      - 'amm-omniverse/api/ai/answer.js'
+      - 'amm-omniverse/api/_lib/hologpt-request-budget.mjs'
       - 'amm-omniverse/tests/hologpt-*.mjs'
       - 'amm-omniverse/tests/scout-sales.test.mjs'
       - '.github/workflows/hologpt-workforce-regression.yml'
@@ -29,4 +31,4 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 24
-      - run: node --test tests/hologpt-objective-worker.test.mjs tests/hologpt-master-orchestrator.test.mjs tests/hologpt-workforce.test.mjs tests/hologpt-improvement-review.test.mjs tests/scout-sales.test.mjs tests/hologpt-human-authority-contract.mjs tests/hologpt-autonomous-repair-contract.mjs tests/hologpt-build-guardian-contract.mjs
+      - run: node --test tests/hologpt-request-budget.test.mjs tests/hologpt-objective-worker.test.mjs tests/hologpt-master-orchestrator.test.mjs tests/hologpt-workforce.test.mjs tests/hologpt-improvement-review.test.mjs tests/scout-sales.test.mjs tests/hologpt-human-authority-contract.mjs tests/hologpt-autonomous-repair-contract.mjs tests/hologpt-build-guardian-contract.mjs
