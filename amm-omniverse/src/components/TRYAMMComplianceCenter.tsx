@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { COMPLIANCE_PROFILES, complianceControls } from '../runtime/TRYAMMComplianceEvidence.mjs'
 
 const departments = [
+  { name: 'International Human Rights and Reparatory Justice', description: 'UN instruments, domestic remedies, historical and land records, community consultation, civil rights, disability rights and qualified legal review. No UN affiliation or compensation entitlement is implied.', blocked: true },
   { name: 'Patent, Trademark and Trade Secret Law', description: 'Invention references, prior-art review, ownership, brand clearance and disclosure safeguards', blocked: true },
   { name: 'Probate, Estate and Corporate Succession', description: 'Estate inventory, wills and trusts, representative authority, court-confirmed deadlines and succession review', blocked: true },
   { name: 'Copyright and Licensing', description: 'Authorship, AI contribution, assignments, music and software rights, registration review', blocked: true },
