@@ -7,6 +7,7 @@ test('three original NOVA teaching stations are actual scene objects with dispos
  const root=new THREE.Group(),nova=installNovaCampusInstructors(root);
  assert.equal(root.children.length,1);
  assert.equal(nova.root.children.length,3);
+ assert.deepEqual(nova.root.children.map(a=>a.userData.characterId),['nova','miriam','ezra']);
  for(const station of NOVA_CAMPUS_STATIONS){
  const actor=root.getObjectByName('nova-instructor-'+station.id);
  assert.ok(actor);assert.equal(actor.position.x,station.x);assert.equal(actor.position.z,station.z);
