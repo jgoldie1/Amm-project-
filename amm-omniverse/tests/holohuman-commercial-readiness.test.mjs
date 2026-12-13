@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {HOLOHUMAN_OFFERS,HOLOHUMAN_DEMOS,REQUIRED_EVIDENCE,reviewHoloHumanOffer} from '../api/_lib/holohuman-commercial-readiness.mjs';
+const complete=Object.fromEntries(REQUIRED_EVIDENCE.map(k=>[k,true]));
+test('fixed USD pricing',()=>{assert.deepEqual(Object.values(HOLOHUMAN_OFFERS).map(x=>[x.setupCents,x.monthlyCents,x.currency]),[[4900,0,'USD'],[49900,4900,'USD'],[125000,9900,'USD'],[250000,14900,'USD']]);});
+test('three distinct demo identities',()=>assert.deepEqual(HOLOHUMAN_DEMOS.map(x=>x.id),['bj','aria','nova']));
+for(const offerId of Object.keys(HOLOHUMAN_OFFERS))test('complete evidence permits review only: '+offerId,()=>{const r=reviewHoloHumanOffer({offerId,evidence:complete});assert.equal(r.readyForHumanReview,true);assert.equal(r.paymentAuthorized,false);assert.equal(r.deliveryAuthorized,false);});
+for(const key of REQUIRED_EVIDENCE)test('missing evidence blocks review: '+key,()=>{const evidence={...complete};delete evidence[key];const r=reviewHoloHumanOffer({offerId:'business',evidence});assert.equal(r.readyForHumanReview,false);assert.deepEqual(r.missing,[key]);});
+test('unknown and inherited offer IDs rejected',()=>{for(const offerId of ['unknown','constructor','__proto__'])assert.equal(reviewHoloHumanOffer({offerId,evidence:complete}).readyForHumanReview,false);});
+test('truthy strings and inherited evidence rejected',()=>{assert.equal(reviewHoloHumanOffer({offerId:'business',evidence:Object.fromEntries(REQUIRED_EVIDENCE.map(k=>[k,'true']))}).readyForHumanReview,false);assert.equal(reviewHoloHumanOffer({offerId:'business',evidence:Object.create(complete)}).readyForHumanReview,false);});
+test('missing request fails closed',()=>assert.equal(reviewHoloHumanOffer().readyForHumanReview,false));
