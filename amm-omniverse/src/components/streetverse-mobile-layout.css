@@ -410,3 +410,27 @@ body:has([data-streetverse-world-root][data-control-side="right"]) #sv-store-ope
   max-height: min(560px, calc(100dvh - 230px));
   overscroll-behavior: contain;
 }
+
+/* Quantum interaction pilot: preserve the fixed 48px menu hit target.
+   Animate only the visual background; do not transform navigation controls. */
+[data-streetverse-world-root] button[aria-label="Open StreetVerse quick menu"] {
+  transform-origin: center center;
+  transition: background-color 120ms ease, box-shadow 120ms ease;
+}
+[data-streetverse-world-root] button[aria-label="Open StreetVerse quick menu"]:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+@media (hover:hover) and (pointer:fine) {
+  [data-streetverse-world-root] button[aria-label="Open StreetVerse quick menu"]:hover {
+    background-color: #16465c !important;
+    box-shadow: 0 0 12px #76dcff88 !important;
+  }
+}
+[data-streetverse-world-root] button[aria-label="Open StreetVerse quick menu"]:active {
+  background-color: #24536b !important;
+  box-shadow: inset 0 2px 6px #0009 !important;
+}
+@media (prefers-reduced-motion:reduce) {
+  [data-streetverse-world-root] button[aria-label="Open StreetVerse quick menu"] { transition: none; }
+}
