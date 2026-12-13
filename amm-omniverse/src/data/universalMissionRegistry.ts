@@ -1,3 +1,4 @@
+import {LIFE_LESSONS} from '../runtime/StreetVerseLifeAcademy.mjs'
 import {SCULPTIFY_SAN_DIEGO_MISSIONS} from './sculptifySanDiegoStreetVerse'
 
 export type UniversalMissionWorld =
@@ -65,6 +66,7 @@ export interface UniversalMissionStep {
   eventByChoice?:Record<string,UniversalMissionEvent>
   choiceSourceStepId?:string
   match?:Record<string,string|number|boolean>
+  learningLessonId?:string
 }
 
 export interface UniversalMission {
@@ -73,6 +75,7 @@ export interface UniversalMission {
   title:string
   summary:string
   rewardXp:number
+  learningOnly?:boolean
   route?:string
   dynamic?:boolean
   coOp?:boolean
@@ -96,6 +99,19 @@ export const UNIVERSAL_MISSION_WORLD_LABELS:Record<UniversalMissionWorld,string>
 
 export const UNIVERSAL_MISSIONS:UniversalMission[]=[
   ...SCULPTIFY_SAN_DIEGO_MISSIONS,
+  ...LIFE_LESSONS.map((lesson):UniversalMission=>({
+    id:'streetverse-life-'+lesson.id,
+    world:'streetverse-global',
+    title:'Life Academy: '+lesson.title,
+    summary:'Fictional roleplay and knowledge challenge guided by '+lesson.instructor+'. Available in the shared global mission catalog.',
+    rewardXp:0,
+    learningOnly:true,
+    consequenceTags:['life-academy-'+lesson.id+'-reviewed'],
+    steps:[
+      {id:'briefing',label:'Meet your instructor',detail:lesson.instructor+' — '+lesson.lesson,event:'manual'},
+      {id:'assessment',label:'Complete the learning challenge',detail:lesson.question,learningLessonId:lesson.id},
+    ],
+  })),
   {
     id:'streetverse-neighborhood-ripple',
     world:'streetverse',
