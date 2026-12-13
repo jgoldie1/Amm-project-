@@ -1,0 +1,28 @@
+name: Super VQuantum StreetVerse Rail
+on:
+  push:
+    branches: [fix/streetverse-rail-runtime-guardian]
+  pull_request:
+    paths:
+      - 'amm-omniverse/src/runtime/StreetVerseChicagoFullRailNetwork3D.ts'
+      - 'amm-omniverse/tests/streetverse-rail-door-runtime.test.mjs'
+      - '.github/workflows/streetverse-rail-runtime-guardian.yml'
+permissions:
+  contents: read
+jobs:
+  rail:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: amm-omniverse
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: amm-omniverse/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: node --test tests/streetverse-rail-door-runtime.test.mjs
+      - run: npm run typecheck
