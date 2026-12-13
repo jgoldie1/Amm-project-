@@ -3,9 +3,9 @@ import assert from 'node:assert/strict'
 import {prepareLegalMatterReview,LEGAL_PRACTICE_PROFILES} from '../src/runtime/TRYAMMLegalMatterReview.mjs'
 import {complianceControls,COMPLIANCE_PROFILES} from '../src/runtime/TRYAMMComplianceEvidence.mjs'
 const base={matterId:'matter-001',ownerId:'owner',revision:'a'.repeat(40),jurisdiction:'US-IL',nowMs:1000}
-test('all fifteen legal profiles extend shared ten quality controls',()=>{
- assert.equal(LEGAL_PRACTICE_PROFILES.length,15)
- assert.equal(COMPLIANCE_PROFILES.length,22)
+test('all twenty-five legal profiles extend shared ten quality controls',()=>{
+ assert.equal(LEGAL_PRACTICE_PROFILES.length,25)
+ assert.equal(COMPLIANCE_PROFILES.length,32)
  for(const practice of LEGAL_PRACTICE_PROFILES){
   const r=prepareLegalMatterReview({...base,practice})
   assert.ok(r.controls.length>=13)
