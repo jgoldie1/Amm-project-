@@ -12,7 +12,25 @@ export const QUALITY_DIMENSIONS=Object.freeze([
  dimension('legal-compliance','Applicable legal and regulatory review','legal'),
  dimension('commercial','Delivery, billing and customer protection','product')
 ])
+const legalProfileControls=Object.freeze({
+ "patent":["patent-review-1","patent-review-2","patent-review-3","patent-review-4"],
+ "probate":["probate-review-1","probate-review-2","probate-review-3","probate-review-4","probate-review-5"],
+ "copyright":["copyright-review-1","copyright-review-2","copyright-review-3","copyright-review-4"],
+ "trademark":["trademark-review-1","trademark-review-2","trademark-review-3"],
+ "trade-secret":["trade-secret-review-1","trade-secret-review-2","trade-secret-review-3"],
+ "contracts":["contracts-review-1","contracts-review-2","contracts-review-3"],
+ "employment":["employment-review-1","employment-review-2","employment-review-3"],
+ "tax":["tax-review-1","tax-review-2","tax-review-3"],
+ "international":["international-review-1","international-review-2","international-review-3"],
+ "litigation":["litigation-review-1","litigation-review-2","litigation-review-3"],
+ "biometric":["biometric-review-1","biometric-review-2","biometric-review-3"],
+ "construction":["construction-review-1","construction-review-2","construction-review-3"],
+ "aerospace":["aerospace-review-1","aerospace-review-2","aerospace-review-3"],
+ "regulatory":["regulatory-review-1","regulatory-review-2","regulatory-review-3"],
+ "corporate":["corporate-review-1","corporate-review-2","corporate-review-3"]
+})
 const specific=Object.freeze({
+ ...legalProfileControls,
  general:[],
  ai:['model-register','provider-data-review','model-evaluation','human-oversight'],
  health:['health-role-review','health-data-isolation','vendor-agreements-review','clinical-professional-review','incident-response-review'],
@@ -23,6 +41,55 @@ const specific=Object.freeze({
 })
 export const COMPLIANCE_PROFILES=Object.freeze(Object.keys(specific))
 const labels=Object.freeze({
+ "patent-review-1":"Invention disclosure and human inventorship review",
+ "patent-review-2":"Prior-art search and patentability counsel review",
+ "patent-review-3":"Ownership and assignment chain",
+ "patent-review-4":"Disclosure and filing deadline review",
+ "probate-review-1":"Jurisdiction and court authority review",
+ "probate-review-2":"Will, trust and estate document inventory",
+ "probate-review-3":"Executor or administrator authority review",
+ "probate-review-4":"Estate asset, creditor and distribution accounting",
+ "probate-review-5":"Court-confirmed deadline review",
+ "copyright-review-1":"Human authorship and AI contribution review",
+ "copyright-review-2":"Work provenance and ownership chain",
+ "copyright-review-3":"Third-party rights and license review",
+ "copyright-review-4":"Registration and deposit review",
+ "trademark-review-1":"Brand ownership and clearance search",
+ "trademark-review-2":"Goods and services classification review",
+ "trademark-review-3":"Use evidence and filing review",
+ "trade-secret-review-1":"Confidential information inventory",
+ "trade-secret-review-2":"Access and confidentiality safeguards",
+ "trade-secret-review-3":"Disclosure and departure review",
+ "contracts-review-1":"Parties and signature authority review",
+ "contracts-review-2":"Terms and obligations review",
+ "contracts-review-3":"Renewal and termination review",
+ "employment-review-1":"Worker classification and wage review",
+ "employment-review-2":"Workplace privacy and accommodation review",
+ "employment-review-3":"Hiring and employment policy review",
+ "tax-review-1":"Tax jurisdiction and entity classification review",
+ "tax-review-2":"Tax records and professional review",
+ "tax-review-3":"Filing obligation and deadline review",
+ "international-review-1":"Jurisdiction and cross-border applicability review",
+ "international-review-2":"Cross-border data and export review",
+ "international-review-3":"Local qualified counsel review",
+ "litigation-review-1":"Conflict and representation review",
+ "litigation-review-2":"Evidence preservation and access review",
+ "litigation-review-3":"Court orders and verified deadline review",
+ "biometric-review-1":"Biometric consent and purpose review",
+ "biometric-review-2":"Retention and deletion review",
+ "biometric-review-3":"Likeness and voice rights review",
+ "construction-review-1":"Permit and land-use review",
+ "construction-review-2":"Qualified design and inspection review",
+ "construction-review-3":"Contractor and insurance review",
+ "aerospace-review-1":"Vehicle classification and jurisdiction review",
+ "aerospace-review-2":"Qualified engineering and operational approval review",
+ "aerospace-review-3":"Safety and insurance review",
+ "regulatory-review-1":"Applicable obligation and official-source review",
+ "regulatory-review-2":"Change impact and accountable owner review",
+ "regulatory-review-3":"Effective date and response review",
+ "corporate-review-1":"Entity authority and ownership review",
+ "corporate-review-2":"Governance and records review",
+ "corporate-review-3":"Succession and asset transfer review",
  'model-register':'Model and intended-use inventory','provider-data-review':'Provider terms and data-flow review','model-evaluation':'Model evaluation and limitations','human-oversight':'Accountable human oversight',
  'health-role-review':'Health-data and legal role determination','health-data-isolation':'Health-data isolation','vendor-agreements-review':'Vendor agreements and applicability review','clinical-professional-review':'Qualified clinical review','incident-response-review':'Incident response and restore drill',
  'financial-activity-review':'Financial activity and licensing applicability review','licensed-provider-review':'Qualified provider review','risk-controls-review':'Financial risk controls','payment-reconciliation':'Payment and settlement reconciliation',
@@ -33,7 +100,7 @@ const labels=Object.freeze({
 const legalSpecific=new Set(['health-role-review','vendor-agreements-review','financial-activity-review','licensed-provider-review','age-and-consent-review','education-privacy-review','asset-rights-review','advertising-disclosure-review','provider-data-review'])
 export function complianceControls(profile){
  if(!Object.hasOwn(specific,profile))throw Error('Unknown compliance profile')
- return [...QUALITY_DIMENSIONS,...specific[profile].map(id=>dimension(id,labels[id],legalSpecific.has(id)?'legal':id==='clinical-professional-review'?'clinical':id==='qualified-engineering-review'||id==='inspection-review'||id==='materials-review'?'engineering':id==='health-data-isolation'?'privacy':id==='machine-safety-review'||id==='incident-response-review'?'security':'product'))]
+ return [...QUALITY_DIMENSIONS,...specific[profile].map(id=>dimension(id,labels[id],(legalSpecific.has(id)||Object.hasOwn(legalProfileControls,profile))?'legal':id==='clinical-professional-review'?'clinical':id==='qualified-engineering-review'||id==='inspection-review'||id==='materials-review'?'engineering':id==='health-data-isolation'?'privacy':id==='machine-safety-review'||id==='incident-response-review'?'security':'product'))]
 }
 const identifier=v=>typeof v==='string'&&/^[A-Za-z0-9_-]{1,100}$/.test(v)
 const sha=(v,len)=>typeof v==='string'&&new RegExp('^[a-f0-9]{'+len+'}$').test(v)
