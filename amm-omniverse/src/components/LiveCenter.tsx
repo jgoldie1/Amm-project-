@@ -1,3 +1,4 @@
+import CrossVerseGlobalTalentPanel from './CrossVerseGlobalTalentPanel'
 import CrossVerseAgencyGuardianPanel from './CrossVerseAgencyGuardianPanel'
 import HoloLiveSafetyDesk from './HoloLiveSafetyDesk'
 import { useEffect, useRef, useState } from 'react'
@@ -270,6 +271,7 @@ export default function LiveCenter({ onClose, initialMode='live', initialRole='h
       </main>
 
       {!youthViewerOnly&&<details style={{maxWidth:1200,margin:'12px auto'}}><summary style={{minHeight:48,cursor:'pointer'}}>CrossVerse agency safety and destination review</summary><CrossVerseAgencyGuardianPanel/></details>}
+      {!youthViewerOnly&&<details style={{marginTop:12}}><summary style={{minHeight:48,cursor:'pointer'}}>Global Talent Exchange</summary><CrossVerseGlobalTalentPanel/></details>}
       <LiveGenerationIntelligence format={format} />
     </div>
   )
