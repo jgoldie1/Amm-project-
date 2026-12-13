@@ -1,0 +1,1 @@
+export function nearbyLearningStation(position:{x:number;y:number},anchors:ReadonlyArray<{id:string;label:string;x:number;y:number;kind:string}>,driving?:boolean):{stationId:string;label:string;missionId:string;distance:number}|null;
