@@ -1,0 +1,43 @@
+name: TRYAMM overnight release guardian
+on:
+  schedule:
+    - cron: '17 4,6,8,10,12 * * *'
+  workflow_dispatch:
+  push:
+    branches: [repair/overnight-release-guardian-20261207]
+    paths: ['.github/workflows/overnight-release-guardian.yml']
+permissions:
+  contents: read
+concurrency:
+  group: tryamm-overnight-release-guardian
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify public release against current main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          python3 - <<'PY'
+          import json, os, datetime, urllib.request
+          def get(url, headers):
+              with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=20) as r:
+                  return json.load(r)
+          expected=get('https://api.github.com/repos/'+os.environ['REPO']+'/git/ref/heads/main', {'Authorization':'Bearer '+os.environ['GH_TOKEN'], 'Accept':'application/vnd.github+json','User-Agent':'TRYAMM-Guardian'})['object']['sha']
+          live=get('https://tryamm.online/api/system/release?guardian='+expected, {'Cache-Control':'no-cache','User-Agent':'TRYAMM-Guardian'})
+          ok=live.get('ok') is True and live.get('commitSha')==expected and live.get('environment')=='production' and live.get('branch')=='main'
+          report={'expected':expected,'observed':live.get('commitSha'),'pass':ok,'checkedAt':datetime.datetime.now(datetime.timezone.utc).isoformat(),'action':'report-only; no unverified promotion or source mutation'}
+          with open('guardian-report.json','w') as f: json.dump(report,f,indent=2)
+          print(json.dumps(report,indent=2))
+          if not ok: raise SystemExit('Production revision mismatch; controlled promotion requires verified candidate and authorized provider credentials.')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: overnight-release-guardian
+          path: guardian-report.json
+          if-no-files-found: warn
+          retention-days: 7
