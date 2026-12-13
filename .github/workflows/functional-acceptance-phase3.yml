@@ -28,6 +28,15 @@ jobs:
           cache: npm
           cache-dependency-path: amm-omniverse/package-lock.json
       - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Verify Chromium repair script syntax
+        run: bash -n scripts/verify-chromium-install.sh
+      - name: Execute stewardship and character regression cases
+        run: >-
+          node --test tests/holohuman-asset-inspection.test.mjs tests/quantum-metacharacter-performance.test.mjs
+          tests/quantum-facesync.test.mjs tests/quantum-conversation-control.test.mjs tests/quantum-multihuman-session.test.mjs
+          tests/quantum-purpose-router.test.mjs tests/quantum-opportunity-practice.test.mjs tests/quantum-stewardship-budget.test.mjs
+          tests/quantum-impact-review.test.mjs tests/quantum-storehouse-resource-review.test.mjs
+          tests/quantum-storehouse-coordination.test.mjs tests/kingdom-central-coordination.test.mjs
       - run: npm run build
       - run: npm install --no-save --package-lock=false --ignore-scripts --no-audit --no-fund @playwright/test@1.56.1
       - name: Install and verify Chromium without unnecessary apt refresh
