@@ -25,9 +25,9 @@ export default function MusicCreatorStudio() {
   }, [audio]);
   const createInstrumental = () => {
     try {
-      const result = renderInstrumental({ bpm });
+      const result = renderInstrumental({ bpm, genre });
       setAudio(new Blob([result.wav], { type: 'audio/wav' }));
-      setStatus('Original procedural instrumental ready. AI prompt and genre generation are not connected.');
+      setStatus('Original '+result.genre+' instrumental sketch ready. Free-text AI composition is not connected.');
     } catch {
       setStatus('Instrumental rendering failed. Your original recordings are unchanged.');
     }
@@ -84,7 +84,7 @@ export default function MusicCreatorStudio() {
         {audioUrl && <><audio controls src={audioUrl} style={{ width: '100%' }} /><a href={audioUrl} download="aniyah-instrumental.wav">Download WAV</a></>}
       </section>
 
-      <AniyahEffectPreview bpm={bpm} />
+      <AniyahEffectPreview bpm={bpm} genre={genre} />
       <AniyahVocalBooth />
 
       <section aria-label="Safe editing controls" style={{ marginTop: 24 }}>
@@ -109,7 +109,7 @@ export default function MusicCreatorStudio() {
 
       <section aria-live="polite" style={{ marginTop: 24, padding: 16, border: '1px solid currentColor', borderRadius: 12 }}>
         <strong>Status:</strong> {status}
-        <div>Project: {projectType} • Genre: {genreLabel} • Production: 64-track • Composition locks: ON</div>
+        <div>Project: {projectType} • Genre: {genreLabel} • Project capacity: 64 tracks • Instrumental preview: four stems</div>
       </section>
 
       <section style={{ marginTop: 20 }}>
