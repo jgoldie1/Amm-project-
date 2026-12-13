@@ -15,6 +15,8 @@ on:
       - 'amm-omniverse/api/ai/answer.js'
       - 'amm-omniverse/api/_lib/hologpt-request-budget.mjs'
       - 'amm-omniverse/src/runtime/TRYAMMComplianceEvidence.mjs'
+      - 'amm-omniverse/src/runtime/TRYAMMLegalMatterReview.mjs'
+      - 'amm-omniverse/tests/tryamm-legal-matter.test.mjs'
       - 'amm-omniverse/src/components/TRYAMMComplianceCenter.tsx'
       - 'amm-omniverse/tests/tryamm-compliance-evidence.test.mjs'
       - 'amm-omniverse/tests/hologpt-*.mjs'
@@ -34,4 +36,4 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 24
-      - run: node --test tests/tryamm-compliance-evidence.test.mjs tests/hologpt-request-budget.test.mjs tests/hologpt-objective-worker.test.mjs tests/hologpt-master-orchestrator.test.mjs tests/hologpt-workforce.test.mjs tests/hologpt-improvement-review.test.mjs tests/scout-sales.test.mjs tests/hologpt-human-authority-contract.mjs tests/hologpt-autonomous-repair-contract.mjs tests/hologpt-build-guardian-contract.mjs
+      - run: node --test tests/tryamm-legal-matter.test.mjs tests/tryamm-compliance-evidence.test.mjs tests/hologpt-request-budget.test.mjs tests/hologpt-objective-worker.test.mjs tests/hologpt-master-orchestrator.test.mjs tests/hologpt-workforce.test.mjs tests/hologpt-improvement-review.test.mjs tests/scout-sales.test.mjs tests/hologpt-human-authority-contract.mjs tests/hologpt-autonomous-repair-contract.mjs tests/hologpt-build-guardian-contract.mjs
