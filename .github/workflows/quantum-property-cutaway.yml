@@ -1,0 +1,19 @@
+name: Quantum Property Cutaway
+on:
+  push:
+    branches: [feat/quantum-world-evidence-gate]
+  pull_request:
+    paths:
+      - 'amm-omniverse/property-cutaway.html'
+      - 'amm-omniverse/src/lib/quantum-property-cutaway.mjs'
+      - 'amm-omniverse/tests/quantum-property-cutaway.test.mjs'
+      - '.github/workflows/quantum-property-cutaway.yml'
+permissions:
+  contents: read
+jobs:
+  geometry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - run: node --test amm-omniverse/tests/quantum-property-cutaway.test.mjs
