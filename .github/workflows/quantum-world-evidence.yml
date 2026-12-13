@@ -1,0 +1,22 @@
+name: Quantum World Evidence Validator
+on:
+  pull_request:
+    paths:
+      - 'tools/quantum_world_gate.py'
+      - 'tools/test_quantum_world_gate.py'
+      - '.github/workflows/quantum-world-evidence.yml'
+  push:
+    branches: ['feat/quantum-world-evidence-gate']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Run evidence validator tests
+        run: python3 -m unittest discover -s tools -p test_quantum_world_gate.py -v
