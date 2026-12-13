@@ -388,7 +388,7 @@ export async function tickMeshyFactoryJobInternal(jobId){
       const totalGenerationCredits=Number(job.evidence?.textPreviewCredits||0)+Number(snapshot.consumedCredits||0);
       const claimed=await claim(job.id,'generating',{
         stage:'rig-submitting',progress:57,generation_glb_url:snapshot.glb,provider_credits:totalGenerationCredits,
-        evidence:{...(job.evidence||{}),generationStatus:snapshot.status,generationCompletedAt:new Date().toISOString(),rigSubmissionClaimedAt:new Date().toISOString()}
+        evidence:{...(job.evidence||{}),generationCredits:totalGenerationCredits,generationStatus:snapshot.status,generationCompletedAt:new Date().toISOString(),rigSubmissionClaimedAt:new Date().toISOString()}
       });
       if(!claimed)return await rowById(job.id);
       let rig;
@@ -414,8 +414,14 @@ export async function tickMeshyFactoryJobInternal(jobId){
     if(job.stage==='rigging'){
       const snapshot=summarizeMeshyRiggingTask(await getMeshyRiggingTask(job.provider_rig_task_id));
       if(isFailure(snapshot.status))return failed(job,'meshy_rigging_failed',snapshot.error||snapshot.status);
-      if(!isSuccess(snapshot.status)||!snapshot.riggedGlb)return update(job.id,{progress:Math.max(58,Math.min(85,58+Math.round(Number(snapshot.progress||0)*.27))),provider_credits:Number(job.provider_credits||0)+Number(snapshot.consumedCredits||0),error_code:null,error_message:null,evidence:{...(job.evidence||{}),rigStatus:snapshot.status,lastProviderPollAt:new Date().toISOString()}});
-      const claimed=await claim(job.id,'rigging',{stage:'publishing',progress:88,rigged_glb_url:snapshot.riggedGlb,walking_glb_url:snapshot.walkingGlb,running_glb_url:snapshot.runningGlb,provider_credits:Number(job.provider_credits||0)+Number(snapshot.consumedCredits||0),error_code:null,error_message:null,evidence:{...(job.evidence||{}),rigStatus:snapshot.status,rigCompletedAt:new Date().toISOString()}});
+      // Provider task consumption is cumulative, not a delta per poll.
+      const generationCredits=job.evidence?.generationCredits;
+      const rigCredits=Number(snapshot.consumedCredits||0);
+      const knownBaseline=Number.isSafeInteger(generationCredits)&&generationCredits>=0&&Number.isSafeInteger(rigCredits)&&rigCredits>=0&&Number.isSafeInteger(generationCredits+rigCredits);
+      // Legacy rows may already contain inflated totals. Preserve them for reconciliation.
+      const accountedCredits=knownBaseline?generationCredits+rigCredits:Number(job.provider_credits||0);
+      if(!isSuccess(snapshot.status)||!snapshot.riggedGlb)return update(job.id,{progress:Math.max(58,Math.min(85,58+Math.round(Number(snapshot.progress||0)*.27))),provider_credits:accountedCredits,error_code:null,error_message:null,evidence:{...(job.evidence||{}),creditReconciliationRequired:!knownBaseline,rigReportedCredits:Number.isSafeInteger(rigCredits)&&rigCredits>=0?rigCredits:null,rigStatus:snapshot.status,lastProviderPollAt:new Date().toISOString()}});
+      const claimed=await claim(job.id,'rigging',{stage:'publishing',progress:88,rigged_glb_url:snapshot.riggedGlb,walking_glb_url:snapshot.walkingGlb,running_glb_url:snapshot.runningGlb,provider_credits:accountedCredits,error_code:null,error_message:null,evidence:{...(job.evidence||{}),creditReconciliationRequired:!knownBaseline,rigReportedCredits:Number.isSafeInteger(rigCredits)&&rigCredits>=0?rigCredits:null,rigStatus:snapshot.status,rigCompletedAt:new Date().toISOString()}});
       return claimed||await rowById(job.id);
     }
     if(job.stage==='publishing'){
