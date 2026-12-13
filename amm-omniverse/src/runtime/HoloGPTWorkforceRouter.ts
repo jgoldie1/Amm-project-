@@ -22,7 +22,7 @@ const outputs:Record<Role,string>={
  critic:'evidence-review',evolver:'upgrade-proposal',guardian:'approval-review'
 }
 export function planHoloGPTWorkforce(input:{workflow:string;taskId:string;goal:string;maxSteps:number}){
- if(!input||typeof input.workflow!=='string'||!Object.hasOwn(workflows,input.workflow)||typeof input.taskId!=='string'||!/^[-A-Za-z0-9_]{1,100}$/.test(input.taskId)||typeof input.goal!=='string'||!input.goal.trim()||input.goal.length>2000||!Number.isInteger(input.maxSteps)||input.maxSteps<1||input.maxSteps>12)throw Error('Invalid workforce task')
+ if(!input||typeof input.workflow!=='string'||!Object.prototype.hasOwnProperty.call(workflows,input.workflow)||typeof input.taskId!=='string'||!/^[-A-Za-z0-9_]{1,100}$/.test(input.taskId)||typeof input.goal!=='string'||!input.goal.trim()||input.goal.length>2000||!Number.isInteger(input.maxSteps)||input.maxSteps<1||input.maxSteps>12)throw Error('Invalid workforce task')
  const roles=workflows[input.workflow as keyof typeof workflows]
  if(roles.length>input.maxSteps)throw Error('Workforce step budget exceeded')
  const steps=roles.map((role,index)=>({id:input.taskId+':'+(index+1),role,division:WORKFORCE_ROLES[role],output:outputs[role],dependsOn:index?[input.taskId+':'+index]:[],mode:'review-only' as const}))
