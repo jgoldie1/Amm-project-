@@ -57,6 +57,7 @@ const modes:Record<Mode,{tagline:string;items:Array<[string,string,string]>}>={
   ['MY WORLD','Identity • inventory • properties • businesses','/my-world'],
   ['HOLO WORKSTATION','Founder and power-user dashboard','/workstation'],
   ['GUARDIAN','Safety • moderation • controls','/guardian'],
+  ['LAW & COMPLIANCE','Legal research • evidence review • human rights','/compliance'],
   ['PRIVACY','Permissions • account • deletion','/account-deletion'],
  ]},
 }
