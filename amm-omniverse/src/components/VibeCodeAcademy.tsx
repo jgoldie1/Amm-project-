@@ -1,6 +1,7 @@
 import {useEffect,useState} from 'react';
 import QPHBeginnerClassroom from './QPHBeginnerClassroom';
 import QPHCodeQuest from './QPHCodeQuest';
+import QPHTeacherStudio from './QPHTeacherStudio';
 import QuantumBrowserIDE from './QuantumBrowserIDE';
 import QuantumHebrewKeyboard from './QuantumHebrewKeyboard';
 import {VIBE_CODE_MISSIONS,reviewVibeCodeMission} from '../foundation/quantumVibeCodeAcademy';
@@ -31,6 +32,7 @@ export default function VibeCodeAcademy(){
  <header><a href="/" style={{color:'#a8dcff'}}>Return home</a><h1>Quantum Vibe Code Army</h1><p>Learn, build, test and prepare original projects for independent review. Local training preview — no account enrollment or paid work is activated.</p></header>
  <QuantumHebrewKeyboard />
  <QPHCodeQuest />
+ <details><summary style={{minHeight:48,cursor:'pointer'}}>Open Teacher Studio</summary><QPHTeacherStudio /></details>
  <QPHBeginnerClassroom />
  <QuantumBrowserIDE />
  <section aria-label="Starter website workshop" style={{display:'grid',gap:10}}>
