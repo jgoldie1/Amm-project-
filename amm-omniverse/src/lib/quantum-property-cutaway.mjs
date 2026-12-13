@@ -4,7 +4,7 @@ export function buildPropertyCutaway(){
  const add=(id,kind,x,y,z,w,h,d,color,label,level)=>parts.push({id,kind,x,y,z,w,h,d,color,label,level});
  add('foundation','slab',0,-5.5,0,60,1,40,0x394358,'Foundation','transit');
  add('platform','platform',0,-4,6,54,.7,8,0x8192a8,'Station platform','transit');
- for(const x of [-2,2])add('rail-'+x,'rail',x,-4.85,-5,0.24,.12,30,0xaab8cc,'Rail','transit');
+ for(const z of [-6,-3])add('rail-'+z,'rail',0,-4.85,z,54,.12,.24,0xaab8cc,'Rail','transit');
  add('booth','booth',-19,-2.9,6,4,1.5,3,0x2d8193,'Tickets','transit');
  for(let i=0;i<6;i++)add('gate-'+i,'gate',-10+i*2,-3,8,.6,1.2,1.5,0x74b2bd,'Ticket gate','transit');
  for(let i=0;i<10;i++)add('step-'+i,'stairs',20,-4+i*.4,10-i*.65,3,.4,.65,0x9babbc,'Station stairs','transit');
