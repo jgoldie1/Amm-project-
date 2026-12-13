@@ -4,3 +4,6 @@
 !prepare_corpus.py
 !test_prepare_corpus.py
 !manifest.example.json
+!quantum_voice_engine.py
+!test_quantum_voice_engine.py
+!upstream-review.json
