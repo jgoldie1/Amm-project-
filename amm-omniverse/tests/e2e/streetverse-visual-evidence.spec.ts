@@ -11,7 +11,7 @@ test.use({
   },
 });
 
-async function openStreetVerse(page: Page){
+async function openStreetVerse(page: Page, diagnostics = false){
     // Keep browser/runtime failures visible in CI. A missing canvas must be diagnosed,
     // not hidden by longer waits or a weaker visual assertion.
     page.on('pageerror', error => console.error('[streetverse-pageerror]', error.message));
@@ -29,7 +29,7 @@ async function openStreetVerse(page: Page){
       } catch {}
     });
 
-    await page.goto('/streetverse', { waitUntil: 'domcontentloaded', timeout: 45_000 });
+    await page.goto(diagnostics ? '/streetverse?diagnostics=1' : '/streetverse', { waitUntil: 'domcontentloaded', timeout: 45_000 });
     await expect(page.locator('#root')).toBeAttached();
     await expect(page.locator('#root')).not.toBeEmpty();
 
@@ -46,7 +46,7 @@ async function openStreetVerse(page: Page){
 test.describe('StreetVerse compact iPhone visual evidence', () => {
   test('Master panel returns touch access to LIVE TEST and joystick', async ({ page }) => {
     test.setTimeout(90_000);
-    await openStreetVerse(page);
+    await openStreetVerse(page, true);
     const joystick = page.getByLabel('StreetVerse analog joystick');
     const quickMenu = page.getByRole('button', { name: 'Open StreetVerse quick menu' });
     await expect(joystick).toBeVisible({timeout:20000});
