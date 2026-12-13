@@ -1,0 +1,11 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {appendBlackBox,BLACK_BOX_GENESIS} from '../api/_lib/quantum-black-box.js'
+import {createDigitalTwin} from '../api/_lib/quantum-digital-twin.js'
+import {replayApplicationIncident} from '../api/_lib/quantum-incident-replay.js'
+const now=1800000000000,tenantId='tenant-a',revision='a'.repeat(40),incidentFingerprint='b'.repeat(64)
+const fixture=()=>{const e={tenantId,serviceId:'db',revision,incidentFingerprint,kind:'incident-detected',observedAt:now-1000,evidenceDigest:'c'.repeat(64)};const a=appendBlackBox([],e,{trustedHead:BLACK_BOX_GENESIS,expectedCount:0,now});const b=appendBlackBox([a.record],{...e,kind:'diagnosis-recorded',observedAt:now},{trustedHead:a.head,expectedCount:1,now});const twin=createDigitalTwin({tenantId,revision,services:['db','api'].map(id=>({id,tenantId})),dependencies:[{service:'api',dependsOn:'db'}]});return {records:[a.record,b.record],anchor:{tenantId,incidentFingerprint,trustedHead:b.head,expectedCount:2},twin,trustedSnapshotFingerprint:twin.fingerprint}}
+test('verified timeline and simulated impact remain distinct from real recovery',()=>{const f=fixture(),r=replayApplicationIncident({...f,hypotheticallyRestore:true});assert.deepEqual(r.scenario.potentiallyAffected,['api']);assert.deepEqual(r.scenario.potentiallyRecovered,['api','db']);assert.equal(r.timeline[1].elapsedMs,1000);assert.equal(r.actualRecoveryVerified,false);assert.equal(r.actualFailureReproduced,false);assert.equal(r.productionMutations,0)})
+test('candidate identity remains deterministic across hypothetical scenarios',()=>{const f=fixture();assert.equal(replayApplicationIncident(f).regressionCandidateId,replayApplicationIncident({...f,hypotheticallyRestore:true}).regressionCandidateId)})
+test('tampered, truncated or unanchored records fail closed',()=>{for(const mutate of [f=>f.records[0].kind='repair-proposed',f=>f.records.pop(),f=>delete f.anchor.trustedHead]){const f=fixture();mutate(f);assert.throws(()=>replayApplicationIncident(f),TypeError)}})
+test('wrong tenant, revision or independently trusted topology rejected',()=>{for(const mutate of [f=>f.twin.tenantId='tenant-b',f=>f.twin.revision='d'.repeat(40),f=>f.trustedSnapshotFingerprint='e'.repeat(64)]){const f=fixture();mutate(f);assert.throws(()=>replayApplicationIncident(f),TypeError)}})

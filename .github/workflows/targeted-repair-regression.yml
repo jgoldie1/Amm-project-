@@ -1,0 +1,74 @@
+name: Super Quantum Regression
+on:
+  pull_request:
+    paths:
+      - 'amm-omniverse/amm-backend/**'
+      - 'amm-omniverse/api/support/**'
+      - 'amm-omniverse/api/_lib/**'
+      - 'amm-omniverse/tests/support-*.mjs'
+      - '.github/workflows/targeted-repair-regression.yml'
+      - 'amm-omniverse/tests/**'
+      - 'amm-omniverse/src/runtime/**'
+      - 'amm-omniverse/scripts/quantum-mutation-lab.mjs'
+      - 'amm-omniverse/scripts/quantum-reel-render.mjs'
+      - 'amm-omniverse/scripts/quantum-audio-mixer.mjs'
+      - 'amm-omniverse/scripts/quantum-cinematic-master.mjs'
+      - 'amm-omniverse/scripts/quantum-digital-fx.mjs'
+      - 'amm-omniverse/scripts/quantum-film-assembly.mjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  targeted:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install backend dependencies
+        working-directory: amm-omniverse/amm-backend
+        run: npm ci --ignore-scripts
+      - name: Verify financial health and protected capital
+        working-directory: amm-omniverse/amm-backend
+        run: npm run test:financial
+      - name: Verify support request and operator authorization
+        working-directory: amm-omniverse
+        run: node --test tests/support-tickets.test.mjs tests/support-authority.test.mjs
+      - name: Verify backend defensive controls
+        working-directory: amm-omniverse/amm-backend
+        run: |
+          npm run test:jacobie-security
+          npm run test:red-hat
+          npm run test:swarm-shield
+          npm run test:middlewear-security
+          npm run test:middlewear-resilience
+          npm run test:middlewear-idempotency
+          npm run test:provider-resilience
+          npm run test:economic
+      - name: Verify delegated administration and quantum security contracts
+        working-directory: amm-omniverse
+        run: |
+          node tests/ticket-admin-operations-contract.mjs
+          node tests/jacobie-quantum-shield-contract.mjs
+          node tests/red-hat-sentinel-contract.mjs
+          node tests/tryamm-edge-ddos-contract.mjs
+          node tests/tryamm-industry-resilience-contract.mjs
+      - name: Verify Quantum Emergency Test Buster
+        working-directory: amm-omniverse
+        run: node --test tests/quantum-emergency-test-buster.test.mjs tests/quantum-incident-identity.test.mjs tests/quantum-app-doctor.test.mjs tests/quantum-app-surgeon.test.mjs tests/quantum-rehabilitation.test.mjs tests/quantum-digital-weather.test.mjs tests/quantum-emergency-broadcast.test.mjs tests/quantum-telemetry.test.mjs tests/quantum-dependency-mapper.test.mjs tests/quantum-root-cause.test.mjs tests/quantum-digital-twin.test.mjs tests/quantum-black-box.test.mjs tests/quantum-incident-replay.test.mjs tests/quantum-antibody.test.mjs tests/quantum-memory-bank.test.mjs tests/quantum-repair-intelligence.test.mjs tests/quantum-vaccine.test.mjs tests/quantum-immunization.test.mjs tests/quantum-variant-radar.test.mjs tests/quantum-digital-epidemiology.test.mjs tests/quantum-containment.test.mjs
+
+      - name: Verify Quantum Mutation Laboratory
+        working-directory: amm-omniverse
+        run: node scripts/quantum-mutation-lab.mjs
+
+      - name: Verify Universal Reel Registry
+        working-directory: amm-omniverse
+        run: node --test tests/quantum-reel-registry.test.mjs tests/quantum-holosoap.test.mjs tests/quantum-feature-film.test.mjs
+
+      - name: Install media validation tools
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Verify real offline media rendering
+        working-directory: amm-omniverse
+        run: node --test tests/quantum-reel-render.test.mjs tests/quantum-audio-mixer.test.mjs tests/quantum-cinematic-master.test.mjs tests/quantum-production-expansion.test.mjs

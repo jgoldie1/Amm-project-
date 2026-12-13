@@ -1,0 +1,10 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {prepareEmergencyBroadcast} from '../api/_lib/quantum-emergency-broadcast.js'
+import {EMERGENCY_EVIDENCE_SOURCES} from '../api/_lib/quantum-emergency-test-buster.js'
+const now=1800000000000,revision='a'.repeat(40)
+const input=()=>({tenantId:'tenant-a',timing:{now,expectedRevision:revision},observations:Object.fromEntries(Object.entries(EMERGENCY_EVIDENCE_SOURCES).map(([key,source])=>[key,{source,status:key==='backend'?'fail':'pass',observedAt:now-1000,revision}])),samples:[now-120000,now-60000,now].map((observedAt,i)=>({observedAt,cpuPercent:30+i*10,memoryPercent:40,storagePercent:30,errorPercent:0.1,latencyMs:100,trafficUtilizationPercent:20}))})
+test('observed failure and predicted pressure remain separate',()=>{const r=prepareEmergencyBroadcast(input());assert.ok(r.alerts.some(a=>a.kind==='incident'&&a.severity==='critical'));assert.ok(r.alerts.some(a=>a.kind==='resource-pressure'&&a.severity==='warning'));assert.equal(r.notificationsSent,0);assert.equal(r.ticketsCreated,0)})
+test('acknowledged alerts deduplicate within tenant scope',()=>{const a=input(),r=prepareEmergencyBroadcast(a);a.acknowledged=r.alerts.map(x=>x.fingerprint);assert.ok(prepareEmergencyBroadcast(a).alerts.every(x=>x.action==='already-acknowledged'));a.tenantId='tenant-b';assert.ok(prepareEmergencyBroadcast(a).alerts.every(x=>x.action==='request-authorized-notification'))})
+test('invalid scope fails and private input is not echoed',()=>{const a=input();a.tenantId='';assert.throws(()=>prepareEmergencyBroadcast(a),TypeError);a.tenantId='tenant-a';a.observations.backend.privateData='private customer text';assert.ok(!JSON.stringify(prepareEmergencyBroadcast(a)).includes('private customer text'))})
+test('unknown health and missing telemetry do not manufacture outage alerts',()=>{const a=input();a.observations={};a.samples=[];const r=prepareEmergencyBroadcast(a);assert.equal(r.alerts.length,0);assert.equal(r.healthState,'unknown');assert.equal(r.weatherState,'unknown');assert.equal(r.evidenceRequests.length,5)})
