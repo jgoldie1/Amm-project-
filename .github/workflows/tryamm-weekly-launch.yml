@@ -1,0 +1,43 @@
+name: TRYAMM weekly launch acceptance
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [feature/sculptify-brand-business, feature/jacobie-visions-youth-rp, feature/proverbs31-interactive-production]
+permissions:
+  contents: read
+jobs:
+  acceptance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - ref: feature/sculptify-brand-business
+            test: tests/customerLaunch.test.mjs
+          - ref: feature/jacobie-visions-youth-rp
+            test: src/production/masterAcceptance.test.mjs
+          - ref: feature/proverbs31-interactive-production
+            test: src/production/masterAcceptance.test.mjs
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.ref }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Focused acceptance tests
+        working-directory: amm-omniverse
+        run: node --test "${{ matrix.test }}"
+      - name: Install dependencies
+        working-directory: amm-omniverse
+        run: npm ci
+      - name: Typecheck
+        working-directory: amm-omniverse
+        run: npm run typecheck
+      - name: Production build
+        working-directory: amm-omniverse
+        run: npm run build
