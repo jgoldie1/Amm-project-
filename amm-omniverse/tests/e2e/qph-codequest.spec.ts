@@ -19,3 +19,18 @@ test('CodeQuest awards progress only on correct distinct answers and executable 
  await expect(q.getByLabel('CodeQuest progress')).toHaveText('3/30 quests · 80 XP')
  await expect(q.getByRole('button',{name:'Download practice completion record'})).toBeDisabled()
 })
+
+test('completed learning progress survives page reload and reset requires confirmation',async({page})=>{
+ await page.goto('/vibe-code')
+ const q=page.getByRole('region',{name:'QPH Hebrew CodeQuest'})
+ await q.getByRole('button',{name:'א',exact:true}).click()
+ await expect(q.getByLabel('CodeQuest progress')).toHaveText('1/30 quests · 10 XP')
+ await page.reload()
+ await expect(q.getByLabel('CodeQuest progress')).toHaveText('1/30 quests · 10 XP')
+ await q.getByRole('button',{name:'א',exact:true}).click()
+ await expect(q.getByLabel('CodeQuest progress')).toHaveText('1/30 quests · 10 XP')
+ page.once('dialog',d=>d.accept())
+ await q.getByRole('button',{name:'Reset quest progress'}).click()
+ await page.reload()
+ await expect(q.getByLabel('CodeQuest progress')).toHaveText('0/30 quests · 0 XP')
+})
