@@ -1,4 +1,4 @@
-name: QDCOS Foundry Convergence
+name: Super VQuantum Industrial Regression
 on:
   push:
     branches: [feat/qdcos-foundry-convergence]
@@ -6,6 +6,7 @@ on:
     paths:
       - 'lib/qdcos-*.mjs'
       - 'test/qdcos-*.test.mjs'
+      - 'test/super-vquantum-industrial.test.mjs'
       - 'amm-omniverse/src/lib/quantum-property-*.mjs'
       - '.github/workflows/qdcos-foundry-convergence.yml'
 permissions:
@@ -13,7 +14,18 @@ permissions:
 jobs:
   foundry:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       - run: node --test test/qdcos-capacity.test.mjs test/qdcos-industrial-preflight.test.mjs test/qdcos-job-journal.test.mjs test/qdcos-checkpoint-store.test.mjs test/qdcos-capacity-worker.test.mjs test/qdcos-foundry-worker.test.mjs
+      - name: Install pinned independent GLB loader
+        run: npm install --prefix "$RUNNER_TEMP/tryamm-industrial-loader" --no-save --package-lock=false --ignore-scripts --no-audit --no-fund three@0.184.0
+      - name: Super VQuantum end-to-end industrial acceptance
+        run: TRYAMM_THREE_LOADER="$RUNNER_TEMP/tryamm-industrial-loader/node_modules/three/examples/jsm/loaders/GLTFLoader.js" TRYAMM_REVIEW_ARTIFACT_DIR="$RUNNER_TEMP/tryamm-industrial-review" node --test test/super-vquantum-industrial.test.mjs
+      - name: Preserve review-only artifacts
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: super-vquantum-industrial-review
+          path: ${{ runner.temp }}/tryamm-industrial-review/
+          if-no-files-found: error
+          retention-days: 14
