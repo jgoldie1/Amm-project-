@@ -1,3 +1,4 @@
+import {boundaryMouthCue,type BoundaryCue} from '../runtime/QuantumFaceSync.mjs'
 import {useEffect, useRef, useState} from 'react'
 
 interface Dictation {
@@ -17,11 +18,12 @@ type VoiceWindow = Window & {
 type Props = {
   reply: string
   onCaption: (caption: string) => void
+  onSpeechCue?: (cue: BoundaryCue|null) => void
   onDictate: (text: string) => void
   onListening: (active: boolean) => void
 }
 
-export default function HoloHumanVoice({reply, onCaption, onDictate, onListening}: Props) {
+export default function HoloHumanVoice({reply, onCaption, onDictate, onListening,onSpeechCue}: Props) {
   const browser = window as VoiceWindow
   const Recognition = browser.SpeechRecognition || browser.webkitSpeechRecognition
   const mic = useRef<Dictation | null>(null)
@@ -41,6 +43,7 @@ export default function HoloHumanVoice({reply, onCaption, onDictate, onListening
         synth.cancel()
       }
       onCaption('')
+      onSpeechCue?.(null)
       onListening(false)
       setListening(false)
       setReading(false)
@@ -51,13 +54,14 @@ export default function HoloHumanVoice({reply, onCaption, onDictate, onListening
       window.removeEventListener('pagehide', release)
       release()
     }
-  }, [onCaption, onListening, synth])
+  }, [onCaption, onListening, synth,onSpeechCue])
 
   function mute() {
     if (!speech.current) return
     speech.current = null
     synth.cancel()
     onCaption('')
+      onSpeechCue?.(null)
     setReading(false)
     setStatus('Muted')
   }
@@ -113,6 +117,7 @@ export default function HoloHumanVoice({reply, onCaption, onDictate, onListening
     line.voice = voice
     line.lang = voice.lang
     speech.current = line
+    onSpeechCue?.(null)
     // Some local voices only emit start and end events.
     line.onstart = () => {
       if (speech.current === line) onCaption(reply)
@@ -120,7 +125,9 @@ export default function HoloHumanVoice({reply, onCaption, onDictate, onListening
     let captionEnd = 0
     line.onboundary = event => {
       const start = event.charIndex
-      if (speech.current !== line || start < captionEnd || start >= reply.length) return
+      if (speech.current !== line) return
+      if(event.name==='word')onSpeechCue?.(boundaryMouthCue(reply,start,event.elapsedTime,performance.now()))
+      if (start < captionEnd || start >= reply.length) return
       const lastSpace = reply.lastIndexOf(' ', start + 80)
       captionEnd = start + 80 >= reply.length || lastSpace <= start ? reply.length : lastSpace + 1
       onCaption(reply.slice(start, captionEnd).trim())
@@ -130,8 +137,11 @@ export default function HoloHumanVoice({reply, onCaption, onDictate, onListening
       speech.current = null
       setReading(false)
       onCaption('')
+      onSpeechCue?.(null)
       setStatus(message)
     }
+    line.onpause = () => {if(speech.current===line){onSpeechCue?.(null);onCaption('')}}
+    line.onresume = () => {if(speech.current===line)onCaption(reply)}
     line.onend = () => finish('')
     line.onerror = () => finish('Playback unavailable. Read the reply in chat.')
     setReading(true)
