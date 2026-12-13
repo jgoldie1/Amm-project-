@@ -3,8 +3,8 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {LITERACY_LESSONS} from '../src/runtime/QuantumFinancialLiteracy.mjs'
 import {LIFE_LESSONS,checkLifeAnswer,lifeLearningXp} from '../src/runtime/StreetVerseLifeAcademy.mjs'
-test('twenty distinct global lessons include existing finance curriculum',()=>{
- assert.equal(LIFE_LESSONS.length,20);assert.equal(new Set(LIFE_LESSONS.map(x=>x.id)).size,20)
+test('thirty-two distinct global lessons include existing finance curriculum',()=>{
+ assert.equal(LIFE_LESSONS.length,32);assert.equal(new Set(LIFE_LESSONS.map(x=>x.id)).size,32)
  for(const l of LITERACY_LESSONS)assert.ok(LIFE_LESSONS.some(x=>x.id===l.id&&x.answer===l.answer))
  for(const l of LIFE_LESSONS){
   assert.equal(checkLifeAnswer(l.id,(l.answer+1)%3).correct,false)
@@ -13,7 +13,7 @@ test('twenty distinct global lessons include existing finance curriculum',()=>{
 })
 test('local educational XP is deduplicated and unrelated mission IDs ignored',()=>{
  assert.equal(lifeLearningXp(['streetverse-life-budget','streetverse-life-budget','unrelated']),100)
- assert.equal(lifeLearningXp(LIFE_LESSONS.map(l=>'streetverse-life-'+l.id)),2000)
+ assert.equal(lifeLearningXp(LIFE_LESSONS.map(l=>'streetverse-life-'+l.id)),3200)
  assert.throws(()=>checkLifeAnswer('unknown',0));assert.throws(()=>checkLifeAnswer('budget',NaN))
 })
 test('global gameplay routes through assessed mission objectives and isolated education completion',()=>{
