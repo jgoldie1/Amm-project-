@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {reviewHoloSelfCapability,HOLOSELF_CAPABILITIES} from '../api/_lib/holoself-authority.mjs';
+const now=Date.parse('2026-01-01');
+const consent={ownerId:'owner',revoked:false,identityVerified:true,likenessConsent:true,voiceConsent:true,expiresAt:'2027-01-01',capabilities:[...HOLOSELF_CAPABILITIES]};
+const base={ownerId:'owner',actorId:'owner',capability:'voice-render',consent,now};
+test('valid owner may request review but cannot execute',()=>{const r=reviewHoloSelfCapability(base);assert.equal(r.eligibleForReview,true);assert.equal(r.executionAuthorized,false);assert.equal(r.paymentAuthorized,false);assert.equal(r.requiresDisclosure,true);});
+for(const [key,value] of Object.entries({revoked:true,identityVerified:false,likenessConsent:false,voiceConsent:false,expiresAt:'2025-01-01',ownerId:'other',capabilities:[]}))test('reject consent '+key,()=>assert.equal(reviewHoloSelfCapability({...base,consent:{...consent,[key]:value}}).eligibleForReview,false));
+test('reject other actor',()=>assert.equal(reviewHoloSelfCapability({...base,actorId:'other'}).eligibleForReview,false));
+test('reject unsupported capability',()=>assert.equal(reviewHoloSelfCapability({...base,capability:'send-money'}).eligibleForReview,false));
+test('reject absent input',()=>assert.equal(reviewHoloSelfCapability().eligibleForReview,false));
