@@ -93,6 +93,7 @@ export default function TryammHoloVerseHome(){
       ['KINGDOM PRESS','/kingdoms-press'],
       ['INTERACTIVE MOVIES','/omni-box'],
       ['ALL AMERICAN NETWORK','/network'],
+      ['TECHNOLOGY PROVIDERS','/numerica-providers.html'],
       ['IMMERSIVE WORLDS','/xr'],
     ].map(([label,href])=><a key={label} href={href} style={{...button,minHeight:60,display:'grid',placeItems:'center',textAlign:'center',textDecoration:'none',borderColor:'#b89b58'}}>{label}</a>)}
    </nav>
