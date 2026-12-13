@@ -1,4 +1,6 @@
-import {useEffect,useMemo,useRef,useState} from 'react'
+import UniversalMissionDirector from './UniversalMissionDirector'
+import {nearbyLearningStation} from '../runtime/StreetVerseLearningStations.mjs'
+import {useCallback,useEffect,useMemo,useRef,useState} from 'react'
 import type {ChangeEvent} from 'react'
 import type {CSSProperties} from 'react'
 import type {StreetVerseCommunitySlice} from '../config/streetverseCommunitySlices'
@@ -28,14 +30,22 @@ export default function StreetVerseCommunityMobileWorld({slice,onClose}:Props){
  const posRef=useRef(pos)
  const vehicleRef=useRef(vehicle)
  const held=useRef({up:false,down:false,left:false,right:false})
+ const learningOpen=useRef(false)
+ const learningStation=nearbyLearningStation(pos,slice.missions,vehicle)
+ const onLearningOpenChange=useCallback((open:boolean)=>{learningOpen.current=open;held.current={up:false,down:false,left:false,right:false}},[])
+ const enterLearningStation=()=>{
+  if(!learningStation||vehicleRef.current)return
+  learningOpen.current=true;held.current={up:false,down:false,left:false,right:false}
+  window.dispatchEvent(new CustomEvent('tryamm:universal-mission-open',{detail:{missionId:learningStation.missionId,start:true}}))
+ }
  const total=slice.missions.length
  useEffect(()=>{posRef.current=pos},[pos])
  useEffect(()=>{vehicleRef.current=vehicle},[vehicle])
- useEffect(()=>{let raf=0,last=performance.now();const tick=(now:number)=>{const dt=Math.min(.05,(now-last)/1000);last=now;const h=held.current;let dx=(h.right?1:0)-(h.left?1:0),dy=(h.down?1:0)-(h.up?1:0);if(dx||dy){const len=Math.hypot(dx,dy)||1;dx/=len;dy/=len;const p=posRef.current;const next={x:Math.max(5,Math.min(95,p.x+dx*(vehicleRef.current?42:28)*dt)),y:Math.max(8,Math.min(92,p.y+dy*(vehicleRef.current?42:28)*dt))};posRef.current=next;setPos(next);window.dispatchEvent(new CustomEvent('tryamm:streetverse-player-position',{detail:{x:next.x,y:next.y,mobileSafeMode:true,htmlCity:true}}))}raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick);return()=>cancelAnimationFrame(raf)},[])
+ useEffect(()=>{let raf=0,last=performance.now();const tick=(now:number)=>{const dt=Math.min(.05,(now-last)/1000);last=now;const h=learningOpen.current?{up:false,down:false,left:false,right:false}:held.current;let dx=(h.right?1:0)-(h.left?1:0),dy=(h.down?1:0)-(h.up?1:0);if(dx||dy){const len=Math.hypot(dx,dy)||1;dx/=len;dy/=len;const p=posRef.current;const next={x:Math.max(5,Math.min(95,p.x+dx*(vehicleRef.current?42:28)*dt)),y:Math.max(8,Math.min(92,p.y+dy*(vehicleRef.current?42:28)*dt))};posRef.current=next;setPos(next);window.dispatchEvent(new CustomEvent('tryamm:streetverse-player-position',{detail:{x:next.x,y:next.y,mobileSafeMode:true,htmlCity:true}}))}raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick);return()=>cancelAnimationFrame(raf)},[])
  useEffect(()=>{let raf=0,last=performance.now();const animate=(now:number)=>{if(now-last>80){last=now;setTrafficTick(now/1000)}raf=requestAnimationFrame(animate)};raf=requestAnimationFrame(animate);return()=>cancelAnimationFrame(raf)},[])
  useEffect(()=>{
-  const onShellInput=(event:Event)=>{const d=(event as CustomEvent<{throttle?:number;brake?:number;steer?:number}>).detail||{};held.current.up=Number(d.throttle||0)>.05;held.current.down=Number(d.brake||0)>.05;held.current.left=Number(d.steer||0)<-.1;held.current.right=Number(d.steer||0)>.1}
-  const onVehicleInteract=(event:Event)=>{const d=(event as CustomEvent<{entered?:boolean}>).detail||{};setVehicle(current=>{const next=typeof d.entered==='boolean'?d.entered:!current;vehicleRef.current=next;setMessage(next?'Car door opened • DRIVE mode active.':'Exited vehicle • WALK mode active.');return next})}
+  const onShellInput=(event:Event)=>{if(learningOpen.current||document.hidden)return;const d=(event as CustomEvent<{throttle?:number;brake?:number;steer?:number}>).detail||{};held.current.up=Number(d.throttle||0)>.05;held.current.down=Number(d.brake||0)>.05;held.current.left=Number(d.steer||0)<-.1;held.current.right=Number(d.steer||0)>.1}
+  const onVehicleInteract=(event:Event)=>{if(learningOpen.current)return;const d=(event as CustomEvent<{entered?:boolean}>).detail||{};setVehicle(current=>{const next=typeof d.entered==='boolean'?d.entered:!current;vehicleRef.current=next;setMessage(next?'Car door opened • DRIVE mode active.':'Exited vehicle • WALK mode active.');return next})}
   window.addEventListener('tryamm:streetverse-vehicle-input',onShellInput)
   window.addEventListener('tryamm:streetverse-vehicle-interact',onVehicleInteract)
   return()=>{window.removeEventListener('tryamm:streetverse-vehicle-input',onShellInput);window.removeEventListener('tryamm:streetverse-vehicle-interact',onVehicleInteract)}
@@ -106,6 +116,8 @@ export default function StreetVerseCommunityMobileWorld({slice,onClose}:Props){
    </div>
   </section>}
   <main style={{padding:8,maxWidth:760,margin:'0 auto'}}>
+   <UniversalMissionDirector defaultWorld="streetverse-global" hideLauncher onOpenChange={onLearningOpenChange}/>
+   {learningStation&&<button type="button" onClick={enterLearningStation} style={{minHeight:48,marginTop:6,padding:'8px 12px',borderRadius:10,background:'#102c3e',color:'#e8faff',border:'1px solid #79e9e8',fontSize:14}}>Meet instructor · {learningStation.label}</button>}
    <section aria-label="StreetVerse movement area" style={{height:180,position:'relative',borderRadius:14,background:'linear-gradient(#24485e 0 35%,#18252f 35% 100%)',border:'1px solid #4e7891',marginBottom:12,overflow:'hidden'}}>
     <div aria-hidden="true" style={{position:'absolute',left:0,right:0,top:'42%',height:'18%',background:'#101820',borderTop:'2px dashed #b7c3ca',borderBottom:'2px dashed #b7c3ca'}} />
     {traffic.map((car,i)=>{const x=(car.start+trafficTick*car.speed)%112-6;return <div key={car.id} aria-label="Civilian traffic vehicle" style={{position:'absolute',left:`${x}%`,top:`${car.lane}%`,transform:`translate(-50%,-50%) ${i%2?'scaleX(-1)':''}`,fontSize:22,filter:'drop-shadow(0 2px 2px #0008)',pointerEvents:'none'}}>{car.icon}</div>})}
