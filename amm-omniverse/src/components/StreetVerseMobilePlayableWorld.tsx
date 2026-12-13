@@ -137,14 +137,25 @@ export default function StreetVerseMobilePlayableWorld({onClose}:{onClose:()=>vo
 
  useEffect(()=>{
   const map:Record<string,keyof typeof held.current>={arrowup:'up',w:'up',arrowdown:'down',s:'down',arrowleft:'left',a:'left',arrowright:'right',d:'right'}
-  const set=(e:KeyboardEvent,v:boolean)=>{const raw=e.key.toLowerCase();if(raw==='e'&&v&&!e.repeat){e.preventDefault();window.dispatchEvent(new CustomEvent('tryamm:streetverse-vehicle-interact',{detail:{entered:!vehicleRef.current,source:'keyboard'}}));return}const k=map[raw];if(k){e.preventDefault();held.current[k]=v}}
+  const release=()=>{held.current={up:false,down:false,left:false,right:false}}
+  const interactive=(target:EventTarget|null)=>target instanceof Element&&Boolean(target.closest('input,textarea,select,button,a,[contenteditable]:not([contenteditable="false"]),[role="textbox"],[role="dialog"]'))
+  const set=(e:KeyboardEvent,v:boolean)=>{
+   const raw=e.key.toLowerCase(),k=Object.prototype.hasOwnProperty.call(map,raw)?map[raw]:undefined
+   if(!v){if(k)held.current[k]=false;return}
+   if(e.defaultPrevented||e.isComposing||e.ctrlKey||e.altKey||e.metaKey||interactive(e.target)||document.hidden)return
+   if(raw==='e'&&!e.repeat){e.preventDefault();window.dispatchEvent(new CustomEvent('tryamm:streetverse-vehicle-interact',{detail:{entered:!vehicleRef.current,source:'keyboard'}}));return}
+   if(k){e.preventDefault();held.current[k]=true}
+  }
   const kd=(e:KeyboardEvent)=>set(e,true),ku=(e:KeyboardEvent)=>set(e,false)
+  const focus=(e:FocusEvent)=>{if(interactive(e.target))release()}
   window.addEventListener('keydown',kd);window.addEventListener('keyup',ku)
-  return()=>{window.removeEventListener('keydown',kd);window.removeEventListener('keyup',ku)}
+  window.addEventListener('blur',release);window.addEventListener('pagehide',release)
+  document.addEventListener('visibilitychange',release);document.addEventListener('focusin',focus)
+  return()=>{release();window.removeEventListener('keydown',kd);window.removeEventListener('keyup',ku);window.removeEventListener('blur',release);window.removeEventListener('pagehide',release);document.removeEventListener('visibilitychange',release);document.removeEventListener('focusin',focus)}
  },[])
 
  const press=(k:keyof typeof held.current,v:boolean)=>{held.current[k]=v}
- const btn=(label:string,k:keyof typeof held.current)=> <button aria-label={label} onPointerDown={e=>{e.preventDefault();press(k,true)}} onPointerUp={()=>press(k,false)} onPointerCancel={()=>press(k,false)} onPointerLeave={()=>press(k,false)} style={{width:58,height:58,borderRadius:17,border:'1px solid #7be9ff99',background:'#07131ff2',color:'#fff',fontSize:24,fontWeight:900,touchAction:'none',boxShadow:'0 8px 25px #0008'}}>{label}</button>
+ const btn=(label:string,k:keyof typeof held.current)=> <button aria-label={label} onPointerDown={e=>{e.preventDefault();press(k,true)}} onPointerUp={()=>press(k,false)} onPointerCancel={()=>press(k,false)} onLostPointerCapture={()=>press(k,false)} onPointerLeave={()=>press(k,false)} style={{width:58,height:58,borderRadius:17,border:'1px solid #7be9ff99',background:'#07131ff2',color:'#fff',fontSize:24,fontWeight:900,touchAction:'none',boxShadow:'0 8px 25px #0008'}}>{label}</button>
  const openReel=()=>{window.dispatchEvent(new CustomEvent('tryamm:open-reel-creator',{detail:{source:'streetverse-mobile-safe',missionProgress:`${visited.length}/${MISSIONS.length}`,vehicle,mobileSafeMode:true,htmlCity:true}}));window.dispatchEvent(new CustomEvent('tryamm:toast',{detail:{message:`Opening Reel Creator • StreetVerse ${visited.length}/${MISSIONS.length} checkpoints`}}))}
  const toggleVehicle=()=>window.dispatchEvent(new CustomEvent('tryamm:streetverse-vehicle-interact',{detail:{entered:!vehicle,source:'mobile-header'}}))
  const openLogistics=()=>{const show=(window as any).__showLogisticsFreight;if(typeof show==='function')show();else window.location.href='/logistics-freight';window.dispatchEvent(new CustomEvent('tryamm:streetverse-logistics-open',{detail:{source:'streetverse-mobile-safe',vehicle,missionProgress:`${visited.length}/${MISSIONS.length}`}}))}
