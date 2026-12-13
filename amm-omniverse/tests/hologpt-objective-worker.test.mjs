@@ -32,3 +32,19 @@ test('reject arbitrary task inputs and payloads above budget',async()=>{
  await assert.rejects(runHoloGPTObjective({objectiveId:'demo',objective:'Grow sales',inputs:{sales:{...sales,extra:'x'.repeat(70000)}}}))
  await assert.rejects(runHoloGPTObjective({objectiveId:'demo',objective:'Grow sales',inputs:{sales},timeoutMs:0}))
 })
+
+test('reparations workload executes fixed legal review, without granting claims or funds',async()=>{
+ const compliance={matterId:'synthetic-1',practice:'reparations',ownerId:'owner-1',revision:'a'.repeat(40),jurisdiction:'US-IL',nowMs:1000,remedies:['restitution','compensation'],authorityType:'proposal',authorityRef:'proposal-1'}
+ const result=await runHoloGPTObjective({objectiveId:'demo',objective:'Review reparations',inputs:{compliance}})
+ assert.equal(result.status,'LOCAL_REVIEW_COMPLETE')
+ assert.equal(result.receipts[0].mode,'compliance')
+ assert.equal(result.receipts[0].output.awardAuthorized,false)
+ assert.equal(result.receipts[0].output.eligibilityDetermined,false)
+ assert.ok(result.receipts[0].output.reviewNeeds.includes('enforceable-authority-not-established'))
+ assert.equal(result.spendingAllowed,false)
+})
+test('invalid legal workload fails closed',async()=>{
+ const result=await runHoloGPTObjective({objectiveId:'demo',objective:'Review probate',inputs:{compliance:{practice:'probate',jurisdiction:'invalid'}}})
+ assert.equal(result.status,'STOPPED_FOR_REVIEW')
+ assert.equal(result.receipts[0].state,'FAILED')
+})
