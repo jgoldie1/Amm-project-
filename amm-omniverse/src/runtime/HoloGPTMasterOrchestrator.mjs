@@ -8,6 +8,7 @@ const routing=Object.freeze([
  ['content',/\b(content|video|script|reel|creative|creator)\b/i],
  ['operations',/\b(run|operations|operate|automation|workflow|schedule)\b/i],
  ['sales',/\b(grow|growth|sales|business|customers|leads|marketing|campaign|revenue)\b/i],
+ ['compliance',/\b(patent|patents|probate|copyright|trademark|trade secret|legal|compliance|estate planning|regulatory|litigation|contract review)\b/i],
  ['learning',/\b(learn|memory|improve|upgrade|evolve|self-healing)\b/i]
 ])
 // Deterministic routing is not semantic intent understanding. No goal text becomes a command.
