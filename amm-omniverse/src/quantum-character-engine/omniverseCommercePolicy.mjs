@@ -1,0 +1,22 @@
+export const COMMERCIAL_CHANNELS=Object.freeze(['storefront','auction','holo-advertisement','holo-coupon','holo-delivery','holo-music','musicverse','all-american-network','streetverse-radio','crossverse'])
+const requirements=Object.freeze({
+ storefront:['merchant','payments','inventory','refunds'],
+ auction:['merchant','payments','auctionRules','bidIntegrity','refunds'],
+ 'holo-advertisement':['merchant','adReview','disclosure'],
+ 'holo-coupon':['merchant','couponLimits','serverRedemption'],
+ 'holo-delivery':['merchant','fulfillment','deliveryPrivacy'],
+ 'holo-music':['musicRights','entitlements','royaltyLedger'],
+ musicverse:['musicRights','entitlements','moderation'],
+ 'all-american-network':['mediaRights','moderation','distribution'],
+ 'streetverse-radio':['musicRights','adReview','distribution'],
+ crossverse:['ownerConsent','mediaRights','providerPermissions']
+})
+export function commerceReadiness(channel,evidence={}){
+ if(!COMMERCIAL_CHANNELS.includes(channel))return {channel,status:'unsupported',missing:[],liveAuthorized:false}
+ const missing=requirements[channel].filter(key=>evidence?.[key]!==true)
+ return {channel,status:missing.length?'preview-only':'review-required',missing,liveAuthorized:false}
+}
+export function commercialPreview(businessId,channel){
+ if(typeof businessId!=='string'||!/^[a-z0-9-]{1,80}$/.test(businessId)||!COMMERCIAL_CHANNELS.includes(channel))return null
+ return {businessId,channel,mode:'preview-only',paymentAuthorized:false,biddingAuthorized:false,publishingAuthorized:false,dispatchAuthorized:false}
+}
