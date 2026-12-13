@@ -27,8 +27,11 @@ test('eight synthetic rail lines mount and train doors retain individual positio
   assert.equal(doors.length,8);
   const pose=open=>doors.forEach(o=>assert.ok(Math.abs(o.position.x-(o.userData.doorSide*1.15+(open?o.userData.doorSide*.38:0)))<1e-9));
   pose(false);
+  emit('tryamm:transit-evacuation',{});
+  assert.equal(red.userData.doorsOpen,false);
   emit('tryamm:transit-line-active',{lineId:'red',stopIndex:0,stop:'Synthetic station'});
   pose(false);
+  emit('tryamm:transit-line-active',{lineId:'red',stopIndex:NaN,stop:'Invalid'});
   // At an arbitrary position the normal station interlock must reject opening.
   red.position.x=-80;
   emit('tryamm:l-train-doors',{lineId:'red',open:true});
