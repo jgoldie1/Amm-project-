@@ -1,3 +1,4 @@
+import QuantumCareerPassportPanel from './QuantumCareerPassportPanel'
 import {useEffect,useMemo,useState} from 'react'
 import {STREETVERSE_GLOBAL_CITIES,getStreetVerseCity} from '../data/StreetVerseGlobalRegistry'
 import {compileGlobalWorld,GLOBAL_WORLD_COMPILER} from '../data/GlobalWorldCompiler'
@@ -83,6 +84,7 @@ export default function StreetVerseGlobalWorld({onClose,onEnterChicago}:{onClose
    <h2 style={{marginTop:0}}>Life Academy · Global Missions</h2>
    <p style={{fontSize:13,lineHeight:1.5}}>Thirty-two shared learning missions: finance, science, Hebrew, coding, career skills, community logistics and twelve industry challenges. Fictional roleplay with knowledge checks; no cash rewards or accredited credentials.</p>
    <button type="button" style={{...actionBtn,minHeight:48}} onClick={()=>window.dispatchEvent(new CustomEvent('tryamm:universal-mission-open',{detail:{missionId:'streetverse-life-budget'}}))}>OPEN LIFE ACADEMY MISSIONS</button>
+   <details style={{marginTop:10}}><summary style={{minHeight:48,cursor:'pointer'}}>Career pathways and learning passport</summary><QuantumCareerPassportPanel/></details>
    <a href="/omniexchange#financial-literacy" style={{display:'inline-flex',alignItems:'center',minHeight:48,color:'#a7e7ff'}}>Open HoloWall Street financial classroom</a>
   </section>
   <h2 style={{fontSize:17,marginTop:18}}>CITY GRID</h2><p style={{fontSize:12}}>Every registered city shares the fictional hospital prototype. Interiors are reusable, not verified replicas of actual hospitals or active medical services.</p>
