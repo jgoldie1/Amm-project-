@@ -1,0 +1,77 @@
+{
+  "schema": "tryamm.voice-research-candidates.v1",
+  "candidates": [
+    {
+      "name": "Piper",
+      "url": "https://github.com/OHF-Voice/piper1-gpl",
+      "role": "local trainable synthesis",
+      "licenseReview": "GPL engine; separate model review",
+      "installed": false,
+      "commercialApproved": false,
+      "pinnedRevision": null
+    },
+    {
+      "name": "Kokoro",
+      "url": "https://github.com/hexgrad/kokoro",
+      "role": "lightweight synthesis benchmark",
+      "licenseReview": "review code, weights and dependencies",
+      "installed": false,
+      "commercialApproved": false,
+      "pinnedRevision": null
+    },
+    {
+      "name": "Whisper",
+      "url": "https://github.com/openai/whisper",
+      "role": "transcription benchmark",
+      "licenseReview": "review pinned MIT distribution and accuracy",
+      "installed": false,
+      "commercialApproved": false,
+      "pinnedRevision": null
+    },
+    {
+      "name": "Phonikud",
+      "url": "https://github.com/phonikud/phonikud",
+      "role": "Hebrew pronunciation",
+      "licenseReview": "review code and model rights",
+      "installed": false,
+      "commercialApproved": false,
+      "pinnedRevision": null
+    },
+    {
+      "name": "Phonikud-TTS",
+      "url": "https://github.com/phonikud/phonikud-tts",
+      "role": "Hebrew research",
+      "licenseReview": "academic-only dataset/model; do not commercialize",
+      "installed": false,
+      "commercialApproved": false,
+      "pinnedRevision": null
+    },
+    {
+      "name": "Silero VAD",
+      "url": "https://github.com/snakers4/silero-vad",
+      "role": "speech activity evaluation",
+      "licenseReview": "review MIT revision",
+      "installed": false,
+      "commercialApproved": false,
+      "pinnedRevision": null
+    },
+    {
+      "name": "Masakhane",
+      "url": "https://github.com/masakhane-io/masakhane-mt",
+      "role": "African language research",
+      "licenseReview": "review per model",
+      "installed": false,
+      "commercialApproved": false,
+      "pinnedRevision": null
+    },
+    {
+      "name": "Sukuma Voices",
+      "url": "https://github.com/Sartify/sukuma-voices",
+      "role": "regional speech research",
+      "licenseReview": "review dataset attribution and consent",
+      "installed": false,
+      "commercialApproved": false,
+      "pinnedRevision": null
+    }
+  ]
+}

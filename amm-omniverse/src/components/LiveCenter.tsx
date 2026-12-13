@@ -1,3 +1,7 @@
+import QuantumUniversalTranslationPanel from './QuantumUniversalTranslationPanel'
+import CrossVerseGlobalTalentPanel from './CrossVerseGlobalTalentPanel'
+import CrossVerseAgencyGuardianPanel from './CrossVerseAgencyGuardianPanel'
+import HoloLiveSafetyDesk from './HoloLiveSafetyDesk'
 import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import type { Room } from 'livekit-client'
@@ -46,6 +50,7 @@ export default function LiveCenter({ onClose, initialMode='live', initialRole='h
   const [displayName, setDisplayName] = useState(youthViewerOnly?'Youth Viewer':'Creator')
   const [roomName, setRoomName] = useState(()=>`${pkMode?'tryamm-pk':'tryamm-live'}-${Math.random().toString(36).slice(2,10)}`)
   const [connected, setConnected] = useState(false)
+  const [safetyRoom,setSafetyRoom]=useState('')
   const [participants, setParticipants] = useState(0)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -147,6 +152,8 @@ export default function LiveCenter({ onClose, initialMode='live', initialRole='h
           }
         }
       }
+      setSafetyRoom(room.name)
+      room.once('disconnected',()=>setSafetyRoom(''))
       setConnected(true)
       window.dispatchEvent(new CustomEvent('tryamm:live-session',{detail:{type:pkMode?'pk':'live',roomName:session.room,role:session.role,participant:session.participant,connected:true}}))
       if(pkMode)window.dispatchEvent(new CustomEvent('tryamm:pk-start',{detail:{mode:'livekit',roomName:session.room,participant:session.participant,role:session.role}}))
@@ -162,6 +169,7 @@ export default function LiveCenter({ onClose, initialMode='live', initialRole='h
     roomRef.current = null
     stageRef.current?.replaceChildren()
     setConnected(false)
+    setSafetyRoom('')
     setParticipants(0)
     window.dispatchEvent(new CustomEvent('tryamm:live-session-end',{detail:{roomName,role}}))
     if(pkMode)window.dispatchEvent(new CustomEvent('tryamm:pk-end',{detail:{roomName,role,reason:'leave'}}))
@@ -257,11 +265,15 @@ export default function LiveCenter({ onClose, initialMode='live', initialRole='h
           <div style={styles.features}>
             <span>HoloFilter</span><span>LiveKit camera/mic</span><span>Captions-ready</span><span>Translation-ready</span><span>Sign-language companion</span><span>Report/block safety</span><span>OTT replay hook</span>
           </div>
+          {connected&&safetyRoom&&<HoloLiveSafetyDesk key={safetyRoom} room={safetyRoom} youthViewerOnly={youthViewerOnly}/>}
           {connected&&!youthViewerOnly&&<details style={{marginTop:12}}><summary style={{cursor:'pointer',fontWeight:900,color:'#4fe3ff'}}>HOLO GIFTS / PK FX</summary><div style={{marginTop:10}}><HoloGiftEngine recipientId={pkMode?'pk-host':'live-host'}/></div></details>}
           {!youthViewerOnly&&<div style={{marginTop:12}}><HoloCreditChannelShop channel="LIVE" title="LIVE Engagement Credits" compact/></div>}
         </section>
       </main>
 
+      {!youthViewerOnly&&<details style={{maxWidth:1200,margin:'12px auto'}}><summary style={{minHeight:48,cursor:'pointer'}}>CrossVerse agency safety and destination review</summary><CrossVerseAgencyGuardianPanel/></details>}
+      {!youthViewerOnly&&<details style={{marginTop:12}}><summary style={{minHeight:48,cursor:'pointer'}}>Global Talent Exchange</summary><CrossVerseGlobalTalentPanel/></details>}
+      {!youthViewerOnly&&<details style={{marginTop:12}}><summary style={{minHeight:48,cursor:'pointer'}}>Translate into my language</summary><QuantumUniversalTranslationPanel/></details>}
       <LiveGenerationIntelligence format={format} />
     </div>
   )

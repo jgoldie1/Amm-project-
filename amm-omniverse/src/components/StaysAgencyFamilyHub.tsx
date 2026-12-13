@@ -1,3 +1,7 @@
+import QuantumUniversalTranslationPanel from './QuantumUniversalTranslationPanel'
+import CrossVerseGlobalTalentPanel from './CrossVerseGlobalTalentPanel'
+import CrossVerseAgencyGuardianPanel from './CrossVerseAgencyGuardianPanel'
+import {AGENCY_SAFETY_REVIEW} from '../runtime/HoloLiveAgencySafety.mjs'
 import { useState } from 'react'
 import {
   STAYS_AGENCY_FAMILY_CONNECTIONS,
@@ -70,8 +74,12 @@ export default function StaysAgencyFamilyHub({onClose,initialTab='stays'}:Props)
 
         {tab==='agency'&&<>
           <FeatureGrid items={TRYAMM_CREATOR_AGENCIES.surfaces}/>
+          <details style={{marginTop:12}}><summary style={{minHeight:48,cursor:'pointer'}}>CrossVerse broadcast safety handoffs</summary><CrossVerseAgencyGuardianPanel/></details>
+   <details style={{marginTop:12}}><summary style={{minHeight:48,cursor:'pointer'}}>Global Talent Exchange</summary><CrossVerseGlobalTalentPanel/></details>
+   <details style={{marginTop:12}}><summary style={{minHeight:48,cursor:'pointer'}}>Translate into my language</summary><QuantumUniversalTranslationPanel/></details>
           <Boundary title="Creator earnings protection">{TRYAMM_CREATOR_AGENCIES.earningsRule}</Boundary>
           <Boundary title="Youth participation">{TRYAMM_CREATOR_AGENCIES.minorRule}</Boundary>
+          <details style={{marginTop:12}}><summary style={{minHeight:48,cursor:'pointer'}}>Agency Guardian · safety readiness review</summary><ul>{AGENCY_SAFETY_REVIEW.map(rule=><li key={rule}>{rule}</li>)}</ul><p>Review guidance only. No access to private creator reports, moderation sanctions or earnings granted by this panel.</p></details>
           <div style={{display:'flex',flexWrap:'wrap',gap:8,marginTop:18}}><Action label="Open TRYAMM LIVE" onClick={()=>openSystem('__showTryAMMLive')}/><Action label="Creator Commerce connection" onClick={()=>openSystem('__showEconomicLoop')}/></div>
         </>}
 

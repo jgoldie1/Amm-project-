@@ -30,7 +30,8 @@ jobs:
       - run: npm run assets:prebuild
       - run: npx vite build
       - run: npm install --no-save --package-lock=false --ignore-scripts --no-audit --no-fund @playwright/test@1.57.0
-      - run: npx playwright install --with-deps chromium
+      - name: Install and verify Chromium without unnecessary apt refresh
+        run: bash scripts/verify-chromium-install.sh
       - name: Verify desktop and mobile holographic panels
         run: npx playwright test tests/e2e/quantum-holographic-convergence.spec.ts --project=desktop-chromium --project=mobile-chromium --workers=1
       - name: Verify screenshot-driven clean StreetVerse on mobile

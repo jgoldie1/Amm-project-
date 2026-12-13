@@ -90,7 +90,10 @@ export function createMoneyLedgerEvents(order: CommerceOrder, allocation: { merc
   if (order.state !== 'FULFILLED') throw new Error('Fulfilled order required before payable ledger creation')
   const creatorMinor = allocation.creatorMinor ?? 0
   const scoutMinor = allocation.scoutMinor ?? 0
+  const amounts = [allocation.merchantMinor, creatorMinor, scoutMinor, allocation.tryammMinor]
+  if (order.currency !== 'USD' || ![order.totalMinor, ...amounts].every(n => Number.isSafeInteger(n) && n >= 0)) throw new Error('Money amounts must be nonnegative safe integer USD minor units')
   const total = allocation.merchantMinor + creatorMinor + scoutMinor + allocation.tryammMinor
+  if (!Number.isSafeInteger(total)) throw new Error('Money allocation exceeds safe integer range')
   if (total !== order.totalMinor) throw new Error('Money allocation must reconcile exactly to order total')
   if (creatorMinor && !order.creatorId) throw new Error('Creator commission requires attributed creator')
   if (scoutMinor && !order.scoutId) throw new Error('Scout commission requires attributed scout')

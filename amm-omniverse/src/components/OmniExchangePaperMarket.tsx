@@ -1,3 +1,4 @@
+import OmniExchangePracticeBotPanel from './OmniExchangePracticeBotPanel'
 import {useState} from 'react'
 import {INSTRUMENTS,newPortfolio,trade,portfolioValue,fxScenario,dripScenario} from '../runtime/omniExchangePaper.mjs'
 const money=(n:number)=>(n/100).toFixed(2)
@@ -30,12 +31,13 @@ export default function OmniExchangePaperMarket(){
  const order=(side:'buy'|'sell')=>{try{const next=trade(portfolio,id,side,Number(units));setPortfolio(next);setMessage('Fictional order recorded. No real trade occurred.');setReview('')}catch(e){setMessage(e instanceof Error?e.message:'Invalid simulated order')}}
  return <section aria-label="OmniExchange paper market" style={{display:'grid',gap:12,border:'1px solid #47717a',borderRadius:14,padding:16}}>
  <h2>OmniExchange — practice market</h2>
- <p>Fictional instruments, fixed example prices and non-redeemable practice cash. No real companies, securities, deposits, withdrawals, live quotes, AI investment advice or brokerage connection. Session-only portfolio.</p>
+ <p>Fictional instruments, fixed example prices and non-redeemable practice cash. No real orders, deposits, withdrawals, AI investment advice or brokerage connection. Read-only provider data is separate from this session-only practice portfolio.</p>
  <p>Virtual cash: ${money(portfolio.cash)} · Portfolio value: ${money(portfolioValue(portfolio))}</p>
  <label>Practice instrument <select style={button} value={id} onChange={e=>{setId(e.target.value);setReview('')}}>{INSTRUMENTS.map(x=><option key={x.id} value={x.id}>{x.name} — ${money(x.price)}</option>)}</select></label>
  <label>Whole virtual units <input style={{...button,maxWidth:100}} type="number" min="1" max="10000" step="1" value={units} onChange={e=>{setUnits(e.target.value);setReview('')}}/></label>
  <div style={{display:'flex',gap:8,flexWrap:'wrap'}}><button style={button} onClick={()=>order('buy')}>PAPER BUY</button><button style={button} onClick={()=>order('sell')}>PAPER SELL</button><button style={button} onClick={()=>{setPortfolio(newPortfolio());setMessage('Practice portfolio reset.');setReview('')}}>RESET PRACTICE</button></div>
  <div role="status">{message}</div>
+ <details><summary style={{minHeight:48,cursor:'pointer'}}>Open Quantum Trading Bot practice lab</summary><OmniExchangePracticeBotPanel/></details>
  <h3>Practice holdings</h3>{INSTRUMENTS.map(x=><div key={x.id}>{x.name}: {portfolio.positions[x.id]||0} units</div>)}
  <h3>Order journal</h3><div style={{maxHeight:180,overflowY:'auto'}}>{portfolio.trades.length===0?'No practice orders yet.':portfolio.trades.slice().reverse().map((x,i)=><div key={i}>{x.side.toUpperCase()} {x.units} × {x.id} at ${money(x.price)} · ${money(x.total)}</div>)}</div>
  <h3>World and International Exchange — market data</h3>

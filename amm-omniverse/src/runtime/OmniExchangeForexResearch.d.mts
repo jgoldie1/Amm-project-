@@ -1,0 +1,1 @@
+export function prepareForexResearch(symbol:string,quote?:{symbol:string;price:number;asOf:string;source:string;currency:string;quoteType:string}|null):{symbol:string;prompt:string;quoteIncluded:boolean;mode:'research-only';realTrading:false;orderAuthorized:false;spendingAllowed:false};

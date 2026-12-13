@@ -1,0 +1,36 @@
+{
+  "track": "modern-hebrew",
+  "speaker_id": "speaker-example",
+  "language": "he",
+  "consent": {
+    "speaker_id": "speaker-example",
+    "status": "pending",
+    "adult_reviewed": false,
+    "training_allowed": false,
+    "synthetic_speech_allowed": false,
+    "commercial_allowed": false,
+    "reviewed_by_operator": false,
+    "agreement_ref": "example-only",
+    "expires_at": "2000-01-01T00:00:00Z"
+  },
+  "clips": [
+    {
+      "file": "example-train.wav",
+      "speaker_id": "speaker-example",
+      "session_id": "session-train",
+      "split": "train",
+      "text": "שלום לכולם",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "transcript_reviewed": false
+    },
+    {
+      "file": "example-holdout.wav",
+      "speaker_id": "speaker-example",
+      "session_id": "session-holdout",
+      "split": "holdout",
+      "text": "ברוכים הבאים",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "transcript_reviewed": false
+    }
+  ]
+}

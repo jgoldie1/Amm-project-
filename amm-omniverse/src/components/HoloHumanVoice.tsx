@@ -1,3 +1,4 @@
+import {selectQuantumLocalVoice,quantumVoiceSettings} from '../runtime/QuantumVoiceLabCore.mjs'
 import {boundaryMouthCue,type BoundaryCue} from '../runtime/QuantumFaceSync.mjs'
 import {useEffect, useRef, useState} from 'react'
 
@@ -17,13 +18,15 @@ type VoiceWindow = Window & {
 
 type Props = {
   reply: string
+  readOnly?: boolean
+  languageTag?: string
   onCaption: (caption: string) => void
   onSpeechCue?: (cue: BoundaryCue|null) => void
   onDictate: (text: string) => void
   onListening: (active: boolean) => void
 }
 
-export default function HoloHumanVoice({reply, onCaption, onDictate, onListening,onSpeechCue}: Props) {
+export default function HoloHumanVoice({reply, onCaption, onDictate, onListening,onSpeechCue,readOnly=false,languageTag}: Props) {
   const browser = window as VoiceWindow
   const Recognition = browser.SpeechRecognition || browser.webkitSpeechRecognition
   const mic = useRef<Dictation | null>(null)
@@ -31,6 +34,7 @@ export default function HoloHumanVoice({reply, onCaption, onDictate, onListening
   const [listening, setListening] = useState(false)
   const [reading, setReading] = useState(false)
   const [status, setStatus] = useState('')
+  const [rate,setRate]=useState(1),[pitch,setPitch]=useState(1)
   const synth = window.speechSynthesis
 
   useEffect(() => {
@@ -67,7 +71,7 @@ export default function HoloHumanVoice({reply, onCaption, onDictate, onListening
   }
 
   function dictate() {
-    if (!Recognition) return
+    if (readOnly || !Recognition) return
     if (mic.current) {
       mic.current.stop()
       return
@@ -107,15 +111,18 @@ export default function HoloHumanVoice({reply, onCaption, onDictate, onListening
   function readReply() {
     if (!synth || !reply || reading || listening || speech.current || mic.current) return
     const voices = synth.getVoices().filter(voice => voice.localService)
-    const voice = voices.find(item => item.lang === navigator.language) ||
-      voices.find(item => item.lang.startsWith('en')) || voices[0]
+    const voice = languageTag
+      ? selectQuantumLocalVoice(voices,{languageTag,deviceLanguage:navigator.language})
+      : selectQuantumLocalVoice(voices,{deviceLanguage:navigator.language})
     if (!voice) {
-      setStatus('No local voice available. Read the reply in chat.')
+      setStatus('No matching local voice available. Read the text instead.')
       return
     }
     const line = new SpeechSynthesisUtterance(reply)
     line.voice = voice
     line.lang = voice.lang
+    const settings=quantumVoiceSettings(rate,pitch)
+    line.rate=settings.rate;line.pitch=settings.pitch
     speech.current = line
     onSpeechCue?.(null)
     // Some local voices only emit start and end events.
@@ -154,9 +161,10 @@ export default function HoloHumanVoice({reply, onCaption, onDictate, onListening
   }
 
   return <div className="host-voice">
-    <button disabled={!Recognition} aria-pressed={listening} onClick={dictate}>{listening ? 'Stop mic' : reading ? 'Interrupt & talk' : 'Tap to talk'}</button>
-    <button disabled={!reply || !synth || reading || listening} onClick={readReply}>Read reply</button>
+    {!readOnly&&<button disabled={!Recognition} aria-pressed={listening} onClick={dictate}>{listening ? 'Stop mic' : reading ? 'Interrupt & talk' : 'Tap to talk'}</button>}
+    {readOnly&&languageTag&&<details><summary style={{minHeight:48,cursor:'pointer'}}>Quantum VoiceLab settings</summary><label>Speed {rate.toFixed(1)}<input type="range" min=".5" max="1.5" step=".1" value={rate} disabled={reading} onChange={e=>setRate(Number(e.target.value))}/></label><label>Pitch {pitch.toFixed(1)}<input type="range" min=".5" max="1.5" step=".1" value={pitch} disabled={reading} onChange={e=>setPitch(Number(e.target.value))}/></label></details>}
+    <button disabled={!reply || !synth || reading || listening} onClick={readReply}>{languageTag?'Read translation · VoiceLab':'Read reply'}</button>
     <button disabled={!reading} onClick={mute}>Mute</button>
-    <small role="status">{status || (Recognition ? 'Your browser may process dictation online.' : 'Use keyboard dictation or type.')}</small>
+    <small role="status">{status || (readOnly?'Optional local voice playback. No microphone access.':Recognition ? 'Your browser may process dictation online.' : 'Use keyboard dictation or type.')}</small>
   </div>
 }

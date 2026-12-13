@@ -1,3 +1,7 @@
+import QuantumCareerPassportPanel from './QuantumCareerPassportPanel'
+import QuantumFinancialLiteracy from './QuantumFinancialLiteracy'
+import OmniExchangeHoloAcademy from './OmniExchangeHoloAcademy'
+import OmniExchangeBotFactory from './OmniExchangeBotFactory'
 import { useState } from 'react'
 import OmniExchangePaperMarket from './OmniExchangePaperMarket'
 
@@ -17,9 +21,11 @@ export default function AllAmericanFinancialAcademyHub({onClose,onOpenUniversity
    <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(230px,1fr))',gap:12}}>
     {lanes.map(item=><article key={item.title} style={{border:'1px solid #47717a',borderRadius:14,padding:16}}><h2 style={{fontSize:19,margin:'0 0 8px'}}>{item.title}</h2><p style={{lineHeight:1.6,margin:0}}>{item.detail}</p></article>)}
    </div>
+   <QuantumFinancialLiteracy/>
+   <details><summary style={{minHeight:48,cursor:'pointer'}}>Career learning passport</summary><QuantumCareerPassportPanel/></details>
    <label style={{display:'flex',alignItems:'flex-start',gap:12,lineHeight:1.5,fontSize:14}}><input type="checkbox" style={{width:22,height:22,flexShrink:0}} checked={riskAcknowledged} onChange={e=>setRiskAcknowledged(e.target.checked)}/>I understand simulations are educational and do not promise returns or place live trades.</label>
    <button style={{...btn,opacity:riskAcknowledged?1:.5}} disabled={!riskAcknowledged} onClick={onOpenUniversity}>Open existing All American University</button>
-   {riskAcknowledged&&<OmniExchangePaperMarket/>}
+   {riskAcknowledged&&<><OmniExchangeHoloAcademy/><OmniExchangeBotFactory/><OmniExchangePaperMarket/></> }
    <p style={{fontSize:12,color:'#c2dee3',lineHeight:1.65}}>Finance activity must not receive health records or patient identities from OmniCare360. Investment recommendations or execution require separate regulatory review and authorized providers.</p>
   </main>
  </section>

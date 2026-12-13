@@ -5,6 +5,7 @@ on:
       - 'amm-omniverse/tests/e2e/greenville-checkpoint-acceptance.spec.ts'
       - 'amm-omniverse/public/greenville-*'
       - 'amm-omniverse/playwright.config.ts'
+      - 'amm-omniverse/scripts/verify-chromium-install.sh'
       - 'amm-omniverse/package*.json'
       - '.github/workflows/functional-acceptance-phase3.yml'
   workflow_dispatch:
@@ -27,9 +28,22 @@ jobs:
           cache: npm
           cache-dependency-path: amm-omniverse/package-lock.json
       - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Verify Chromium repair script syntax
+        run: bash -n scripts/verify-chromium-install.sh
+      - name: Execute stewardship and character regression cases
+        run: >-
+          node --test tests/holohuman-asset-inspection.test.mjs tests/quantum-metacharacter-performance.test.mjs
+          tests/quantum-facesync.test.mjs tests/quantum-conversation-control.test.mjs tests/quantum-multihuman-session.test.mjs
+          tests/quantum-purpose-router.test.mjs tests/quantum-opportunity-practice.test.mjs tests/quantum-stewardship-budget.test.mjs
+          tests/quantum-impact-review.test.mjs tests/quantum-storehouse-resource-review.test.mjs
+          tests/quantum-storehouse-coordination.test.mjs tests/kingdom-central-coordination.test.mjs
+          tests/omniexchange-forex-research.test.mjs tests/omniexchange-practice-bot.test.mjs tests/omniexchange-holo-academy.test.mjs tests/omniexchange-bot-factory.test.mjs tests/quantum-financial-literacy.test.mjs tests/streetverse-life-academy.test.mjs tests/quantum-career-passport.test.mjs tests/streetverse-mobile-input-safety.test.mjs tests/streetverse-mobile-save.test.mjs tests/streetverse-learning-stations.test.mjs tests/streetverse-mission-instructor.test.mjs tests/streetverse-conduct-review.test.mjs tests/hololive-agency-safety.test.mjs tests/crossverse-agency-guardian.test.mjs tests/crossverse-global-talent.test.mjs tests/quantum-universal-translation.test.mjs tests/quantum-voicelab-core.test.mjs tests/streetverse-player-first-mission-contract.test.mjs
+      - name: Verify private voice corpus and original voice engine with synthetic fixtures
+        run: python3 -m unittest discover -s voice-research -p 'test_*.py'
       - run: npm run build
       - run: npm install --no-save --package-lock=false --ignore-scripts --no-audit --no-fund @playwright/test@1.56.1
-      - run: npx playwright install --with-deps chromium
+      - name: Install and verify Chromium without unnecessary apt refresh
+        run: bash scripts/verify-chromium-install.sh
       - name: Run actual checkpoint and navigation controls
         run: npx playwright test tests/e2e/greenville-checkpoint-acceptance.spec.ts --workers=2 --retries=0
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

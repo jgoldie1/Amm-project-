@@ -1,0 +1,2 @@
+export const SAFETY_ACTIONS:readonly string[];
+export function planCrossVerseSafetyReview(input:{platform:string;action:string;recordingRequested?:boolean}):{platform:string;action:string;route:'existing-tryamm-moderation'|'provider-native-review';requiresProviderReview:boolean;humanApprovalRequired:boolean;recordingConsentRequired:boolean;recordingAuthorized:false;providerAuthorized:false;externalExecution:false;accountSanctionAuthorized:false;publicEvidenceAuthorized:false;mergedChat:false;earningsChanged:false;automaticCrossPlatformBan:false};

@@ -1,3 +1,4 @@
+import StreetVerseConductDesk from './StreetVerseConductDesk'
 import {useEffect,useMemo,useRef,useState} from 'react'
 import {Canvas,useFrame} from '@react-three/fiber'
 import * as THREE from 'three'
@@ -37,6 +38,7 @@ export default function StreetVerseGlobalSafetyDesk({city,onClose}:{city:{id:str
  <button style={btn} disabled={Boolean(incident&&incident.stage<STAGES.length-1)} onClick={()=>setIncident({service,stage:0})}>Request fictional response</button>
  {incident&&<section aria-label="Dispatch story"><h2>{incident.service}</h2><div role="status">{STAGES[incident.stage]} · {incident.stage+1}/{STAGES.length}</div><button style={btn} disabled={incident.stage===STAGES.length-1} onClick={()=>setIncident(prev=>prev?{...prev,stage:Math.min(STAGES.length-1,prev.stage+1)}:null)}>Advance response story</button>{incident.stage>=4&&['Ambulance / EMS','Fire department','Accessible evacuation','Search and rescue'].includes(incident.service)&&<button style={btn} onClick={()=>setHospitalHandoff(true)}>Continue to virtual hospital</button>}</section>}
  {incident&&kind&&<section aria-label="Animated response vehicle prototype"><h2>Vehicle response preview</h2><div style={{height:240,background:'#9cb5c8'}}><Canvas dpr={1} camera={{position:[0,10,20],fov:52}}><ambientLight intensity={1.5}/><directionalLight position={[5,8,5]} intensity={2}/><mesh position={[0,-.1,0]}><boxGeometry args={[24,.2,8]}/><meshStandardMaterial color="#4b5359"/></mesh><ResponseVehicle key={incident.service} kind={kind} stage={incident.stage}/></Canvas></div><small>Isolated animated prototype; sheriff uses a generic patrol car. No live city route or actual dispatch.</small></section>}
+ <StreetVerseConductDesk cityId={city.id}/>
  <section><h2>Public safety and justice careers</h2><label>Career<select style={{display:'block',width:'100%',minHeight:48}} value={career} onChange={e=>setCareer(e.target.value)}>{careers.map(c=><option key={c} value={c}>{c.replace(/-/g,' ')}</option>)}</select></label><p role="status">{['Report for fictional shift','Community assistance / dialogue','Document story outcome','Shift complete'][step]}</p><button style={btn} disabled={step>=3} onClick={()=>setCareerSteps(prev=>({...prev,[career]:Math.min(3,(prev[career]||0)+1)}))}>Advance fictional shift</button></section>
  <section><h2>Justice district directory</h2><p>{JUSTICE_LOCATIONS.map(s=>s.replace(/-/g,' ')).join(' • ')}</p><small>Directory only; no physical court or corrections interiors yet.</small></section>
  </div></main>
