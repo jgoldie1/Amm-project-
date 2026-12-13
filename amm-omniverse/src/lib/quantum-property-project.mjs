@@ -5,7 +5,7 @@ export function compilePropertyProject({type='apartment',title='Chicago-inspired
  if(!Object.hasOwn(profiles,type)||typeof title!=='string'||!title.trim()||title.length>100||![westFloors,eastFloors].every(n=>Number.isInteger(n)&&n>=1&&n<=5)||typeof showTransit!=='boolean')throw new Error('Invalid property specification');
  const base=buildPropertyCutaway(),parts=[];
  // The original west building has four floors. Clone its top floor for a fifth when requested.
- const all=[...base.parts,...base.parts.filter(p=>/^west-[a-z]+-3(?:-|$)/.test(p.id)).map(p=>({...p,id:p.id.replace(/^(west-[a-z]+-)3/,'$14'),y:p.y+3.4}))];
+ const all=[...base.parts,...base.parts.filter(p=>/^west-[a-z]+-3(?:-|$)/.test(p.id)).map(p=>({...p,id:p.id.replace(/^(west-[a-z]+-)3/,(_,prefix)=>prefix+'4'),y:p.y+3.4}))];
  for(const p of all){
  if(!showTransit&&p.level==='transit')continue;
  const m=p.id.match(/^(west|east)-[a-z]+-(\d+)(?:-(\d+))?$/);
