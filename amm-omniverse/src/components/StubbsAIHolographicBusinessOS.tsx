@@ -1,5 +1,6 @@
 import {useMemo,useState} from 'react'
 import QuantumTractionPanel from './QuantumTractionPanel'
+import QuantumERPPlaybookPanel from './QuantumERPPlaybookPanel'
 import QuantumEngineeringEvidencePanel from './QuantumEngineeringEvidencePanel'
 import {BUSINESS_IN_A_BOX_PRICING,priceFor} from '../data/ElSaturnLaunchPriceBook'
 import {STUBBS_AI_BUSINESS_OS_CHANNELS,STUBBS_AI_BUSINESS_OS_MARKET_SEGMENTS,STUBBS_AI_BUSINESS_OS_SALES_MOTION} from '../data/StubbsAIBusinessOSGoToMarket'
@@ -87,6 +88,7 @@ export default function StubbsAIHolographicBusinessOS(){
 
     {view==='command'&&<>
       <QuantumTractionPanel />
+      <QuantumERPPlaybookPanel />
       <QuantumEngineeringEvidencePanel />
       <section aria-label="Holographic company map" data-spatial-mode="holographic-command-room-v1" style={holoStage}>
         <div aria-hidden="true" style={coreOrb}><span style={{fontSize:10,letterSpacing:2}}>STUBBS AI</span><strong style={{fontSize:18}}>CORE</strong></div>
