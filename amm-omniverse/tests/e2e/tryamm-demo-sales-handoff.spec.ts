@@ -1,0 +1,16 @@
+import {test,expect} from '@playwright/test'
+test('existing website demonstration leads to clear package estimate',async({page})=>{
+ await page.goto('/site-demo.html?template=01')
+ const panel=page.getByRole('region',{name:'TRYAMM website packages'})
+ await expect(panel).toBeVisible()
+ await expect(panel.getByText('Proposed one-time setup:',{exact:false})).toContainText('$499')
+ await panel.getByLabel('Proposed website package').selectOption('experience')
+ await expect(panel.getByText('Proposed one-time setup:',{exact:false})).toContainText('$1,250')
+ await panel.getByLabel('Proposed website package').selectOption('digital-twin')
+ await expect(panel.getByText('Proposed one-time setup:',{exact:false})).toContainText('$2,500')
+ await expect(panel.getByRole('link',{name:'Continue to website setup'})).toHaveAttribute('href','/business-app.html?template=01#template-store')
+ const download=page.waitForEvent('download')
+ await panel.getByRole('button',{name:'Download website estimate'}).click()
+ expect((await download).suggestedFilename()).toBe('TRYAMM-website-estimate-01.json')
+ await expect(panel.getByRole('status')).toContainText('No order or payment')
+})
