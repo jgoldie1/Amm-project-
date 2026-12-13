@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { GENRE_PROFILES, MUSIC_PROJECT_TYPES } from '../lib/music/universalImmersiveMusic';
 
 import AniyahVocalBooth from './AniyahVocalBooth';
+import AniyahEffectPreview from './AniyahEffectPreview';
 import { renderInstrumental } from '../lib/music/instrumental-preview.mjs';
 
 type Action = 'ai-producer' | 'preview' | 'keep' | 'undo' | 'redo' | 'rollback' | 'history' | 'immersive' | 'release';
@@ -83,6 +84,7 @@ export default function MusicCreatorStudio() {
         {audioUrl && <><audio controls src={audioUrl} style={{ width: '100%' }} /><a href={audioUrl} download="aniyah-instrumental.wav">Download WAV</a></>}
       </section>
 
+      <AniyahEffectPreview bpm={bpm} />
       <AniyahVocalBooth />
 
       <section aria-label="Safe editing controls" style={{ marginTop: 24 }}>
