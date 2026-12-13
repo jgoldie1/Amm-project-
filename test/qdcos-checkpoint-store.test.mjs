@@ -43,3 +43,9 @@ test('ciphertext cannot be copied into a different logical scope',async t=>{
  await writeFile(join(opts.directory,'other.checkpoint'),await readFile(join(opts.directory,'pilot.checkpoint')),{mode:0o600});
  await assert.rejects(openCheckpointStore({...opts,scope:'other'}));
 });
+
+test('exclusive local writer lock prevents a second store from replacing progress',async t=>{
+ const opts=await fixture(t),s=await openCheckpointStore(opts);
+ try{await s.apply(submit,0);await assert.rejects(openCheckpointStore(opts),{code:'EEXIST'});assert.equal(s.snapshot().jobs.length,1);}finally{await s.close();}
+ const recovered=await openCheckpointStore(opts);try{assert.equal(recovered.snapshot().jobs.length,1);}finally{await recovered.close();}
+});
