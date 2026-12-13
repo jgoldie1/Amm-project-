@@ -1,3 +1,4 @@
+import QuantumUniversalTranslationPanel from './QuantumUniversalTranslationPanel'
 import CrossVerseGlobalTalentPanel from './CrossVerseGlobalTalentPanel'
 import CrossVerseAgencyGuardianPanel from './CrossVerseAgencyGuardianPanel'
 import {MY_TRIBE_FOUNDER_BUSINESSES, MY_TRIBE_CROSSVERSE_RULES} from '../data/MyTribeFounderBusinessCatalog'
@@ -15,6 +16,7 @@ export default function CrossVerseCreatorEconomyCenter({onClose}:{onClose:()=>vo
    <section aria-label="My Tribe accessible founder businesses" style={{padding:16,marginTop:14,border:'1px solid #4d7d89',borderRadius:12,background:'#0d2637'}}><h2>My Tribe · Disability Founder Businesses</h2><p>Explore six accessible founder pathways. Cross-world shops and payments require owner approval and verified activation; no in-game income is promised.</p><ul>{MY_TRIBE_FOUNDER_BUSINESSES.map(b=><li key={b.id}><strong>{b.name}</strong> — {b.services.join(' · ')}</li>)}</ul><p>Worlds: {MY_TRIBE_CROSSVERSE_RULES.destinations.join(' · ')}</p><a href="/streetverse-business.html" style={{color:'#79ecff'}}>Explore StreetVerse Business District</a></section>
    <details style={{marginTop:12}}><summary style={{minHeight:48,cursor:'pointer'}}>Cross-platform agency safety and moderation</summary><CrossVerseAgencyGuardianPanel/></details>
    <details style={{marginTop:12}}><summary style={{minHeight:48,cursor:'pointer'}}>Global Talent Exchange</summary><CrossVerseGlobalTalentPanel/></details>
+   <details style={{marginTop:12}}><summary style={{minHeight:48,cursor:'pointer'}}>Translate into my language</summary><QuantumUniversalTranslationPanel/></details>
    <AniyahCrossBorderLiteracy/>
    <section style={{marginTop:14}}><HoloCreditChannelShop channel='CROSSVERSE' title='CrossVerse Credit Utilities'/></section>
    <section style={{marginTop:12}}><CreatorCreditMarketplace/></section>
