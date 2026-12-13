@@ -49,17 +49,18 @@ function stepMultiMediumVehicle(original,input={},dt=1/60){
    if(wantsGround&&(flightMode==='flight'||flightMode==='transition-up'))flightMode='transition-down'
    const transitionRate=dt/Math.max(.25,p.transitionSeconds||1.8)
    if(flightMode==='transition-up'){transition=Math.min(1,transition+transitionRate);if(transition>=1)flightMode='flight'}
-   else if(flightMode==='transition-down'){transition=Math.max(0,transition-transitionRate);if(transition<=0)flightMode='ground'}
+   else if(flightMode==='transition-down'){transition=Math.max(0,transition-transitionRate);if(transition<=0&&y<=0)flightMode='ground'}
    else transition=flightMode==='flight'?1:0
    if(flightMode==='ground'){
      verticalSpeed=0;y=0;pitch+=(0-pitch)*Math.min(1,dt*4);roll+=(0-roll)*Math.min(1,dt*4)
      speed=clamp(speed,0,p.groundMaxSpeed)
    }else{
-     const vertical=clamp(input.vertical,-1,1)
+     const vertical=flightMode==='transition-down'?-0.45:clamp(input.vertical,-1,1)
      verticalSpeed+=(vertical*p.verticalAccel-verticalSpeed*.34)*dt
      verticalSpeed=clamp(verticalSpeed,-p.maxVertical,p.maxVertical)
      y=Math.max(0,y+verticalSpeed*dt)
      if(y===0&&verticalSpeed<0)verticalSpeed=0
+     if(flightMode==='transition-down'&&transition<=0&&y===0){flightMode='ground';verticalSpeed=0;speed=Math.min(speed,p.groundMaxSpeed)}
      pitch+=((pitchInput*.36)-pitch)*Math.min(1,p.pitchRate*dt*3)
      roll+=((rollInput*.52)-roll)*Math.min(1,p.rollRate*dt*3)
    }
