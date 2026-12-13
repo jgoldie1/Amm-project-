@@ -1,0 +1,1 @@
+export function conversationPose(input?:{listening?:boolean;speaking?:boolean;reducedMotion?:boolean;timeMs?:number}):{phase:'listening'|'speaking'|'idle';speaking:boolean;headNod:number;allowGreeting:boolean;micAutoStart:false;fullDuplexVerified:false};

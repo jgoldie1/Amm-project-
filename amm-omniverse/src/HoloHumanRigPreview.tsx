@@ -1,13 +1,16 @@
+import {conversationPose} from './runtime/QuantumConversationControl.mjs'
 import {boundaryCueTrack,type BoundaryCue} from './runtime/QuantumFaceSync.mjs'
 import {samplePerformance} from './runtime/QuantumMetaCharacterPerformance.mjs'
 import {useEffect,useRef,useState} from 'react'
 import * as THREE from 'three'
-type Props={person:'ARIA'|'NOVA';holographic:boolean;motion:boolean;speaking?:boolean;speechCue?:BoundaryCue|null;customization?:{outfit:string;hair:string;skin:string;expression:string}}
-export default function HoloHumanRigPreview({person,holographic,motion,speaking=false,speechCue=null,customization}:Props){
+type Props={person:'ARIA'|'NOVA';holographic:boolean;motion:boolean;speaking?:boolean;listening?:boolean;speechCue?:BoundaryCue|null;customization?:{outfit:string;hair:string;skin:string;expression:string}}
+export default function HoloHumanRigPreview({person,holographic,motion,speaking=false,listening=false,speechCue=null,customization}:Props){
  const outfit=customization?.outfit, hair=customization?.hair, skinColor=customization?.skin, expression=customization?.expression
  const host=useRef<HTMLDivElement>(null)
  const active=useRef(motion)
  const talking=useRef(speaking)
+ const listeningRef=useRef(listening)
+ useEffect(()=>{listeningRef.current=listening},[listening])
  const cueRef=useRef(speechCue)
  useEffect(()=>{cueRef.current=speechCue},[speechCue])
  useEffect(()=>{talking.current=speaking},[speaking])
@@ -81,13 +84,15 @@ export default function HoloHumanRigPreview({person,holographic,motion,speaking=
   let frame=0
   function render(time:number){
    const timed=boundaryCueTrack(cueRef.current,time)
-   const p=samplePerformance({...(timed||{}),timeMs:time,speaking:talking.current,motion:active.current,reducedMotion:reduce.matches,mood:expression==='Serious'?'serious':expression==='Friendly'?'friendly':'neutral'})
+   const pose=conversationPose({listening:listeningRef.current,speaking:talking.current,reducedMotion:reduce.matches,timeMs:time})
+   const p=samplePerformance({...(timed||{}),timeMs:time,speaking:pose.speaking,motion:active.current&&pose.allowGreeting,reducedMotion:reduce.matches,mood:expression==='Serious'?'serious':expression==='Friendly'?'friendly':'neutral'})
    const restingMouth=expression==='Serious'?.08:1
-   mouth.scale.y=timed&&!reduce.matches&&talking.current ? .08+p.jawOpen*1.5:restingMouth+p.jawOpen*1.5
+   mouth.scale.y=timed&&!reduce.matches&&pose.speaking ? .08+p.jawOpen*1.5:restingMouth+p.jawOpen*1.5
    mouth.scale.x=1+p.mouthWide*.35-p.mouthRound*.25
    eyes.forEach(eye=>{eye.scale.y=Math.max(.08,1-p.blink)})
    root.rotation.y=p.bodyYaw
    head.rotation.y=p.headYaw
+   head.rotation.x=pose.headNod
    arms[1].shoulder.rotation.z=p.rightShoulder
    arms[1].elbow.rotation.z=p.rightElbow
    legs.forEach(({hip,knee},i)=>{hip.rotation.x=i===0?p.leftHip:p.rightHip;knee.rotation.x=i===0?p.leftKnee:p.rightKnee})
