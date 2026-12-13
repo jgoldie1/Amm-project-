@@ -5,6 +5,7 @@ on:
       - 'amm-omniverse/tests/e2e/greenville-checkpoint-acceptance.spec.ts'
       - 'amm-omniverse/public/greenville-*'
       - 'amm-omniverse/playwright.config.ts'
+      - 'amm-omniverse/scripts/verify-chromium-install.sh'
       - 'amm-omniverse/package*.json'
       - '.github/workflows/functional-acceptance-phase3.yml'
   workflow_dispatch:
@@ -29,7 +30,8 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run build
       - run: npm install --no-save --package-lock=false --ignore-scripts --no-audit --no-fund @playwright/test@1.56.1
-      - run: npx playwright install --with-deps chromium
+      - name: Install and verify Chromium without unnecessary apt refresh
+        run: bash scripts/verify-chromium-install.sh
       - name: Run actual checkpoint and navigation controls
         run: npx playwright test tests/e2e/greenville-checkpoint-acceptance.spec.ts --workers=2 --retries=0
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
