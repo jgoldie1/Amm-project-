@@ -1,0 +1,25 @@
+name: Super VQuantum character and commerce
+on:
+  pull_request:
+    paths:
+      - 'amm-omniverse/src/quantum-character-engine/**'
+      - 'amm-omniverse/src/game/characters/**'
+      - 'amm-omniverse/src/components/StreetVerse*'
+      - 'amm-omniverse/src/holohuman-entry.tsx'
+      - 'amm-omniverse/public/**'
+      - 'public/**'
+      - 'amm-omniverse/tests/**'
+      - '.github/workflows/super-vquantum-character-commerce.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test amm-omniverse/tests/quantum-commercial-regression.test.mjs amm-omniverse/tests/quantum-character-engine-bridge.test.mjs amm-omniverse/tests/flagship-character-navigation.test.mjs
