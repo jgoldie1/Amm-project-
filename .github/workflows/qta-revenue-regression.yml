@@ -1,0 +1,21 @@
+name: QTA revenue regression
+on:
+  pull_request:
+  push:
+    branches: [main, feat/qta-revenue-foundation]
+permissions:
+  contents: read
+jobs:
+  revenue-unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check lib/qta-revenue.mjs
+      - run: node --test test/qta-revenue.test.mjs
+
+      - run: node --check lib/qta-creator-payout.mjs
+      - run: node --test test/qta-creator-payout.test.mjs
