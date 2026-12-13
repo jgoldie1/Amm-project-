@@ -20,6 +20,8 @@ on:
       - 'amm-omniverse/tests/streetverse-property-exhibit.test.mjs'
       - 'amm-omniverse/src/lib/quantum-property-navigation.mjs'
       - 'amm-omniverse/tests/quantum-property-navigation.test.mjs'
+      - 'amm-omniverse/src/lib/quantum-building-services.mjs'
+      - 'amm-omniverse/tests/quantum-building-services.test.mjs'
       - '.github/workflows/quantum-property-cutaway.yml'
 permissions:
   contents: read
@@ -29,7 +31,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-      - run: node --test amm-omniverse/tests/quantum-property-navigation.test.mjs amm-omniverse/tests/quantum-property-cutaway.test.mjs amm-omniverse/tests/quantum-property-project.test.mjs amm-omniverse/tests/quantum-property-glb.test.mjs amm-omniverse/tests/quantum-property-asset-contract.test.mjs
+      - run: node --test amm-omniverse/tests/quantum-building-services.test.mjs amm-omniverse/tests/quantum-property-navigation.test.mjs amm-omniverse/tests/quantum-property-cutaway.test.mjs amm-omniverse/tests/quantum-property-project.test.mjs amm-omniverse/tests/quantum-property-glb.test.mjs amm-omniverse/tests/quantum-property-asset-contract.test.mjs
       - name: Install isolated pinned Three.js loader
         run: npm install --prefix "$RUNNER_TEMP/tryamm-property-loader" --no-save --package-lock=false --ignore-scripts --no-audit --no-fund three@0.184.0
       - name: Verify GLB with actual Three.js loader
