@@ -1,4 +1,5 @@
 import {useEffect,useMemo,useState} from 'react'
+import StreetVerseCampusCodeQuest from './StreetVerseCampusCodeQuest'
 import {GREENVILLE_CAMPUS_ZONES} from '../runtime/StreetVerseGreenvilleCampusBirthdayRuntime'
 
 const STAGES=[
@@ -13,6 +14,7 @@ const STAGES=[
 ] as const
 
 export default function StreetVerseGreenvilleBirthdayHUD(){
+ const codeQuestMode=new URLSearchParams(window.location.search).get('codequest')==='1'
  const [index,setIndex]=useState(()=>{try{return Math.max(0,Math.min(STAGES.length,Number(localStorage.getItem('tryamm.greenville.birthday.stage.v2')||0)||0))}catch{return 0}})
  const [position,setPosition]=useState<{x:number;z:number}|null>(null)
  const [worldReady,setWorldReady]=useState(false)
@@ -32,7 +34,7 @@ export default function StreetVerseGreenvilleBirthdayHUD(){
   window.addEventListener('tryamm:greenville-campus-assets-ready',onReady)
   return()=>{window.removeEventListener('tryamm:streetverse-player-position',onPosition);window.removeEventListener('tryamm:greenville-campus-assets-ready',onReady)}
  },[])
- useEffect(()=>{try{localStorage.setItem('tryamm.greenville.birthday.stage.v2',String(index))}catch{}},[index])
+ useEffect(()=>{if(!codeQuestMode){try{localStorage.setItem('tryamm.greenville.birthday.stage.v2',String(index))}catch{}}},[index,codeQuestMode])
  const target=GREENVILLE_CAMPUS_ZONES[index]||null
  const distance=position&&target?Math.hypot(position.x-target.x,position.z-target.z):null
  const withinCheckpoint=worldReady&&distance!==null&&distance<=10
@@ -45,6 +47,7 @@ export default function StreetVerseGreenvilleBirthdayHUD(){
    setIndex(i=>Math.min(STAGES.length,i+1))
  }
  const progress=useMemo(()=>Math.round((Math.min(index,STAGES.length)/STAGES.length)*100),[index])
+ if(codeQuestMode)return <StreetVerseCampusCodeQuest worldReady={worldReady} position={position}/>
  return <aside data-greenville-birthday="true" style={{position:'fixed',left:'max(10px,env(safe-area-inset-left))',top:'calc(env(safe-area-inset-top) + 62px)',zIndex:48000,width:open?290:'auto',maxWidth:'calc(100vw - 20px)',border:'1px solid #f1c85b',borderRadius:16,background:'rgba(13,22,35,.96)',color:'#fff',boxShadow:'0 16px 48px #000a',fontFamily:'system-ui,sans-serif'}}>
    <button type="button" onClick={()=>setOpen(v=>!v)} style={{width:'100%',minHeight:50,padding:'9px 12px',border:0,borderRadius:16,background:'linear-gradient(135deg,#173e68,#5e2b84)',color:'#fff',fontWeight:950,textAlign:'left'}}>🎂 JACOBIE • GREENVILLE {progress}%</button>
    {open&&<div style={{display:'grid',gap:9,padding:12}}>
