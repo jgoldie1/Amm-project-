@@ -1,4 +1,5 @@
 import {useState} from 'react'
+import filmLaunchDemos from '../data/filmLaunchDemos.json'
 
 const presets=[
   {name:'Short film',prompt:'Establish the character and setting; introduce a conflict; resolve it visually.'},
@@ -16,6 +17,14 @@ export default function FilmPlanningPanel({onUsePrompt}:{onUsePrompt:(prompt:str
   const [shots,setShots]=useState<string[]>(['Establish the setting','Introduce the action','Resolve or close the scene'])
   const [rights,setRights]=useState(false)
   const [status,setStatus]=useState('')
+  function loadDemo(id:string){
+    const demo=filmLaunchDemos.find(d=>d.id===id)
+    if(!demo)return
+    if((title.trim()||brief.trim())&&!window.confirm('Replace your current film plan with this demo? Export your existing plan first if needed.'))return
+    setTitle(demo.title);setFormat(demo.format);setBrief(demo.brief)
+    setShots(demo.shots.map((shot,i)=>'Shot '+(i+1)+' • '+shot.seconds+' seconds: '+shot.description))
+    setRights(true);setStatus('Loaded '+demo.durationSeconds+'-second planning template. No footage has been rendered.')
+  }
   const valid=Boolean(title.trim()&&brief.trim()&&shots.length&&shots.every(s=>s.trim()))
   function plan(){
     return {schema:'tryamm-film-planning-v1',title:title.trim(),format,brief:brief.trim(),shots:shots.map((description,index)=>({number:index+1,description:description.trim()})),rightsReviewRequested:rights,status:'planning-only'}
@@ -36,6 +45,8 @@ export default function FilmPlanningPanel({onUsePrompt}:{onUsePrompt:(prompt:str
   return <details style={{border:'1px solid #40556d',padding:14,borderRadius:12,marginTop:12}}>
     <summary style={{cursor:'pointer',minHeight:44,fontWeight:800}}>HOLOSTUDIOS • FILM PLANNER & PROMPT VAULT</summary>
     <p>Plan a project before rendering. Templates are original starter prompts, not AI-generated footage. Unsaved plans are temporary; export a copy to keep your work.</p>
+    <h3>Launch demonstration projects</h3>
+    <div style={{display:'flex',gap:8,flexWrap:'wrap',marginBottom:12}}>{filmLaunchDemos.map(d=><button type="button" key={d.id} style={button} onClick={()=>loadDemo(d.id)}>Load {d.title} ({d.durationSeconds}s)</button>)}</div>
     <label>Film title<input style={field} maxLength={120} value={title} onChange={e=>setTitle(e.target.value)}/></label>
     <div style={{display:'flex',gap:8,flexWrap:'wrap',margin:'12px 0'}}>{presets.map(p=><button type="button" key={p.name} aria-pressed={format===p.name} style={button} onClick={()=>{setFormat(p.name);setStatus('Template selected. Add its instructions to your brief using the button below.')}}>{p.name}</button>)}</div>
     <button type="button" style={button} onClick={()=>setBrief(v=>[v,presets.find(p=>p.name===format)?.prompt||''].filter(Boolean).join('\n').slice(0,4000))}>Insert selected prompt</button>
