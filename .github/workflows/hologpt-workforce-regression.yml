@@ -1,0 +1,41 @@
+name: Super VQuantum HoloGPT Workforce
+on:
+  push:
+    branches: [feat/hologpt-evidence-improvement-loop]
+  pull_request:
+    paths:
+      - 'amm-omniverse/src/runtime/HoloGPTWorkforceRouter.ts'
+      - 'amm-omniverse/src/runtime/HoloGPTMasterOrchestrator.mjs'
+      - 'amm-omniverse/src/runtime/HoloGPTObjectiveWorker.mjs'
+      - 'amm-omniverse/src/runtime/HoloGPTImprovementReview.ts'
+      - 'amm-omniverse/src/runtime/HoloGPTHumanAuthorityKernel.ts'
+      - 'amm-omniverse/src/runtime/HoloGPTAutonomousRepairEngine.ts'
+      - 'amm-omniverse/public/tryamm-growth-review.mjs'
+      - 'amm-omniverse/public/tryamm-scout-sales.mjs'
+      - 'amm-omniverse/api/ai/answer.js'
+      - 'amm-omniverse/api/_lib/hologpt-request-budget.mjs'
+      - 'amm-omniverse/src/runtime/TRYAMMComplianceEvidence.mjs'
+      - 'amm-omniverse/src/runtime/TRYAMMLegalMatterReview.mjs'
+      - 'amm-omniverse/src/runtime/TRYAMMReparatoryJustice.mjs'
+      - 'amm-omniverse/tests/tryamm-reparatory-justice.test.mjs'
+      - 'amm-omniverse/tests/tryamm-legal-matter.test.mjs'
+      - 'amm-omniverse/src/components/TRYAMMComplianceCenter.tsx'
+      - 'amm-omniverse/tests/tryamm-compliance-evidence.test.mjs'
+      - 'amm-omniverse/tests/hologpt-*.mjs'
+      - 'amm-omniverse/tests/scout-sales.test.mjs'
+      - '.github/workflows/hologpt-workforce-regression.yml'
+permissions:
+  contents: read
+jobs:
+  workforce:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: amm-omniverse
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: node --test tests/tryamm-reparatory-justice.test.mjs tests/tryamm-legal-matter.test.mjs tests/tryamm-compliance-evidence.test.mjs tests/hologpt-request-budget.test.mjs tests/hologpt-objective-worker.test.mjs tests/hologpt-master-orchestrator.test.mjs tests/hologpt-workforce.test.mjs tests/hologpt-improvement-review.test.mjs tests/scout-sales.test.mjs tests/hologpt-human-authority-contract.mjs tests/hologpt-autonomous-repair-contract.mjs tests/hologpt-build-guardian-contract.mjs

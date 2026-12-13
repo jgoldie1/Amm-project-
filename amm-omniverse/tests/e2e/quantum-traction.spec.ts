@@ -1,0 +1,22 @@
+import {test,expect} from '@playwright/test'
+test('Business OS records local milestone references without verified revenue claims',async({page})=>{
+ test.setTimeout(90000)
+ await page.goto('/business-os')
+ const panel=page.getByRole('region',{name:'Quantum Traction Review'})
+ await expect(panel).toBeVisible({timeout:30000})
+ await panel.getByLabel('Anonymous customer reference').fill('customer-1')
+ await panel.getByLabel('Opaque evidence reference').fill('interview-1')
+ await panel.getByRole('button',{name:'Add reported milestone'}).click()
+ await expect(panel.getByRole('status')).toHaveText('1 referenced customers · 0 reconciliation gaps')
+ await expect(panel.getByText('Independently verified revenue: not established. No investment readiness certification.')).toBeVisible()
+ await panel.getByRole('button',{name:'Clear session references'}).click()
+ await expect(panel.getByRole('status')).toHaveText('0 referenced customers · 0 reconciliation gaps')
+})
+test('ministry starter connects to existing products and does not imply giving is enabled',async({page})=>{
+ await page.goto('/servants-of-christ')
+ const starter=page.getByRole('region',{name:'Church website starter'})
+ await expect(starter).toBeVisible({timeout:30000})
+ await expect(starter.getByRole('link',{name:'BIBLE STUDY'})).toHaveAttribute('href','/faithverse')
+ await expect(starter.getByRole('link',{name:'LIVE STUDIO'})).toHaveAttribute('href','/live')
+ await expect(starter.getByText(/verified giving setup are required/)).toBeVisible()
+})
