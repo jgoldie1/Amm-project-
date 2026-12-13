@@ -8,6 +8,21 @@ test('iPhone-sized StreetVerse starts with optional HUD hidden and movement reac
  const root=page.locator('[data-streetverse-world-root]')
  await expect(root).toHaveAttribute('data-hud-focus','true',{timeout:60000})
  console.log('[clean-screen] focus ready')
+ await expect(page.getByRole('button',{name:/LIVE TEST/})).toHaveCount(0)
+ const canvas=root.locator(':scope > canvas')
+ await expect(canvas).toBeVisible()
+ const assertCanvasFillsWorld=async()=>{await expect.poll(()=>root.evaluate(el=>{
+   const c=el.querySelector(':scope > canvas')
+   if(!c)return false
+   const a=el.getBoundingClientRect(),b=c.getBoundingClientRect()
+   return Math.abs(a.width-b.width)<=1&&Math.abs(a.height-b.height)<=1&&Math.abs(a.left-b.left)<=1&&Math.abs(a.top-b.top)<=1
+ })).toBe(true)}
+ await assertCanvasFillsWorld()
+ await page.setViewportSize({width:550,height:375})
+ await assertCanvasFillsWorld()
+ await page.setViewportSize({width:375,height:550})
+ await assertCanvasFillsWorld()
+
  const optional=root.locator('[data-streetverse-optional-diagnostics]')
  expect(await optional.count()).toBeGreaterThanOrEqual(25)
  await expect(root.locator('[data-streetverse-optional-diagnostics]:visible')).toHaveCount(0)
@@ -32,6 +47,7 @@ test('iPhone-sized StreetVerse starts with optional HUD hidden and movement reac
  await root.getByRole('menuitem',{name:/SHOW FULL HUD/}).click({timeout:10000})
  await expect(root).toHaveAttribute('data-hud-focus','false')
  await expect(root.locator('[data-streetverse-optional-diagnostics][hidden]')).toHaveCount(0)
+ await expect(page.getByRole('button',{name:/LIVE TEST/})).toHaveCount(0)
  const exit=root.getByRole('button',{name:'Exit StreetVerse',exact:true})
  await expect(exit).toBeVisible()
  await expect.poll(()=>exit.evaluate(el=>{const r=el.getBoundingClientRect();const hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return r.width>=44&&r.height>=44&&!!hit&&(hit===el||el.contains(hit))}),{message:'Full HUD Exit must remain reachable'}).toBe(true)
