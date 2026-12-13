@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import {addStreetVerseChicagoFullRailNetwork3D} from '../src/runtime/StreetVerseChicagoFullRailNetwork3D.ts';
+import {addStreetVerseChicagoFullRailNetwork3D,chicagoRailStations,advanceChicagoRailPosition} from '../src/runtime/StreetVerseChicagoFullRailNetwork3D.ts';
 
 test('eight synthetic rail lines mount and train doors retain individual positions',()=>{
  const old={window:globalThis.window,document:globalThis.document,requestAnimationFrame:globalThis.requestAnimationFrame,cancelAnimationFrame:globalThis.cancelAnimationFrame};
@@ -34,7 +34,7 @@ test('eight synthetic rail lines mount and train doors retain individual positio
   emit('tryamm:l-train-doors',{lineId:'red',open:true});
   assert.equal(red.userData.doorsOpen,false);pose(false);
   // Place the simulated vehicle at the first synthetic target, with speed zero.
-  red.position.x=-29;
+  red.position.x=chicagoRailStations('red')[0].trainX;
   emit('tryamm:l-train-doors',{lineId:'red',open:true});
   assert.equal(red.userData.doorsOpen,true);pose(true);
   emit('tryamm:l-train-doors',{lineId:'red',open:false});
@@ -69,4 +69,20 @@ test('mobile pilot mounts only Pink Line, reduces crowds and removes scene on di
   runtime?.dispose();
   for(const [k,v] of Object.entries(old)){if(v===undefined)delete globalThis[k];else globalThis[k]=v;}
  }
+});
+
+test('synthetic stops follow platform spacing and remain within track bounds',()=>{
+ for(const id of ['red','blue','brown','green','orange','pink','purple','yellow']){
+  const stations=chicagoRailStations(id);
+  assert.ok(stations.length>=3);
+  assert.equal(new Set(stations.map(s=>s.trainX)).size,stations.length);
+  for(let i=1;i<stations.length;i++)assert.equal(stations[i].platformX-stations[i-1].platformX,['red','blue'].includes(id)?28:42);
+ }
+ assert.deepEqual(chicagoRailStations('missing'),[]);
+});
+test('manual train stops at target without overshoot in either direction',()=>{
+ assert.deepEqual(advanceChicagoRailPosition(10,11,.05,210,10.2),{x:10.2,speed:0,stopped:true});
+ assert.deepEqual(advanceChicagoRailPosition(10,11,.05,210,9.8),{x:9.8,speed:0,stopped:true});
+ assert.deepEqual(advanceChicagoRailPosition(83.9,11,.05,210,null),{x:84,speed:0,stopped:true});
+ assert.throws(()=>advanceChicagoRailPosition(0,NaN,.05,210,10));
 });
