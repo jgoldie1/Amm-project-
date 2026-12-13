@@ -1,0 +1,24 @@
+name: Super VQuantum Vibe Code Academy
+on:
+  push:
+    branches: [feat/quantum-vibe-code-academy]
+  pull_request:
+    paths:
+      - 'amm-omniverse/src/foundation/quantumVibeCodeAcademy.ts'
+      - 'amm-omniverse/src/foundation/academyBusinessFlywheel.ts'
+      - 'amm-omniverse/tests/quantum-vibe-code-academy.test.mjs'
+      - '.github/workflows/quantum-vibe-code-academy.yml'
+permissions:
+  contents: read
+jobs:
+  training:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: node --test amm-omniverse/tests/quantum-vibe-code-academy.test.mjs
