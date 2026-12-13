@@ -1,0 +1,51 @@
+name: Super VQuantum Audio and ERP
+on:
+  push:
+    branches: [feat/quantum-audio-creative-sync]
+  pull_request:
+    paths:
+      - 'amm-omniverse/src/runtime/QuantumAudioSync.ts'
+      - 'amm-omniverse/src/components/QuantumCreativeStoryboard.tsx'
+      - 'amm-omniverse/src/services/QuantumERPPlaybook.ts'
+      - 'amm-omniverse/src/components/QuantumERPPlaybookPanel.tsx'
+      - 'amm-omniverse/tests/quantum-audio-sync.test.mjs'
+      - 'amm-omniverse/tests/quantum-erp-playbook.test.mjs'
+      - 'amm-omniverse/tests/e2e/quantum-audio-erp.spec.ts'
+      - '.github/workflows/quantum-audio-erp-regression.yml'
+permissions:
+  contents: read
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: node --test amm-omniverse/tests/quantum-audio-sync.test.mjs amm-omniverse/tests/quantum-erp-playbook.test.mjs amm-omniverse/tests/quantum-creative-pipeline.test.mjs
+  browser:
+    needs: unit
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: amm-omniverse
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: amm-omniverse/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm run assets:prebuild
+      - run: npx vite build
+      - run: npm install --no-save --no-package-lock @playwright/test@1.63.0
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test tests/e2e/quantum-audio-erp.spec.ts tests/e2e/quantum-creative-factory.spec.ts tests/e2e/quantum-evidence-import.spec.ts tests/e2e/quantum-traction.spec.ts --project=desktop-chromium --project=mobile-chromium --workers=1
