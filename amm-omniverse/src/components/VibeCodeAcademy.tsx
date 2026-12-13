@@ -1,4 +1,5 @@
 import {useEffect,useState} from 'react';
+import QPHBeginnerClassroom from './QPHBeginnerClassroom';
 import {VIBE_CODE_MISSIONS,reviewVibeCodeMission} from '../foundation/quantumVibeCodeAcademy';
 import {buildWorkshopWebsite,reviewContributorReadiness,CONTRIBUTOR_REVIEW_CONTROLS,VIBE_MEMBERSHIPS,type WorkshopTheme} from '../foundation/vibeCodeStarterWorkshop';
 const button={minHeight:48,padding:12,borderRadius:10,border:'1px solid #7494bb',background:'#142c49',color:'#fff',cursor:'pointer'} as const;
@@ -25,6 +26,7 @@ export default function VibeCodeAcademy(){
  return <main style={{minHeight:'100dvh',background:'#081727',color:'#f4f7ff',padding:16,fontFamily:'system-ui'}}>
  <div style={{maxWidth:900,margin:'auto',display:'grid',gap:24}}>
  <header><a href="/" style={{color:'#a8dcff'}}>Return home</a><h1>Quantum Vibe Code Army</h1><p>Learn, build, test and prepare original projects for independent review. Local training preview — no account enrollment or paid work is activated.</p></header>
+ <QPHBeginnerClassroom />
  <section aria-label="Starter website workshop" style={{display:'grid',gap:10}}>
  <h2>Build your first website</h2><p>Use your own business text. The generator creates a static HTML file with no scripts, tracking, external assets or forms.</p>
  <label htmlFor="vibe-title">Business title</label><input id="vibe-title" maxLength={80} value={title} onChange={e=>{setTitle(e.target.value);setHtml('')}}/>
