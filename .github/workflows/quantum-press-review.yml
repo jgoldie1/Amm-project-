@@ -1,0 +1,23 @@
+name: Super VQuantum Press Review
+on:
+  push:
+    branches: [feat/quantum-press-intelligence]
+  pull_request:
+    paths:
+      - 'amm-omniverse/src/services/quantumPressReview.ts'
+      - 'amm-omniverse/tests/quantum-press-review.test.mjs'
+      - '.github/workflows/quantum-press-review.yml'
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: node --test amm-omniverse/tests/quantum-press-review.test.mjs
