@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {mkdtemp,rm,readFile} from 'node:fs/promises'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
-import {randomBytes} from 'node:crypto'
+import {randomBytes,createHash} from 'node:crypto'
 import {openCheckpointStore} from '../lib/qdcos-checkpoint-store.mjs'
 import {runRecoverableObjective} from '../lib/hologpt-qdcos-recovery.mjs'
 const sales={campaign:{campaignId:'demo',channel:'website',impressions:100,visits:20,inquiries:10,qualified:4,bookings:2,spendCents:1000},lead:{business:'Synthetic Customer',ownerConsent:true,needConfirmed:true,budgetDiscussed:true,deliveryReviewed:true},offer:{packageId:'preview',referral:'SCOUT-123'}}
@@ -32,3 +32,21 @@ test('scope authentication prevents wrong-key checkpoint restoration',async t=>{
  await assert.rejects(openCheckpointStore({...opts,key:randomBytes(32)}))
  const reopened=await openCheckpointStore(opts);try{assert.equal(reopened.snapshot().jobs[0].state,'completed')}finally{await reopened.close()}
 })
+
+test('interrupted local review returns to paused state and resumes with same input',async t=>{
+ const opts=await fixture(t),store=await openCheckpointStore(opts);
+ const request={objectiveId:input.objectiveId,objective:input.objective,inputs:input.inputs,maxSteps:30}
+ const id='workforce-'+createHash('sha256').update(JSON.stringify({version:1,request})).digest('hex')
+ const job={id,kind:'hologpt',priority:5,estimatedWh:1,resources:{memoryMiB:64,diskMiB:1,cpuSlots:1}}
+ try{
+  await store.apply({type:'submit',id,job},0)
+  await store.apply({type:'start-simulation',id,...workerBudget},1)
+  assert.equal(store.snapshot().jobs[0].state,'running')
+ }finally{await store.close()}
+ const reopened=await openCheckpointStore(opts)
+ try{
+  assert.equal(reopened.snapshot().jobs[0].state,'paused')
+  const result=await runRecoverableObjective({...input,store:reopened})
+  assert.equal(result.id,id);assert.equal(result.status,'reviewed');assert.equal(reopened.snapshot().jobs[0].attempts,2)
+ }finally{await reopened.close()}
+});
