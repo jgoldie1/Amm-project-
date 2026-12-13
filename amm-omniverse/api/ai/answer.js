@@ -1,4 +1,5 @@
 import {generateText} from 'ai';
+import {createHoloGPTRequestBudget,safeProviderFailure} from '../_lib/hologpt-request-budget.mjs';
 import {requireUser} from '../_lib/security.js';
 import {holoGptOpenAIKey} from '../_lib/hologpt-openai-key.js';
 import {getHoloGptRole,routeHoloGptQuestion} from '../_lib/hologpt-agent-roles.js';
@@ -6,13 +7,13 @@ import {getHoloGptRole,routeHoloGptQuestion} from '../_lib/hologpt-agent-roles.j
 const clean=(v,n=12000)=>String(v||'').trim().slice(0,n);
 const timeoutMs=()=>Math.max(3000,Math.min(60000,Number(process.env.HOLOGPT_TIMEOUT_MS||25000)));
 
-async function fetchJson(url,options={}){
+async function fetchJson(budget,url,options={}){
   const controller=new AbortController();
-  const timer=setTimeout(()=>controller.abort(),timeoutMs());
+  const timer=setTimeout(()=>controller.abort(),budget.reserve(timeoutMs()));
   try{
     const r=await fetch(url,{...options,signal:controller.signal});
     const text=await r.text();let data={};try{data=text?JSON.parse(text):{}}catch{data={text}}
-    if(!r.ok)throw new Error(data?.error?.message||data?.error||data?.message||`provider_${r.status}`);
+    if(!r.ok)throw Object.assign(new Error('Provider request failed'),{status:r.status});
     return data;
   }finally{clearTimeout(timer)}
 }
@@ -65,31 +66,33 @@ function extractResponseText(data){
   return clean(answer,20000);
 }
 
-async function selfHosted(question,history){
+async function selfHosted(question,history,budget){
   const base=String(process.env.HOLOGPT_SELFHOST_BASE||'').trim().replace(/\/$/,'');if(!base)return null;
   const model=clean(process.env.HOLOGPT_SELFHOST_MODEL||'hologpt-local',200);
   const key=clean(process.env.HOLOGPT_SELFHOST_API_KEY,1000);
   const endpoint=/\/v1$/i.test(base)?`${base}/chat/completions`:`${base}/v1/chat/completions`;
   const messages=[{role:'system',content:systemPrompt()},...normalizeHistory(history),{role:'user',content:question}];
-  const data=await fetchJson(endpoint,{method:'POST',headers:{'content-type':'application/json',...(key?{authorization:`Bearer ${key}`}:{})},body:JSON.stringify({model,messages,temperature:.35,max_tokens:2200,stream:false})});
+  const data=await fetchJson(budget,endpoint,{method:'POST',headers:{'content-type':'application/json',...(key?{authorization:`Bearer ${key}`}:{})},body:JSON.stringify({model,messages,temperature:.35,max_tokens:2200,stream:false})});
   const answer=clean(data?.choices?.[0]?.message?.content||data?.response||data?.text,20000);
   if(!answer)throw new Error('selfhost_empty_response');
   return {answer,provider:'hologpt-selfhost',model:data.model||model};
 }
 
-async function aiSdkGateway(question,history){
+async function aiSdkGateway(question,history,budget){
   const configured=clean(process.env.HOLOGPT_GATEWAY_MODEL,200);
   const models=[configured,'inclusionai/ling-3.0-flash-sante-free','inclusionai/ling-3.0-flash-vl-free'].filter((value,index,array)=>value&&array.indexOf(value)===index);
   let lastError=null;
   for(const model of models){
+    if(!budget.canAttempt())break;
     try{
       const result=await generateText({
         model,
         system:systemPrompt(),
         messages:[...normalizeHistory(history),{role:'user',content:question}],
         maxOutputTokens:2200,
-        providerOptions:{gateway:{allowFallbackFromFree:true}},
-        abortSignal:AbortSignal.timeout(timeoutMs())
+        providerOptions:{gateway:{allowFallbackFromFree:false}},
+        abortSignal:AbortSignal.timeout(budget.reserve(timeoutMs())),
+        maxRetries:0
       });
       const answer=clean(result?.text,20000);
       if(!answer)throw new Error('ai_sdk_gateway_empty_response');
@@ -99,72 +102,72 @@ async function aiSdkGateway(question,history){
   throw lastError||new Error('ai_sdk_gateway_failed');
 }
 
-async function vercelGateway(question,history){
+async function vercelGateway(question,history,budget){
   const token=process.env.AI_GATEWAY_API_KEY||process.env.VERCEL_OIDC_TOKEN;if(!token)return null;
   const model=process.env.HOLOGPT_GATEWAY_MODEL||'inclusionai/ling-3.0-flash-sante-free';
   const input=[...normalizeHistory(history),{role:'user',content:question}];
-  const data=await fetchJson('https://ai-gateway.vercel.sh/v1/responses',{method:'POST',headers:{'content-type':'application/json',authorization:`Bearer ${token}`},body:JSON.stringify({model,instructions:systemPrompt(),input,max_output_tokens:2200,store:false})});
+  const data=await fetchJson(budget,'https://ai-gateway.vercel.sh/v1/responses',{method:'POST',headers:{'content-type':'application/json',authorization:`Bearer ${token}`},body:JSON.stringify({model,instructions:systemPrompt(),input,max_output_tokens:2200,store:false})});
   const answer=extractResponseText(data);if(!answer)throw new Error('gateway_empty_response');
   return {answer,provider:'vercel-ai-gateway',model:data.model||model};
 }
 
-async function openai(question,history){
+async function openai(question,history,budget){
   const key=holoGptOpenAIKey();if(!key)return null;
   const model=process.env.HOLOGPT_OPENAI_MODEL||process.env.OPENAI_MODEL||'gpt-5.4';
   const input=[...normalizeHistory(history),{role:'user',content:question}];
-  const data=await fetchJson('https://api.openai.com/v1/responses',{method:'POST',headers:{'content-type':'application/json',authorization:`Bearer ${key}`},body:JSON.stringify({model,instructions:systemPrompt(),input,max_output_tokens:2200,store:false})});
+  const data=await fetchJson(budget,'https://api.openai.com/v1/responses',{method:'POST',headers:{'content-type':'application/json',authorization:`Bearer ${key}`},body:JSON.stringify({model,instructions:systemPrompt(),input,max_output_tokens:2200,store:false})});
   const answer=extractResponseText(data);if(!answer)throw new Error('openai_empty_response');
   return {answer,provider:'openai',model:data.model||model};
 }
 
-async function gemini(question,history){
+async function gemini(question,history,budget){
   const key=process.env.GEMINI_API_KEY||process.env.GOOGLE_API_KEY;if(!key)return null;
   const model=process.env.HOLOGPT_GEMINI_MODEL||'gemini-2.0-flash';
   const contents=[];
   for(const m of history.slice(-10))contents.push({role:m.role==='assistant'?'model':'user',parts:[{text:clean(m.content,3000)}]});
   contents.push({role:'user',parts:[{text:question}]});
-  const data=await fetchJson(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({systemInstruction:{parts:[{text:systemPrompt()}]},contents,generationConfig:{temperature:.35,maxOutputTokens:2200}})});
+  const data=await fetchJson(budget,`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({systemInstruction:{parts:[{text:systemPrompt()}]},contents,generationConfig:{temperature:.35,maxOutputTokens:2200}})});
   const answer=clean(data?.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('\n'),20000);
   if(!answer)throw new Error('gemini_empty_response');
   return {answer,provider:'gemini',model};
 }
 
-async function claude(question,history){
+async function claude(question,history,budget){
   const key=process.env.ANTHROPIC_API_KEY;if(!key)return null;
   const model=process.env.HOLOGPT_CLAUDE_MODEL;if(!model)return null;
   const messages=[...normalizeHistory(history),{role:'user',content:question}];
-  const data=await fetchJson('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01'},body:JSON.stringify({model,max_tokens:2200,system:systemPrompt(),messages})});
+  const data=await fetchJson(budget,'https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01'},body:JSON.stringify({model,max_tokens:2200,system:systemPrompt(),messages})});
   const answer=clean((data.content||[]).map(part=>part?.text||'').join('\n'),20000);
   if(!answer)throw new Error('claude_empty_response');
   return {answer,provider:'claude',model:data.model||model};
 }
 
-async function glm(question,history){
+async function glm(question,history,budget){
   const key=process.env.ZAI_API_KEY||process.env.GLM_API_KEY;if(!key)return null;
   const model=process.env.HOLOGPT_GLM_MODEL||'glm-5.2';
   const base=String(process.env.ZAI_API_BASE||process.env.GLM_API_BASE||'https://api.z.ai/api/paas/v4').trim().replace(/\/$/,'');
   const messages=[{role:'system',content:systemPrompt()},...normalizeHistory(history),{role:'user',content:question}];
-  const data=await fetchJson(`${base}/chat/completions`,{method:'POST',headers:{'content-type':'application/json','accept-language':'en-US,en',authorization:`Bearer ${key}`},body:JSON.stringify({model,messages,temperature:.35,max_tokens:2200,stream:false,thinking:{type:'enabled'}})});
+  const data=await fetchJson(budget,`${base}/chat/completions`,{method:'POST',headers:{'content-type':'application/json','accept-language':'en-US,en',authorization:`Bearer ${key}`},body:JSON.stringify({model,messages,temperature:.35,max_tokens:2200,stream:false,thinking:{type:'enabled'}})});
   const answer=clean(data?.choices?.[0]?.message?.content,20000);
   if(!answer)throw new Error('glm_empty_response');
   return {answer,provider:'zai-glm',model:data.model||model};
 }
 
-async function deepseek(question,history){
+async function deepseek(question,history,budget){
   const key=process.env.DEEPSEEK_API_KEY;if(!key)return null;
   const model=process.env.HOLOGPT_DEEPSEEK_MODEL;if(!model)return null;
   const messages=[{role:'system',content:systemPrompt()},...normalizeHistory(history),{role:'user',content:question}];
   const base=String(process.env.DEEPSEEK_API_BASE||'https://api.deepseek.com').replace(/\/$/,'');
-  const data=await fetchJson(`${base}/chat/completions`,{method:'POST',headers:{'content-type':'application/json',authorization:`Bearer ${key}`},body:JSON.stringify({model,messages,temperature:.35,max_tokens:2200})});
+  const data=await fetchJson(budget,`${base}/chat/completions`,{method:'POST',headers:{'content-type':'application/json',authorization:`Bearer ${key}`},body:JSON.stringify({model,messages,temperature:.35,max_tokens:2200})});
   const answer=clean(data?.choices?.[0]?.message?.content,20000);
   if(!answer)throw new Error('deepseek_empty_response');
   return {answer,provider:'deepseek',model:data.model||model};
 }
 
-async function ammBackend(question,history,authorization){
+async function ammBackend(question,history,authorization,budget){
   const base=String(process.env.AMM_BACKEND_URL||process.env.VITE_API_URL||'').trim().replace(/\/$/,'');
   if(!base||!/^https?:\/\//.test(base)||base.includes('your-amm-backend.example.com')||base.includes('tryamm.online'))return null;
-  const data=await fetchJson(`${base}/api/ai/answer`,{method:'POST',headers:{'content-type':'application/json',...(authorization?{authorization}:{})},body:JSON.stringify({question,history,mode:'hybrid',system:systemPrompt()})});
+  const data=await fetchJson(budget,`${base}/api/ai/answer`,{method:'POST',headers:{'content-type':'application/json',...(authorization?{authorization}:{})},body:JSON.stringify({question,history,mode:'hybrid',system:systemPrompt()})});
   const answer=clean(data?.answer||data?.output||data?.text,20000);
   if(!answer)throw new Error('amm_backend_empty_response');
   return {answer,provider:'amm-backend',model:data.model||null};
@@ -186,12 +189,13 @@ export default async function handler(req,res){
   const authorization=String(req.headers.authorization||'');
   let user=null;
   if(authorization.startsWith('Bearer ')){user=await requireUser(req,res);if(!user)return;}
+  const budget=createHoloGPTRequestBudget();
   if(req.body?.providerPreference==='openai'){
     if(!user)return res.status(401).json({ok:false,error:'Sign in to use direct OpenAI.'});
     if(!holoGptOpenAIKey())return res.status(503).json({ok:false,error:'Direct OpenAI is not configured on this deployment.'});
     try{
-      const result=await openai(grounded,history);
-      return res.status(200).json({ok:true,...result,...agent,degraded:false,sourceMode:retrieval.mode,retrievalCount:retrieval.rows.length,authenticated:true});
+      const result=await openai(grounded,history,budget);
+      return res.status(200).json({ok:true,...result,...agent,degraded:false,sourceMode:retrieval.mode,retrievalCount:retrieval.rows.length,authenticated:true,requestBudget:budget.snapshot()});
     }catch{
       return res.status(502).json({ok:false,error:'Direct OpenAI did not respond. Try Auto or ask the owner to check the OpenAI connection.'});
     }
@@ -199,22 +203,23 @@ export default async function handler(req,res){
   const errors=[];
   const ownFirst=String(process.env.HOLOGPT_SELFHOST_PREFERRED||'').toLowerCase()==='true';
   const cloudRunners=[
-    ()=>aiSdkGateway(grounded,history),
-    ()=>vercelGateway(grounded,history),
-    ()=>openai(grounded,history),
-    ()=>gemini(grounded,history),
-    ()=>claude(grounded,history),
-    ()=>glm(grounded,history)
+    ()=>aiSdkGateway(grounded,history,budget),
+    ()=>vercelGateway(grounded,history,budget),
+    ()=>openai(grounded,history,budget),
+    ()=>gemini(grounded,history,budget),
+    ()=>claude(grounded,history,budget),
+    ()=>glm(grounded,history,budget)
   ];
   const runners=ownFirst
-    ?[()=>selfHosted(grounded,history),...cloudRunners,()=>deepseek(grounded,history),()=>ammBackend(grounded,history,authorization)]
-    :[...cloudRunners,()=>selfHosted(grounded,history),()=>deepseek(grounded,history),()=>ammBackend(grounded,history,authorization)];
+    ?[()=>selfHosted(grounded,history,budget),...cloudRunners,()=>deepseek(grounded,history,budget),()=>ammBackend(grounded,history,authorization,budget)]
+    :[...cloudRunners,()=>selfHosted(grounded,history,budget),()=>deepseek(grounded,history,budget),()=>ammBackend(grounded,history,authorization,budget)];
   for(const runner of runners){
+    if(!budget.canAttempt())break;
     try{
       const result=await runner();
-      if(result)return res.status(200).json({ok:true,...result,...agent,degraded:false,sourceMode:retrieval.mode,retrievalCount:retrieval.rows.length,crawler:retrieval.crawler,authenticated:Boolean(user),userId:user?.id||null,time:new Date().toISOString()});
-    }catch(error){errors.push(clean(error?.message,300));}
+      if(result)return res.status(200).json({ok:true,...result,...agent,degraded:false,sourceMode:retrieval.mode,retrievalCount:retrieval.rows.length,crawler:retrieval.crawler,authenticated:Boolean(user),userId:user?.id||null,requestBudget:budget.snapshot(),time:new Date().toISOString()});
+    }catch(error){errors.push(safeProviderFailure(error));}
   }
   const fallback=diagnostic(question,errors);
-  return res.status(200).json({ok:true,...fallback,...agent,degraded:true,sourceMode:retrieval.mode,retrievalCount:retrieval.rows.length,crawler:retrieval.crawler,authenticated:Boolean(user),userId:user?.id||null,providerErrors:errors,time:new Date().toISOString()});
+  return res.status(200).json({ok:true,...fallback,...agent,degraded:true,sourceMode:retrieval.mode,retrievalCount:retrieval.rows.length,crawler:retrieval.crawler,authenticated:Boolean(user),userId:user?.id||null,providerErrors:errors,requestBudget:budget.snapshot(),time:new Date().toISOString()});
 }
