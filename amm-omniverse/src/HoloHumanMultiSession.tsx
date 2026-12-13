@@ -1,0 +1,14 @@
+import {useState} from 'react'
+import {STREETVERSE_RECOVERED_THREE_CAST} from './data/StreetVerseRecoveredThreeCast'
+import {createSession,sessionEvent,sessionParticipants,type CastId,type Topic} from './runtime/QuantumMultiHumanSession.mjs'
+const roster:ReadonlyArray<{id:CastId;name:string}>=[...STREETVERSE_RECOVERED_THREE_CAST,{id:'ARIA',name:'ARIA'},{id:'NOVA',name:'NOVA'},{id:'JARVIS',name:'JARVIS'}]
+const prompts:Record<Topic,string>={business:'Review a business plan and identify the next decision.',education:'Explain a lesson and invite a question.',game:'Plan the next StreetVerse mission.',film:'Rehearse a scene and agree on the next shot.'}
+export default function HoloHumanMultiSession(){
+ const [state,setState]=useState(()=>createSession())
+ const active=roster.find(c=>c.id===state.speaker)
+ const speaking=state.phase==='speaking'
+ function toggle(id:CastId){
+  setState(s=>{const ids=s.participants.includes(id)?s.participants.filter(x=>x!==id):[...s.participants,id];return ids.length>=1&&ids.length<=4?sessionParticipants(s,ids):s})
+ }
+ return <section aria-label="MultiHuman rehearsal"><h2>Quantum MultiHuman Rehearsal</h2><p>Choose up to four original cast identities and manually direct a single active speaker. This is a local text-only rehearsal, not a live AI conference, voice clone or model replacement.</p><label>Session topic<select disabled={speaking} value={state.topic} onChange={e=>setState(createSession(e.target.value as Topic))}>{Object.keys(prompts).map(k=><option key={k}>{k}</option>)}</select></label><div className="controls">{roster.map(c=><button type="button" key={c.id} aria-pressed={state.participants.includes(c.id)} disabled={speaking||(!state.participants.includes(c.id)&&state.participants.length===4)||(state.participants.includes(c.id)&&state.participants.length===1)} onClick={()=>toggle(c.id)}>{c.name}</button>)}</div><h3>Direct the next turn</h3><div className="controls">{state.participants.map(id=><button type="button" key={id} disabled={speaking} aria-pressed={state.speaker===id} onClick={()=>setState(s=>sessionEvent(s,{type:'select',id}))}>{roster.find(c=>c.id===id)?.name}</button>)}</div><div className="controls"><button type="button" disabled={state.phase!=='selected'} onClick={()=>setState(s=>sessionEvent(s,{type:'begin'}))}>Begin rehearsal turn</button><button type="button" disabled={state.phase==='idle'} onClick={()=>setState(s=>sessionEvent(s,{type:'stop'}))}>Stop / release speaker</button><button type="button" onClick={()=>setState(s=>sessionEvent(s,{type:'reset'}))}>Reset session</button></div><p role="status">{speaking?active?.name+' — rehearsal turn '+state.sequence:active?active.name+' selected':'Choose a speaker.'}</p>{speaking&&<p>Director prompt: {prompts[state.topic]}</p>}<p>All identities retain their original asset paths. No microphone activation, simulated character quotes, messages, payments or external actions.</p></section>
+}
