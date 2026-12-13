@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import QuantumInteractiveRealityPilot from './QuantumInteractiveRealityPilot'
 
 type Props = { onClose: () => void }
 type Mode = 'SOLO' | 'TEAM' | 'TIME SHIFT'
@@ -24,6 +25,7 @@ function spawnTarget(id: number): Target {
 }
 
 export default function QuantumTagArena({ onClose }: Props) {
+  const [showReality,setShowReality]=useState(false)
   const [mode, setMode] = useState<Mode>('SOLO')
   const [running, setRunning] = useState(false)
   const [time, setTime] = useState(45)
@@ -77,6 +79,7 @@ export default function QuantumTagArena({ onClose }: Props) {
     setStatus('Phase lost — combo reset.')
   }
 
+  if(showReality)return <QuantumInteractiveRealityPilot onClose={()=>setShowReality(false)}/>
   return (
     <div role="dialog" aria-label="Quantum Tag Arena" style={{position:'fixed',inset:0,zIndex:11000,background:'radial-gradient(circle at 50% 20%,#16234a 0,#080b19 42%,#02030a 100%)',color:'#fff',overflowY:'auto',fontFamily:'Inter,system-ui,sans-serif'}}>
       <div style={{maxWidth:980,margin:'0 auto',padding:'18px 14px 40px'}}>
@@ -85,6 +88,7 @@ export default function QuantumTagArena({ onClose }: Props) {
           <button onClick={onClose} aria-label="Close Quantum Tag" style={{width:42,height:42,borderRadius:'50%',border:'1px solid #6d7ca8',background:'#0d1324',color:'#fff',fontSize:22,cursor:'pointer'}}>×</button>
         </header>
 
+        <button disabled={running} onClick={()=>setShowReality(true)} style={{minHeight:48,width:'100%',marginBottom:12,background:'#123f57',border:'1px solid #42f5ff',borderRadius:10,color:'#fff',fontWeight:900}}>INTERACTIVE TV + AR / VR ARCADE</button>
         <div style={{display:'grid',gridTemplateColumns:'repeat(4,minmax(0,1fr))',gap:8,marginBottom:10}}>
           {[['TIME',time],['SCORE',score],['COMBO',`x${combo}`],['BEST',best]].map(([k,v]) => <div key={String(k)} style={{padding:10,border:'1px solid #23345c',borderRadius:14,background:'#091124cc'}}><div style={{fontSize:9,color:'#89a1d8',fontWeight:900}}>{k}</div><div style={{fontSize:20,fontWeight:950}}>{v}</div></div>)}
         </div>

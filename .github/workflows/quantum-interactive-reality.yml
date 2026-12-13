@@ -1,0 +1,39 @@
+name: Quantum Interactive Reality pilot
+on:
+  pull_request:
+    paths:
+      - 'amm-omniverse/src/game/holographic/QuantumInteractiveReality*'
+      - 'amm-omniverse/src/game/holographic/QuantumGamingProductCatalog*'
+      - 'amm-omniverse/src/game/holographic/QuantumArenaBusiness*'
+      - 'amm-omniverse/src/game/holographic/QuantumCreatureDiscovery*'
+      - 'amm-omniverse/src/game/holographic/QuantumBusinessMissions*'
+      - 'amm-omniverse/src/components/QuantumBusinessMissionsPanel.tsx'
+      - 'amm-omniverse/src/game/holographic/HoloCreatureMusicEncounter.ts'
+      - 'amm-omniverse/src/components/QuantumCreatureDiscoveryPanel.tsx'
+      - 'amm-omniverse/src/components/QuantumArenaBusinessPanel.tsx'
+      - 'amm-omniverse/src/components/QuantumInteractiveRealityPilot.tsx'
+      - 'amm-omniverse/src/components/QuantumTagArena.tsx'
+      - 'amm-omniverse/tests/quantum-interactive-reality.test.mjs'
+      - '.github/workflows/quantum-interactive-reality.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pilot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: amm-omniverse
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: amm-omniverse/package-lock.json
+      - run: node --test tests/quantum-interactive-reality.test.mjs
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npx vite build
