@@ -50,3 +50,11 @@ test('interrupted local review returns to paused state and resumes with same inp
   assert.equal(result.id,id);assert.equal(result.status,'reviewed');assert.equal(reopened.snapshot().jobs[0].attempts,2)
  }finally{await reopened.close()}
 });
+
+test('legal matter review remains outside shared persistent workforce storage',async t=>{
+ const opts=await fixture(t),store=await openCheckpointStore(opts)
+ try{
+  await assert.rejects(runRecoverableObjective({...input,objective:'Review reparations',inputs:{compliance:{practice:'reparations'}},store}),/fully connected/)
+  assert.equal(store.snapshot().jobs.length,0)
+ }finally{await store.close()}
+})
