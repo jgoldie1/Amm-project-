@@ -60,6 +60,7 @@ const modes:Record<Mode,{tagline:string;items:Array<[string,string,string]>}>={
   ['HOLO WORKSTATION','Founder and power-user dashboard','/workstation'],
   ['GUARDIAN','Safety • moderation • controls','/guardian'],
   ['LAW & COMPLIANCE','Legal research • evidence review • human rights','/compliance'],
+  ['QUANTUM CREW','Founder meetings • market research review','/quantum-crew'],
   ['PRIVACY','Permissions • account • deletion','/account-deletion'],
  ]},
 }
