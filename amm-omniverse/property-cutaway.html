@@ -1,16 +1,23 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TRYAMM HoloProperty | Concept demonstration</title>
 <style>
-*{box-sizing:border-box}body{margin:0;color:#e8effa;background:#0a0c14;font:16px system-ui}header,footer{padding:14px 20px;max-width:1100px;margin:auto}h1{font-size:clamp(20px,4vw,30px);margin:0 0 8px}p{margin:8px 0;line-height:1.5}#scene{height:clamp(350px,62dvh,740px);width:100%;position:relative}canvas{display:block;width:100%;height:100%;touch-action:none}.controls{display:flex;flex-wrap:wrap;gap:8px}button{min-height:48px;border:1px solid #7495af;background:#172a40;color:#fff;border-radius:8px;padding:10px 15px;font:inherit}button:focus-visible{outline:3px solid #ffcf83;outline-offset:2px}button[aria-pressed=true]{background:#28626b}#status{color:#b6c7d8}
+*{box-sizing:border-box}body{margin:0;color:#e8effa;background:#0a0c14;font:16px system-ui}header,footer{padding:14px 20px;max-width:1100px;margin:auto}h1{font-size:clamp(20px,4vw,30px);margin:0 0 8px}p{margin:8px 0;line-height:1.5}#scene{height:clamp(350px,62dvh,740px);width:100%;position:relative}canvas{display:block;width:100%;height:100%;touch-action:none}.controls{display:flex;flex-wrap:wrap;gap:8px}button{min-height:48px;border:1px solid #7495af;background:#172a40;color:#fff;border-radius:8px;padding:10px 15px;font:inherit}select,input{font:inherit;min-height:44px;max-width:150px;background:#172a40;color:white;border:1px solid #7495af;border-radius:6px;padding:6px}button:focus-visible{outline:3px solid #ffcf83;outline-offset:2px}button[aria-pressed=true]{background:#28626b}#status{color:#b6c7d8}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.184.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.184.0/examples/jsm/"}}</script>
-</head><body><header><h1>TRYAMM HoloProperty — Chicago-inspired concept</h1><p>Interactive fictional 60 × 40 m mixed-use block. Not a surveyed property, approved plan or construction model.</p><div class="controls" aria-label="Model views"><button data-view="cutaway" aria-pressed="true">Cutaway</button><button data-view="transit" aria-pressed="false">Station</button><button data-view="street" aria-pressed="false">Street</button><button data-view="building" aria-pressed="false">Interiors</button><button id="reset">Reset camera</button></div><p id="status" role="status">Loading interactive model…</p></header><div id="scene" aria-label="Interactive architectural model"></div><footer><p>Drag to orbit; pinch or scroll to zoom. The cutaway separates levels to reveal the station and the furnished rooms. Labels identify conceptual amenities only.</p></footer>
+</head><body><header><h1>TRYAMM HoloProperty — Chicago-inspired concept</h1><p>Interactive fictional 60 × 40 m mixed-use block. Not a surveyed property, approved plan or construction model.</p><form id="property-config" class="controls" aria-label="Property configuration"><label>Property type <select name="type"><option value="apartment">Apartments</option><option value="hotel">Hotel</option><option value="retail">Retail</option><option value="office">Office</option><option value="transit">Transit</option></select></label><label>West floors <input name="west" type="number" min="1" max="5" value="4" required></label><label>East floors <input name="east" type="number" min="1" max="5" value="5" required></label><label>Station <select name="station"><option value="yes">Show</option><option value="no">Hide</option></select></label><button type="submit">Build concept</button></form><div class="controls" aria-label="Model views"><button data-view="cutaway" aria-pressed="true">Cutaway</button><button data-view="transit" aria-pressed="false">Station</button><button data-view="street" aria-pressed="false">Street</button><button data-view="building" aria-pressed="false">Interiors</button><button id="reset">Reset camera</button></div><p id="status" role="status">Loading interactive model…</p></header><div id="scene" aria-label="Interactive architectural model"></div><footer><p>Drag to orbit; pinch or scroll to zoom. The cutaway separates levels to reveal the station and the furnished rooms. Labels identify conceptual amenities only.</p></footer>
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { buildPropertyCutaway } from './src/lib/quantum-property-cutaway.mjs';
+import { compilePropertyProject } from './src/lib/quantum-property-project.mjs';
 const host=document.querySelector('#scene'),status=document.querySelector('#status');
 try {
+ const params=new URLSearchParams(location.search);
+ const project=compilePropertyProject({type:params.get('type')??'apartment',westFloors:Number(params.get('west')??4),eastFloors:Number(params.get('east')??5),showTransit:params.get('station')!=='no'});
+ const config=document.querySelector('#property-config');
+ config.elements.namedItem('type').value=project.type;
+ config.elements.namedItem('west').value=String(params.get('west')??4);
+ config.elements.namedItem('east').value=String(params.get('east')??5);
+ config.elements.namedItem('station').value=params.get('station')==='no'?'no':'yes';
  const scene=new THREE.Scene();scene.background=new THREE.Color('#0a0c14');
  const camera=new THREE.PerspectiveCamera(40,1,.1,500);
  const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.outputColorSpace=THREE.SRGBColorSpace;host.appendChild(renderer.domElement);
@@ -20,19 +27,20 @@ try {
  function label(text,x,y,z,group){
   const c=document.createElement('canvas');c.width=512;c.height=96;const ctx=c.getContext('2d');ctx.fillStyle='#111d2b';ctx.fillRect(0,0,512,96);ctx.fillStyle='#ffe2ad';ctx.font='bold 44px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,256,48,490);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:true}));sprite.position.set(x,y,z);sprite.scale.set(6.4,1.2,1);group.add(sprite);
  }
- for(const p of buildPropertyCutaway().parts){
+ for(const p of project.parts){
   const material=new THREE.MeshStandardMaterial({color:p.color,roughness:.78,emissive:p.kind==='light'?p.color:0,emissiveIntensity:p.kind==='light'?.65:0});
   const mesh=new THREE.Mesh(new THREE.BoxGeometry(p.w,p.h,p.d),material);mesh.position.set(p.x,p.y,p.z);groups[p.level].add(mesh);
   if(p.kind==='room'&&p.label===p.label.toUpperCase())label(p.label,p.x,p.y+1.8,p.z+7.2,groups[p.level]);
   if(['booth','shelter'].includes(p.kind))label(p.label,p.x,p.y+1.3,p.z+1,groups[p.level]);
  }
- label('CONCEPT STATION',0,-1.9,10,groups.transit);
+ if(project.parts.some(p=>p.level==='transit'))label('CONCEPT STATION',0,-1.9,10,groups.transit);
+ else document.querySelector('[data-view="transit"]').hidden=true;
  function reset(){camera.position.set(66,52,88);controls.target.set(0,8,0);controls.update();}
  function resize(){const w=host.clientWidth,h=host.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/Math.max(1,h);camera.updateProjectionMatrix();}
  function view(v){
   for(const [k,g] of Object.entries(groups)){g.visible=v==='cutaway'||v===k;g.position.y=v==='cutaway'?(k==='building'?10:k==='street'?6:0):0;}
   document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===v)));
-  status.textContent=v==='cutaway'?'Exploded cutaway: station, street and interiors.':v==='transit'?'Concept station: platform, rails, gates, ticket booth and stairs.':v==='street'?'Street amenities and crossing.':'Open-front residential floors and retail interiors.';
+  status.textContent=v==='cutaway'?'Exploded '+project.type+' concept: visible levels and interiors.':v==='transit'?'Concept station: platform, rails, gates, ticket booth and stairs.':v==='street'?'Street amenities and crossing.':'Open-front residential floors and retail interiors.';
   reset();
  }
  document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>view(b.dataset.view)));document.querySelector('#reset').addEventListener('click',reset);
