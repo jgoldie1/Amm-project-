@@ -1,3 +1,4 @@
+import type {BoundaryCue} from '../runtime/QuantumFaceSync.mjs'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import JarvisLocalPanel from './JarvisLocalPanel'
 import HoloHumanVoice from './HoloHumanVoice'
@@ -6,7 +7,7 @@ import { getAccessToken } from '../services/supabaseClient'
 type Msg={role:'user'|'assistant';content:string;provider?:string;agent?:string}
 type SourceMode='auto'|'fast'|'holo'|'oracle'|'old-web'|'historical'
 type RetrievalItem={title?:string;headline?:string;summary?:string;sourceName?:string;sourceUrl?:string|null;verification?:string;kind?:string;city?:string;representation?:string}
-type Props={guide?:"ARIA"|"NOVA";onDismiss?:()=>void;showLauncher?:boolean;openOnMount?:boolean;character?:'ARIA'|'NOVA';onCaption?:(text:string)=>void}
+type Props={guide?:"ARIA"|"NOVA";onDismiss?:()=>void;showLauncher?:boolean;openOnMount?:boolean;character?:'ARIA'|'NOVA';onCaption?:(text:string)=>void;onSpeechCue?:(cue:BoundaryCue|null)=>void}
 type Health={ok:boolean;provider?:string;model?:string;error?:string;degraded?:boolean}
 const KEY='tryamm_hologpt_history_v1'
 
@@ -141,7 +142,7 @@ function compactRetrieval(items:RetrievalItem[],limit=8){
   }))
 }
 
-export default function HoloGPTAssistant({guide:modalGuide,onDismiss,showLauncher=true,openOnMount=false,character,onCaption}:Props){
+export default function HoloGPTAssistant({guide:modalGuide,onDismiss,showLauncher=true,openOnMount=false,character,onCaption,onSpeechCue}:Props){
   const guide=character||modalGuide
   const [listening,setListening]=useState(false)
   const [open,setOpen]=useState(openOnMount)
@@ -232,7 +233,7 @@ export default function HoloGPTAssistant({guide:modalGuide,onDismiss,showLaunche
           {jarvisLocal?'Return to HoloGPT':'Open Jarvis Local'}
         </button>
         {jarvisLocal?<JarvisLocalPanel/>:<>
-        {character&&onCaption&&<HoloHumanVoice key={character} reply={lastMessage?.role==='assistant'?lastMessage.content:''} onCaption={onCaption} onListening={setListening} onDictate={text=>setInput(current=>[current.trim(),text].filter(Boolean).join(' '))}/>}
+        {character&&onCaption&&<HoloHumanVoice key={character} reply={lastMessage?.role==='assistant'?lastMessage.content:''} onCaption={onCaption} onSpeechCue={onSpeechCue} onListening={setListening} onDictate={text=>setInput(current=>[current.trim(),text].filter(Boolean).join(' '))}/>}
         {health?.degraded&&<div style={{margin:'10px 12px 0',padding:'9px 10px',border:'1px solid #e8b94455',borderRadius:11,background:'#e8b9440d',fontSize:10,color:'#ffe281',lineHeight:1.45}}>Generative AI is not connected on this deployment yet. Holo navigation remains usable and HoloGPT now fails softly instead of showing a raw runtime-error message.</div>}
         <div style={{display:'grid',gridTemplateColumns:'repeat(5,minmax(0,1fr))',gap:5,padding:'9px 12px 0'}}>
           {([['auto','AUTO'],['fast','FAST'],['holo','HOLO'],['oracle','ORACLE'],['old-web','OLD WEB'],['historical','HISTORY']] as const).map(([id,label])=><button key={id} onClick={()=>setSourceMode(id)} style={{minHeight:34,borderRadius:9,border:sourceMode===id?'1px solid #4fe3ff':'1px solid #253647',background:sourceMode===id?'#0d3043':'#091019',color:'#dffaff',fontSize:8,fontWeight:950}}>{label}</button>)}
