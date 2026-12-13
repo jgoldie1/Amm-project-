@@ -171,3 +171,22 @@ assert.match(crawlerSource,/CRAWL_ENCODED_PATH_SEPARATOR_PROHIBITED/)
 assert.match(crawlerSource,/function normalizedAllowedPathname\(/)
 
 console.log('Quantum Crawler approved-source, SSRF guard, robots review, metadata-only retention, Oracle handoff and admin-gated control-plane contract passed')
+
+
+const {registerQuantumCrawlerRoutes}=require(path.resolve('../lib/quantum-crawler-routes.js'))
+const auth=(_req,_res,next)=>next()
+const admin=(_req,_res,next)=>next()
+const registered=[]
+const fixtureApp={get:(...args)=>registered.push(args),post:(...args)=>registered.push(args)}
+for(const missing of [{},{auth},{admin},{auth,admin:'invalid'}]){
+  assert.throws(()=>registerQuantumCrawlerRoutes({app:fixtureApp,manager,...missing}),/QUANTUM_CRAWLER_AUTH_AND_ADMIN_REQUIRED/)
+  assert.equal(registered.length,0,'authorization misconfiguration must not register any routes')
+}
+registerQuantumCrawlerRoutes({app:fixtureApp,manager,auth,admin})
+assert.equal(registered.length,3)
+for(const route of registered.filter(r=>r[0]!=='/api/quantum-crawler/status')){
+  assert.equal(route[1],auth)
+  assert.equal(route[2],admin)
+  assert.equal(typeof route[3],'function')
+}
+console.log('Crawler authorization middleware regression: PASS')
