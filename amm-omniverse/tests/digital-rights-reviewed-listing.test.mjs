@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { buildRightsReviewedDraft } from '../src/digitalProducts/rightsReviewedListing.ts';
+const product={id:'fixture',title:'Example',source:'original',licenseEvidence:'fixture',rightsVerified:true,commercialUse:true,permittedChannels:['marketplace'],grantsResaleRights:false,healthRelated:false,healthReviewApproved:false,editorialApproved:true,priceCents:600};
+const review={productId:'fixture',channelId:'stan',rightsApproved:true,providerPolicyApproved:true,accountVerified:true,listingReviewed:true};
+const rights={productId:'fixture',provenance:'original',evidenceRef:'fixture',reviewerId:'fixture-reviewer',approved:true,revoked:false};
+test('current approved rights allow draft only',()=>assert.equal(buildRightsReviewedDraft(product,review,rights,'Description').status,'draft'));
+for(const patch of [{revoked:true},{approved:false},{productId:'other'},{evidenceRef:''},{reviewerId:''}]) test('reject rights '+JSON.stringify(patch),()=>assert.throws(()=>buildRightsReviewedDraft(product,review,{...rights,...patch},'Description'),/Current rights review required/));
+test('rights approval cannot bypass provider review',()=>assert.throws(()=>buildRightsReviewedDraft(product,{...review,providerPolicyApproved:false},rights,'Description')));
+test('rights approval cannot bypass publishing policy',()=>assert.throws(()=>buildRightsReviewedDraft({...product,commercialUse:false},review,rights,'Description')));

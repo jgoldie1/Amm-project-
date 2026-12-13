@@ -1,0 +1,23 @@
+name: Digital product policy tests
+on:
+  pull_request:
+    paths:
+      - 'amm-omniverse/src/digitalProducts/**'
+      - 'amm-omniverse/tests/digital-*.test.mjs'
+      - '.github/workflows/digital-product-policy.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  policy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: amm-omniverse
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test tests/digital-*.test.mjs

@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createProductPassport } from '../src/digitalProducts/productPassport.ts';
+const product={id:'fixture',title:' Example ',source:'original',licenseEvidence:'private-license',rightsVerified:true,commercialUse:true,permittedChannels:['marketplace'],grantsResaleRights:false,healthRelated:false,healthReviewApproved:false,editorialApproved:true,priceCents:600};
+const rights={productId:'fixture',provenance:'original',evidenceRef:'private-evidence',reviewerId:'private-reviewer',approved:true,revoked:false};
+const entry={product,rights,category:'books',assetRef:'private-asset'};
+test('passport projects exact public metadata',()=>assert.deepEqual(createProductPassport(entry),{schemaVersion:1,productId:'fixture',category:'books',title:'Example',source:'original',candidateDestinations:['kdp','apple-books','google-books','kobo','payhip'],reviewStatus:'eligible-for-review'}));
+test('passport omits private references',()=>assert.ok(!JSON.stringify(createProductPassport(entry)).includes('private-')));
+test('revoked rights block passport readiness',()=>assert.equal(createProductPassport({...entry,rights:{...rights,revoked:true}}).reviewStatus,'blocked'));
+test('missing rights block passport readiness',()=>assert.equal(createProductPassport({...entry,rights:null}).reviewStatus,'blocked'));
+test('missing asset blocks passport readiness',()=>assert.equal(createProductPassport({...entry,assetRef:''}).reviewStatus,'blocked'));
+test('blank identity rejected',()=>assert.throws(()=>createProductPassport({...entry,product:{...product,id:' '}})));

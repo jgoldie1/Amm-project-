@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { catalogReadiness,indexCatalog } from '../src/digitalProducts/masterCatalog.ts';
+const product={id:'fixture',title:'Example',source:'original',licenseEvidence:'fixture',rightsVerified:true,commercialUse:true,permittedChannels:['marketplace'],grantsResaleRights:false,healthRelated:false,healthReviewApproved:false,editorialApproved:true,priceCents:600};
+const rights={productId:'fixture',provenance:'original',evidenceRef:'fixture',reviewerId:'fixture-reviewer',approved:true,revoked:false};
+const entry={product,rights,category:'books',assetRef:'fixture-asset'};
+test('approved catalog entry has candidate destinations',()=>{const r=catalogReadiness(entry);assert.equal(r.readyForReview,true);assert.ok(r.candidateDestinations.includes('kdp'));});
+for(const patch of [{assetRef:''},{rights:null},{rights:{...rights,revoked:true}},{rights:{...rights,productId:'other'}},{category:'unknown'},{product:{...product,commercialUse:false}}]) test('catalog blocks '+JSON.stringify(patch),()=>assert.equal(catalogReadiness({...entry,...patch}).readyForReview,false));
+test('catalog indexes unique product',()=>assert.equal(indexCatalog([entry]).get('fixture'),entry));
+test('duplicate identity rejected',()=>assert.throws(()=>indexCatalog([entry,entry])));
+test('blank identity rejected',()=>assert.throws(()=>indexCatalog([{...entry,product:{...product,id:' '}}])));

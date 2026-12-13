@@ -1,0 +1,13 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { buildListingDraft } from '../src/digitalProducts/listingBuilder.ts';
+const product={id:'fixture',title:' Example ',source:'original',licenseEvidence:'fixture',rightsVerified:true,commercialUse:true,permittedChannels:['marketplace'],grantsResaleRights:false,healthRelated:false,healthReviewApproved:false,editorialApproved:true,priceCents:600};
+const review={productId:'fixture',channelId:'stan',rightsApproved:true,providerPolicyApproved:true,accountVerified:true,listingReviewed:true};
+test('approved listing remains a draft',()=>assert.deepEqual(buildListingDraft(product,review,' Description '),{productId:'fixture',channelId:'stan',title:'Example',description:'Description',priceCents:600,currency:'USD',destination:'https://stan.store',status:'draft'}));
+test('mismatched product rejected',()=>assert.throws(()=>buildListingDraft(product,{...review,productId:'other'},'Description')));
+test('unverified rights rejected',()=>assert.throws(()=>buildListingDraft({...product,rightsVerified:false},review,'Description')));
+test('unapproved provider rejected',()=>assert.throws(()=>buildListingDraft(product,{...review,providerPolicyApproved:false},'Description')));
+test('blank description rejected',()=>assert.throws(()=>buildListingDraft(product,review,' ')));
+test('invalid price rejected',()=>assert.throws(()=>buildListingDraft({...product,priceCents:-1},review,'Description')));
+test('unknown destination rejected',()=>assert.throws(()=>buildListingDraft(product,{...review,channelId:'unknown'},'Description')));
+test('health review required',()=>assert.throws(()=>buildListingDraft({...product,healthRelated:true},review,'Description')));
