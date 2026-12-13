@@ -23,8 +23,9 @@ export function useQuantumMenuFeedback(){
   try{
    const n=c.createOscillator(),gain=c.createGain(),t=c.currentTime
    const duration=kind==='tick'?.035:.07
-   n.type='sine';n.frequency.setValueAtTime(kind==='tick'?880:520,t)
-   n.frequency.exponentialRampToValueAtTime(kind==='tick'?660:330,t+duration)
+   const pitch=.96+Math.random()*.08
+   n.type='sine';n.frequency.setValueAtTime((kind==='tick'?880:520)*pitch,t)
+   n.frequency.exponentialRampToValueAtTime((kind==='tick'?660:330)*pitch,t+duration)
    gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(.035,t+.006)
    gain.gain.exponentialRampToValueAtTime(.0001,t+duration)
    n.connect(gain);gain.connect(c.destination);active.current.add(n)
