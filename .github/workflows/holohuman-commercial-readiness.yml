@@ -6,6 +6,8 @@ on:
     paths:
       - 'amm-omniverse/api/_lib/holohuman-commercial-readiness.mjs'
       - 'amm-omniverse/tests/holohuman-commercial-readiness.test.mjs'
+      - 'amm-omniverse/api/_lib/holoself-authority.mjs'
+      - 'amm-omniverse/tests/holoself-authority.test.mjs'
       - '.github/workflows/holohuman-commercial-readiness.yml'
 permissions:
   contents: read
@@ -15,4 +17,4 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-      - run: node --test amm-omniverse/tests/holohuman-commercial-readiness.test.mjs
+      - run: node --test amm-omniverse/tests/holohuman-commercial-readiness.test.mjs amm-omniverse/tests/holoself-authority.test.mjs
