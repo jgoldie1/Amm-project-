@@ -1,7 +1,7 @@
 import {useEffect,useState} from 'react';
 import {renderEffectPreview,type PreviewEffect} from '../lib/music/effect-preview.mjs';
 const effects:PreviewEffect[]=['reverb','delay','chorus','flanger','phaser','distortion','eq'];
-export default function AniyahEffectPreview({bpm}:{bpm:number}){
+export default function AniyahEffectPreview({bpm,genre}:{bpm:number;genre:string}){
  const [type,setType]=useState<PreviewEffect>('reverb');
  const [strength,setStrength]=useState(.3);
  const [result,setResult]=useState<ReturnType<typeof renderEffectPreview>|null>(null);
@@ -14,8 +14,8 @@ export default function AniyahEffectPreview({bpm}:{bpm:number}){
   setUrls({dry,wet});
   return ()=>{URL.revokeObjectURL(dry);URL.revokeObjectURL(wet)};
  },[result]);
- useEffect(()=>{setResult(null);setError('')},[bpm,type,strength]);
- const render=()=>{try{setResult(renderEffectPreview({bpm,type,strength}));setError('')}catch{setResult(null);setError('Preview could not render. Check the tempo and effect settings.')}};
+ useEffect(()=>{setResult(null);setError('')},[bpm,genre,type,strength]);
+ const render=()=>{try{setResult(renderEffectPreview({bpm,genre,type,strength}));setError('')}catch{setResult(null);setError('Preview could not render. Check the tempo and effect settings.')}};
  return <section aria-label="Quantum Audio Effects" style={{display:'grid',gap:12,marginTop:24,padding:16,border:'1px solid currentColor',borderRadius:12}}>
   <h2>Quantum Audio Effects</h2>
   <p>Compare an original two-bar instrumental before and after an effect. Offline preview only; not a microphone effect or mastering-grade plugin. Both versions use the same peak-protection gain. Start playback at a comfortable volume.</p>
