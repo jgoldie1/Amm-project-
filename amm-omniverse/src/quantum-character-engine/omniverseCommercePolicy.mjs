@@ -1,4 +1,4 @@
-export const COMMERCIAL_CHANNELS=Object.freeze(['storefront','auction','holo-advertisement','holo-coupon','holo-delivery','holo-music','musicverse','all-american-network','streetverse-radio','crossverse'])
+export const COMMERCIAL_CHANNELS=Object.freeze(['storefront','auction','holo-advertisement','holo-coupon','holo-delivery','holo-music','musicverse','all-american-network','streetverse-radio','crossverse','holoride','drone-delivery','local-business','national-business','faithverse-ministry'])
 const requirements=Object.freeze({
  storefront:['merchant','payments','inventory','refunds'],
  auction:['merchant','payments','auctionRules','bidIntegrity','refunds'],
@@ -9,7 +9,12 @@ const requirements=Object.freeze({
  musicverse:['musicRights','entitlements','moderation'],
  'all-american-network':['mediaRights','moderation','distribution'],
  'streetverse-radio':['musicRights','adReview','distribution'],
- crossverse:['ownerConsent','mediaRights','providerPermissions']
+ crossverse:['ownerConsent','mediaRights','providerPermissions'],
+ holoride:['transportProvider','driverVerification','insurance','localAuthorization','privacy'],
+ 'drone-delivery':['operatorAuthorization','airspaceApproval','insurance','safetyReview','fulfillment'],
+ 'local-business':['merchant','ownerConsent','localAuthorization','fulfillment'],
+ 'national-business':['merchant','ownerConsent','taxReview','fulfillment'],
+ 'faithverse-ministry':['ministryConsent','mediaRights','donationReview','moderation']
 })
 export function commerceReadiness(channel,evidence={}){
  if(!COMMERCIAL_CHANNELS.includes(channel))return {channel,status:'unsupported',missing:[],liveAuthorized:false}
