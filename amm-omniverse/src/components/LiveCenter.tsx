@@ -1,3 +1,4 @@
+import QuantumUniversalTranslationPanel from './QuantumUniversalTranslationPanel'
 import CrossVerseGlobalTalentPanel from './CrossVerseGlobalTalentPanel'
 import CrossVerseAgencyGuardianPanel from './CrossVerseAgencyGuardianPanel'
 import HoloLiveSafetyDesk from './HoloLiveSafetyDesk'
@@ -272,6 +273,7 @@ export default function LiveCenter({ onClose, initialMode='live', initialRole='h
 
       {!youthViewerOnly&&<details style={{maxWidth:1200,margin:'12px auto'}}><summary style={{minHeight:48,cursor:'pointer'}}>CrossVerse agency safety and destination review</summary><CrossVerseAgencyGuardianPanel/></details>}
       {!youthViewerOnly&&<details style={{marginTop:12}}><summary style={{minHeight:48,cursor:'pointer'}}>Global Talent Exchange</summary><CrossVerseGlobalTalentPanel/></details>}
+      {!youthViewerOnly&&<details style={{marginTop:12}}><summary style={{minHeight:48,cursor:'pointer'}}>Translate into my language</summary><QuantumUniversalTranslationPanel/></details>}
       <LiveGenerationIntelligence format={format} />
     </div>
   )
