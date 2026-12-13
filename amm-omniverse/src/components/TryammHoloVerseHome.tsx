@@ -94,6 +94,7 @@ export default function TryammHoloVerseHome(){
       ['INTERACTIVE MOVIES','/omni-box'],
       ['ALL AMERICAN NETWORK','/network'],
       ['TECHNOLOGY STORE','/numerica-store.html'],
+      ['WEB3 BUSINESS','/tryamm-web3-business-box.html'],
       ['TECHNOLOGY PROVIDERS','/numerica-providers.html'],
       ['IMMERSIVE WORLDS','/xr'],
     ].map(([label,href])=><a key={label} href={href} style={{...button,minHeight:60,display:'grid',placeItems:'center',textAlign:'center',textDecoration:'none',borderColor:'#b89b58'}}>{label}</a>)}
