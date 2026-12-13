@@ -1,5 +1,7 @@
+import UniversalMissionDirector from './UniversalMissionDirector'
+import {nearbyLearningStation} from '../runtime/StreetVerseLearningStations.mjs'
 import {readMobileSave,writeMobileSave,normalizeMobileSave} from '../runtime/StreetVerseMobileSave.mjs'
-import {useEffect,useMemo,useRef,useState} from 'react'
+import {useCallback,useEffect,useMemo,useRef,useState} from 'react'
 
 const SAVE_KEY='tryamm.streetverse.mobile-playable.v2'
 const MISSIONS=[
@@ -39,6 +41,14 @@ export default function StreetVerseMobilePlayableWorld({onClose}:{onClose:()=>vo
  const [saveNotice,setSaveNotice]=useState('')
  const lastSaveResult=useRef<boolean|null>(null)
  const held=useRef({up:false,down:false,left:false,right:false})
+ const learningOpen=useRef(false)
+ const learningStation=nearbyLearningStation(pos,MISSIONS.map(m=>({...m,kind:m.id==='studio'?'creator':m.id==='market'?'business-district':m.id==='river'?'transit':'landmark'})),vehicle)
+ const onLearningOpenChange=useCallback((open:boolean)=>{learningOpen.current=open;held.current={up:false,down:false,left:false,right:false}},[])
+ const enterLearningStation=()=>{
+  if(!learningStation||vehicleRef.current)return
+  learningOpen.current=true;held.current={up:false,down:false,left:false,right:false}
+  window.dispatchEvent(new CustomEvent('tryamm:universal-mission-open',{detail:{missionId:learningStation.missionId,start:true}}))
+ }
  const roadShift=useMemo(()=>clamp((pos.x-50)*.45,-22,22),[pos.x])
  const forwardShift=useMemo(()=>clamp((68-pos.y)*.3,-18,18),[pos.y])
  const carDistance=useMemo(()=>Math.hypot(pos.x-carPos.x,pos.y-carPos.y),[pos,carPos])
@@ -63,7 +73,7 @@ export default function StreetVerseMobilePlayableWorld({onClose}:{onClose:()=>vo
   let raf=0,last=performance.now(),lastSave=0
   const tick=(now:number)=>{
    const dt=Math.min(.05,(now-last)/1000);last=now
-   const h=held.current
+   const h=learningOpen.current?{up:false,down:false,left:false,right:false}:held.current
    let dx=(h.right?1:0)-(h.left?1:0),dy=(h.down?1:0)-(h.up?1:0)
    if(dx||dy){
     const len=Math.hypot(dx,dy)||1;dx/=len;dy/=len
@@ -113,6 +123,7 @@ export default function StreetVerseMobilePlayableWorld({onClose}:{onClose:()=>vo
 
  useEffect(()=>{
   const onVehicle=(event:Event)=>{
+   if(learningOpen.current)return
    const detail=(event as CustomEvent<{entered?:boolean}>).detail||{}
    const wantsEnter=typeof detail.entered==='boolean'?detail.entered:!vehicleRef.current
    if(wantsEnter){
@@ -141,7 +152,7 @@ export default function StreetVerseMobilePlayableWorld({onClose}:{onClose:()=>vo
  },[])
 
  useEffect(()=>{
-  const onShellInput=(event:Event)=>{const d=(event as CustomEvent<{throttle?:number;brake?:number;steer?:number}>).detail||{};held.current.up=Number(d.throttle||0)>.05;held.current.down=Number(d.brake||0)>.05;held.current.left=Number(d.steer||0)<-.1;held.current.right=Number(d.steer||0)>.1}
+  const onShellInput=(event:Event)=>{if(learningOpen.current||document.hidden)return;const d=(event as CustomEvent<{throttle?:number;brake?:number;steer?:number}>).detail||{};held.current.up=Number(d.throttle||0)>.05;held.current.down=Number(d.brake||0)>.05;held.current.left=Number(d.steer||0)<-.1;held.current.right=Number(d.steer||0)>.1}
   window.addEventListener('tryamm:streetverse-vehicle-input',onShellInput)
   return()=>window.removeEventListener('tryamm:streetverse-vehicle-input',onShellInput)
  },[])
@@ -153,7 +164,7 @@ export default function StreetVerseMobilePlayableWorld({onClose}:{onClose:()=>vo
   const set=(e:KeyboardEvent,v:boolean)=>{
    const raw=e.key.toLowerCase(),k=Object.prototype.hasOwnProperty.call(map,raw)?map[raw]:undefined
    if(!v){if(k)held.current[k]=false;return}
-   if(e.defaultPrevented||e.isComposing||e.ctrlKey||e.altKey||e.metaKey||interactive(e.target)||document.hidden)return
+   if(learningOpen.current||e.defaultPrevented||e.isComposing||e.ctrlKey||e.altKey||e.metaKey||interactive(e.target)||document.hidden)return
    if(raw==='e'&&!e.repeat){e.preventDefault();window.dispatchEvent(new CustomEvent('tryamm:streetverse-vehicle-interact',{detail:{entered:!vehicleRef.current,source:'keyboard'}}));return}
    if(k){e.preventDefault();held.current[k]=true}
   }
@@ -165,7 +176,7 @@ export default function StreetVerseMobilePlayableWorld({onClose}:{onClose:()=>vo
   return()=>{release();window.removeEventListener('keydown',kd);window.removeEventListener('keyup',ku);window.removeEventListener('blur',release);window.removeEventListener('pagehide',release);document.removeEventListener('visibilitychange',release);document.removeEventListener('focusin',focus)}
  },[])
 
- const press=(k:keyof typeof held.current,v:boolean)=>{held.current[k]=v}
+ const press=(k:keyof typeof held.current,v:boolean)=>{held.current[k]=v&&!learningOpen.current}
  const btn=(label:string,k:keyof typeof held.current)=> <button aria-label={label} onPointerDown={e=>{e.preventDefault();press(k,true)}} onPointerUp={()=>press(k,false)} onPointerCancel={()=>press(k,false)} onLostPointerCapture={()=>press(k,false)} onPointerLeave={()=>press(k,false)} style={{width:58,height:58,borderRadius:17,border:'1px solid #7be9ff99',background:'#07131ff2',color:'#fff',fontSize:24,fontWeight:900,touchAction:'none',boxShadow:'0 8px 25px #0008'}}>{label}</button>
  const openReel=()=>{window.dispatchEvent(new CustomEvent('tryamm:open-reel-creator',{detail:{source:'streetverse-mobile-safe',missionProgress:`${visited.length}/${MISSIONS.length}`,vehicle,mobileSafeMode:true,htmlCity:true}}));window.dispatchEvent(new CustomEvent('tryamm:toast',{detail:{message:`Opening Reel Creator • StreetVerse ${visited.length}/${MISSIONS.length} checkpoints`}}))}
  const toggleVehicle=()=>window.dispatchEvent(new CustomEvent('tryamm:streetverse-vehicle-interact',{detail:{entered:!vehicle,source:'mobile-header'}}))
@@ -188,7 +199,8 @@ export default function StreetVerseMobilePlayableWorld({onClose}:{onClose:()=>vo
     {vehicle?<div aria-label="Player driving blue StreetVerse car" style={{position:'absolute',left:'50%',bottom:'16%',width:48,height:68,transform:`translateX(-50%) rotate(${heading}deg)`,zIndex:12,borderRadius:12,background:'#36a9e8',border:'3px solid #fff',boxShadow:'0 0 24px #36a9e8aa,0 12px 18px #0009'}}><div style={{margin:'7px 6px',height:18,borderRadius:5,background:'#bde8ff'}}/><div style={{position:'absolute',left:-5,top:16,width:7,height:18,borderRadius:4,background:'#111'}}/><div style={{position:'absolute',right:-5,top:16,width:7,height:18,borderRadius:4,background:'#111'}}/><div style={{position:'absolute',left:-5,bottom:10,width:7,height:18,borderRadius:4,background:'#111'}}/><div style={{position:'absolute',right:-5,bottom:10,width:7,height:18,borderRadius:4,background:'#111'}}/></div>:<div aria-label="Player" style={{position:'absolute',left:'50%',bottom:'17%',width:30,height:50,transform:'translateX(-50%)',zIndex:12}}><div style={{position:'absolute',left:8,top:0,width:15,height:15,borderRadius:'50%',background:'#8b5a3c',border:'2px solid #e9c6aa'}}/><div style={{position:'absolute',left:5,top:15,width:21,height:25,borderRadius:'8px 8px 5px 5px',background:'#23d9f4',border:'2px solid #fff',boxShadow:'0 0 20px #23d9f4aa'}}/><div style={{position:'absolute',left:8,top:39,width:6,height:11,background:'#111',borderRadius:3}}/><div style={{position:'absolute',right:7,top:39,width:6,height:11,background:'#111',borderRadius:3}}/></div>}
     {MISSIONS.map((m,i)=>{const done=visited.includes(m.id);return <div key={m.id} title={m.label} style={{position:'absolute',left:`${18+i*21}%`,top:`${28+(i%2)*13}%`,zIndex:9,textAlign:'center',transform:`translateX(${roadShift*(i%2?.15:-.15)}px)`}}><div style={{width:14,height:14,margin:'auto',borderRadius:'50%',background:done?'#55e88a':'#ffd65a',border:'2px solid #fff',boxShadow:done?'0 0 0 8px #55e88a22,0 0 20px #55e88a':'0 0 0 8px #ffd65a33,0 0 25px #ffd65a'}}>{done?<span style={{fontSize:9,color:'#06120b'}}>✓</span>:null}</div><div style={{marginTop:7,padding:'4px 6px',borderRadius:7,background:'#030914d9',fontSize:8,fontWeight:800,whiteSpace:'nowrap'}}>{done?'✓ ':''}{m.label}</div></div>})}
    </div>
-   <div aria-live="polite" style={{position:'absolute',left:10,right:10,top:10,zIndex:30,padding:'9px 11px',borderRadius:12,background:'#030914e8',border:'1px solid #4e7891',fontSize:12,boxShadow:'0 6px 20px #0007'}}>{message}{saveNotice&&<div style={{color:'#ffdb89',marginTop:4}}>{saveNotice}</div>}<div style={{marginTop:5,fontSize:10,color:visited.length===MISSIONS.length?'#8effb7':'#b9c9d6'}}>{visited.length}/{MISSIONS.length} DISTRICT CHECKPOINTS {visited.length===MISSIONS.length?'• COMPLETE ✓':nearMission?'• CHECKPOINT ACTIVE':''}</div></div>
+   <UniversalMissionDirector defaultWorld="streetverse-global" hideLauncher onOpenChange={onLearningOpenChange}/>
+   <div aria-live="polite" style={{position:'absolute',left:10,right:10,top:10,zIndex:30,padding:'9px 11px',borderRadius:12,background:'#030914e8',border:'1px solid #4e7891',fontSize:12,boxShadow:'0 6px 20px #0007'}}>{message}{learningStation&&<button type="button" onClick={enterLearningStation} style={{minHeight:48,marginTop:6,padding:'8px 12px',borderRadius:10,background:'#102c3e',color:'#e8faff',border:'1px solid #79e9e8',fontSize:14}}>Meet instructor · {learningStation.label}</button>}{saveNotice&&<div style={{color:'#ffdb89',marginTop:4}}>{saveNotice}</div>}<div style={{marginTop:5,fontSize:10,color:visited.length===MISSIONS.length?'#8effb7':'#b9c9d6'}}>{visited.length}/{MISSIONS.length} DISTRICT CHECKPOINTS {visited.length===MISSIONS.length?'• COMPLETE ✓':nearMission?'• CHECKPOINT ACTIVE':''}</div></div>
    <div style={{position:'absolute',right:12,bottom:18,zIndex:35,maxWidth:180,padding:9,borderRadius:12,background:'#030914df',border:'1px solid #34566d',fontSize:10,lineHeight:1.35}}>HTML CITY MODE<br/><b style={{color:'#8effb7'}}>No WebGL required.</b><br/>People • traffic • dog • {visited.length}/{MISSIONS.length} missions • Reel • {vehicle?'blue car under control':`blue car ${Math.round(carDistance)}m away`}.</div>
   </main>
  </div>
