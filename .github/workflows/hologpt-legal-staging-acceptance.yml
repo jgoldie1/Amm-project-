@@ -1,0 +1,42 @@
+name: Super VQuantum Legal Staging Acceptance
+on:
+  push:
+    branches: [integration/hologpt-legal-recovery-staging]
+  pull_request:
+    branches: [main]
+    paths:
+      - 'amm-omniverse/src/runtime/TRYAMM*.mjs'
+      - 'amm-omniverse/src/runtime/HoloGPT*'
+      - 'amm-omniverse/src/components/TRYAMMComplianceCenter.tsx'
+      - 'lib/tryamm-signed-evidence.mjs'
+      - '.github/workflows/hologpt-legal-staging-acceptance.yml'
+permissions:
+  contents: read
+jobs:
+  application:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: amm-omniverse
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: amm-omniverse/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm run assets:prebuild
+      - run: npx vite build
+      - run: npm install --no-save --no-package-lock @playwright/test@1.63.0
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test tests/e2e/streetverse-real-device-clean-screen.spec.ts --project=mobile-chromium --workers=1
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: legal-staging-browser-evidence
+          path: amm-omniverse/test-results/
+          if-no-files-found: warn
+          retention-days: 14
