@@ -37,3 +37,12 @@ test('private content and arbitrary fields are excluded from returned review',()
  assert.equal(r.confidentialContentAccepted,false)
  assert.ok(!JSON.stringify(r).includes('private-example'))
 })
+
+test('HoloGPT routes legal objectives to review-only roles',async()=>{
+ const {planMasterObjective}=await import('../src/runtime/HoloGPTMasterOrchestrator.mjs')
+ const p=planMasterObjective({objectiveId:'legal-1',objective:'Prepare patent probate and copyright review'})
+ assert.deepEqual(p.workflows.map(w=>w.mode),['compliance'])
+ assert.deepEqual(p.workflows[0].steps.map(s=>s.role),['researcher','memory','critic','guardian'])
+ assert.equal(p.externalExecutionAllowed,false)
+ assert.equal(p.agentsExecuted,false)
+})
