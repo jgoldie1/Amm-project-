@@ -1,0 +1,68 @@
+[
+  {
+    "id": "ellington-teaser",
+    "title": "The House of Ellington: Chicago Frequency — The Tape",
+    "format": "Mini drama",
+    "durationSeconds": 30,
+    "brief": "Original fictional teaser. Chicago family drama; use only authorized actors, original music and fictional props. No existing episode footage is represented.",
+    "shots": [
+      {
+        "seconds": 5,
+        "description": "Chicago skyline and an old house. Title card: Some secrets survive generations."
+      },
+      {
+        "seconds": 5,
+        "description": "Close shot of a fictional cassette labeled THE TAPE. Voiceover: Twenty-five years. One recording."
+      },
+      {
+        "seconds": 5,
+        "description": "A family table, unopened envelope and disputed papers. Voiceover: A family legacy is on the line."
+      },
+      {
+        "seconds": 5,
+        "description": "A hand reaches for the cassette player. Voiceover: Someone knows the truth."
+      },
+      {
+        "seconds": 5,
+        "description": "A shadow crosses the doorway. Voiceover: But the tape is not finished."
+      },
+      {
+        "seconds": 5,
+        "description": "Series title and HoloStudios original concept teaser. End card: In development."
+      }
+    ]
+  },
+  {
+    "id": "tryamm-business-commercial",
+    "title": "TRYAMM — Build your business presence",
+    "format": "Business commercial",
+    "durationSeconds": 30,
+    "brief": "Draft promotional spot for small businesses. Use original graphics or verified footage only; demonstrate offers, not unverified live features, customer results or guaranteed earnings. Direct viewers to tryamm.online; verify the domain before publication.",
+    "shots": [
+      {
+        "seconds": 5,
+        "description": "Typography: Your business deserves to be seen. Voiceover matches caption."
+      },
+      {
+        "seconds": 5,
+        "description": "Website concept card: Bring your brand online. Voiceover: Start with a website that tells your story."
+      },
+      {
+        "seconds": 5,
+        "description": "Promo reel concept card: Show what makes you different. Voiceover: Turn your message into short promotional content."
+      },
+      {
+        "seconds": 5,
+        "description": "QR campaign concept card: Connect customers to your business. Voiceover: Plan simple ways to share your business."
+      },
+      {
+        "seconds": 5,
+        "description": "HoloStudios concept card: Create. Learn. Grow. Voiceover: Explore creative services and training from TRYAMM."
+      },
+      {
+        "seconds": 5,
+        "description": "TRYAMM / tryamm.online / Explore services. Voiceover: Visit TRYAMM dot online to explore. No checkout or earnings claims."
+      }
+    ]
+  }
+]
