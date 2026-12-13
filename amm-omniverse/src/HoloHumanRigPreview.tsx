@@ -1,3 +1,4 @@
+import {samplePerformance} from './runtime/QuantumMetaCharacterPerformance.mjs'
 import {useEffect,useRef,useState} from 'react'
 import * as THREE from 'three'
 type Props={person:'ARIA'|'NOVA';holographic:boolean;motion:boolean;speaking?:boolean;customization?:{outfit:string;hair:string;skin:string;expression:string}}
@@ -43,7 +44,7 @@ export default function HoloHumanRigPreview({person,holographic,motion,speaking=
   const head=joint(neck,'head',0,.13)
   mesh(head,new THREE.SphereGeometry(.23,20,16),skin,0,.17)
   mesh(head,new THREE.SphereGeometry(.236,20,12,0,Math.PI*2,0,Math.PI*.48),hairMaterial,0,.19)
-  for(const side of [-1,1])mesh(head,new THREE.SphereGeometry(.023,8,8),dark,side*.083,.18,.207)
+  const eyes=[-1,1].map(side=>mesh(head,new THREE.SphereGeometry(.023,8,8),dark,side*.083,.18,.207))
   const mouthShape=new THREE.EllipseCurve(0,0,.055,expression==='Surprised'?.04:.018,expression==='Friendly'||!expression?Math.PI:0,expression==='Friendly'||!expression?2*Math.PI:2*Math.PI,false,0)
   const mouthGeometry=new THREE.BufferGeometry().setFromPoints(mouthShape.getPoints(24))
   const mouth=new THREE.Line(mouthGeometry,new THREE.LineBasicMaterial({color:0x532f35}));mouth.position.set(0,.085,.215);if(expression==='Serious')mouth.scale.y=.08;head.add(mouth)
@@ -76,15 +77,15 @@ export default function HoloHumanRigPreview({person,holographic,motion,speaking=
   const observer=new ResizeObserver(resize);observer.observe(el);resize()
   let frame=0
   function render(time:number){
-   const moving=active.current&&!reduce.matches
-   const t=time/1000
+   const p=samplePerformance({timeMs:time,speaking:talking.current,motion:active.current,reducedMotion:reduce.matches,mood:expression==='Serious'?'serious':expression==='Friendly'?'friendly':'neutral'})
    const restingMouth=expression==='Serious'?.08:1
-   mouth.scale.y=talking.current&&!reduce.matches ? 1.4+.8*Math.sin(t*22)+.4*Math.sin(t*35) : restingMouth
-   root.rotation.y=moving?Math.sin(t*.7)*.20:0
-   head.rotation.y=moving?Math.sin(t*1.2)*.12:0
-   arms[1].shoulder.rotation.z=moving?1.9:.15
-   arms[1].elbow.rotation.z=moving?.45+Math.sin(t*5)*.35:0
-   legs.forEach(({hip,knee},i)=>{hip.rotation.x=moving?Math.sin(t*2+i*Math.PI)*.08:0;knee.rotation.x=moving?Math.max(0,Math.sin(t*2+i*Math.PI))*.12:0})
+   mouth.scale.y=restingMouth+p.jawOpen*1.5
+   eyes.forEach(eye=>{eye.scale.y=Math.max(.08,1-p.blink)})
+   root.rotation.y=p.bodyYaw
+   head.rotation.y=p.headYaw
+   arms[1].shoulder.rotation.z=p.rightShoulder
+   arms[1].elbow.rotation.z=p.rightElbow
+   legs.forEach(({hip,knee},i)=>{hip.rotation.x=i===0?p.leftHip:p.rightHip;knee.rotation.x=i===0?p.leftKnee:p.rightKnee})
    renderer.render(scene,camera);frame=requestAnimationFrame(render)
   }
   function contextLost(event:Event){event.preventDefault();cancelAnimationFrame(frame);setError('Graphics context lost. Switch to Animated or Classic.')}
@@ -92,5 +93,5 @@ export default function HoloHumanRigPreview({person,holographic,motion,speaking=
   frame=requestAnimationFrame(render)
   return()=>{cancelAnimationFrame(frame);observer.disconnect();renderer.domElement.removeEventListener('webglcontextlost',contextLost);const materials=new Set<THREE.Material>();scene.traverse(o=>{if(o instanceof THREE.Mesh||o instanceof THREE.Line){o.geometry.dispose();(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>materials.add(m))}});materials.forEach(m=>m.dispose());renderer.dispose();renderer.domElement.remove()}
  },[person,holographic,outfit,hair,skinColor,expression])
- return <div><div ref={host} style={{width:'100%',maxWidth:480,height:360,margin:'auto'}}/><p role="status">{error||'Procedural jointed 3D prototype — original geometry, not a photorealistic or skinned production model.'}</p></div>
+ return <div><div ref={host} style={{width:'100%',maxWidth:480,height:360,margin:'auto'}}/><p role="status">{error||'Procedural jointed 3D prototype — original geometry, not a photorealistic or skinned production model. Speaking movement is a visual fallback, not measured lip sync.'}</p></div>
 }
