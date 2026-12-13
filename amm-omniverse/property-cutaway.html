@@ -4,13 +4,14 @@
 *{box-sizing:border-box}body{margin:0;color:#e8effa;background:#0a0c14;font:16px system-ui}header,footer{padding:14px 20px;max-width:1100px;margin:auto}h1{font-size:clamp(20px,4vw,30px);margin:0 0 8px}p{margin:8px 0;line-height:1.5}#scene{height:clamp(350px,62dvh,740px);width:100%;position:relative}canvas{display:block;width:100%;height:100%;touch-action:none}.controls{display:flex;flex-wrap:wrap;gap:8px}button{min-height:48px;border:1px solid #7495af;background:#172a40;color:#fff;border-radius:8px;padding:10px 15px;font:inherit}select,input{font:inherit;min-height:44px;max-width:150px;background:#172a40;color:white;border:1px solid #7495af;border-radius:6px;padding:6px}button:focus-visible{outline:3px solid #ffcf83;outline-offset:2px}button[aria-pressed=true]{background:#28626b}#status{color:#b6c7d8}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.184.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.184.0/examples/jsm/"}}</script>
-</head><body><header><h1>TRYAMM HoloProperty — Chicago-inspired concept</h1><p>Interactive fictional 60 × 40 m mixed-use block. Not a surveyed property, approved plan or construction model.</p><form id="property-config" class="controls" aria-label="Property configuration"><label>Property type <select name="type"><option value="apartment">Apartments</option><option value="hotel">Hotel</option><option value="retail">Retail</option><option value="office">Office</option><option value="transit">Transit</option></select></label><label>West floors <input name="west" type="number" min="1" max="5" value="4" required></label><label>East floors <input name="east" type="number" min="1" max="5" value="5" required></label><label>Station <select name="station"><option value="yes">Show</option><option value="no">Hide</option></select></label><button type="submit">Build concept</button></form><div class="controls" aria-label="Model views"><button data-view="cutaway" aria-pressed="true">Cutaway</button><button data-view="transit" aria-pressed="false">Station</button><button data-view="street" aria-pressed="false">Street</button><button data-view="building" aria-pressed="false">Interiors</button><button id="reset">Reset camera</button><button id="verify-import" type="button">Preview imported GLB</button><button id="export-glb" type="button">Export concept GLB</button></div><p id="status" role="status">Loading interactive model…</p></header><div id="scene" aria-label="Interactive architectural model"></div><footer><p>Drag to orbit; pinch or scroll to zoom. The cutaway separates levels to reveal the station and the furnished rooms. Labels identify conceptual amenities only.</p></footer>
+</head><body><header><h1>TRYAMM HoloProperty — Chicago-inspired concept</h1><p>Interactive fictional 60 × 40 m mixed-use block. Not a surveyed property, approved plan or construction model.</p><form id="property-config" class="controls" aria-label="Property configuration"><label>Property type <select name="type"><option value="apartment">Apartments</option><option value="hotel">Hotel</option><option value="retail">Retail</option><option value="office">Office</option><option value="transit">Transit</option></select></label><label>West floors <input name="west" type="number" min="1" max="5" value="4" required></label><label>East floors <input name="east" type="number" min="1" max="5" value="5" required></label><label>Station <select name="station"><option value="yes">Show</option><option value="no">Hide</option></select></label><button type="submit">Build concept</button></form><div class="controls" aria-label="Model views"><button data-view="cutaway" aria-pressed="true">Cutaway</button><button data-view="transit" aria-pressed="false">Station</button><button data-view="street" aria-pressed="false">Street</button><button data-view="building" aria-pressed="false">Interiors</button><button id="reset">Reset camera</button><label>Ground-floor destination <select id="route-room"></select></label><button id="show-route" type="button">Show walking route</button><button id="verify-import" type="button">Preview imported GLB</button><button id="export-glb" type="button">Export concept GLB</button></div><p id="status" role="status">Loading interactive model…</p></header><div id="scene" aria-label="Interactive architectural model"></div><footer><p>Drag to orbit; pinch or scroll to zoom. The cutaway separates levels to reveal the station and the furnished rooms. Labels identify conceptual amenities only.</p></footer>
 <script type="module">
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { importGeneratedProperty } from './src/lib/quantum-property-import.mjs';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { exportPropertyGLB } from './src/lib/quantum-property-glb.mjs';
+import { compilePropertyNavigation, routePropertyRoom } from './src/lib/quantum-property-navigation.mjs';
 import { compilePropertyProject } from './src/lib/quantum-property-project.mjs';
 const host=document.querySelector('#scene'),status=document.querySelector('#status');
 try {
@@ -47,8 +48,24 @@ try {
  else document.querySelector('[data-view="transit"]').hidden=true;
  function reset(){camera.position.set(66,52,88);controls.target.set(0,8,0);controls.update();}
  function resize(){const w=host.clientWidth,h=host.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/Math.max(1,h);camera.updateProjectionMatrix();}
+ const navigation=compilePropertyNavigation(project);
+ const routeSelect=document.querySelector('#route-room');
+ for(const b of navigation.buildings)for(const room of b.rooms){const option=document.createElement('option');option.value=b.id+'/'+room.id;option.textContent=b.id+' — '+room.label;routeSelect.appendChild(option);}
+ let routeLine=null;
+ function clearRoute(){if(routeLine){routeLine.removeFromParent();routeLine.geometry.dispose();routeLine.material.dispose();routeLine=null;}}
+ document.querySelector('#show-route').addEventListener('click',()=>{
+  const [building,room]=routeSelect.value.split('/');
+  const route=routePropertyRoom(navigation,building,room);
+  view('building');
+  if(!route){status.textContent='No clear conceptual ground-floor route.';return;}
+  routeLine=new THREE.Line(new THREE.BufferGeometry().setFromPoints(route.map(p=>new THREE.Vector3(p.x,.55,p.z))),new THREE.LineBasicMaterial({color:0x63ffac,depthTest:false}));
+  routeLine.renderOrder=10;scene.add(routeLine);
+  camera.position.set(0,66,20);controls.target.set(0,0,-8);controls.update();
+  status.textContent='Conceptual ground-floor route: '+((route.length-1)*navigation.step).toFixed(1)+' m. Not verified player movement or an accessible building plan.';
+ });
  let imported=null;
  function view(v){
+  clearRoute();
   if(imported)imported.visible=false;
   for(const [k,g] of Object.entries(groups)){g.visible=v==='cutaway'||v===k;g.position.y=v==='cutaway'?(k==='building'?10:k==='street'?6:0):0;}
   document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===v)));
@@ -63,6 +80,7 @@ try {
     const result=await importGeneratedProperty(project,new GLTFLoader());
     imported=result.scene;scene.add(imported);
    }
+   clearRoute();
    Object.values(groups).forEach(g=>g.visible=false);
    imported.visible=true;
    document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed','false'));
