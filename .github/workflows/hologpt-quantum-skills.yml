@@ -1,0 +1,23 @@
+name: HoloGPT Quantum Skills Gate
+on:
+  pull_request:
+    paths:
+      - 'skills/**'
+      - 'README.md'
+      - 'amm-omniverse/api/_lib/quantum-skill-catalog.js'
+      - 'amm-omniverse/tests/quantum-skill-catalog.test.mjs'
+      - '.github/workflows/hologpt-quantum-skills.yml'
+permissions:
+  contents: read
+jobs:
+  skills:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - run: node --test amm-omniverse/tests/quantum-skill-catalog.test.mjs

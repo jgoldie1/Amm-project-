@@ -32,3 +32,7 @@ Layer 3 is a faith/community and legacy record system. It does **not** by itself
 - StreetVerse/TRYAMM LIVE/PropertyVerse/Twin Earth/Holoverse: presentation, interaction, simulation, discovery, and collaboration layers.
 
 See `amm-omniverse/docs/THREE_LAYER_INTERNAL_BLOCKCHAIN.md` for the canonical chain model.
+
+## HoloGPT Quantum Skills (development pilot)
+
+Seven original, portable guidance packages live in `skills/*/SKILL.md`: engineering, challenge, interface design, communication, precision, documentation and skill creation. The allowlisted catalog in `amm-omniverse/api/_lib/quantum-skill-catalog.js` supports explicit selection; it does not yet inject skills into the deployed HoloGPT router or grant action authority. Verify with `cd amm-omniverse && node --test tests/quantum-skill-catalog.test.mjs`. Preserve existing authorization, billing, release and privacy controls. Review and benchmark skills before live activation.
