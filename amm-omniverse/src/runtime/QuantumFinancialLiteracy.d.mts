@@ -1,0 +1,3 @@
+export const LITERACY_LESSONS:ReadonlyArray<Readonly<{id:string;title:string;instructor:string;lesson:string;question:string;options:readonly string[];answer:number;feedback:string}>>;
+export function assessLiteracy(completed:readonly string[],lessonId:string,answer:number):{completed:string[];correct:boolean;feedback:string;xp:number;cashValueMinor:0;credentialAwarded:false;realTrading:false};
+export function literacyBudget(input:{incomeMinor:number;essentialMinor:number;obligationMinor:number;savingsMinor:number;optionalMinor:number}):{plannedMinor:number;remainingMinor:number;withinBudget:boolean;simulation:true;sourceVerified:false;transferAuthorized:false};
