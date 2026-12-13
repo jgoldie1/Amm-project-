@@ -1,0 +1,30 @@
+name: Super VQuantum HoloGPT Workforce
+on:
+  push:
+    branches: [feat/hologpt-evidence-improvement-loop]
+  pull_request:
+    paths:
+      - 'amm-omniverse/src/runtime/HoloGPTWorkforceRouter.ts'
+      - 'amm-omniverse/src/runtime/HoloGPTImprovementReview.ts'
+      - 'amm-omniverse/src/runtime/HoloGPTHumanAuthorityKernel.ts'
+      - 'amm-omniverse/src/runtime/HoloGPTAutonomousRepairEngine.ts'
+      - 'amm-omniverse/public/tryamm-growth-review.mjs'
+      - 'amm-omniverse/public/tryamm-scout-sales.mjs'
+      - 'amm-omniverse/tests/hologpt-*.mjs'
+      - 'amm-omniverse/tests/scout-sales.test.mjs'
+      - '.github/workflows/hologpt-workforce-regression.yml'
+permissions:
+  contents: read
+jobs:
+  workforce:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: amm-omniverse
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: node --test tests/hologpt-workforce.test.mjs tests/hologpt-improvement-review.test.mjs tests/scout-sales.test.mjs tests/hologpt-human-authority-contract.mjs tests/hologpt-autonomous-repair-contract.mjs tests/hologpt-build-guardian-contract.mjs
