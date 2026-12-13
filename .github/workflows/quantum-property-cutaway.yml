@@ -10,6 +10,8 @@ on:
       - 'amm-omniverse/src/lib/quantum-property-project.mjs'
       - 'amm-omniverse/tests/quantum-property-project.test.mjs'
       - 'amm-omniverse/src/lib/quantum-property-glb.mjs'
+      - 'amm-omniverse/src/lib/quantum-property-asset-contract.mjs'
+      - 'amm-omniverse/tests/quantum-property-asset-contract.test.mjs'
       - 'amm-omniverse/tests/quantum-property-glb.test.mjs'
       - '.github/workflows/quantum-property-cutaway.yml'
 permissions:
@@ -20,4 +22,4 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-      - run: node --test amm-omniverse/tests/quantum-property-cutaway.test.mjs amm-omniverse/tests/quantum-property-project.test.mjs amm-omniverse/tests/quantum-property-glb.test.mjs
+      - run: node --test amm-omniverse/tests/quantum-property-cutaway.test.mjs amm-omniverse/tests/quantum-property-project.test.mjs amm-omniverse/tests/quantum-property-glb.test.mjs amm-omniverse/tests/quantum-property-asset-contract.test.mjs
