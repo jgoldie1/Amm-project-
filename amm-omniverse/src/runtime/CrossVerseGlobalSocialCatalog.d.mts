@@ -1,0 +1,1 @@
+export const GLOBAL_SOCIAL_REVIEW:readonly Readonly<{id:string;label:string;region:string;category:'live-video'|'social-discovery';reference:string;connection:'review-only';broadcastAuthorized:false;chatImportAuthorized:false;settlementAuthorized:false}>[];
