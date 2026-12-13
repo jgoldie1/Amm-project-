@@ -34,8 +34,10 @@ const http = require('http')
 
 const app = express()
 
-if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_KEY) throw new Error('SUPABASE_URL and SUPABASE_SERVICE_KEY are required')
-const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_KEY)
+// Accept the canonical Render secret name and the legacy backend name.
+const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SERVICE_KEY
+if (!process.env.SUPABASE_URL || !supabaseServiceKey) throw new Error('SUPABASE_URL and a Supabase service-role key are required')
+const supabase = createClient(process.env.SUPABASE_URL, supabaseServiceKey)
 const stripe = process.env.STRIPE_SECRET_KEY ? new Stripe(process.env.STRIPE_SECRET_KEY,{maxNetworkRetries:2,timeout:10_000}) : null
 const redHatSentinel = createRedHatSentinel({ supabase })
 const jacobieSwarmShield = createJacobieSwarmShield()
@@ -58,7 +60,7 @@ app.get('/api/livez', (_req,res)=>res.status(200).json({ok:true,service:'amm-bac
 app.get('/api/readyz', async (_req,res)=>{
   let database=false
   try{const {error}=await supabase.from('worlds').select('id').limit(1);database=!error}catch(_){database=false}
-  const critical={database,serviceKey:Boolean(process.env.SUPABASE_SERVICE_KEY),supabaseUrl:Boolean(process.env.SUPABASE_URL)}
+  const critical={database,serviceKey:Boolean(supabaseServiceKey),supabaseUrl:Boolean(process.env.SUPABASE_URL)}
   const ready=Object.values(critical).every(Boolean)
   return res.status(ready?200:503).json({ok:ready,critical,resilience:middleWearResilience.status(),ts:Date.now()})
 })

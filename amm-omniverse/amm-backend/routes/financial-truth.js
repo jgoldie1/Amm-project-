@@ -16,13 +16,33 @@ function hasFinanceRole(user) {
 function createFinancialTruthRouter({ supabase }) {
   const router = express.Router()
 
-  router.get('/health', async (_req, res) => {
+  // Cache dependency probes briefly and coalesce simultaneous desktop/mobile requests.
+  // Never cache balances, authenticated responses or financial mutations.
+  let cachedHealth = null
+  let healthExpiresAt = 0
+  let pendingHealth = null
+  async function probeHealth() {
     const checks = {}
     for (const table of ['finance_reconciliation_events','finance_capital_allocations','finance_treasury_snapshots']) {
-      const { error } = await supabase.from(table).select('id', { head:true, count:'exact' }).limit(1)
-      checks[table] = !error
+      try {
+        const { error } = await supabase.from(table).select('id', { head:true }).limit(1)
+        checks[table] = !error
+      } catch (_) {
+        checks[table] = false
+      }
     }
-    res.json({ ok:Object.values(checks).every(Boolean), checks, mode:'server-authoritative', publicBalances:false })
+    const result = { ok:Object.values(checks).every(Boolean), checks, mode:'server-authoritative', publicBalances:false }
+    cachedHealth = result
+    healthExpiresAt = Date.now() + (result.ok ? 15000 : 3000)
+    return result
+  }
+  router.get('/health', async (_req, res) => {
+    if (!cachedHealth || Date.now() >= healthExpiresAt) {
+      if (!pendingHealth) pendingHealth = probeHealth().finally(() => { pendingHealth = null })
+      await pendingHealth
+    }
+    res.set('Cache-Control', 'no-store')
+    res.status(cachedHealth.ok ? 200 : 503).json(cachedHealth)
   })
 
   async function requireFinanceOperator(req, res, next) {
