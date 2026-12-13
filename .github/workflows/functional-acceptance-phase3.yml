@@ -37,7 +37,7 @@ jobs:
           tests/quantum-purpose-router.test.mjs tests/quantum-opportunity-practice.test.mjs tests/quantum-stewardship-budget.test.mjs
           tests/quantum-impact-review.test.mjs tests/quantum-storehouse-resource-review.test.mjs
           tests/quantum-storehouse-coordination.test.mjs tests/kingdom-central-coordination.test.mjs
-          tests/omniexchange-forex-research.test.mjs tests/omniexchange-practice-bot.test.mjs tests/omniexchange-holo-academy.test.mjs
+          tests/omniexchange-forex-research.test.mjs tests/omniexchange-practice-bot.test.mjs tests/omniexchange-holo-academy.test.mjs tests/omniexchange-bot-factory.test.mjs
       - run: npm run build
       - run: npm install --no-save --package-lock=false --ignore-scripts --no-audit --no-fund @playwright/test@1.56.1
       - name: Install and verify Chromium without unnecessary apt refresh
