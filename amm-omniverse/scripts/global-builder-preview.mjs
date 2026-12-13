@@ -3,6 +3,7 @@ import {GEOMETRY_PROOF_QUALITY} from '../src/data/StreetVerseQualityTarget.ts'
 import * as THREE from 'three'
 import {GLTFExporter} from 'three/examples/jsm/exporters/GLTFExporter.js'
 import {STREETVERSE_GLOBAL_CITIES} from '../src/data/StreetVerseGlobalRegistry.ts'
+import {createPreviewMissionAnchors} from '../src/runtime/StreetVerseGeneratedDistrictMissionAnchors.ts'
 import {mkdir,writeFile} from 'node:fs/promises'
 import {createHash} from 'node:crypto'
 import path from 'node:path'
@@ -23,7 +24,7 @@ export function planPreview(cityId){
   const h=5+((seed>>>((x+z+8)%24))%11)
   buildings.push({id:'block-'+(x+2)+'-'+(z+2),position:[x*24,h/2,z*24],size:[14,h,14]})
  }
- return {schema:'tryamm.global-builder.synthetic-preview.v1',cityId:city.id,cityName:city.name,source:'first-party fictional geometry',realWorldReconstruction:false,productionCertified:false,publishAuthority:false,quality:GEOMETRY_PROOF_QUALITY,registryStatus:city.status,spawn:[0,1.6,0],roads:[{position:[0,.02,0],size:[12,.04,120]},{position:[0,.02,0],size:[120,.04,12]}],buildings}
+ return {schema:'tryamm.global-builder.synthetic-preview.v1',cityId:city.id,cityName:city.name,source:'first-party fictional geometry',realWorldReconstruction:false,productionCertified:false,publishAuthority:false,quality:GEOMETRY_PROOF_QUALITY,registryStatus:city.status,spawn:[0,1.6,0],missionAnchors:createPreviewMissionAnchors(city.id,buildings),roads:[{position:[0,.02,0],size:[12,.04,120]},{position:[0,.02,0],size:[120,.04,12]}],buildings}
 }
 export async function buildPreview(cityId){
  const manifest=planPreview(cityId)
