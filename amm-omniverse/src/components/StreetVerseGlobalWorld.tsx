@@ -79,6 +79,12 @@ export default function StreetVerseGlobalWorld({onClose,onEnterChicago}:{onClose
    <div style={{display:'flex',gap:6,flexWrap:'wrap',marginTop:8}}>{plan.modules.map(m=><span key={m.stage} style={{fontSize:9,padding:'4px 7px',border:'1px solid #443864',borderRadius:999}}>{m.stage.toUpperCase()}</span>)}</div>
   </section>
   <button onClick={()=>setTampaPreview(true)} style={{...actionBtn,minHeight:52,fontSize:16}}>PLAY TAMPA RIVERWALK • PROTOTYPE</button>
+  <section style={{marginTop:14,padding:14,border:'1px solid #3d8b9c',borderRadius:14,background:'#081623'}}>
+   <h2 style={{marginTop:0}}>Life Academy · Global Missions</h2>
+   <p style={{fontSize:13,lineHeight:1.5}}>Twenty shared learning missions: money, business, banking, reading, science, Hebrew, coding, cybersecurity, career skills and community logistics. Fictional roleplay with knowledge checks; no cash rewards or accredited credentials.</p>
+   <button type="button" style={{...actionBtn,minHeight:48}} onClick={()=>window.dispatchEvent(new CustomEvent('tryamm:universal-mission-open',{detail:{missionId:'streetverse-life-budget'}}))}>OPEN LIFE ACADEMY MISSIONS</button>
+   <a href="/omniexchange#financial-literacy" style={{display:'inline-flex',alignItems:'center',minHeight:48,color:'#a7e7ff'}}>Open HoloWall Street financial classroom</a>
+  </section>
   <h2 style={{fontSize:17,marginTop:18}}>CITY GRID</h2><p style={{fontSize:12}}>Every registered city shares the fictional hospital prototype. Interiors are reusable, not verified replicas of actual hospitals or active medical services.</p>
   <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(220px,1fr))',gap:10}}>
    {STREETVERSE_GLOBAL_CITIES.map(c=><article key={c.id} style={{border:c.id===city.id?'1px solid #58e8ff':'1px solid #27384c',borderRadius:14,padding:12,background:'#08111b'}}>
