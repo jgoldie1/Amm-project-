@@ -1,0 +1,19 @@
+name: Quantum Crew Pilot
+on:
+  push:
+    branches: [feat/quantum-crew-interaction-pilot]
+  pull_request:
+    paths:
+      - 'amm-omniverse/src/runtime/quantum-crew.mjs'
+      - 'amm-omniverse/tests/quantum-crew.test.mjs'
+      - 'amm-omniverse/src/components/streetverse-mobile-layout.css'
+      - '.github/workflows/quantum-crew-pilot.yml'
+permissions:
+  contents: read
+jobs:
+  crew-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - run: node --test amm-omniverse/tests/quantum-crew.test.mjs
