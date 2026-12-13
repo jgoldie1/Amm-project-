@@ -1,0 +1,21 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {assessFulfillment,FULFILLMENT_EVIDENCE} from '../public/numerica-fulfillment-readiness.mjs';
+import {REQUIRED_SOURCING_EVIDENCE} from '../public/tryamm-sourcing-review.mjs';
+const now='2026-12-13T12:00:00.000Z';
+const base={mode:'dropship',quoteExpiresAt:'2026-12-14T12:00:00.000Z',evidence:Object.fromEntries(FULFILLMENT_EVIDENCE.map(k=>[k,true])),sourcingEvidence:Object.fromEntries(REQUIRED_SOURCING_EVIDENCE.map(k=>[k,true])),clearedFundsCents:80000,approvedSupplierCreditCents:0,refundReserveCents:10000,existingCommitmentsCents:0,supplierDueCents:65000,otherImmediateCostsCents:2000,referralCommissionCents:10000,salePriceCents:99900,refundAllowanceCents:2500,processingFeeBps:300,targetMarginBps:2000};
+const assess=x=>assessFulfillment({...base,...x},now);
+test('funded draft remains advisory and cannot dispatch',()=>{
+ const r=assess({});assert.equal(r.status,'eligible-for-human-review');assert.equal(r.cashShortfallCents,0);assert.equal(r.modeledContributionCents,27403);
+ for(const key of ['verified','purchaseAuthorized','orderDispatched','paymentEnabled','customerDataSharingAuthorized'])assert.equal(r[key],false);
+});
+test('uncleared funds cannot pay supplier',()=>{const r=assess({clearedFundsCents:0,refundReserveCents:0});assert.equal(r.cashShortfallCents,67000);assert.ok(r.blockers.includes('insufficient-cleared-funds'))});
+test('credit does not fund other costs or exceed supplier due',()=>{const r=assess({clearedFundsCents:0,refundReserveCents:0,approvedSupplierCreditCents:100000});assert.equal(r.creditAppliedCents,65000);assert.equal(r.cashShortfallCents,2000)});
+test('reserve and existing commitments reduce cash',()=>{const r=assess({existingCommitmentsCents:5000});assert.equal(r.cashAvailableCents,65000);assert.equal(r.cashShortfallCents,2000)});
+test('expired quotes block at equality',()=>assert.ok(assess({quoteExpiresAt:now}).blockers.includes('expired-quote')));
+test('missing and string evidence block',()=>{const r=assess({evidence:{stockConfirmed:'true'},sourcingEvidence:{}});assert.ok(r.blockers.includes('missing-fulfillment-evidence'));assert.ok(r.blockers.includes('missing-sourcing-review'))});
+test('supplier-direct referral can model zero upfront cash',()=>{const r=assess({mode:'referral',clearedFundsCents:0,refundReserveCents:0,supplierDueCents:0,otherImmediateCostsCents:0,evidence:{...base.evidence,supplierInvoicesCustomer:true}});assert.equal(r.status,'eligible-for-human-review');assert.equal(r.immediateCashRequiredCents,0);assert.equal(r.modeledContributionCents,10000);assert.equal(r.purchaseAuthorized,false)});
+test('referral without direct invoice agreement is blocked',()=>{const r=assess({mode:'referral'});assert.ok(r.blockers.includes('supplier-direct-invoice-required'));assert.ok(r.blockers.includes('supplier-invoice-agreement-required'))});
+test('unfunded reserve blocks even with supplier credit',()=>assert.ok(assess({clearedFundsCents:0,approvedSupplierCreditCents:65000}).blockers.includes('existing-cash-obligations-unfunded')));
+test('low margin is blocked',()=>assert.ok(assess({salePriceCents:70000}).blockers.includes('margin-target-not-met')));
+test('invalid currency and timestamp input rejected',()=>{for(const x of [{supplierDueCents:-1},{clearedFundsCents:1.5},{approvedSupplierCreditCents:Infinity},{quoteExpiresAt:'2026-02-30T12:00:00.000Z'},{mode:'live'}])assert.throws(()=>assess(x))});
