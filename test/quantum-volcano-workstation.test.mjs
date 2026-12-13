@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {planVolcano} from '../lib/quantum-volcano-workstation.mjs';
+const capacity={memoryMiB:32000,cpuSlots:20,gpuMemoryMiB:16000};const sessions=Array.from({length:10},(_,i)=>({id:'user-'+i,memoryMiB:3000,cpuSlots:2,gpuMemoryMiB:1000}));
+test('ten-user capacity plan is advisory',()=>{const p=planVolcano({capacity,sessions});assert.equal(p.fits,true);assert.equal(p.userCount,10);assert.equal(p.executionApproved,false);assert.equal(p.isolationVerified,false);});
+test('reject excess and duplicate sessions; flag resource shortages',()=>{assert.throws(()=>planVolcano({capacity,sessions:[...sessions,{...sessions[0],id:'extra'}]}));assert.throws(()=>planVolcano({capacity,sessions:[sessions[0],sessions[0]]}));assert.equal(planVolcano({capacity:{...capacity,cpuSlots:1},sessions}).fits,false);});

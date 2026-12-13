@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {planTransport} from '../lib/quantum-transport.mjs';
+test('connected step-free virtual route',()=>{const p=planTransport({stepFree:true,legs:[{mode:'ramp',from:'street',to:'lobby'},{mode:'elevator',from:'lobby',to:'floor2'}]});assert.equal(p.legs.length,2);assert.equal(p.accessibilityVerified,false);assert.equal(p.publishApproved,false);});
+test('reject disconnected routes and unverified accessibility',()=>{assert.throws(()=>planTransport({legs:[{mode:'walk',from:'a',to:'b'},{mode:'train',from:'c',to:'d'}]}));assert.throws(()=>planTransport({stepFree:true,legs:[{mode:'escalator',from:'a',to:'b'}]}));});
+test('future travel requires explicit simulation selection',()=>{const legs=[{mode:'time-machine',from:'present',to:'future'}];assert.throws(()=>planTransport({legs}));assert.equal(planTransport({legs,fictionAllowed:true}).legs[0].speculative,true);});

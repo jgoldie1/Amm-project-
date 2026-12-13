@@ -1,0 +1,18 @@
+name: Super VQuantum mobility infrastructure
+on:
+  pull_request:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  mobility:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test test/quantum-mobility-infrastructure.test.mjs test/quantum-transport.test.mjs test/quantum-civilization.test.mjs test/quantum-time-machine.test.mjs test/quantum-regional-intelligence.test.mjs test/quantum-npc-beat.test.mjs test/quantum-world-audio.test.mjs test/quantum-interior.test.mjs

@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {learningSession as learn} from '../lib/all-american-learning-session.mjs';
+test('free adult lessons execute without credential approval',()=>{const p=learn({age:25,level:'adult-learning'});assert.equal(p.policy.coreTuitionCents,0);for(const l of p.lessons){const r=learn({age:25,level:'adult-learning',lessonId:l.id,source:l.example});assert.equal(r.assessment.passed,true);assert.equal(r.credentialApproved,false);assert.equal(r.progressPersisted,false);}});
+test('unverified youth and unsupported levels blocked',()=>{assert.throws(()=>learn({age:12,level:'middle-school'}));assert.throws(()=>learn({age:25,level:'pre-k'}));});

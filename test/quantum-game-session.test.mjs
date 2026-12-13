@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {gameSession,gameAction} from '../lib/quantum-game-session.mjs';
+test('mode actions remain isolated',()=>{for(const [mode,action] of [['exploration','travel'],['fighting','guard'],['shooter','reload'],['sports','pass'],['racing','brake'],['music','play-note'],['dance','step'],['romance','decline'],['adventure','quest']]){const s=gameAction(gameSession(mode),action);assert.equal(s.revision,1);assert.equal(s.runtimeVerified,false);}assert.throws(()=>gameAction(gameSession('music'),'fire'));});
+test('restricted youth modes fail closed',()=>{for(const m of ['shooter','fighting','romance'])assert.throws(()=>gameSession(m,{youth:true}));assert.throws(()=>gameSession('constructor'));});

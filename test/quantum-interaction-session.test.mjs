@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {newInteraction,interactionStep} from '../lib/quantum-interaction-session.mjs';
+test('interior and transport round trip',()=>{let s=newInteraction();for(const e of ['ENTER','BOARD_ELEVATOR','ALIGHT','BOARD_ESCALATOR','ALIGHT','EXIT','BOARD','ALIGHT'])s=interactionStep(s,e);assert.equal(s.state,'STREET');assert.equal(s.revision,8);assert.equal(s.runtimeVerified,false);});
+test('reject invalid and inherited transitions',()=>{for(const e of ['EXIT','ALIGHT','constructor','BOARD_ELEVATOR'])assert.throws(()=>interactionStep(newInteraction(),e));});

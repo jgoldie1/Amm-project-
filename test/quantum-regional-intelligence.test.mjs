@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {regionalProfile} from '../lib/quantum-regional-intelligence.mjs';
+test('virtual travel preserves player language',()=>{const p=regionalProfile({destination:'JP-TYO',preferredLanguage:'en-US'});assert.equal(p.npcLanguage,'ja-JP');assert.equal(p.captionLanguage,'en-US');assert.equal(p.translationRequired,true);assert.equal(p.translationVerified,false);});
+test('explicit language overrides',()=>{assert.equal(regionalProfile({destination:'FR-PAR',mode:'preferred'}).npcLanguage,'en-US');assert.equal(regionalProfile({destination:'FR-PAR',mode:'regional'}).captionLanguage,'fr-FR');});
+test('reject unknown destinations and invalid preferences',()=>{for(const a of [{destination:'constructor'},{destination:'JP-TYO',preferredLanguage:'bad_locale'},{destination:'JP-TYO',mode:'unknown'}])assert.throws(()=>regionalProfile(a));});

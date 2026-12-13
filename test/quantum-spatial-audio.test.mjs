@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {planAudioCue} from '../lib/quantum-spatial-audio.mjs';
+test('distance and walls reduce gain',()=>{const near=planAudioCue({event:'door'});const far=planAudioCue({event:'door',distance:20});assert.ok(far.gain<near.gain);assert.ok(planAudioCue({event:'door',occluded:true}).gain<near.gain);});
+test('mute preserves caption for every cue',()=>{for(const event of ['footstep','door','stairs','elevator','engine','horn','rain','wind','traffic','crowd','water','music','dialogue','alarm']){const c=planAudioCue({event,muted:true});assert.equal(c.gain,0);assert.equal(c.caption,event);assert.equal(c.playbackVerified,false);}});
+test('reject invalid input',()=>{for(const args of [{event:'constructor'},{event:'door',distance:-1},{event:'door',volume:2},{event:'door',muted:'false'}])assert.throws(()=>planAudioCue(args));});

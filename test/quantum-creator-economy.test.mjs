@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {quoteCreatorEarnings as quote} from '../lib/quantum-creator-economy.mjs';
+test('exact split and conservation',()=>{for(const n of [0,1,99,100,10000,Number.MAX_SAFE_INTEGER]){const q=quote({netEligibleCents:n});assert.equal(q.creatorCents+q.platformCents,n);assert.equal(q.creatorCents,Number(BigInt(n)*70n/100n));assert.equal(q.payoutApproved,false);}});
+test('invalid amounts and currency rejected',()=>{for(const n of [-1,NaN,1.5,Infinity])assert.throws(()=>quote({netEligibleCents:n}));assert.throws(()=>quote({netEligibleCents:100,currency:'EUR'}));});
