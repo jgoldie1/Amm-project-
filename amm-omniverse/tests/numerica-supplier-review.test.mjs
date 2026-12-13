@@ -1,0 +1,18 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {REQUIRED_SOURCING_EVIDENCE} from '../public/tryamm-sourcing-review.mjs'
+import {reviewSupplierQuote,compareSupplierQuotes} from '../public/numerica-supplier-review.mjs'
+const evidence=Object.fromEntries(REQUIRED_SOURCING_EVIDENCE.map(k=>[k,true]))
+const context={units:1,asOf:'2026-12-13T18:00:00Z',reserveCents:5000,clearedAvailableCents:0,feeBps:300,marginBps:2000,salePriceCents:99900}
+const quote={id:'q1',supplier:'Synthetic supplier',currency:'USD',mode:'dropship',issuedAt:'2026-12-13T12:00:00Z',expiresAt:'2026-12-14T12:00:00Z',evidence,directShipTerms:true,stockReviewed:true,deliveryTerms:true,returnTerms:true,warrantyTerms:true,privacyTerms:true,paymentTerms:true,resaleTerms:true,availableUnits:10,unitLandedCents:55000,unitOpsCents:10000,approvedSupplierCreditCents:0,commissionCents:0}
+const referral={...quote,id:'q2',mode:'referral',unitLandedCents:0,unitOpsCents:0,commissionCents:10000,supplierInvoicesCustomer:true,referralAgreement:true}
+test('unfunded dropship is blocked',()=>{const r=reviewSupplierQuote(quote,context);assert.equal(r.requiredCashCents,72997);assert.equal(r.fundingGapCents,72997);assert.ok(r.blockers.includes('funding-gap'))})
+test('cleared cash only covers modeled costs, never authorizes purchase',()=>{const r=reviewSupplierQuote(quote,{...context,clearedAvailableCents:72997});assert.equal(r.eligibleForHumanReview,true);assert.equal(r.purchaseAuthorized,false);assert.equal(r.orderDispatched,false);assert.equal(r.verified,false)})
+test('credit cannot cover operating expenses, fees or reserves',()=>{const r=reviewSupplierQuote({...quote,approvedSupplierCreditCents:100000,creditTermsReviewed:true},context);assert.equal(r.appliedSupplierCreditCents,55000);assert.equal(r.requiredCashCents,17997)})
+test('unreviewed supplier credit ignored',()=>assert.equal(reviewSupplierQuote({...quote,approvedSupplierCreditCents:100000},context).appliedSupplierCreditCents,0))
+test('direct invoicing referral can require zero capital only with zero modeled costs and reserve',()=>{const r=reviewSupplierQuote(referral,{...context,reserveCents:0});assert.equal(r.requiredCashCents,0);assert.equal(r.eligibleForHumanReview,true);assert.equal(r.purchaseAuthorized,false)})
+test('referral requires actual agreement and direct invoice evidence fields',()=>{const r=reviewSupplierQuote({...referral,referralAgreement:false,supplierInvoicesCustomer:false},{...context,reserveCents:0});assert.ok(r.blockers.includes('referral-agreement-unconfirmed'));assert.ok(r.blockers.includes('supplier-direct-invoicing-unconfirmed'))})
+test('expired quotes, inadequate stock and missing evidence block eligibility',()=>{const r=reviewSupplierQuote({...quote,expiresAt:'2026-12-13T13:00:00Z',availableUnits:0,evidence:{}},context);assert.ok(r.blockers.includes('quote-not-current'));assert.ok(r.blockers.includes('insufficient-stock'));assert.ok(r.blockers.includes('sourcing:supplierIdentity'))})
+test('string approvals are not evidence',()=>assert.ok(reviewSupplierQuote({...quote,directShipTerms:'true'},context).blockers.includes('directShipTerms')))
+test('rank eligible zero-capital referral before unfunded hardware',()=>assert.equal(compareSupplierQuotes([quote,referral],{...context,reserveCents:0})[0].id,'q2'))
+test('reject unsupported currency, invalid timestamps, fractional costs and duplicates',()=>{assert.throws(()=>reviewSupplierQuote({...quote,currency:'CNY'},context));assert.throws(()=>reviewSupplierQuote({...quote,issuedAt:'2026-02-31T12:00:00Z'},context));assert.throws(()=>reviewSupplierQuote({...quote,unitLandedCents:1.1},context));assert.throws(()=>compareSupplierQuotes([quote,quote],context))})
