@@ -4,9 +4,10 @@ export const BOT_FIXTURES=Object.freeze({
  stock:Object.freeze([1000,1000,980,990,1010,1030,1050,1040,1020,990,970,980,1010,1030,1020,1010]),
  forex:Object.freeze([110,110,109,110,111,112,114,113,112,110,108,109,111,112,111,110])
 })
-export function replayPracticeBot({prices,startingCashMinor=1000000,allocationBps=1000,drawdownLimitBps=500,feeBps=10}={}){
+export function replayPracticeBot({prices,startingCashMinor=1000000,allocationBps=1000,drawdownLimitBps=500,feeBps=10,fastWindow=2,slowWindow=5}={}){
  if(!Array.isArray(prices)||prices.length<6||prices.length>2000||!Array.from(prices).every(p=>Number.isSafeInteger(p)&&p>=1&&p<=10000000))throw Error('Invalid synthetic price series')
  if(!Number.isSafeInteger(startingCashMinor)||startingCashMinor<100||startingCashMinor>1000000000||!Number.isSafeInteger(allocationBps)||allocationBps<1||allocationBps>2000||!Number.isSafeInteger(drawdownLimitBps)||drawdownLimitBps<100||drawdownLimitBps>2000||!Number.isSafeInteger(feeBps)||feeBps<0||feeBps>100)throw Error('Invalid practice bot limits')
+ if(!Number.isSafeInteger(fastWindow)||!Number.isSafeInteger(slowWindow)||fastWindow<2||slowWindow<=fastWindow||slowWindow>Math.min(30,prices.length-1))throw Error('Invalid moving average windows')
  let cash=startingCashMinor,units=0,peak=startingCashMinor,halted=false,pending='hold',fees=0,maxDrawdownBps=0
  const orders=[],equityCurve=[]
  const budget=Math.floor(startingCashMinor*allocationBps/10000)
@@ -32,10 +33,10 @@ export function replayPracticeBot({prices,startingCashMinor=1000000,allocationBp
   equityCurve.push({index:i,equityMinor:equity})
   pending='hold'
   if(halted){if(units>0)pending='sell';continue}
-  if(i>=4){
-   const fast=prices[i]+prices[i-1],slow=prices.slice(i-4,i+1).reduce((a,b)=>a+b,0)
-   if(fast*5>slow*2&&units===0)pending='buy'
-   else if(fast*5<slow*2&&units>0)pending='sell'
+  if(i>=slowWindow-1){
+   const fast=prices.slice(i-fastWindow+1,i+1).reduce((a,b)=>a+b,0),slow=prices.slice(i-slowWindow+1,i+1).reduce((a,b)=>a+b,0)
+   if(fast*slowWindow>slow*fastWindow&&units===0)pending='buy'
+   else if(fast*slowWindow<slow*fastWindow&&units>0)pending='sell'
   }
  }
  const endingEquityMinor=equityCurve.at(-1).equityMinor
