@@ -46,3 +46,27 @@ test('eight synthetic rail lines mount and train doors retain individual positio
   for(const [k,v] of Object.entries(old)){if(v===undefined)delete globalThis[k];else globalThis[k]=v;}
  }
 });
+
+test('mobile pilot mounts only Pink Line, reduces crowds and removes scene on disposal',()=>{
+ const old={window:globalThis.window,document:globalThis.document,requestAnimationFrame:globalThis.requestAnimationFrame,cancelAnimationFrame:globalThis.cancelAnimationFrame};
+ globalThis.window=new EventTarget();
+ globalThis.document={createElement:()=>({width:0,height:0,getContext:()=>null})};
+ globalThis.requestAnimationFrame=()=>1;
+ globalThis.cancelAnimationFrame=()=>{};
+ let runtime;
+ try{
+  const scene=new THREE.Scene();let ready;
+  window.addEventListener('tryamm:streetverse-rail-network-ready',e=>{ready=e.detail;});
+  assert.throws(()=>addStreetVerseChicagoFullRailNetwork3D(scene,{lineIds:['missing']}));
+  assert.equal(scene.children.length,0);
+  runtime=addStreetVerseChicagoFullRailNetwork3D(scene,{lineIds:['pink'],mobilePreview:true});
+  assert.equal(runtime.lines,1);assert.equal(runtime.subwayLines,0);assert.equal(runtime.visiblePassengers,4);
+  assert.deepEqual(ready.elevated,['pink']);assert.deepEqual(ready.subway,[]);
+  const lights=[];runtime.group.traverse(o=>{if(o.isPointLight&&o.visible)lights.push(o);});
+  assert.equal(lights.length,0);
+  runtime.dispose();runtime=null;assert.equal(scene.children.length,0);
+ }finally{
+  runtime?.dispose();
+  for(const [k,v] of Object.entries(old)){if(v===undefined)delete globalThis[k];else globalThis[k]=v;}
+ }
+});
