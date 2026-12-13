@@ -122,8 +122,8 @@ export function installStreetVerseXRReach({
     const joints=(hand as unknown as {joints?:Record<string,THREE.Object3D>}).joints
     return joints?.[name]||hand.getObjectByName(name)||null
   }
-  const tickHand=(hand:THREE.Group,state:GrabState,index:number)=>{
-    if(!permitsXRHand(preferredHand,handSources[index])){releaseToWorld(state.grabbed);state.grabbed=null;state.pinching=false;return}
+  const tickHand=(hand:THREE.Group,state:GrabState,sourceIndex:number)=>{
+    if(!permitsXRHand(preferredHand,handSources[sourceIndex])){releaseToWorld(state.grabbed);state.grabbed=null;state.pinching=false;return}
     const thumb=handJoint(hand,'thumb-tip'),index=handJoint(hand,'index-finger-tip')
     if(!hand.visible||!thumb||!index||!thumb.visible||!index.visible){releaseToWorld(state.grabbed);state.grabbed=null;state.pinching=false;return}
     thumb.getWorldPosition(tmpThumb);index.getWorldPosition(tmpIndex)
