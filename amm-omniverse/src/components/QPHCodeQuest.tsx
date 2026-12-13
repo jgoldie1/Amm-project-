@@ -2,6 +2,7 @@ import {useRef,useState} from 'react';
 import {questBrowserStore,loadQuestProgress,saveQuestProgress,clearQuestProgress,importQuestProgress,exportQuestProgress} from '../lib/qph/qphQuestProgress';
 import {LETTER_QUESTS,WORD_QUESTS,CODING_QUESTS,assessCodeQuest,reviewCodeQuest,exportCodeQuestCompletion,renderCodeQuestPracticeCertificate,type QuestSubmission} from '../lib/qph/qphCodeQuest';
 import QuantumHoloQphPad from './QuantumHoloQphPad';
+import QPHNovaInstructor from './QPHNovaInstructor';
 import QPHGraduationReview from './QPHGraduationReview';
 import {applyHoloQphKey} from '../lib/qph/holoInput';
 type Track='letters'|'words'|'coding';
@@ -35,6 +36,7 @@ export default function QPHCodeQuest(){
  <p aria-label="CodeQuest progress">{progress.passed}/{progress.total} quests · {progress.xp} XP</p><progress aria-label="Quest completion" value={progress.passed} max={progress.total}/><p>Alphabet {progress.letters}/22 · Vocabulary {progress.words}/5 · Coding {progress.coding}/3</p>
  <div style={{display:'flex',flexWrap:'wrap',gap:8}}>{(['letters','words','coding'] as const).map(t=><button key={t} type="button" style={btn} aria-pressed={track===t} onClick={()=>move(t,0)}>{t==='letters'?'Alphabet world':t==='words'?'Vocabulary world':'Coding world'}</button>)}</div>
  <h3>Quest {index+1} of {total}</h3>
+ <QPHNovaInstructor topic={progress.completed?'complete':track==='letters'?'alphabet':track==='words'?'vocabulary':'coding'}/>
  {track==='letters'&&<><p><span style={{fontSize:40}}>{letter.paleo}</span> — {letter.name}</p><p>Choose the corresponding modern Hebrew letter.</p><div style={{display:'flex',gap:8,flexWrap:'wrap'}}>{letter.options.map(c=><button key={c} type="button" style={{...btn,fontSize:30,minWidth:64}} onClick={()=>submit(c)}>{c}</button>)}</div></>}
  {track==='words'&&<><p style={{fontSize:28}} dir="rtl">{word.modern}</p><p>Script-mapping practice: <span style={{fontSize:25}} dir="rtl">{word.paleo}</span> · Modern reading: {word.reading}</p><p>Choose the English meaning.</p><div style={{display:'flex',gap:8,flexWrap:'wrap'}}>{word.options.map(c=><button key={c} type="button" style={btn} onClick={()=>submit(c)}>{c}</button>)}</div></>}
  {track==='coding'&&<><h4>{coding.title}</h4><p>{coding.prompt}</p><label htmlFor="codequest-source">Quest code</label><textarea id="codequest-source" dir="ltr" rows={6} maxLength={8192} value={code} onChange={e=>{setCode(e.target.value);setFeedback('')}} style={{width:'100%',boxSizing:'border-box',fontFamily:'monospace',fontSize:18}}/><QuantumHoloQphPad onKey={key=>{try{setCode(applyHoloQphKey(code,key).source);setFeedback('')}catch{setFeedback('Source limit reached.')}}} onRun={()=>submit(code)}/><button type="button" style={btn} onClick={()=>submit(code)}>Check quest program</button></>}
