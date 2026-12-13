@@ -17,8 +17,9 @@ test('storefront prices use integer cents and require owner opt-in',()=>{
  for(const tier of Object.keys(STOREFRONT_PACKAGES)){const r=storefrontRegistrationDraft({businessId:'store-a',tier,ownerOptIn:true});assert.ok(Number.isSafeInteger(r.setupCents));assert.equal(r.paymentAuthorized,false);assert.equal(r.storefrontActivated,false)}
  assert.equal(storefrontRegistrationDraft({businessId:'store-a',tier:'__proto__',ownerOptIn:true}),null)
 })
-test('all ten commerce channels fail closed even with claimed evidence',()=>{
- assert.equal(COMMERCIAL_CHANNELS.length,10)
+test('all nineteen commerce channels fail closed even with claimed evidence',()=>{
+ assert.equal(COMMERCIAL_CHANNELS.length,19)
+ for(const id of ['holoride','drone-delivery','local-business','national-business','faithverse-ministry','kingdoms-press','set-apart-music','christian-rap','praise-worship'])assert.ok(COMMERCIAL_CHANNELS.includes(id))
  for(const channel of COMMERCIAL_CHANNELS){const r=commerceReadiness(channel);assert.equal(r.status,'preview-only');assert.ok(r.missing.length);assert.equal(commerceReadiness(channel,Object.fromEntries(r.missing.map(k=>[k,true]))).liveAuthorized,false);const p=commercialPreview('store-a',channel);for(const k of ['paymentAuthorized','biddingAuthorized','publishingAuthorized','dispatchAuthorized'])assert.equal(p[k],false)}
  assert.equal(commercialPreview('store-a','unknown'),null)
 })
