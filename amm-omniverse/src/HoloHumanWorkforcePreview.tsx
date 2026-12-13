@@ -1,4 +1,5 @@
-import {useState} from 'react'
+import {lazy,Suspense,useState} from 'react'
+const RecruitmentGatewayPreview=lazy(()=>import('./RecruitmentGatewayPreview'))
 import QuantumVoiceLab from './QuantumVoiceLab'
 import {businessRpgPilots} from './holoHumanBusinessRpgPilot'
 const plans=[{id:'reception',name:'HoloReceptionist',setup:299,monthly:49},{id:'sales',name:'HoloSales',setup:499,monthly:99},{id:'education',name:'HoloInstructor',setup:999,monthly:149}] as const
@@ -10,9 +11,11 @@ export default function HoloHumanWorkforcePreview(){
  const [language,setLanguage]=useState('en')
  const [showVoice,setShowVoice]=useState(false)
  const [persona,setPersona]=useState('ARIA')
+ const [employmentOpen,setEmploymentOpen]=useState(false)
  const [pilotId,setPilotId]=useState('')
  const [step,setStep]=useState(0)
  const pilot=businessRpgPilots.find(p=>p.id===pilotId)
+ if(employmentOpen)return <Suspense fallback={<div role="status">Loading employment preview… <button type="button" onClick={()=>setEmploymentOpen(false)}>Cancel</button></div>}><RecruitmentGatewayPreview onClose={()=>setEmploymentOpen(false)}/></Suspense>
  return <section aria-labelledby="workforce-title" style={{maxWidth:720,margin:'auto',padding:16,display:'grid',gap:16}}>
  <h2 id="workforce-title">TRYAMM HoloHuman Workforce Studio</h2>
  <p>Commercial configuration preview only. Includes optional device-local speech demonstration. No live digital human, payment, voice cloning or deployment is enabled. Do not enter personal or confidential information.</p>
@@ -23,6 +26,7 @@ export default function HoloHumanWorkforcePreview(){
  <label>Preferred language (configuration only)<select value={language} onChange={e=>setLanguage(e.target.value)} style={{display:'block',width:'100%',minHeight:48}}><option value="en">English</option><option value="es">Spanish</option><option value="he">Hebrew</option><option value="sw">Swahili</option><option value="fr">French</option><option value="ar">Arabic</option></select></label>
  <label>Intended destination<select value={channel} onChange={e=>setChannel(channels.find(c=>c===e.target.value)??channels[0])} style={{display:'block',width:'100%',minHeight:48}}>{channels.map(c=><option key={c}>{c}</option>)}</select></label>
  <div role="status"><h3>Estimated package</h3><p>{name.trim()||'Unnamed employee'} · {plan.name} · {language} · {channel}</p><p>Proposed setup: ${plan.setup} USD. Proposed monthly: ${plan.monthly} USD. First month total: ${plan.setup+plan.monthly} USD before applicable taxes.</p><p>Not an order or binding quote. Production availability and costs require verification.</p></div>
+ <button type="button" onClick={()=>{setShowVoice(false);setEmploymentOpen(true)}} style={{minHeight:48}}>Open separate employment gateway preview</button>
  <fieldset><legend>Internal business RPG rehearsal</legend>
  <p>Private review concept only. No business activation, customer booking, real hiring, payment, or likeness rendering.</p>
  <label>Business<select value={pilotId} onChange={e=>{setPilotId(e.target.value);setStep(0)}} style={{display:'block',width:'100%',minHeight:48}}><option value="">Choose a business</option>{businessRpgPilots.map(p=><option key={p.id} value={p.id}>{p.business}</option>)}</select></label>
