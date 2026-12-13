@@ -17,13 +17,14 @@ type VoiceWindow = Window & {
 
 type Props = {
   reply: string
+  readOnly?: boolean
   onCaption: (caption: string) => void
   onSpeechCue?: (cue: BoundaryCue|null) => void
   onDictate: (text: string) => void
   onListening: (active: boolean) => void
 }
 
-export default function HoloHumanVoice({reply, onCaption, onDictate, onListening,onSpeechCue}: Props) {
+export default function HoloHumanVoice({reply, onCaption, onDictate, onListening,onSpeechCue,readOnly=false}: Props) {
   const browser = window as VoiceWindow
   const Recognition = browser.SpeechRecognition || browser.webkitSpeechRecognition
   const mic = useRef<Dictation | null>(null)
@@ -67,7 +68,7 @@ export default function HoloHumanVoice({reply, onCaption, onDictate, onListening
   }
 
   function dictate() {
-    if (!Recognition) return
+    if (readOnly || !Recognition) return
     if (mic.current) {
       mic.current.stop()
       return
@@ -154,9 +155,9 @@ export default function HoloHumanVoice({reply, onCaption, onDictate, onListening
   }
 
   return <div className="host-voice">
-    <button disabled={!Recognition} aria-pressed={listening} onClick={dictate}>{listening ? 'Stop mic' : reading ? 'Interrupt & talk' : 'Tap to talk'}</button>
+    {!readOnly&&<button disabled={!Recognition} aria-pressed={listening} onClick={dictate}>{listening ? 'Stop mic' : reading ? 'Interrupt & talk' : 'Tap to talk'}</button>}
     <button disabled={!reply || !synth || reading || listening} onClick={readReply}>Read reply</button>
     <button disabled={!reading} onClick={mute}>Mute</button>
-    <small role="status">{status || (Recognition ? 'Your browser may process dictation online.' : 'Use keyboard dictation or type.')}</small>
+    <small role="status">{status || (readOnly?'Optional local voice playback. No microphone access.':Recognition ? 'Your browser may process dictation online.' : 'Use keyboard dictation or type.')}</small>
   </div>
 }
