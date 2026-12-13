@@ -15,6 +15,12 @@ const req={method:'POST',path,rawBody:raw,headers:{
   'x-tryamm-edge-signature':signature,
 }}
 assert.equal(verifyOriginShield(req).ok,true)
+for(const malformed of [signature+'zz',signature+'0',signature+'00',' '+signature,signature.slice(0,-1)]){
+  req.headers['x-tryamm-edge-signature']=malformed
+  assert.equal(verifyOriginShield(req).ok,false,'malformed signature must be rejected')
+}
+req.headers['x-tryamm-edge-signature']=signature.toUpperCase()
+assert.equal(verifyOriginShield(req).ok,true)
 req.headers['x-tryamm-edge-signature']='00'
 assert.equal(verifyOriginShield(req).ok,false)
 assert.equal(verifyOriginShield({method:'GET',path:'/api/health',rawBody:Buffer.alloc(0),headers:{}}).required,false)
