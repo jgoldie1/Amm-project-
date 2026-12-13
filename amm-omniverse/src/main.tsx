@@ -48,6 +48,7 @@ const GlobalTradeWorldHub=lazy(()=>import('./components/GlobalTradeWorldHub'))
 const LiveCenter=lazy(()=>import('./components/LiveCenter'))
 const GuardianCommandCenter=lazy(()=>import('./components/GuardianCommandCenter'))
 const AccountPrivacyCenter=lazy(()=>import('./components/AccountPrivacyCenter'))
+const LegalComplianceCenter=lazy(()=>import('./components/TRYAMMComplianceCenter'))
 const HoloDramaHub=lazy(()=>import('./components/HoloDramaHub'))
 const OmniBoxStoryStudio=lazy(()=>import('./components/OmniBoxStoryStudio'))
 const StreetVerseCinematicMissions=lazy(()=>import('./components/StreetVerseCinematicMissions'))
@@ -188,6 +189,7 @@ try {
   else if(isAniyahStudio)routeContent=<Suspense fallback={routeFallback}><Aniyah64TrackStudio onClose={()=>{window.location.href='/'}} /></Suspense>
   else if(isLive)routeContent=<Suspense fallback={routeFallback}><LiveCenter onClose={()=>{window.location.href='/'}} /></Suspense>
   else if(isGuardian)routeContent=<Suspense fallback={routeFallback}><GuardianCommandCenter /></Suspense>
+  else if(currentPath==='/compliance'||currentPath==='/compliance/')routeContent=<Suspense fallback={routeFallback}><LegalComplianceCenter onClose={()=>{window.location.href='/'}} /></Suspense>
   else if(isAccountDeletion)routeContent=<Suspense fallback={routeFallback}><AccountPrivacyCenter onClose={()=>{window.location.href='/'}} /></Suspense>
   else if(isHoloDrama)routeContent=<Suspense fallback={routeFallback}><HoloDramaHub /></Suspense>
    else if(isOmniBox)routeContent=<Suspense fallback={routeFallback}><OmniBoxStoryStudio /></Suspense>
