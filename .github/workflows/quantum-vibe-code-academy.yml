@@ -14,6 +14,8 @@ on:
       - 'amm-omniverse/src/components/HoloLabGateway.tsx'
       - 'amm-omniverse/src/components/ImmersiveWorldViewport.tsx'
       - 'amm-omniverse/src/runtime/QuantumOneHandXR.ts'
+      - 'amm-omniverse/src/runtime/QuantumAccessibilityPreferences.ts'
+      - 'amm-omniverse/tests/quantum-accessibility-preferences.test.mjs'
       - 'amm-omniverse/src/runtime/StreetVerseXRReachRuntime.ts'
       - 'amm-omniverse/tests/quantum-one-hand-input.test.mjs'
       - 'amm-omniverse/tests/e2e/quantum-one-hand-input.spec.ts'
@@ -43,7 +45,7 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 24
-      - run: node --test amm-omniverse/tests/quantum-vibe-code-academy.test.mjs amm-omniverse/tests/vibe-code-starter-workshop.test.mjs amm-omniverse/tests/qph-browser-ide.test.mjs amm-omniverse/tests/quantum-hebrew-keyboard.test.mjs amm-omniverse/tests/quantum-one-hand-input.test.mjs
+      - run: node --test amm-omniverse/tests/quantum-vibe-code-academy.test.mjs amm-omniverse/tests/vibe-code-starter-workshop.test.mjs amm-omniverse/tests/qph-browser-ide.test.mjs amm-omniverse/tests/quantum-hebrew-keyboard.test.mjs amm-omniverse/tests/quantum-one-hand-input.test.mjs amm-omniverse/tests/quantum-accessibility-preferences.test.mjs
   browser:
     needs: training
     runs-on: ubuntu-latest
