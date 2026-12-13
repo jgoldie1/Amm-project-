@@ -159,3 +159,28 @@ test('chapter library completes an Exodus study and returns to matching source c
  await s.getByRole('button',{name:'ENTER CHAPTER STUDY'}).click()
  await expect(s.getByTestId('chapter-study-progress')).toContainText('0/3')
 })
+
+test('generated district supports a complete local inspection mission',async({page})=>{
+ await page.goto('/streetverse-global-builder.html')
+ await page.getByRole('button',{name:'Load district'}).click()
+ await expect(page.getByRole('status')).toContainText('Chicago loaded',{timeout:20000})
+ const mission=page.getByRole('region',{name:'District inspection mission'})
+ const inspect=mission.getByRole('button',{name:'Inspect nearby station'})
+ const walk=page.getByRole('button',{name:'Walk forward'})
+ const turn=page.getByRole('button',{name:'Turn right'})
+ const reset=page.getByRole('button',{name:'Return to spawn'})
+ await inspect.click()
+ await expect(mission.locator('#mission-progress')).toContainText('0 / 3')
+ for(const turns of [0,2,4]){
+  await reset.click()
+  for(let i=0;i<turns;i++)await turn.click()
+  for(let i=0;i<6;i++)await walk.click()
+  await inspect.click()
+  await expect(mission.locator('#mission-progress')).toContainText((turns/2+1)+' / 3')
+ }
+ await expect(mission.locator('#mission-progress')).toContainText('Local inspection complete')
+ await page.getByLabel('City',{exact:true}).selectOption('tampa')
+ await page.getByRole('button',{name:'Load district'}).click()
+ await expect(page.getByRole('status')).toContainText('Tampa loaded')
+ await expect(mission.locator('#mission-progress')).toContainText('0 / 3')
+})

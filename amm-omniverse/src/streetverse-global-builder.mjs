@@ -1,14 +1,17 @@
 import {assertGeometryProofQuality} from './data/StreetVerseQualityTarget'
 import * as THREE from 'three'
+import {createDistrictPlaytest,canWalk,inspectStation} from './runtime/StreetVerseDistrictPlaytest.mjs'
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
 const get=id=>document.getElementById(id)
 const cities=new Set(['chicago','tampa','detroit','cleburne'])
-const buttons=['walk','left','right','reset','overview'].map(get)
+const buttons=['walk','left','right','reset','overview','inspect-station'].map(get)
 const setEnabled=enabled=>buttons.forEach(b=>b.disabled=!enabled)
 const status=get('status'), viewport=get('viewport'), inspect=get('inspect')
 let renderer,scene,camera,model,manifest,heading=0,position={x:0,z:0},overhead=false
+let layout=null,visited=[]
 let xrSession=null,xrPending=false,xrMode=null,vrSupported=false,arSupported=false
 const xrStatus=get('xr-status')
+function missionStatus(){get('mission-progress').textContent=visited.length+' / 3 stations inspected. '+(visited.length===3?'Local inspection complete. No reward or publication authority.':'Visit north (0,-12), east (12,0), south (0,12).')}
 function syncXR(){get('vr').disabled=!model||!vrSupported||xrPending||!!xrSession;get('ar').disabled=!model||!arSupported||xrPending||!!xrSession;get('end-xr').disabled=!xrSession||xrPending}
 const dispose=root=>root?.traverse(o=>{if(o.isMesh){o.geometry.dispose();for(const m of Array.isArray(o.material)?o.material:[o.material])m.dispose()}})
 function draw(){
@@ -45,6 +48,7 @@ async function load(){
   const m=await response.json()
   if(m.cityId!==id||m.schema!=='tryamm.global-builder.synthetic-preview.v1'||m.productionCertified!==false||m.publishAuthority!==false||m.realWorldReconstruction!==false||m.geometry?.file!=='preview.glb'||!Array.isArray(m.buildings))throw Error('Invalid preview manifest')
   assertGeometryProofQuality(m.quality)
+  const nextLayout=createDistrictPlaytest(m.buildings)
   const asset=await fetch(base+'preview.glb')
   if(!asset.ok)throw Error('Geometry unavailable')
   const bytes=await asset.arrayBuffer()
@@ -55,20 +59,23 @@ async function load(){
   pending=(await new GLTFLoader().parseAsync(bytes,base)).scene
   let count=0;pending.traverse(o=>{if(o.isMesh)count++})
   if(count!==m.geometry.meshCount)throw Error('Mesh count mismatch')
+  pending.updateMatrixWorld(true)
+  for(const b of m.buildings){const matches=[];pending.traverse(o=>{if(o.isMesh&&o.name===b.id)matches.push(o)});if(matches.length!==1)throw Error('Building mesh missing or duplicated');const bounds=new THREE.Box3().setFromObject(matches[0]);const center=bounds.getCenter(new THREE.Vector3()),size=bounds.getSize(new THREE.Vector3());if(center.toArray().some((v,i)=>!Number.isFinite(v)||Math.abs(v-b.position[i])>.01)||size.toArray().some((v,i)=>!Number.isFinite(v)||Math.abs(v-b.size[i])>.01))throw Error('Building geometry does not match collision plan')}
   if(model){scene.remove(model);dispose(model)}
-  model=pending;pending=null;scene.add(model);manifest=m
+  model=pending;pending=null;scene.add(model);manifest=m;layout=nextLayout;visited=[];missionStatus()
   position={x:0,z:0};heading=0;overhead=false;draw()
   setEnabled(true);status.textContent=m.cityName+' loaded — verified GLB, synthetic preview only.'
- }catch(e){dispose(pending);status.textContent='District could not load: '+(e instanceof Error?e.message:'Unknown error');setEnabled(false)}
+ }catch(e){dispose(pending);if(model){scene.remove(model);dispose(model)}model=null;manifest=null;layout=null;visited=[];missionStatus();inspect.textContent='No district loaded.';if(renderer&&scene&&camera)renderer.render(scene,camera);status.textContent='District could not load: '+(e instanceof Error?e.message:'Unknown error');setEnabled(false)}
  finally{get('load').disabled=false;get('city').disabled=false;syncXR()}
 }
 function walk(){
  const next={x:position.x+Math.sin(heading)*2,z:position.z-Math.cos(heading)*2}
- if(Math.abs(next.x)>58||Math.abs(next.z)>58||manifest.buildings.some(b=>Math.abs(next.x-b.position[0])<b.size[0]/2+.5&&Math.abs(next.z-b.position[2])<b.size[2]/2+.5)){status.textContent='Movement blocked by district boundary or building.';return}
+ if(!layout||!canWalk(layout,position,next)){status.textContent='Movement blocked by district boundary or building.';return}
  position=next;overhead=false;draw()
 }
 get('load').addEventListener('click',load)
 get('walk').addEventListener('click',walk)
+get('inspect-station').addEventListener('click',()=>{if(!layout||overhead||xrSession||xrPending)return;const result=inspectStation(layout,visited,position);visited=result.visited;missionStatus();status.textContent=result.inspected?'Inspection recorded: '+result.inspected+'.':'No unvisited inspection station within reach.'})
 get('left').addEventListener('click',()=>{heading-=Math.PI/4;overhead=false;draw()})
 get('right').addEventListener('click',()=>{heading+=Math.PI/4;overhead=false;draw()})
 get('reset').addEventListener('click',()=>{position={x:0,z:0};heading=0;overhead=false;draw()})
