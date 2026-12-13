@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import {installNovaCampusInstructors} from './StreetVerseNovaCampusRuntime'
 
 export const GREENVILLE_CAMPUS_ZONES=[
  {id:'GV01',label:'Campus Welcome',x:0,z:58,kind:'arrival'},
@@ -165,7 +166,9 @@ export function installGreenvilleCampusBirthdayWorld(scene:THREE.Scene){
  for(const x of [-7,7])box([.8,3.2,.8],[x,2,-38],glow,'greenville-holoreel-light-tower')
 
  GREENVILLE_CAMPUS_ZONES.forEach(zone=>{const beacon=new THREE.Mesh(geo(new THREE.CylinderGeometry(.55,.55,6,10)),new THREE.MeshBasicMaterial({color:zone.kind==='party'?0xff70c8:zone.kind==='sports'?0x64e680:0x6fdcff,transparent:true,opacity:.55}));mats.push(beacon.material as THREE.Material);beacon.position.set(zone.x,3,zone.z);beacon.name='greenville-zone-'+zone.id;root.add(beacon)})
+ const nova=new URLSearchParams(window.location.search).get('codequest')==='1'?installNovaCampusInstructors(root):null
+ if(nova)document.documentElement.dataset.novaCampusInstructors=String(nova.root.children.length)
  document.documentElement.dataset.greenvilleCampusReady='true'
  window.dispatchEvent(new CustomEvent('tryamm:greenville-campus-assets-ready',{detail:{zones:GREENVILLE_CAMPUS_ZONES.map(z=>z.id),housing:true,mansion:true,masterSuite:'Suite 01',fraternityHouse:true,sororityResidence:true,school:true,sports:true,birthdayPartyAtMansion:true,holoReelStage:true}}))
- return{root,dispose:()=>{delete document.documentElement.dataset.greenvilleCampusReady;root.removeFromParent();root.traverse(o=>{if(o instanceof THREE.Mesh){o.geometry?.dispose();(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m?.dispose())}});textures.forEach(t=>t.dispose());geos.forEach(g=>g.dispose());mats.forEach(m=>m.dispose())}}
+ return{root,dispose:()=>{nova?.dispose();delete document.documentElement.dataset.novaCampusInstructors;delete document.documentElement.dataset.greenvilleCampusReady;root.removeFromParent();root.traverse(o=>{if(o instanceof THREE.Mesh){o.geometry?.dispose();(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m?.dispose())}});textures.forEach(t=>t.dispose());geos.forEach(g=>g.dispose());mats.forEach(m=>m.dispose())}}
 }
