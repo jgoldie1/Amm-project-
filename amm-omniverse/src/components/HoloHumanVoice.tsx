@@ -18,13 +18,14 @@ type VoiceWindow = Window & {
 type Props = {
   reply: string
   readOnly?: boolean
+  languageTag?: string
   onCaption: (caption: string) => void
   onSpeechCue?: (cue: BoundaryCue|null) => void
   onDictate: (text: string) => void
   onListening: (active: boolean) => void
 }
 
-export default function HoloHumanVoice({reply, onCaption, onDictate, onListening,onSpeechCue,readOnly=false}: Props) {
+export default function HoloHumanVoice({reply, onCaption, onDictate, onListening,onSpeechCue,readOnly=false,languageTag}: Props) {
   const browser = window as VoiceWindow
   const Recognition = browser.SpeechRecognition || browser.webkitSpeechRecognition
   const mic = useRef<Dictation | null>(null)
@@ -108,10 +109,11 @@ export default function HoloHumanVoice({reply, onCaption, onDictate, onListening
   function readReply() {
     if (!synth || !reply || reading || listening || speech.current || mic.current) return
     const voices = synth.getVoices().filter(voice => voice.localService)
-    const voice = voices.find(item => item.lang === navigator.language) ||
-      voices.find(item => item.lang.startsWith('en')) || voices[0]
+    const voice = languageTag
+      ? voices.find(item=>item.lang.toLowerCase()===languageTag.toLowerCase()) || (!languageTag.includes('-')?voices.find(item=>item.lang.toLowerCase().split('-')[0]===languageTag.toLowerCase()):undefined)
+      : voices.find(item => item.lang === navigator.language) || voices.find(item => item.lang.startsWith('en')) || voices[0]
     if (!voice) {
-      setStatus('No local voice available. Read the reply in chat.')
+      setStatus('No matching local voice available. Read the text instead.')
       return
     }
     const line = new SpeechSynthesisUtterance(reply)
