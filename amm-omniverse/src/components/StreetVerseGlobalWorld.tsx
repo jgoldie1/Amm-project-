@@ -81,7 +81,7 @@ export default function StreetVerseGlobalWorld({onClose,onEnterChicago}:{onClose
   <button onClick={()=>setTampaPreview(true)} style={{...actionBtn,minHeight:52,fontSize:16}}>PLAY TAMPA RIVERWALK • PROTOTYPE</button>
   <section style={{marginTop:14,padding:14,border:'1px solid #3d8b9c',borderRadius:14,background:'#081623'}}>
    <h2 style={{marginTop:0}}>Life Academy · Global Missions</h2>
-   <p style={{fontSize:13,lineHeight:1.5}}>Twenty shared learning missions: money, business, banking, reading, science, Hebrew, coding, cybersecurity, career skills and community logistics. Fictional roleplay with knowledge checks; no cash rewards or accredited credentials.</p>
+   <p style={{fontSize:13,lineHeight:1.5}}>Thirty-two shared learning missions: finance, science, Hebrew, coding, career skills, community logistics and twelve industry challenges. Fictional roleplay with knowledge checks; no cash rewards or accredited credentials.</p>
    <button type="button" style={{...actionBtn,minHeight:48}} onClick={()=>window.dispatchEvent(new CustomEvent('tryamm:universal-mission-open',{detail:{missionId:'streetverse-life-budget'}}))}>OPEN LIFE ACADEMY MISSIONS</button>
    <a href="/omniexchange#financial-literacy" style={{display:'inline-flex',alignItems:'center',minHeight:48,color:'#a7e7ff'}}>Open HoloWall Street financial classroom</a>
   </section>
