@@ -21,3 +21,15 @@ test('legal center loads and all critical legal profiles remain review only',asy
  await dialog.getByRole('button',{name:'Close',exact:true}).click()
  await expect(page).toHaveURL(/\/$/)
 })
+
+test('home MY WORLD navigation opens existing legal center without overlay launchers',async({page})=>{
+ test.setTimeout(90000)
+ await page.goto('/',{waitUntil:'domcontentloaded'})
+ const home=page.locator('[data-tryamm-holoverse-home]')
+ await expect(home).toBeVisible({timeout:30000})
+ await home.getByRole('button',{name:'MY WORLD',exact:true}).click()
+ const link=home.locator('a[href="/compliance"]')
+ await expect(link).toBeVisible()
+ await link.click()
+ await expect(page.getByRole('dialog',{name:'TRYAMM compliance and AI law department'})).toBeVisible({timeout:30000})
+})
