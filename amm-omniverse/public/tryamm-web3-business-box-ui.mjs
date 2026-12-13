@@ -1,0 +1,13 @@
+import {packages,services,requirements,buildEstimate,onboarding} from './tryamm-web3-business-box.mjs';
+const el=id=>document.getElementById(id);
+const money=cents=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(cents/100);
+function checkbox(parent,value,label){const row=document.createElement('label');const input=document.createElement('input');input.type='checkbox';input.value=value;row.append(input,document.createTextNode(label));parent.append(row)}
+for(const p of packages){const o=document.createElement('option');o.value=p.id;o.textContent=p.name+' — '+(p.setupCents===null?'custom quote':money(p.setupCents))+' + optional '+money(p.monthlyCents)+'/mo';el('package').append(o)}
+for(const s of services)checkbox(el('services'),s.id,s.name+' — '+(s.cents===null?'custom quote':money(s.cents))+' · '+s.description);
+requirements.forEach((s,i)=>checkbox(el('requirements'),String(i),s));
+const selected=id=>[...el(id).querySelectorAll('input:checked')].map(x=>x.value);
+function current(){return buildEstimate(el('package').value,el('support').checked,selected('services'))}
+function render(){const e=current();el('description').textContent=packages.find(p=>p.id===e.packageId).description;el('setup').textContent=money(e.setupSubtotalCents);el('monthly').textContent=money(e.monthlySubtotalCents);el('quotes').textContent=e.quoteRequired.length?'Custom quotation required for '+e.quoteRequired.length+' selection(s).':'No custom quote items selected.';const checked=selected('requirements');const review=onboarding(Object.fromEntries(checked.map(k=>[k,true])));el('review').textContent=(requirements.length-review.missing.length)+' of '+requirements.length+' planning steps selected. Review is not verified.';el('download').disabled=false}
+for(const id of ['package','support','services','requirements'])el(id).addEventListener('change',render);
+el('download').addEventListener('click',()=>{const data={schema:'tryamm-web3-estimate-v1',...current(),planningChecklist:selected('requirements'),disclaimer:'Draft estimate only; no service activated.'};const u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='tryamm-web3-estimate.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1500);el('status').textContent='Draft download requested; no information submitted.'});
+render();
