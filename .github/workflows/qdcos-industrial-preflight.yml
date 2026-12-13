@@ -1,0 +1,27 @@
+name: QDCOS Industrial Convergence
+on:
+  push:
+    branches: [feat/qdcos-bounded-capacity]
+  pull_request:
+    paths:
+      - 'lib/qdcos-capacity.mjs'
+      - 'lib/qdcos-industrial-preflight.mjs'
+      - 'test/qdcos-capacity.test.mjs'
+      - 'test/qdcos-industrial-preflight.test.mjs'
+      - 'lib/qdcos-job-journal.mjs'
+      - 'test/qdcos-job-journal.test.mjs'
+      - 'lib/qdcos-checkpoint-store.mjs'
+      - 'test/qdcos-checkpoint-store.test.mjs'
+      - 'lib/qdcos-capacity-worker.mjs'
+      - 'lib/qdcos-run-capacity-job.mjs'
+      - 'test/qdcos-capacity-worker.test.mjs'
+      - '.github/workflows/qdcos-industrial-preflight.yml'
+permissions:
+  contents: read
+jobs:
+  resource-preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - run: node --test test/qdcos-capacity.test.mjs test/qdcos-industrial-preflight.test.mjs test/qdcos-job-journal.test.mjs test/qdcos-checkpoint-store.test.mjs test/qdcos-capacity-worker.test.mjs
