@@ -27,6 +27,26 @@ jobs:
           HEALTH_CODE=$(curl -L -sS -o /tmp/health.json -w '%{http_code}' --max-time 30 https://tryamm.online/api/ai/health)
           SELFTEST_CODE=$(curl -L -sS -o /tmp/selftest.json -w '%{http_code}' --max-time 45 https://tryamm.online/api/ai/selftest)
 
+          # Canonical public destinations must return their own page, not the SPA fallback.
+          # No cross-origin redirects, authentication bypass, or state-changing requests.
+          check_public_page() {
+            local route="$1" marker="$2" response code
+            response=$(mktemp) || return 1
+            code=$(curl --proto '=https' -sS --max-time 20 --max-filesize 2097152 -o "$response" -w '%{http_code}' "https://tryamm.online$route") || code=000
+            if [ "$code" = 200 ] && grep -Eqi "$marker" "$response"; then
+              rm -f "$response"
+              return 0
+            fi
+            rm -f "$response"
+            return 1
+          }
+          UNIVERSITY_OK=false
+          BUSINESS_OK=false
+          HOLOHUMAN_OK=false
+          check_public_page /all-american-university '<title>All American University</title>' && UNIVERSITY_OK=true
+          check_public_page /app '<div[^>]+id="business-root"' && BUSINESS_OK=true
+          check_public_page /holohuman.html '<div[^>]+id="holohuman-root"' && HOLOHUMAN_OK=true
+
           ROOT_OK=false
           STREET_OK=false
           HEALTH_OK=false
@@ -44,7 +64,7 @@ jobs:
           ERROR=$(jq -r '(.errors // []) | join(" | ")' /tmp/selftest.json 2>/dev/null || true)
 
           STATUS=GREEN
-          if [ "$ROOT_OK" != true ] || [ "$STREET_OK" != true ] || [ "$HEALTH_OK" != true ] || [ "$AI_OK" != true ]; then STATUS=BLOCKED; fi
+          if [ "$ROOT_OK" != true ] || [ "$STREET_OK" != true ] || [ "$HEALTH_OK" != true ] || [ "$AI_OK" != true ] || [ "$UNIVERSITY_OK" != true ] || [ "$BUSINESS_OK" != true ] || [ "$HOLOHUMAN_OK" != true ]; then STATUS=BLOCKED; fi
 
           {
             echo "status=$STATUS"
@@ -52,6 +72,9 @@ jobs:
             echo "street_ok=$STREET_OK"
             echo "health_ok=$HEALTH_OK"
             echo "ai_ok=$AI_OK"
+            echo "university_ok=$UNIVERSITY_OK"
+            echo "business_ok=$BUSINESS_OK"
+            echo "holohuman_ok=$HOLOHUMAN_OK"
             echo "provider=$PROVIDER"
             echo "model=$MODEL"
             echo "error<<EOF"
@@ -70,6 +93,9 @@ jobs:
           STREET_OK: ${{ steps.probe.outputs.street_ok }}
           HEALTH_OK: ${{ steps.probe.outputs.health_ok }}
           AI_OK: ${{ steps.probe.outputs.ai_ok }}
+          UNIVERSITY_OK: ${{ steps.probe.outputs.university_ok }}
+          BUSINESS_OK: ${{ steps.probe.outputs.business_ok }}
+          HOLOHUMAN_OK: ${{ steps.probe.outputs.holohuman_ok }}
           PROVIDER: ${{ steps.probe.outputs.provider }}
           MODEL: ${{ steps.probe.outputs.model }}
           ERROR_TEXT: ${{ steps.probe.outputs.error }}
@@ -77,12 +103,15 @@ jobs:
         run: |
           TITLE='[AUTO] TRYAMM production release blocker'
           ISSUE=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "$TITLE in:title" --json number,title --jq '.[0].number // empty')
-          BODY=$(printf '%s\n\n%s\n%s\n%s\n%s\n%s\n%s\n%s\n\n%s' \
+          BODY=$(printf '%s\n' \
             'Automated 15-minute production check detected a release blocker.' \
             "- App shell reachable: **$ROOT_OK**" \
             "- StreetVerse reachable: **$STREET_OK**" \
             "- HoloGPT health endpoint healthy: **$HEALTH_OK**" \
             "- HoloGPT real model self-test GREEN: **$AI_OK**" \
+            "- University destination: **$UNIVERSITY_OK**" \
+            "- Business application destination: **$BUSINESS_OK**" \
+            "- HoloHuman destination: **$HOLOHUMAN_OK**" \
             "- Provider: **$PROVIDER**" \
             "- Model: **$MODEL**" \
             "- Provider/error detail: **${ERROR_TEXT:-none}**" \
