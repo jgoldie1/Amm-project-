@@ -160,6 +160,7 @@ export default function HoloGPTAssistant({guide:modalGuide,onDismiss,showLaunche
   const [historyEvidence,setHistoryEvidence]=useState<RetrievalItem[]>([])
   const end=useRef<HTMLDivElement>(null)
   const transcript=useRef<HTMLDivElement>(null)
+  const composer=useRef<HTMLTextAreaElement>(null)
   const history=useMemo(()=>messages.slice(-10).map(m=>({role:m.role,content:m.content})),[messages])
 
   useEffect(()=>{try{localStorage.setItem(KEY,JSON.stringify(messages.slice(-20)))}catch{};if(character){const panel=transcript.current;if(panel)panel.scrollTop=panel.scrollHeight}else end.current?.scrollIntoView({behavior:'smooth'})},[character,messages])
@@ -232,14 +233,14 @@ export default function HoloGPTAssistant({guide:modalGuide,onDismiss,showLaunche
           {jarvisLocal?'Return to HoloGPT':'Open Jarvis Local'}
         </button>
         {jarvisLocal?<JarvisLocalPanel/>:<>
-        {character&&onCaption&&<HoloHumanVoice key={character} reply={lastMessage?.role==='assistant'?lastMessage.content:''} onCaption={onCaption} onListening={setListening} onDictate={text=>setInput(current=>[current.trim(),text].filter(Boolean).join(' '))}/>}
+        {character&&onCaption&&<HoloHumanVoice key={character} reply={lastMessage?.role==='assistant'?lastMessage.content:''} onCaption={onCaption} onListening={setListening} onKeyboardDictation={()=>composer.current?.focus()} onDictate={text=>setInput(current=>[current.trim(),text].filter(Boolean).join(' '))}/>}
         {health?.degraded&&<div style={{margin:'10px 12px 0',padding:'9px 10px',border:'1px solid #e8b94455',borderRadius:11,background:'#e8b9440d',fontSize:10,color:'#ffe281',lineHeight:1.45}}>Generative AI is not connected on this deployment yet. Holo navigation remains usable and HoloGPT now fails softly instead of showing a raw runtime-error message.</div>}
         <div style={{display:'grid',gridTemplateColumns:'repeat(5,minmax(0,1fr))',gap:5,padding:'9px 12px 0'}}>
           {([['auto','AUTO'],['fast','FAST'],['holo','HOLO'],['oracle','ORACLE'],['old-web','OLD WEB'],['historical','HISTORY']] as const).map(([id,label])=><button key={id} onClick={()=>setSourceMode(id)} style={{minHeight:34,borderRadius:9,border:sourceMode===id?'1px solid #4fe3ff':'1px solid #253647',background:sourceMode===id?'#0d3043':'#091019',color:'#dffaff',fontSize:8,fontWeight:950}}>{label}</button>)}
         </div>
         <label style={{padding:'6px 12px',display:'flex',alignItems:'center',gap:8,fontSize:11,color:'#bdeaff'}}>
           Ask
-          <select value={agentRole} disabled={busy} onChange={event=>setAgentRole(event.target.value)}
+          <select aria-label="Ask" value={agentRole} disabled={busy} onChange={event=>setAgentRole(event.target.value)}
             style={{minHeight:44,borderRadius:8,background:'#102034',color:'#fff',padding:'0 8px'}}>
             <option value="hologpt">HoloGPT</option>
             <option value="stubbs">Stubbs AI</option>
@@ -250,7 +251,7 @@ export default function HoloGPTAssistant({guide:modalGuide,onDismiss,showLaunche
         </label>
         <label style={{padding:'6px 12px',display:'flex',alignItems:'center',gap:8,fontSize:11,color:'#bdeaff'}}>
           AI provider
-          <select value={providerPreference} disabled={busy} onChange={event=>setProviderPreference(event.target.value==='openai'?'openai':'auto')}
+          <select aria-label="AI provider" value={providerPreference} disabled={busy} onChange={event=>setProviderPreference(event.target.value==='openai'?'openai':'auto')}
             style={{minHeight:36,borderRadius:8,background:'#102034',color:'#fff',padding:'0 8px'}}>
             <option value="auto">Auto</option>
             <option value="openai">OpenAI · sign-in required</option>
@@ -277,7 +278,7 @@ export default function HoloGPTAssistant({guide:modalGuide,onDismiss,showLaunche
           {messages.map((m,i)=><div key={i} style={{display:'flex',justifyContent:m.role==='user'?'flex-end':'flex-start',margin:'10px 0'}}><div style={{maxWidth:'88%',whiteSpace:'pre-wrap',lineHeight:1.55,fontSize:12,padding:'10px 12px',borderRadius:14,background:m.role==='user'?'#e8b94418':'#4fe3ff12',border:`1px solid ${m.role==='user'?'#e8b94444':'#4fe3ff33'}`,color:m.role==='user'?'#ffe7a0':'#e8faff'}}>{m.content}{(m.agent||m.provider)&&<div style={{marginTop:7,fontSize:8,color:'#6f8d9e',fontFamily:'monospace'}}>{[m.agent,m.provider].filter(Boolean).join(" · ")}</div>}</div></div>)}
           {busy&&<div style={{color:'#4fe3ff',fontFamily:'monospace',fontSize:11}}>HOLOGPT IS THINKING…</div>}<div ref={end}/>
         </div>
-        <div style={{padding:12,borderTop:'1px solid #4fe3ff22',display:'flex',gap:8}}><textarea aria-label="Message HoloGPT" value={input} onChange={e=>setInput(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}}} placeholder="Ask HoloGPT or say open Holoverse…" rows={2} style={{flex:1,minWidth:0,resize:'none',borderRadius:12,border:'1px solid #334b5b',background:'#050912',color:'#fff',padding:10,fontFamily:'inherit'}}/><button onClick={send} disabled={disabled} style={{border:0,borderRadius:12,padding:'0 15px',background:'#4fe3ff',color:'#041018',fontWeight:950,cursor:disabled?'not-allowed':'pointer',opacity:disabled?.55:1}}>SEND</button></div>
+        <div style={{padding:12,borderTop:'1px solid #4fe3ff22',display:'flex',gap:8}}><textarea ref={composer} aria-label="Message HoloGPT" value={input} onChange={e=>setInput(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}}} placeholder="Ask HoloGPT or say open Holoverse…" rows={2} style={{flex:1,minWidth:0,resize:'none',borderRadius:12,border:'1px solid #334b5b',background:'#050912',color:'#fff',padding:10,fontFamily:'inherit'}}/><button onClick={send} disabled={disabled} style={{border:0,borderRadius:12,padding:'0 15px',background:'#4fe3ff',color:'#041018',fontWeight:950,cursor:disabled?'not-allowed':'pointer',opacity:disabled?.55:1}}>SEND</button></div>
         </>}
       </div>
   )

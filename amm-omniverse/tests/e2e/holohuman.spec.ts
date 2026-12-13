@@ -100,3 +100,34 @@ test('voice drafts require Send and mute clears the stage caption', async ({page
  await button('NOVA · Interactive instructor').click()
  await expect(page.locator('.host-caption')).toHaveCount(0)
 })
+
+
+test('Super VQuantum iPhone-style voice fallback keeps draft and browser-default playback usable',async({page})=>{
+  await page.addInitScript(()=>{
+    Object.defineProperty(window,'SpeechRecognition',{value:undefined})
+    Object.defineProperty(window,'webkitSpeechRecognition',{value:undefined})
+    Object.defineProperty(window,'SpeechSynthesisUtterance',{value:class {constructor(public text:string){}}})
+    Object.defineProperty(window,'speechSynthesis',{value:{getVoices:()=>[],speak:(line:{onstart:()=>void})=>line.onstart(),cancel(){}}})
+  })
+  let requests=0
+  await page.route('**/api/**',route=>{
+    if(new URL(route.request().url()).pathname==='/api/ai/answer'){
+      requests++
+      return route.fulfill({json:{answer:'Hello from NOVA',provider:'test-provider'}})
+    }
+    return route.fulfill({json:{ok:true,results:[]}})
+  })
+  await page.goto('/holohuman.html?mode=holographic&guide=nova')
+  await page.getByRole('button',{name:'Keyboard mic',exact:true}).click()
+  const composer=page.getByLabel('Message HoloGPT')
+  await expect(composer).toBeFocused()
+  await composer.fill('Synthetic keyboard dictation')
+  expect(requests).toBe(0)
+  await page.getByRole('button',{name:'SEND',exact:true}).click()
+  await expect(page.getByRole('log',{name:'HoloGPT conversation'})).toContainText('Hello from NOVA')
+  expect(requests).toBe(1)
+  await page.getByRole('button',{name:'Read reply',exact:true}).click()
+  await expect(page.locator('.host-caption')).toHaveText('Hello from NOVA')
+  await page.getByRole('button',{name:'Mute',exact:true}).click()
+  await expect(page.locator('.host-caption')).toHaveCount(0)
+})
