@@ -2,9 +2,11 @@ import {Worker,isMainThread,parentPort,workerData} from 'node:worker_threads'
 import {createHash} from 'node:crypto'
 import {planMasterObjective,runMasterSalesReview} from './HoloGPTMasterOrchestrator.mjs'
 import {reviewHoloGPTUpgrade} from './HoloGPTImprovementReview.ts'
+import {prepareReparatoryJusticeReview} from './TRYAMMReparatoryJustice.mjs'
+import {prepareLegalMatterReview} from './TRYAMMLegalMatterReview.mjs'
 const MAX_BYTES=65536
 const sha=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex')
-const supported=new Set(['sales','learning'])
+const supported=new Set(['sales','learning','compliance'])
 function boundedJSON(value){
  const encoded=JSON.stringify(value)
  if(typeof encoded!=='string'||Buffer.byteLength(encoded)>MAX_BYTES)throw Error('Worker payload exceeds limit')
@@ -13,6 +15,10 @@ function boundedJSON(value){
 function perform(mode,objectiveId,input){
  if(mode==='sales')return runMasterSalesReview({objectiveId,objective:'Review sales',campaign:input.campaign,lead:input.lead,offer:input.offer})
  if(mode==='learning')return reviewHoloGPTUpgrade(input)
+ if(mode==='compliance'){
+  if(input?.practice==='reparations')return prepareReparatoryJusticeReview(input)
+  return prepareLegalMatterReview(input)
+ }
  throw Error('Unsupported local workload')
 }
 if(!isMainThread){
