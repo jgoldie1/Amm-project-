@@ -466,3 +466,20 @@ body:has([data-streetverse-world-root] [aria-label="StreetVerse master system te
 [data-streetverse-world-root][data-hud-focus="false"] [data-streetverse-navigation-status] {
  top: calc(env(safe-area-inset-top, 0px) + 60px) !important;
 }
+
+/* Physical Safari screenshot repair: the renderer fills its own fixed world. */
+[data-streetverse-world-root] > canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+@media (max-width: 540px) and (orientation: portrait) {
+  [data-streetverse-world-root][data-hud-focus="true"] [data-streetverse-mission] {
+    width: min(64vw, 240px) !important;
+    max-width: 240px !important;
+    min-height: 34px !important;
+    max-height: 38px !important;
+    padding: 3px 7px !important;
+    background: rgba(7,16,29,.78) !important;
+  }
+}
