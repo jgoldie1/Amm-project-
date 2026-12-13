@@ -199,17 +199,27 @@ export default function UniversalMissionDirector({defaultWorld='streetverse'}:{d
   const [open,setOpen]=useState(false)
   const [maximized,setMaximized]=useState(false)
   const [learningFeedback,setLearningFeedback]=useState('')
+  const [missionQuery,setMissionQuery]=useState('')
+  const [missionMode,setMissionMode]=useState<'story'|'learning'|'all'>('story')
+  const [pendingSwitch,setPendingSwitch]=useState<string|null>(null)
   const [world,setWorld]=useState<UniversalMissionWorld>(defaultWorld)
   const [progress,setProgress]=useState<MissionProgress|null>(()=>readProgress())
   const [worldState,setWorldState]=useState<WorldState>(()=>readWorldState())
-  const missions=useMemo(()=>UNIVERSAL_MISSIONS.filter(m=>m.world===world),[world])
+  const missions=useMemo(()=>UNIVERSAL_MISSIONS.filter(m=>m.world===world&&(missionMode==='all'||(missionMode==='learning'?m.learningOnly:!m.learningOnly))&&(!missionQuery.trim()||(m.title+' '+m.summary).toLowerCase().includes(missionQuery.trim().toLowerCase()))),[world,missionMode,missionQuery])
   const active=progress?getUniversalMission(progress.missionId):undefined
   const step=active&&progress?active.steps[Math.min(progress.step,active.steps.length-1)]:undefined
   const activeSignal=step&&progress?expectedEvent(step,progress):'manual'
   const activeAction=step&&progress?expectedAction(step,progress):undefined
   const lesson=LIFE_LESSONS.find(l=>l.id===step?.learningLessonId)
 
-  const start=(mission:UniversalMission)=>{
+  const start=(mission:UniversalMission,confirmed=false)=>{
+    const current=readProgress()
+    if(mission.requiresAnyTags?.length&&!mission.requiresAnyTags.some(tag=>readWorldState().consequenceTags.includes(tag)))return
+    if(current?.status==='active'){
+      if(current.missionId===mission.id){setProgress(current);setOpen(true);setPendingSwitch(null);return}
+      if(!confirmed){setPendingSwitch(mission.id);setOpen(true);return}
+    }
+    setPendingSwitch(null)
     const next:MissionProgress={missionId:mission.id,step:0,status:'active',startedAt:new Date().toISOString(),choices:{}}
     saveProgress(next);setProgress(next);setWorld(mission.world);setOpen(true);setLearningFeedback('')
     if(mission.learningOnly)return
@@ -280,7 +290,7 @@ export default function UniversalMissionDirector({defaultWorld='streetverse'}:{d
       const detail=(event as CustomEvent<{missionId?:string;start?:boolean}>).detail||{}
       const mission=getUniversalMission(detail.missionId)
       if(!mission)return
-      setWorld(mission.world);setOpen(true)
+      setWorld(mission.world);setMissionMode(mission.learningOnly?'learning':'story');setMissionQuery('');setOpen(true)
       if(detail.start)start(mission)
     }
     const familyAccepted=(event:Event)=>{
@@ -304,7 +314,7 @@ export default function UniversalMissionDirector({defaultWorld='streetverse'}:{d
     }
   },[])
 
-  const btn:React.CSSProperties={minHeight:42,borderRadius:11,border:'1px solid #4f718c',background:'#0a1722',color:'#fff',fontWeight:900,fontSize:10,padding:'8px 10px',touchAction:'manipulation'}
+  const btn:React.CSSProperties={minHeight:48,borderRadius:11,border:'1px solid #4f718c',background:'#0a1722',color:'#fff',fontWeight:900,fontSize:10,padding:'8px 10px',touchAction:'manipulation'}
 
   if(!open)return <button aria-label="Open Universal Mission Director" aria-expanded={false} onClick={()=>{setMaximized(false);setOpen(true)}} style={{...btn,position:'fixed',right:12,bottom:'max(90px,calc(env(safe-area-inset-bottom) + 90px))',zIndex:47020,borderColor:'#ffd45e88',background:'#171205ee',color:'#ffe89b',boxShadow:'0 10px 30px #0009'}}>MISSIONS</button>
 
@@ -338,9 +348,12 @@ export default function UniversalMissionDirector({defaultWorld='streetverse'}:{d
       {world==='streetverse-global'&&<section style={{padding:10,border:'1px solid #304f43',borderRadius:12,marginBottom:9}}><b>Life Academy · {lifeLearningXp(worldState.completedMissionIds)/100}/{LIFE_LESSONS.length} learning missions</b><p style={{fontSize:12}}>Local learning XP: {lifeLearningXp(worldState.completedMissionIds)}. No cash, tokens, investment authority or accredited credentials.</p></section>}
       {worldState.consequenceTags.length>0&&<section style={{padding:9,border:'1px solid #304f43',borderRadius:12,background:'#07140e',marginBottom:9}}><b style={{fontSize:9,color:'#9dffc2'}}>WORLD CONSEQUENCES REMEMBERED</b><div style={{fontSize:9,color:'#a9c3b2',marginTop:4,lineHeight:1.45}}>{worldState.consequenceTags.slice(-8).join(' • ')}</div></section>}
       <div style={{display:'flex',gap:5,overflowX:'auto',paddingBottom:7}}>
-        {(Object.keys(UNIVERSAL_MISSION_WORLD_LABELS) as UniversalMissionWorld[]).map(key=><button key={key} onClick={()=>setWorld(key)} style={{...btn,whiteSpace:'nowrap',minHeight:36,background:world===key?'#123047':'#09131c',borderColor:world===key?'#5be7ff':'#294252'}}>{UNIVERSAL_MISSION_WORLD_LABELS[key]}</button>)}
+        {(Object.keys(UNIVERSAL_MISSION_WORLD_LABELS) as UniversalMissionWorld[]).map(key=><button key={key} onClick={()=>setWorld(key)} style={{...btn,whiteSpace:'nowrap',minHeight:48,background:world===key?'#123047':'#09131c',borderColor:world===key?'#5be7ff':'#294252'}}>{UNIVERSAL_MISSION_WORLD_LABELS[key]}</button>)}
       </div>
+      <fieldset style={{border:'1px solid #294252',borderRadius:10,padding:8,margin:'0 0 8px'}}><legend>Choose your experience</legend><div style={{display:'flex',gap:6,flexWrap:'wrap'}}>{(['story','learning','all'] as const).map(mode=><button type="button" key={mode} aria-pressed={missionMode===mode} onClick={()=>{setMissionMode(mode);setMissionQuery('')}} style={{...btn,background:missionMode===mode?'#123047':'#09131c',fontSize:13}}>{mode==='story'?'Adventure':mode==='learning'?'Life Academy':'All missions'}</button>)}</div><label style={{display:'block',marginTop:8,fontSize:13}}>Search missions<input type="search" maxLength={100} value={missionQuery} onChange={e=>setMissionQuery(e.target.value)} style={{...btn,display:'block',boxSizing:'border-box',width:'100%',fontSize:16}}/></label></fieldset>
+      {pendingSwitch&&<section role="alert" style={{padding:12,border:'1px solid #ffd45e88',borderRadius:10,marginBottom:8}}><b>Switch active mission?</b><p style={{fontSize:13}}>Starting a different mission replaces the unfinished checkpoint. Completed achievements remain recorded.</p><div style={{display:'flex',flexWrap:'wrap',gap:8}}><button type="button" style={btn} onClick={()=>{const mission=getUniversalMission(pendingSwitch);if(mission)start(mission,true);else setPendingSwitch(null)}}>Switch mission</button><button type="button" style={btn} onClick={()=>setPendingSwitch(null)}>Keep current mission</button></div></section>}
       <div style={{display:'grid',gap:7}}>
+        {missions.length===0&&<p role="status">No matching missions. Change the world, experience or search.</p>}
         {missions.map(m=>{
           const locked=Boolean(m.requiresAnyTags?.length&&!m.requiresAnyTags.some(tag=>worldState.consequenceTags.includes(tag)))
           return <article key={m.id} style={{padding:10,border:'1px solid #22394a',borderRadius:13,background:locked?'#0b0d10':'#07121b',opacity:locked?0.72:1}}>
@@ -349,7 +362,7 @@ export default function UniversalMissionDirector({defaultWorld='streetverse'}:{d
             <div style={{display:'flex',gap:5,flexWrap:'wrap',fontSize:8,marginTop:6,color:'#9fb2c0'}}><span>{m.steps.length} OBJECTIVES</span>{m.dynamic&&<span>• DYNAMIC STORY</span>}{m.coOp&&<span>• CO-OP</span>}{m.night&&<span>• AFTER DARK</span>}{m.adultOnly&&<span>• 21+ GATE</span>}{worldState.completedMissionIds.includes(m.id)&&<span style={{color:'#9dffc2'}}>• COMPLETED BEFORE</span>}</div>
             {locked?<div style={{fontSize:9,color:'#d7b98d',marginTop:5}}>Story unlock: complete an earlier route that creates {m.requiresAnyTags?.join(' / ')}</div>:null}
             {m.unlocks?.length?<div style={{fontSize:9,color:'#bca8ff',marginTop:5}}>Unlocks: {m.unlocks.join(' • ')}</div>:null}
-            <button disabled={locked} onClick={()=>!locked&&start(m)} style={{...btn,width:'100%',marginTop:7,borderColor:locked?'#3a4149':'#5be7ff88',opacity:locked?0.55:1}}>{locked?'LOCKED BY YOUR STORY':progress?.missionId===m.id&&progress.status==='active'?'RESTART / FOCUS':'START MISSION'}</button>
+            <button disabled={locked} onClick={()=>!locked&&start(m)} style={{...btn,width:'100%',marginTop:7,borderColor:locked?'#3a4149':'#5be7ff88',opacity:locked?0.55:1}}>{locked?'LOCKED BY YOUR STORY':progress?.missionId===m.id&&progress.status==='active'?'RESUME MISSION':'START MISSION'}</button>
           </article>
         })}
       </div>
