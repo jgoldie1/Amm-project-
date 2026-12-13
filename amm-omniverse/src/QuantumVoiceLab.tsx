@@ -1,3 +1,4 @@
+import {selectQuantumLocalVoice,quantumVoiceSettings} from './runtime/QuantumVoiceLabCore.mjs'
 import {useEffect,useRef,useState} from 'react'
 export default function QuantumVoiceLab(){
  const [voices,setVoices]=useState<SpeechSynthesisVoice[]>([]),[selected,setSelected]=useState(''),[script,setScript]=useState('Welcome to TRYAMM Quantum VoiceLab.'),[rate,setRate]=useState(1),[pitch,setPitch]=useState(1),[status,setStatus]=useState(''),[speaking,setSpeaking]=useState(false)
@@ -14,11 +15,11 @@ export default function QuantumVoiceLab(){
  function speak(){
   if(!supported||!script.trim())return
   const synth=window.speechSynthesis
-  const voice=voices.find(v=>v.voiceURI===selected)||voices[0]
+  const voice=selectQuantumLocalVoice(voices,{preferredURI:selected,deviceLanguage:navigator.language})
   if(!voice||!voice.localService){setStatus('No device-local voice available. Text remains available.');return}
   const token=++generation.current;synth.cancel()
   const u=new SpeechSynthesisUtterance(script.trim().slice(0,1000))
-  u.voice=voice;u.lang=voice.lang;u.rate=rate;u.pitch=pitch
+  u.voice=voice;u.lang=voice.lang;const settings=quantumVoiceSettings(rate,pitch);u.rate=settings.rate;u.pitch=settings.pitch
   u.onend=()=>{if(generation.current===token){setSpeaking(false);setStatus('Speech finished.')}}
   u.onerror=()=>{if(generation.current===token){setSpeaking(false);setStatus('Speech unavailable. Use the text fallback or retry.')}} 
   try{setSpeaking(true);setStatus('Using a device-provided local voice.');synth.speak(u)}catch{setSpeaking(false);setStatus('Speech unavailable. Text fallback retained.')}
