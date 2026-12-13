@@ -11,4 +11,17 @@ assert.doesNotMatch(source, /<div id="root"><\/div>/, 'release monitor must not 
 assert.match(source, /\$STREET_OK" != true/, 'release status must fail when StreetVerse itself is unavailable');
 assert.match(source, /StreetVerse reachable: \*\*\$STREET_OK\*\*/, 'release blocker issue must report StreetVerse separately');
 
+
+for (const [route, variable, output] of [
+  ['/all-american-university','UNIVERSITY_OK','university_ok'],
+  ['/app','BUSINESS_OK','business_ok'],
+  ['/holohuman.html','HOLOHUMAN_OK','holohuman_ok'],
+]) {
+  assert(source.includes('check_public_page '+route+' '), 'canonical route must be independently checked: '+route);
+  assert(source.includes('[ "'+String.fromCharCode(36)+variable+'" != true ]'), 'missing destination must block release monitor: '+route);
+  assert(source.includes('echo "'+output+'='+String.fromCharCode(36)+variable+'"'), 'route result must be reported: '+route);
+}
+assert(source.includes('grep -Eqi "$marker" "$response"'), 'HTTP 200 alone must not count as a destination pass');
+assert(source.includes("curl --proto '=https'"), 'canonical probes must use HTTPS');
+
 console.log('Release monitor production probe contract: PASS');
