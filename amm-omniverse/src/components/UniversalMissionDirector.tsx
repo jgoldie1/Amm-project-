@@ -195,8 +195,9 @@ function signalFromBrowserEvent(name:string,detail:any):UniversalMissionEvent|nu
   return null
 }
 
-export default function UniversalMissionDirector({defaultWorld='streetverse'}:{defaultWorld?:UniversalMissionWorld}){
+export default function UniversalMissionDirector({defaultWorld='streetverse',hideLauncher=false,onOpenChange}:{defaultWorld?:UniversalMissionWorld;hideLauncher?:boolean;onOpenChange?:(open:boolean)=>void}){
   const [open,setOpen]=useState(false)
+  useEffect(()=>{onOpenChange?.(open)},[open,onOpenChange])
   const [maximized,setMaximized]=useState(false)
   const [learningFeedback,setLearningFeedback]=useState('')
   const [missionQuery,setMissionQuery]=useState('')
@@ -316,6 +317,7 @@ export default function UniversalMissionDirector({defaultWorld='streetverse'}:{d
 
   const btn:React.CSSProperties={minHeight:48,borderRadius:11,border:'1px solid #4f718c',background:'#0a1722',color:'#fff',fontWeight:900,fontSize:10,padding:'8px 10px',touchAction:'manipulation'}
 
+  if(!open&&hideLauncher)return null
   if(!open)return <button aria-label="Open Universal Mission Director" aria-expanded={false} onClick={()=>{setMaximized(false);setOpen(true)}} style={{...btn,position:'fixed',right:12,bottom:'max(90px,calc(env(safe-area-inset-bottom) + 90px))',zIndex:47020,borderColor:'#ffd45e88',background:'#171205ee',color:'#ffe89b',boxShadow:'0 10px 30px #0009'}}>MISSIONS</button>
 
   return <section aria-label="Universal Mission Director" style={{position:'fixed',inset:'max(72px,calc(env(safe-area-inset-top) + 68px)) 8px calc(env(safe-area-inset-bottom) + 176px)',zIndex:47030,maxWidth:maximized?760:440,width:maximized?'min(96vw,760px)':'min(86vw,440px)',boxSizing:'border-box',margin:'0 auto',border:'1px solid #5be7ff88',borderRadius:18,background:'rgba(3,10,17,.98)',boxShadow:'0 22px 70px #000d',color:'#fff',fontFamily:'system-ui,sans-serif',overflow:'hidden',display:'flex',flexDirection:'column'}}>
