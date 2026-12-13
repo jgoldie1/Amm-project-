@@ -1,0 +1,41 @@
+name: Super VQuantum StreetVerse WebKit
+on:
+  push:
+    branches: [test/streetverse-webkit-acceptance]
+  pull_request:
+    paths:
+      - 'amm-omniverse/src/components/StreetVerse**'
+      - 'amm-omniverse/src/runtime/StreetVerse**'
+      - 'amm-omniverse/playwright.webkit.config.ts'
+      - 'amm-omniverse/tests/e2e/streetverse-webkit-acceptance.spec.ts'
+      - '.github/workflows/streetverse-webkit-acceptance.yml'
+permissions:
+  contents: read
+jobs:
+  webkit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: amm-omniverse
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: amm-omniverse/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run assets:prebuild
+      - run: npx vite build
+      - run: npm install --no-save --no-package-lock @playwright/test@1.63.0
+      - run: npx playwright install --with-deps webkit
+      - run: npx playwright test --config=playwright.webkit.config.ts
+      - name: Upload WebKit evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: streetverse-webkit-${{ github.sha }}
+          path: amm-omniverse/test-results/
+          if-no-files-found: warn
+          retention-days: 14
