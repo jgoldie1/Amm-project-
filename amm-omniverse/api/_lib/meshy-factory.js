@@ -76,6 +76,7 @@ const claim=async(id,expectedStage,body)=>{
 const failed=async(job,code,message)=>update(job.id,{stage:'failed',error_code:String(code||'meshy_factory_failed').slice(0,120),error_message:String(message||'Meshy asset factory failed').slice(0,1000),evidence:{...(job.evidence||{}),failedAt:new Date().toISOString()}});
 const isSuccess=status=>['SUCCEEDED','SUCCESS','COMPLETED'].includes(String(status||'').toUpperCase());
 const isFailure=status=>['FAILED','FAILURE','ERROR','CANCELED','CANCELLED','EXPIRED'].includes(String(status||'').toUpperCase());
+// A retryable read/poll error may be retried. A paid POST with an uncertain outcome must stay in its claimed submission stage until reconciled.
 const retryableError=error=>{
   const status=Number(error?.status||error?.statusCode||0);
   const code=String(error?.code||'').toLowerCase();
@@ -124,7 +125,7 @@ async function submitQueuedFactoryJob(job){
     task=await createMeshyTask(spec.generationType,payload);
   }catch(error){
     if(retryableError(error)){
-      return await claim(job.id,'generation-submitting',{stage:'queued',progress:0,error_code:'retryable_generation_submit',error_message:String(error?.message||error).slice(0,1000),evidence:{...(submitting.evidence||{}),retryableGenerationSubmitAt:new Date().toISOString()}})||await rowById(job.id);
+      return await claim(job.id,'generation-submitting',{stage:'generation-submitting',progress:1,error_code:'provider_submission_recovery_required',error_message:String(error?.message||error).slice(0,1000),evidence:{...(submitting.evidence||{}),submissionOutcomeUnknown:true,retryableGenerationSubmitAt:new Date().toISOString()}})||await rowById(job.id);
     }
     return failed(submitting,error?.code||'meshy_generation_submit_failed',error?.message||String(error));
   }
@@ -200,7 +201,7 @@ export async function startMeshyFactoryJob(user,{assetId,imageUrl,cityScope='glo
     task=await createMeshyTask(spec.generationType,payload);
   }catch(error){
     if(retryableError(error)){
-      await claim(queued.id,'generation-submitting',{stage:'queued',progress:0,error_code:'retryable_generation_submit',error_message:String(error?.message||error).slice(0,1000),evidence:{...(submitting.evidence||{}),retryableGenerationSubmitAt:new Date().toISOString()}});
+      await claim(queued.id,'generation-submitting',{stage:'generation-submitting',progress:1,error_code:'provider_submission_recovery_required',error_message:String(error?.message||error).slice(0,1000),evidence:{...(submitting.evidence||{}),submissionOutcomeUnknown:true,retryableGenerationSubmitAt:new Date().toISOString()}});
       throw error;
     }
     return failed(submitting,error?.code||'meshy_generation_submit_failed',error?.message||String(error));
@@ -254,6 +255,7 @@ export async function importExistingMeshyTask(user,{assetId,taskId,type='image-t
       importedAt:new Date().toISOString(),
       originalProviderStatus:snapshot.status,
       generationTaskId:providerTaskId,
+      generationCredits:snapshot.consumedCredits,
       reusedGenerationCredits:true
     }
   }});
@@ -266,11 +268,11 @@ export async function importExistingMeshyTask(user,{assetId,taskId,type='image-t
   }catch(error){
     if(retryableError(error)){
       return await update(imported.id,{
-        stage:'generating',
-        progress:56,
-        error_code:'retryable_import_rig_submit',
+        stage:'rig-submitting',
+        progress:57,
+        error_code:'provider_submission_recovery_required',
         error_message:String(error?.message||error).slice(0,1000),
-        evidence:{...(imported.evidence||{}),retryableImportRigSubmitAt:new Date().toISOString()}
+        evidence:{...(imported.evidence||{}),submissionOutcomeUnknown:true,retryableImportRigSubmitAt:new Date().toISOString()}
       });
     }
     return failed(imported,error?.code||'meshy_import_rig_submit_failed',error?.message||String(error));
@@ -356,11 +358,11 @@ export async function tickMeshyFactoryJobInternal(jobId){
         }catch(error){
           if(retryableError(error)){
             return await claim(job.id,'generation-submitting',{
-              stage:'generating',
-              progress:30,
-              error_code:'retryable_text_refine_submit',
+              stage:'generation-submitting',
+              progress:31,
+              error_code:'provider_submission_recovery_required',
               error_message:String(error?.message||error).slice(0,1000),
-              evidence:{...(refineClaim.evidence||{}),textStage:'preview',retryableTextRefineSubmitAt:new Date().toISOString()}
+              evidence:{...(refineClaim.evidence||{}),textStage:'preview',submissionOutcomeUnknown:true,retryableTextRefineSubmitAt:new Date().toISOString()}
             })||await rowById(job.id);
           }
           return failed(refineClaim,error?.code||'meshy_text_refine_submit_failed',error?.message||String(error));
@@ -396,7 +398,7 @@ export async function tickMeshyFactoryJobInternal(jobId){
         rig=await createMeshyRiggingTask({modelUrl:snapshot.glb,heightMeters:spec.height});
       }catch(error){
         if(retryableError(error)){
-          return await claim(job.id,'rig-submitting',{stage:'generating',progress:56,error_code:'retryable_rig_submit',error_message:String(error?.message||error).slice(0,1000),evidence:{...(claimed.evidence||{}),retryableRigSubmitAt:new Date().toISOString()}})||await rowById(job.id);
+          return await claim(job.id,'rig-submitting',{stage:'rig-submitting',progress:57,error_code:'provider_submission_recovery_required',error_message:String(error?.message||error).slice(0,1000),evidence:{...(claimed.evidence||{}),submissionOutcomeUnknown:true,retryableRigSubmitAt:new Date().toISOString()}})||await rowById(job.id);
         }
         return failed(claimed,error?.code||'meshy_rig_submit_failed',error?.message||String(error));
       }
