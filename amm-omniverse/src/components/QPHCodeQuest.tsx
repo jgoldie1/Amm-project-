@@ -2,6 +2,7 @@ import {useRef,useState} from 'react';
 import {questBrowserStore,loadQuestProgress,saveQuestProgress,clearQuestProgress,importQuestProgress,exportQuestProgress} from '../lib/qph/qphQuestProgress';
 import {LETTER_QUESTS,WORD_QUESTS,CODING_QUESTS,assessCodeQuest,reviewCodeQuest,exportCodeQuestCompletion,renderCodeQuestPracticeCertificate,type QuestSubmission} from '../lib/qph/qphCodeQuest';
 import QuantumHoloQphPad from './QuantumHoloQphPad';
+import QPHGraduationReview from './QPHGraduationReview';
 import {applyHoloQphKey} from '../lib/qph/holoInput';
 type Track='letters'|'words'|'coding';
 const btn={minHeight:48,padding:10,borderRadius:8,touchAction:'manipulation'} as const;
@@ -41,6 +42,7 @@ export default function QPHCodeQuest(){
  <div style={{display:'flex',gap:8,flexWrap:'wrap'}}><button type="button" style={btn} disabled={index===0} onClick={()=>move(track,index-1)}>Previous quest</button><button type="button" style={btn} disabled={!cleared||(track==='coding'&&index===total-1)} onClick={next}>Next quest</button></div>
  <h3>Learning badges</h3><p>{progress.badges.join(' · ')||'Complete a learning world to earn a badge.'}</p>
  <button type="button" style={btn} disabled={!progress.completed} onClick={()=>download()}>Download practice completion record</button><button type="button" style={btn} disabled={!progress.completed} onClick={()=>download(true)}>Download printable practice certificate</button><p>XP is educational only, not money or blockchain tokens. Progress is saved locally when browser storage is available. It is not synchronized to a student account. Completion is a local self-assessment, not an independently verified or accredited credential. Mentor review and identity verification are required before issuing a formal certificate.</p>
+ {progress.completed&&<QPHGraduationReview submissions={submissions}/>}
  <p aria-label="Progress storage status">{saveStatus}</p><button type="button" style={btn} onClick={backup}>Export progress backup</button><label htmlFor="codequest-backup">Import progress backup (replaces current progress)</label><input id="codequest-backup" type="file" accept=".json,application/json" onChange={e=>{const file=e.currentTarget.files?.[0];if(file&&window.confirm('Replace current progress? Export a backup first.'))void restore(file);e.currentTarget.value=''}}/>
  <button type="button" style={btn} onClick={()=>{if(window.confirm('Reset saved CodeQuest progress on this device?')){generation.current++;setSubmissions([]);setSaveStatus(clearQuestProgress(questBrowserStore())?'Saved progress cleared.':'In-memory progress cleared; device storage could not be cleared.');move('letters',0)}}}>Reset quest progress</button>
  </section>
