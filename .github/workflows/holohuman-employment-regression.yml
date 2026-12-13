@@ -1,0 +1,27 @@
+name: HoloHuman employment regression
+on:
+  pull_request:
+    paths:
+      - 'amm-omniverse/src/**'
+      - 'amm-omniverse/tests/recruitment-*.test.mjs'
+      - 'amm-omniverse/tests/holohuman-*.test.mjs'
+      - '.github/workflows/holohuman-employment-regression.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  focused-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: amm-omniverse
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Run employment and workforce regression
+        run: node --test tests/recruitment-gateway-policy.test.mjs tests/recruitment-gateway-preview.test.mjs tests/recruitment-workflow.test.mjs tests/holohuman-workforce-preview.test.mjs tests/holohuman-business-rpg-pilot.test.mjs
