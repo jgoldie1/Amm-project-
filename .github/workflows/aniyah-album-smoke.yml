@@ -1,0 +1,21 @@
+name: Aniyah Quantum Album Smoke
+on:
+  push:
+    branches: [feat/aniyah-album-producer]
+  pull_request:
+    paths:
+      - 'amm-omniverse/src/lib/music/**'
+      - 'amm-omniverse/src/components/*Studio.tsx'
+      - 'amm-omniverse/tests/aniyah*'
+      - '.github/workflows/aniyah-album-smoke.yml'
+permissions:
+  contents: read
+jobs:
+  audio-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - run: node --test amm-omniverse/tests/aniyah-album-producer.test.mjs
+      - run: node amm-omniverse/tests/aniyah-64-track-business-contract.mjs
+      - run: node amm-omniverse/tests/aniyah-pay-contract.mjs
