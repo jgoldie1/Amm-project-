@@ -1,5 +1,6 @@
 name: Aniyah Quantum Album Smoke
 on:
+  workflow_dispatch:
   push:
     branches: [feat/aniyah-album-producer]
   pull_request:
@@ -16,6 +17,6 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-      - run: node --test amm-omniverse/tests/aniyah-album-producer.test.mjs amm-omniverse/tests/aniyah-vocal-coach.test.mjs amm-omniverse/tests/aniyah-punch-recording.test.mjs amm-omniverse/tests/aniyah-instrumental.test.mjs
+      - run: node --test amm-omniverse/tests/aniyah-album-producer.test.mjs amm-omniverse/tests/aniyah-vocal-coach.test.mjs amm-omniverse/tests/aniyah-punch-recording.test.mjs amm-omniverse/tests/aniyah-instrumental.test.mjs amm-omniverse/tests/aniyah-session-render.test.mjs
       - run: node amm-omniverse/tests/aniyah-64-track-business-contract.mjs
       - run: node amm-omniverse/tests/aniyah-pay-contract.mjs
