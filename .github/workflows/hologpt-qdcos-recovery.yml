@@ -1,7 +1,7 @@
 name: Super VQuantum HoloGPT Recovery
 on:
   push:
-    branches: [feat/hologpt-qdcos-recovery]
+    branches: [feat/hologpt-qdcos-recovery, integration/hologpt-legal-recovery-staging]
   pull_request:
     paths:
       - 'lib/qdcos-*.mjs'
@@ -9,6 +9,10 @@ on:
       - 'test/hologpt-qdcos-recovery.test.mjs'
       - 'amm-omniverse/src/runtime/HoloGPT*.ts'
       - 'amm-omniverse/src/runtime/HoloGPT*.mjs'
+      - 'amm-omniverse/src/runtime/TRYAMM*Review.mjs'
+      - 'amm-omniverse/src/runtime/TRYAMMComplianceEvidence.mjs'
+      - 'amm-omniverse/src/runtime/TRYAMMReparatoryJustice.mjs'
+      - 'amm-omniverse/tests/tryamm-*.test.mjs'
       - 'amm-omniverse/public/tryamm-*-review.mjs'
       - 'amm-omniverse/public/tryamm-scout-sales.mjs'
       - 'amm-omniverse/tests/hologpt-*.mjs'
@@ -24,4 +28,4 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 24
-      - run: node --test test/hologpt-qdcos-recovery.test.mjs amm-omniverse/tests/hologpt-objective-worker.test.mjs amm-omniverse/tests/hologpt-master-orchestrator.test.mjs amm-omniverse/tests/hologpt-workforce.test.mjs amm-omniverse/tests/hologpt-improvement-review.test.mjs amm-omniverse/tests/scout-sales.test.mjs amm-omniverse/tests/hologpt-human-authority-contract.mjs amm-omniverse/tests/hologpt-autonomous-repair-contract.mjs amm-omniverse/tests/hologpt-build-guardian-contract.mjs
+      - run: node --test amm-omniverse/tests/tryamm-reparations-reserve.test.mjs amm-omniverse/tests/tryamm-reparatory-justice.test.mjs amm-omniverse/tests/tryamm-legal-matter.test.mjs amm-omniverse/tests/tryamm-compliance-evidence.test.mjs amm-omniverse/tests/hologpt-request-budget.test.mjs test/hologpt-qdcos-recovery.test.mjs amm-omniverse/tests/hologpt-objective-worker.test.mjs amm-omniverse/tests/hologpt-master-orchestrator.test.mjs amm-omniverse/tests/hologpt-workforce.test.mjs amm-omniverse/tests/hologpt-improvement-review.test.mjs amm-omniverse/tests/scout-sales.test.mjs amm-omniverse/tests/hologpt-human-authority-contract.mjs amm-omniverse/tests/hologpt-autonomous-repair-contract.mjs amm-omniverse/tests/hologpt-build-guardian-contract.mjs
