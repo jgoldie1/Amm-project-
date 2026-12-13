@@ -10,13 +10,13 @@ export function replayPracticeBot({prices,startingCashMinor=1000000,allocationBp
  let cash=startingCashMinor,units=0,peak=startingCashMinor,halted=false,pending='hold',fees=0,maxDrawdownBps=0
  const orders=[],equityCurve=[]
  const budget=Math.floor(startingCashMinor*allocationBps/10000)
- const fee=amount=>Math.ceil(amount*feeBps/10000)
+ const fee=amount=>Number((BigInt(amount)*BigInt(feeBps)+9999n)/10000n)
  for(let i=0;i<prices.length;i++){
   const price=prices[i]
   // Decisions based on observations through i-1 may fill only at i.
   if(pending==='sell'&&units>0){
    const amount=units*price,cost=fee(amount)
-   cash+=amount-cost;fees+=cost;orders.push({decisionIndex:i-1,fillIndex:i,side:'sell',units,price,feeMinor:cost});units=0
+   cash+=amount-cost;fees+=cost;if(!Number.isSafeInteger(cash)||!Number.isSafeInteger(fees))throw Error('Practice replay exceeds accounting range');orders.push({decisionIndex:i-1,fillIndex:i,side:'sell',units,price,feeMinor:cost});units=0
   }else if(pending==='buy'&&!halted&&units===0){
    const available=Math.min(budget,cash)
    let count=Math.floor(available*10000/(price*(10000+feeBps)))
@@ -24,8 +24,9 @@ export function replayPracticeBot({prices,startingCashMinor=1000000,allocationBp
    if(count>0){const amount=count*price,cost=fee(amount);cash-=amount+cost;fees+=cost;units=count;orders.push({decisionIndex:i-1,fillIndex:i,side:'buy',units,price,feeMinor:cost})}
   }
   const equity=cash+units*price
+  if(!Number.isSafeInteger(equity))throw Error('Practice replay exceeds accounting range')
   peak=Math.max(peak,equity)
-  const drawdown=Math.ceil((peak-equity)*10000/peak)
+  const drawdown=Number((BigInt(peak-equity)*10000n+BigInt(peak)-1n)/BigInt(peak))
   maxDrawdownBps=Math.max(maxDrawdownBps,drawdown)
   if(drawdown>=drawdownLimitBps)halted=true
   equityCurve.push({index:i,equityMinor:equity})
