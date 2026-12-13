@@ -1,5 +1,6 @@
 import {useEffect,useRef,useState} from 'react';
 import QuantumHoloQphPad from './QuantumHoloQphPad';
+import QPHIntentStudio from './QPHIntentStudio';
 import {applyHoloQphKey} from '../lib/qph/holoInput';
 import {createWorkspace,importWorkspace,exportWorkspace,addWorkspaceFile,updateWorkspaceFile,runWorkspaceFile,type QuantumIDEProject} from '../lib/qph/quantumIDE';
 const control={minHeight:48,padding:10,borderRadius:8,touchAction:'manipulation'} as const;
@@ -33,6 +34,7 @@ export default function QuantumBrowserIDE(){
  <label htmlFor="qide-code">Source editor</label><textarea ref={editor} id="qide-code" dir="ltr" rows={9} maxLength={8192} value={active.source} style={{width:'100%',boxSizing:'border-box',fontFamily:'monospace',fontSize:18}} onChange={e=>{try{change(updateWorkspaceFile(project,active.name,e.target.value))}catch{setError('Source limit exceeded. Last valid source preserved.')}}}/>
  <div style={{display:'flex',flexWrap:'wrap',gap:8}}>{['𐤀','𐤁','𐤂'].map((c,i)=><button type="button" key={c} style={control} aria-label={'Append IDE '+['LET','ADD','PRINT'][i]} onClick={()=>{try{change(updateWorkspaceFile(project,active.name,active.source+'\n'+c+' '))}catch{setError('Source limit exceeded.')}}}>{c} {['LET','ADD','PRINT'][i]}</button>)}</div>
  <QuantumHoloQphPad onKey={holoKey} onRun={run}/>
+ <QPHIntentStudio onLoad={source=>{try{change(updateWorkspaceFile(project,active.name,source))}catch{setError('Generated source exceeds workspace limits. Existing source preserved.')}}}/>
  <button type="button" style={control} onClick={run}>Run active file</button>
  {output!==null&&<pre role="status" aria-label="IDE output">{output}</pre>}
  {error&&<p role="alert">{error}</p>}
