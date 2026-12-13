@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { COMPLIANCE_PROFILES, complianceControls } from '../runtime/TRYAMMComplianceEvidence.mjs'
 
 const departments = [
   { name: 'HIPAA / OmniCare360', description: 'Data flows, role determination, BAAs, risk analysis, access controls, security evidence, incident response, clinician/telehealth approval', blocked: true },
@@ -20,7 +21,8 @@ const controls = [
   'Independent legal, security and product release signatures obtained'
 ]
 export default function TRYAMMComplianceCenter({ onClose }: { onClose: () => void }) {
-  const [tab, setTab] = useState<'controls' | 'departments' | 'autonomy'>('controls')
+  const [tab, setTab] = useState<'controls' | 'departments' | 'autonomy' | 'quality'>('controls')
+  const [profile, setProfile] = useState('ai')
   const actionStyle = { minHeight: 50, borderRadius: 12, padding: '10px 14px', fontWeight: 750, background: '#16334a', color: '#fff', border: '1px solid #6eb8d0', cursor: 'pointer' } as const
   return <section role="dialog" aria-modal="true" aria-label="TRYAMM compliance and AI law department" style={{ position: 'fixed', inset: 0, zIndex: 2147483550, background: '#07121c', color: '#fff', overflow: 'auto', padding: 'clamp(16px,4vw,38px)' }}>
     <main style={{ maxWidth: 800, margin: '0 auto', display: 'grid', gap: 18 }}>
@@ -33,6 +35,7 @@ export default function TRYAMMComplianceCenter({ onClose }: { onClose: () => voi
       <nav aria-label="Compliance views" style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
         <button style={actionStyle} onClick={() => setTab('controls')} aria-pressed={tab==='controls'}>Release gates</button>
         <button style={actionStyle} onClick={() => setTab('departments')} aria-pressed={tab==='departments'}>Departments</button>
+        <button style={actionStyle} onClick={() => setTab('quality')} aria-pressed={tab==='quality'}>10/10 evidence review</button>
         <button style={actionStyle} onClick={() => setTab('autonomy')} aria-pressed={tab==='autonomy'}>AI automation</button>
       </nav>
       {tab==='controls' && <div style={{ display: 'grid', gap: 9 }}>
@@ -44,6 +47,17 @@ export default function TRYAMMComplianceCenter({ onClose }: { onClose: () => voi
           <h2 style={{ fontSize: 18, margin: '0 0 8px' }}>{item.name}</h2><p style={{ margin: 0, lineHeight: 1.6 }}>{item.description}</p><p style={{ color: '#ffca81' }}>{item.blocked ? 'Not approved for regulated operation' : 'Approved'}</p>
         </article>)}
       </div>}
+      {tab==='quality' && <section style={{display:'grid',gap:12}}>
+        <h2>Quality and compliance evidence requirements</h2>
+        <p>Ten quality dimensions plus product-specific controls. No score is awarded without verified evidence. This view does not certify compliance or authorize release.</p>
+        <label htmlFor="compliance-profile">Product review profile</label>
+        <select id="compliance-profile" style={actionStyle} value={profile} onChange={event=>setProfile(event.target.value)}>
+          {COMPLIANCE_PROFILES.map((id:string)=><option key={id} value={id}>{id}</option>)}
+        </select>
+        {complianceControls(profile).map((item:{id:string;label:string;reviewerRole:string})=><article key={item.id} style={{border:'1px solid #355367',padding:12,borderRadius:10}}>
+          <strong>{item.label}</strong><p>Required reviewer: {item.reviewerRole}</p><p>Evidence not loaded — independent review required</p>
+        </article>)}
+      </section>}
       {tab==='autonomy' && <article style={{ lineHeight: 1.75 }}>
         <h2>What AI can do without pretending to be a licensed professional</h2>
         <p>Assist with public information, optional accessible site navigation, non-sensitive creator listings, support ticket drafts, publication review queues and paper trading simulations.</p>
