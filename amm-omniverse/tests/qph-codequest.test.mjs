@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {LETTER_QUESTS,WORD_QUESTS,CODING_QUESTS,assessCodeQuest,reviewCodeQuest,exportCodeQuestCompletion} from '../src/lib/qph/qphCodeQuest.ts';
+import {LETTER_QUESTS,WORD_QUESTS,CODING_QUESTS,assessCodeQuest,reviewCodeQuest,exportCodeQuestCompletion,renderCodeQuestPracticeCertificate} from '../src/lib/qph/qphCodeQuest.ts';
 const answers=[...LETTER_QUESTS.map(q=>({id:q.id,answer:q.modern})),...WORD_QUESTS.map(q=>({id:q.id,answer:q.meaning})),{id:'aleph',answer:'𐤀 score 7\n𐤂 score'},{id:'beth',answer:'𐤀 a 20\n𐤁 total a 22\n𐤂 total'},{id:'gimel',answer:'𐤀 answer 100\n𐤂 answer'}];
 test('22 letter matches, five vocabulary words, three executable coding challenges',()=>{
  assert.equal(LETTER_QUESTS.length,22);assert.equal(WORD_QUESTS.length,5);assert.equal(CODING_QUESTS.length,3);
@@ -22,4 +22,10 @@ test('completion points computed from validated distinct answers',()=>{
  assert.throws(()=>exportCodeQuestCompletion(answers.slice(0,-1)));
  assert.throws(()=>reviewCodeQuest([answers[0],answers[0]]));
  assert.throws(()=>reviewCodeQuest([{id:'fake',answer:'a'}]));
+});
+
+test('printable certificate requires all thirty quests and discloses local unverified status',()=>{
+ const html=renderCodeQuestPracticeCertificate(answers);
+ assert.match(html,/Completed 30 of 30/);assert.match(html,/LOCAL SELF-ASSESSMENT ONLY/);assert.match(html,/Not accredited/);
+ assert.throws(()=>renderCodeQuestPracticeCertificate(answers.slice(1)));
 });
