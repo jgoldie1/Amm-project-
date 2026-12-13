@@ -1,3 +1,4 @@
+import StreetVerseMissionInstructor from './StreetVerseMissionInstructor'
 import {LIFE_LESSONS,checkLifeAnswer,lifeLearningXp} from '../runtime/StreetVerseLifeAcademy.mjs'
 import {useEffect,useMemo,useState} from 'react'
 import {
@@ -339,6 +340,7 @@ export default function UniversalMissionDirector({defaultWorld='streetverse',hid
         <div style={{fontSize:10,lineHeight:1.45,marginTop:4,color:'#b9c6d0'}}>{step.detail}</div>
         {step.choices?.length?<div style={{display:'grid',gap:6,marginTop:9}}>{step.choices.map(choice=><button key={choice.id} onClick={()=>choose(step.id,choice.id)} style={{...btn,textAlign:'left',borderColor:'#b794ff88',background:'#130d22'}}><b>{choice.label}</b><span style={{display:'block',fontSize:9,opacity:.75,marginTop:2}}>{choice.detail}</span></button>)}</div>:null}
         {lesson&&<div style={{display:'grid',gap:8,marginTop:9}}>{lesson.options.map((option,i)=><button type="button" key={option} onClick={()=>answerLearning(i)} style={{...btn,minHeight:48,fontSize:14,textAlign:'left'}}>{option}</button>)}</div>}
+        {active.learningOnly&&(step.id==='briefing'||step.id==='assessment')&&<StreetVerseMissionInstructor key={active.id+':'+step.id} missionId={active.id} phase={step.id}/>}
         {learningFeedback&&active.learningOnly&&<p role="status" style={{fontSize:13,lineHeight:1.5}}>{learningFeedback}</p>}
         {!step.choices&&!lesson&&<div style={{display:'grid',gridTemplateColumns:activeAction?'1fr 1fr':'1fr',gap:6,marginTop:8}}>
           {activeAction?<button onClick={()=>{setOpen(false);runAction(activeAction)}} style={btn}>GO / OPEN</button>:null}
