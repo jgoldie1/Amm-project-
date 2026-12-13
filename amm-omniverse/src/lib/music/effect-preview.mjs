@@ -1,9 +1,9 @@
 import {renderInstrumental} from './instrumental-preview.mjs';
 import {processQuantumEffects,QUANTUM_EFFECTS} from './quantum-effects.mjs';
 import {analyzePCM,encodeWav} from './audio-master.mjs';
-export function renderEffectPreview({bpm=100,type='reverb',strength=.3}={}){
+export function renderEffectPreview({bpm=100,genre='gospel',type='reverb',strength=.3}={}){
  if(!QUANTUM_EFFECTS.includes(type)||!Number.isFinite(strength)||strength<0||strength>1)throw Error('Invalid effect preview controls');
- const source=renderInstrumental({bpm,bars:2});
+ const source=renderInstrumental({bpm,bars:2,genre});
  const dry=Float32Array.from(source.tracks[0],(_,i)=>source.tracks.reduce((sum,c)=>sum+c[i],0));
  const effect=type==='eq'?{type,lowDb:6*strength,midDb:-3*strength,highDb:3*strength}:{type,mix:strength};
  const [wet]=processQuantumEffects([dry],source.sampleRate,[effect]);
