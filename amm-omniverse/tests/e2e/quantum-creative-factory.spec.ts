@@ -1,0 +1,15 @@
+import {test,expect} from '@playwright/test'
+test('HoloLab compiles and navigates original storyboard previews without external execution',async({page})=>{
+ test.setTimeout(90000)
+ await page.goto('/holo-lab',{waitUntil:'domcontentloaded'})
+ const studio=page.getByRole('region',{name:'Quantum Creative Factory'})
+ await expect(studio).toBeVisible({timeout:30000})
+ await studio.getByRole('button',{name:'Compile storyboard'}).click()
+ await expect(studio.getByRole('status')).toHaveText('2 scenes · 15 seconds · Preview only')
+ await expect(studio.getByRole('img',{name:'Abstract storyboard frame: Opening'})).toBeVisible()
+ await studio.getByRole('button',{name:'Next scene'}).click()
+ await expect(studio.getByRole('img',{name:'Abstract storyboard frame: Main scene'})).toBeVisible()
+ await expect(studio.getByRole('button',{name:'Next scene'})).toBeDisabled()
+ await studio.getByText('Creative tool inventory — 15 tools',{exact:true}).click()
+ await expect(studio.getByText('Three.js',{exact:true})).toBeVisible()
+})
