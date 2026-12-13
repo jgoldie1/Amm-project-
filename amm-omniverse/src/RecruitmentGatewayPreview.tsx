@@ -1,5 +1,6 @@
 import {useEffect,useId,useState} from 'react'
 import {recruitmentPerformanceProfile} from './recruitmentGatewayPolicy.mjs'
+import {nextRecruitmentStage} from './recruitmentWorkflow.mjs'
 type NetworkInfo=EventTarget&{saveData?:boolean;effectiveType?:string}
 function readProfile(){
  if(typeof window==='undefined')return recruitmentPerformanceProfile()
@@ -12,6 +13,8 @@ export default function RecruitmentGatewayPreview({onClose}:{onClose:()=>void}){
  const [mode,setMode]=useState<'candidate'|'employer'>('candidate')
  const [ack,setAck]=useState(false)
  const [review,setReview]=useState(false)
+ const [stage,setStage]=useState('draft')
+ const rehearsal=(action:string,actor:string)=>setStage(current=>nextRecruitmentStage(current,action,actor)??current)
  useEffect(()=>{
   const connection=(navigator as Navigator&{connection?:NetworkInfo}).connection
   const motion=window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -31,6 +34,7 @@ export default function RecruitmentGatewayPreview({onClose}:{onClose:()=>void}){
  <label><input type="checkbox" checked={ack} onChange={e=>{setAck(e.target.checked);setReview(false)}}/> I understand this is a demonstration, not a job application or consent to share information.</label>
  <button type="button" disabled={!ack} onClick={()=>setReview(true)} style={{minHeight:48}}>Review next steps</button>
  {review&&ack&&<p role="status">Live access remains unavailable. Secure authentication, independent verification and human authorization are required.</p>}
+ {review&&ack&&<fieldset><legend>Fictional application rehearsal</legend><p>No personal records, real applications or recruiter authority are created. Both roles are simulated.</p><p role="status">Practice stage: {stage}</p><div style={{display:'flex',flexWrap:'wrap',gap:8}}>{(mode==='candidate'?['submit','withdraw']:['review','invite','close']).map(action=><button key={action} type="button" style={{minHeight:48}} disabled={!nextRecruitmentStage(stage,action,mode==='candidate'?'candidate':'human-recruiter')} onClick={()=>rehearsal(action,mode==='candidate'?'candidate':'human-recruiter')}>{action} (practice)</button>)}<button type="button" style={{minHeight:48}} onClick={()=>setStage('draft')}>Reset fictional application</button></div></fieldset>}
  <button type="button" onClick={onClose} style={{minHeight:48}}>Return to workforce preview</button>
  </section>
 }
