@@ -6,6 +6,8 @@ on:
     paths:
       - 'amm-omniverse/src/services/quantumPressReview.ts'
       - 'lib/quantum-press-ci-evidence.mjs'
+      - 'lib/quantum-engineering-report.mjs'
+      - 'test/quantum-engineering-report.test.mjs'
       - 'test/quantum-press-ci-evidence.test.mjs'
       - 'amm-omniverse/tests/quantum-press-review.test.mjs'
       - '.github/workflows/quantum-press-review.yml'
@@ -22,4 +24,32 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 24
-      - run: node --test amm-omniverse/tests/quantum-press-review.test.mjs test/quantum-press-ci-evidence.test.mjs
+      - run: node --test amm-omniverse/tests/quantum-press-review.test.mjs test/quantum-press-ci-evidence.test.mjs test/quantum-engineering-report.test.mjs
+  release-evidence:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/feat/quantum-press-intelligence'
+    needs: review
+    permissions:
+      contents: read
+      actions: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Collect real release evidence and generate review report
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node lib/quantum-engineering-report.mjs 685f840591af0a6ce57041e11d8e120ba8eaaa2b pull_request
+      - name: Verify report fingerprint
+        working-directory: engineering-evidence-report
+        run: sha256sum -c evidence.sha256
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: quantum-engineering-review-report
+          path: engineering-evidence-report/
+          if-no-files-found: error
+          retention-days: 14
