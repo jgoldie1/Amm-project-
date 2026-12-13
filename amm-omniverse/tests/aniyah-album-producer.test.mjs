@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {planAlbumImport,assignStudioTracks} from '../src/lib/music/album-import.mjs';
+import {analyzePCM,normalizePCM,encodeWav} from '../src/lib/music/audio-master.mjs';
+test('album manifest preserves names and does not claim decode',()=>{const [f]=planAlbumImport([{name:'song.wav',size:1024}]);assert.equal(f.decodeVerified,false);assert.equal(f.name,'song.wav');});
+test('reject invalid files',()=>assert.throws(()=>planAlbumImport([{name:'bad.exe',size:1}])));
+test('64 independent track assignments',()=>{const ids=Array.from({length:64},(_,i)=>String(i));const t=assignStudioTracks(ids);assert.equal(t.length,64);assert.equal(new Set(t.map(x=>x.sourceId)).size,64);assert.throws(()=>assignStudioTracks([...ids,'65']));});
+test('normalization preserves source',()=>{const c=new Float32Array([-.5,.25]);const out=normalizePCM([c]);assert.equal(c[0],-.5);assert.ok(Math.abs(analyzePCM(out).peak-.89)<1e-6);});
+test('silence remains silence',()=>assert.equal(analyzePCM(normalizePCM([new Float32Array(10)])).peak,0));
+test('invalid PCM rejected',()=>assert.throws(()=>analyzePCM([new Float32Array([NaN])])));
+test('stereo WAV header and interleaved samples',()=>{const b=encodeWav([new Float32Array([1]),new Float32Array([-1])],48000);const v=new DataView(b);assert.equal(b.byteLength,48);assert.equal(v.getUint16(22,true),2);assert.equal(v.getUint32(24,true),48000);assert.equal(v.getInt16(44,true),32767);assert.equal(v.getInt16(46,true),-32768);});
