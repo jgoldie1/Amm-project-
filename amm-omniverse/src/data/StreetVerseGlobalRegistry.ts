@@ -10,7 +10,7 @@ export const STREETVERSE_GLOBAL_CITIES:StreetVerseCity[]=[
  {id:'chicago',name:'Chicago',country:'United States',region:'Illinois',status:'live-alpha',spawn:{x:0,z:48},features:['living city','StreetVerse Radio','local news','business twins','missions','lakefront','transit','Holo Ads']},
  {id:'lagos',name:'Lagos',country:'Nigeria',region:'Lagos',status:'building',spawn:{x:0,z:0},features:['StreetVerse Global','local business network','music','creator economy','weather','marketplace']},
  {id:'abuja',name:'Abuja',country:'Nigeria',region:'FCT',status:'building',spawn:{x:0,z:0},features:['StreetVerse Global','business network','government/civic district abstractions','weather','marketplace']},
- {id:'new-york',name:'New York City',country:'United States',region:'New York',status:'planned',spawn:{x:0,z:0},features:['media','business','creator economy']},
+ {id:'new-york',name:'New York City',country:'United States',region:'New York',status:'planned',spawn:{x:0,z:0},features:['media','business','creator economy','fashion showcase','creator studio','broadcasting']},
  {id:'los-angeles',name:'Los Angeles',country:'United States',region:'California',status:'planned',spawn:{x:0,z:0},features:['film','music','creator economy']},
  {id:'accra',name:'Accra',country:'Ghana',region:'Greater Accra',status:'building',spawn:{x:0,z:0},features:['business','culture','music']},
  {id:'nairobi',name:'Nairobi',country:'Kenya',region:'Nairobi County',status:'building',spawn:{x:0,z:0},features:['technology','business','culture']},
@@ -29,14 +29,14 @@ export const STREETVERSE_GLOBAL_CITIES:StreetVerseCity[]=[
  {id:'seoul',name:'Seoul',country:'South Korea',region:'Seoul',status:'planned',spawn:{x:0,z:0},features:['Asia-Pacific','music','technology','creator economy']},
  {id:'singapore',name:'Singapore',country:'Singapore',region:'Singapore',status:'planned',spawn:{x:0,z:0},features:['Southeast Asia','business','technology','marketplace']},
  {id:'sydney',name:'Sydney',country:'Australia',region:'New South Wales',status:'planned',spawn:{x:0,z:0},features:['Asia-Pacific','media','business','creator economy']},
- {id:'tampa',name:'Tampa',country:'United States',region:'Florida',status:'planned',spawn:{x:0,z:0},features:['Riverwalk','Beauty House','virtual hospital prototype']},
- {id:'detroit',name:'Detroit',country:'United States',region:'Michigan',status:'planned',spawn:{x:0,z:0},features:['automotive','music','virtual hospital prototype']},
- {id:'sacramento',name:'Sacramento',country:'United States',region:'California',status:'planned',spawn:{x:0,z:0},features:['civic district','family life','virtual hospital prototype']},
+ {id:'tampa',name:'Tampa',country:'United States',region:'Florida',status:'planned',spawn:{x:0,z:0},features:['Riverwalk','Beauty House','virtual hospital prototype','salon roleplay','hospitality']},
+ {id:'detroit',name:'Detroit',country:'United States',region:'Michigan',status:'planned',spawn:{x:0,z:0},features:['automotive','music','virtual hospital prototype','family storylines','automotive repair missions','creator studio']},
+ {id:'sacramento',name:'Sacramento',country:'United States',region:'California',status:'planned',spawn:{x:0,z:0},features:['civic district','family life','virtual hospital prototype','property tours','community businesses']},
  {id:'hollywood',name:'Hollywood',country:'United States',region:'California',status:'planned',spawn:{x:0,z:0},features:['film','studio careers','virtual hospital prototype']},
- {id:'san-diego',name:'San Diego',country:'United States',region:'California',status:'planned',spawn:{x:0,z:0},features:['coastal district','Sculptify','virtual hospital prototype']},
- {id:'philadelphia',name:'Philadelphia',country:'United States',region:'Pennsylvania',status:'planned',spawn:{x:0,z:0},features:['history','medical academy','virtual hospital prototype']},
- {id:'memphis',name:'Memphis',country:'United States',region:'Tennessee',status:'planned',spawn:{x:0,z:0},features:['music','family life','virtual hospital prototype']},
- {id:'atlanta',name:'Atlanta',country:'United States',region:'Georgia',status:'planned',spawn:{x:0,z:0},features:['film','business','virtual hospital prototype']},
+ {id:'san-diego',name:'San Diego',country:'United States',region:'California',status:'planned',spawn:{x:0,z:0},features:['coastal district','Sculptify','virtual hospital prototype','wellness storefront','coastal mobility']},
+ {id:'philadelphia',name:'Philadelphia',country:'United States',region:'Pennsylvania',status:'planned',spawn:{x:0,z:0},features:['history','medical academy','virtual hospital prototype','music studio','neighborhood commerce']},
+ {id:'memphis',name:'Memphis',country:'United States',region:'Tennessee',status:'planned',spawn:{x:0,z:0},features:['music','family life','virtual hospital prototype','logistics missions','music studio']},
+ {id:'atlanta',name:'Atlanta',country:'United States',region:'Georgia',status:'planned',spawn:{x:0,z:0},features:['film','business','virtual hospital prototype','film production','recording studio']},
  {id:'cleburne',name:'Cleburne',country:'United States',region:'Texas',status:'building',spawn:{x:0,z:0},features:['fictional fulfillment center','Kevon Shot It creator studio','logistics careers','film production']},
  {id:'greenville',name:'Greenville',country:'United States',region:'Illinois',status:'planned',spawn:{x:0,z:0},features:['campus life','student services','virtual hospital prototype']},
 ]
@@ -72,3 +72,12 @@ export const GLOBAL_CONVERGENCE_REQUIREMENTS=[
  'businesses/QR/Scout','Marketplace/Delivery','Holo Ads','creator/music/sync/rights revenue',
  'verified checkout','entitlements','internal ledger','analytics','localization','performance','testing','release certification',
 ] as const
+
+// Founder-directed development order, independent of city release certification.
+export const US_CITY_BUILD_PRIORITY=['detroit','san-diego','sacramento','new-york','philadelphia','tampa','atlanta','memphis'] as const
+export const DEFERRED_AFRICA_BUILD=['lagos','abuja','accra','nairobi','johannesburg','addis-ababa','cape-town'] as const
+export function prioritizedGlobalCities(){
+ const order=['chicago',...US_CITY_BUILD_PRIORITY]
+ const rank=(id:string)=>order.includes(id)?order.indexOf(id):DEFERRED_AFRICA_BUILD.some(x=>x===id)?1000:100
+ return [...STREETVERSE_GLOBAL_CITIES].sort((a,b)=>rank(a.id)-rank(b.id))
+}
