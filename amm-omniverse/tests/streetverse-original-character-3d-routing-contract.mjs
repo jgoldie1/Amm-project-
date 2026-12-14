@@ -17,5 +17,5 @@ assert.match(switcher,/character=lateasia/,'LaTeasia goes to real character mode
 for(const [name,source] of Object.entries({website,guide,progress})){
  assert.match(source,/graphics=character/,'campus '+name+' requests the original GLB view')
 }
-assert.match(mobile,/if\(!requestedRecoveredParam&&savedPlayable\?\.assetId/,'old stand-in cannot supersede selected character')
+assert.match(mobile,/if\(!studioHuman&&!requestedRecoveredParam&&savedPlayable\?\.assetId/,'old stand-in cannot supersede selected character')
 console.log('Original three-character 3D route contract PASS')
