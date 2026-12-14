@@ -337,6 +337,10 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
+          cache: gradle
+          cache-dependency-path: |
+            amm-omniverse/package-lock.json
+            amm-omniverse/scripts/prepare-android-release.mjs
       - name: Install Android API 36
         shell: bash
         run: |
