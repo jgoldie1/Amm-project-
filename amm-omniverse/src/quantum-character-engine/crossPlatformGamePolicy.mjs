@@ -3,7 +3,16 @@ export const GAME_EDITIONS=Object.freeze({
  streetverse:{engine:'tryamm',economy:'tryamm',brand:'original'},
  roblox:{engine:'luau',economy:'robux',brand:'platform-licensed'},
  'fortnite-lego':{engine:'uefn',economy:'epic-engagement',brand:'partner-license'},
- brickverse:{engine:'tryamm',economy:'tryamm',brand:'original'}
+ brickverse:{engine:'tryamm',economy:'tryamm',brand:'original'},
+ minecraft:{engine:'bedrock-content',economy:'marketplace',brand:'platform-licensed'},
+ fortnite:{engine:'uefn',economy:'epic-engagement',brand:'platform-licensed'},
+ sbox:{engine:'sbox',economy:'platform-approved',brand:'platform-licensed'},
+ voxelverse:{engine:'tryamm',economy:'tryamm',brand:'original'},
+ 'streetverse-retro':{engine:'tryamm-2d',economy:'tryamm',brand:'original'},
+ 'streetverse-racing':{engine:'tryamm',economy:'tryamm',brand:'original'},
+ 'streetverse-academy':{engine:'tryamm',economy:'tryamm',brand:'original'},
+ 'streetverse-ar':{engine:'tryamm-ar',economy:'tryamm',brand:'original'},
+ starverse:{engine:'tryamm',economy:'tryamm',brand:'original'}
 })
 export const FAMILY_MISSIONS=Object.freeze(['delivery','city-construction','business-management','music-practice','driving-course','campus-learning','parkour','community-service'])
 export function planGameEdition({edition,mission,rightsReviewed=false,platformApproved=false,ageRatingReviewed=false,privacyReviewed=false,safetyReviewed=false,deviceTested=false}={}){
