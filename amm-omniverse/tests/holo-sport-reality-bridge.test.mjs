@@ -30,3 +30,14 @@ test('basketball AND1, stamina and XR continuity',()=>{
  s=advanceHoloSport(s,{sequence:1,type:'display',mode:'ar',capabilities:{immersiveAR:true}})
  assert.equal(s.display.mode,'ar');assert.deepEqual(s.game,saved)
 })
+
+import {newFieldSport,fieldSportAct} from '../src/runtime/sportVerseFieldPractice.mjs'
+test('soccer practice supports passing, goals and bounded match length',()=>{
+ let s=newFieldSport('soccer');s=fieldSportAct('soccer',s,'pass',()=>.4);s=fieldSportAct('soccer',s,'shoot',()=>.2);assert.equal(s.score,1);assert.equal(s.rewardAuthorized,false);while(!s.done)s=fieldSportAct('soccer',s,'defend',()=>.5);assert.equal(s.turn,20);assert.equal(fieldSportAct('soccer',s,'shoot',()=>0),s)
+})
+test('baseball practice supports walks, forced runs and home runs',()=>{
+ let s=newFieldSport('baseball');for(let i=0;i<16;i++)s=fieldSportAct('baseball',s,'take',()=>.8);assert.equal(s.score,1);assert.deepEqual(s.bases,[true,true,true]);s=fieldSportAct('baseball',s,'swing',()=>.01);assert.equal(s.score,5);assert.deepEqual(s.bases,[false,false,false]);assert.equal(s.rewardAuthorized,false)
+})
+test('field sport state survives display selection and rejects stale commands',()=>{
+ for(const sport of ['soccer','baseball']){let s=createHoloSportSession({sport});s=advanceHoloSport(s,{sequence:0,type:'display',mode:'vr',capabilities:{immersiveVR:true}});assert.equal(s.display.mode,'vr');assert.deepEqual(s.game,newFieldSport(sport));assert.throws(()=>advanceHoloSport(s,{sequence:0,type:'play',action:'shoot'}))}
+})
