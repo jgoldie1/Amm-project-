@@ -30,6 +30,10 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+          cache: gradle
+          cache-dependency-path: |
+            amm-omniverse/package-lock.json
+            amm-omniverse/scripts/prepare-android-release.mjs
       - name: Install Android 16 SDK
         run: |
           ANDROID_SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
@@ -56,10 +60,8 @@ jobs:
           grep -R "online.tryamm.app" android/app/build.gradle android/app/src/main/AndroidManifest.xml || true
           grep -F 'android.permission.CAMERA' android/app/src/main/AndroidManifest.xml
           grep -F 'android.permission.RECORD_AUDIO' android/app/src/main/AndroidManifest.xml
-      - name: Build debug APK
-        run: bash scripts/android-build-with-retry.sh assembleDebug
-      - name: Build release bundle
-        run: bash scripts/android-build-with-retry.sh bundleRelease
+      - name: Build debug APK and release bundle
+        run: bash scripts/android-build-with-retry.sh assembleDebug bundleRelease
       - name: Sign release bundle when Play upload key is configured
         id: sign_bundle
         env:
