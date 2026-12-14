@@ -62,6 +62,31 @@ console.log(JSON.stringify({features:normalized.features.length,meshes:manifest.
 const streetEndpoint=new URL('https://data.cityofchicago.org/resource/pr57-gg9e.geojson')
 streetEndpoint.searchParams.set('$where','intersects(the_geom, \'POLYGON ((-87.671 41.864, -87.660 41.864, -87.660 41.872, -87.671 41.872, -87.671 41.864))\')')
 streetEndpoint.searchParams.set('$limit','2000')
+// Reuse only the exact locked street artifact, never silently accept new geometry.
+const streetSnapshot=process.argv[4]
+if(streetSnapshot){
+ const [bytes,manifestRaw,graphRaw,reviewRaw]=await Promise.all(['streets.glb','street-manifest.json','street-graph.json','route-review.json'].map(file=>readFile(path.join(streetSnapshot,file))))
+ const manifest=JSON.parse(manifestRaw),graph=JSON.parse(graphRaw),review=JSON.parse(reviewRaw)
+ const digest=createHash('sha256').update(bytes).digest('hex')
+ const {reviewStreetGraph}=await import('./geoclone-route-review.mjs')
+ const {default:assert}=await import('node:assert/strict')
+ assert.equal(digest,'ec15778d2eb6887fdbe14d3e238b4d99f7b8d310785dca58034111aaeb6ab6d5','Street snapshot differs from locked geometry')
+ assert.equal(manifest.sha256,digest)
+ assert.equal(manifest.source,streetEndpoint.href)
+ assert.equal(manifest.segments,362)
+ assert.equal(manifest.meshCount,1086)
+ assert.equal(manifest.publishAuthority,false)
+ assert.equal(manifest.walkabilityVerified,false)
+ assert.equal(manifest.licenseReviewRequired,true)
+ assert.deepEqual(reviewStreetGraph(graph),review)
+ assert.equal(review.nodes,348)
+ assert.equal(review.edges,362)
+ assert.equal(review.components,1)
+ assert.equal(review.topologyVerified,false)
+ assert.equal(review.pedestrianSafetyVerified,false)
+ for(const [name,data] of [['streets.glb',bytes],['street-manifest.json',manifestRaw],['street-graph.json',graphRaw],['route-review.json',reviewRaw]])await writeFile(path.join(out,name),data,{flag:'wx'})
+ console.log(JSON.stringify({reusedStreetSnapshot:true,sha256:digest,publishAuthority:false}))
+}else{
 const streetResponse=await acquirePublicData(streetEndpoint)
 if(!streetResponse.ok)throw Error('Chicago street dataset HTTP '+streetResponse.status)
 const streetReader=streetResponse.body?.getReader()
@@ -80,3 +105,5 @@ const {reviewStreetGraph}=await import('./geoclone-route-review.mjs')
 const routeReview=reviewStreetGraph(streets.graph)
 await writeFile(path.join(out,'route-review.json'),JSON.stringify(routeReview,null,2),{flag:'wx'})
 console.log(JSON.stringify(routeReview))
+
+}
