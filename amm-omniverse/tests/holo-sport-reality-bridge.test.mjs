@@ -15,4 +15,18 @@ test('football career survives mode switch and virtual hand actions',()=>{
  assert.deepEqual(s.game,game)
  assert.throws(()=>advanceHoloSport(s,{sequence:2,type:'play',action:'focus'}))
 })
-test('unimplemented adapters cannot pretend to launch',()=>assert.throws(()=>createHoloSportSession({sport:'basketball'})))
+test('unimplemented adapters cannot pretend to launch',()=>assert.throws(()=>createHoloSportSession({sport:'unknown'})))
+
+import {newBasketball,basketballAct} from '../src/runtime/circleParkBasketballCore.mjs'
+test('basketball AND1, stamina and XR continuity',()=>{
+ let g=basketballAct(newBasketball(),'dunk',()=>0)
+ assert.equal(g.score,2);assert.equal(g.freeThrow,true)
+ assert.equal(basketballAct(g,'three'),g)
+ g=basketballAct(g,'freeThrow',()=>0)
+ assert.equal(g.score,3);assert.equal(g.freeThrow,false);assert.equal(g.rewardAuthorized,false)
+ let s=createHoloSportSession({sport:'basketball'})
+ s=advanceHoloSport(s,{sequence:0,type:'play',action:'jumper'})
+ const saved=s.game
+ s=advanceHoloSport(s,{sequence:1,type:'display',mode:'ar',capabilities:{immersiveAR:true}})
+ assert.equal(s.display.mode,'ar');assert.deepEqual(s.game,saved)
+})
