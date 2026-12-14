@@ -22,7 +22,7 @@ test('storage validation and preview-only animation controls remain explicit',()
 })
 
 test('every global city card launches shared hospital with isolated progress',()=>{
- assert.match(launcher,/STREETVERSE_GLOBAL_CITIES\.map\(c=>/)
+ assert.match(launcher,/prioritizedGlobalCities\(\)\.map\(c=>/)
  assert.match(launcher,/setHospitalCity\(\{id:c.id,name:c.name\}\)/)
  assert.match(launcher,/hospitalCity=\{hospitalCity\}/)
  for(const token of ['tryamm.streetverse.hospital.progress.v1.','hospitalCity?.id','hospitalOnly){onClose()','if(inside||hospital||hospitalOnly)return false','<HospitalInterior stage={hospitalTask}/>','anatomyMode={hospital?anatomyMode:'])assert.ok(scene.includes(token),token)
