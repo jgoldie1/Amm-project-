@@ -13,6 +13,9 @@ on:
       - 'amm-omniverse/**'
       - '.github/workflows/tryamm-android-candidate.yml'
 
+permissions:
+  contents: read
+
 jobs:
   android-candidate:
     runs-on: ubuntu-latest
@@ -64,6 +67,7 @@ jobs:
         run: bash scripts/android-build-with-retry.sh assembleDebug bundleRelease
       - name: Sign release bundle when Play upload key is configured
         id: sign_bundle
+        if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -78,11 +82,13 @@ jobs:
             echo "- Upload key not configured; PR candidate remains unsigned." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          KEYSTORE="$RUNNER_TEMP/tryamm-upload-key.jks"
+          umask 077
+          KEYSTORE="$(mktemp "$RUNNER_TEMP/tryamm-upload-key.XXXXXX")"
+          trap 'rm -f "$KEYSTORE"' EXIT
           SIGNED="android/app/build/outputs/bundle/release/tryamm-release-signed.aab"
           printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE"
           cp "$AAB" "$SIGNED"
-          jarsigner -keystore "$KEYSTORE" -storepass "$ANDROID_KEYSTORE_PASSWORD" -keypass "$ANDROID_KEY_PASSWORD" "$SIGNED" "$ANDROID_KEY_ALIAS"
+          jarsigner -keystore "$KEYSTORE" -storepass:env ANDROID_KEYSTORE_PASSWORD -keypass:env ANDROID_KEY_PASSWORD "$SIGNED" "$ANDROID_KEY_ALIAS"
           jarsigner -verify "$SIGNED"
           rm -f "$KEYSTORE"
           echo "configured=true" >> "$GITHUB_OUTPUT"
@@ -94,7 +100,7 @@ jobs:
         run: echo "ANDROID PLAY UPLOAD KEY • CONFIGURED"
       - name: Android upload signing missing
         if: steps.sign_bundle.outputs.configured != 'true'
-        run: echo "ANDROID PLAY UPLOAD KEY • MISSING"
+        run: echo "ANDROID PLAY UPLOAD KEY • NOT CONFIGURED OR SIGNING NOT AUTHORIZED FOR THIS REF"
       - name: Require signed AAB for manual Play release
         if: github.event_name == 'workflow_dispatch'
         run: |
