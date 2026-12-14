@@ -1,5 +1,5 @@
 import {useEffect,useMemo,useState} from 'react'
-import {STREETVERSE_GLOBAL_CITIES,getStreetVerseCity} from '../data/StreetVerseGlobalRegistry'
+import {prioritizedGlobalCities,getStreetVerseCity} from '../data/StreetVerseGlobalRegistry'
 import {compileGlobalWorld,GLOBAL_WORLD_COMPILER} from '../data/GlobalWorldCompiler'
 import {getGlobalCityRuntimeEvidence,getGlobalCitySystemsEvidence} from '../runtime/GlobalCityVerseRuntime'
 import {loadPublishedMeshyManifest,type PublishedMeshyAsset} from '../runtime/StreetVerseMeshyAssetManifest'
@@ -22,7 +22,7 @@ export default function StreetVerseGlobalWorld({onClose,onEnterChicago}:{onClose
  const cast=useMemo(()=>getGlobalCityCharacterCast(city.id),[city.id])
  const [selectedCharacter,setSelectedCharacter]=useState<GlobalCharacterProfile>(()=>getGlobalCityCharacterCast(city.id)[0])
  useEffect(()=>{let active=true;void loadPublishedMeshyManifest(city.id).then(items=>{if(active)setRigPack(items)});return()=>{active=false}},[city.id])
- useEffect(()=>{const next=getGlobalCityCharacterCast(city.id);setSelectedCharacter(next[0]);window.dispatchEvent(new CustomEvent('tryamm:global-city-select',{detail:{city:city.name,country:city.country,region:city.region,cityId:city.id}}))},[city.id,city.name,city.country,city.region])
+ useEffect(()=>{const next=getGlobalCityCharacterCast(city.id);let savedId='';try{const saved=JSON.parse(localStorage.getItem('tryamm.streetverse.global.character.v1')||'{}');if(saved.cityId===city.id)savedId=saved.characterId}catch{};setSelectedCharacter(next.find(c=>c.id===savedId)||next[0]);window.dispatchEvent(new CustomEvent('tryamm:global-city-select',{detail:{city:city.name,country:city.country,region:city.region,cityId:city.id}}))},[city.id,city.name,city.country,city.region])
  const clearCharacter=()=>{
   try{localStorage.removeItem('tryamm.streetverse.global.character.v1');localStorage.removeItem('tryamm.streetverse.playable-character.v1')}catch{}
   const fallback=cast[0]
@@ -71,7 +71,7 @@ export default function StreetVerseGlobalWorld({onClose,onEnterChicago}:{onClose
     <span style={runtimeChip}>Rigged characters: {rigPack.length} READY</span>
    </div>
    <div style={{fontSize:10,opacity:.65,marginTop:7}}>Runtime evidence is shown separately from release certification; a city is not labeled production-ready from registry/runtime data alone.</div>
-   <div style={{fontSize:10,color:'#a7e7ff',marginTop:6}}>Character assets use one global certified rig pack first, then optional city-specific additions. Chicago, Lagos, Abuja and later cities do not need separate copies of the same base humans.</div>
+   <div style={{fontSize:10,color:'#a7e7ff',marginTop:6}}>Character assets use one global certified rig pack first, then optional city-specific additions. Chicago and the priority US cities share base rigs; African expansion is preserved for a later phase.</div>
   </section>
   <section style={{marginTop:14,padding:12,border:'1px solid #4a3d74',borderRadius:14,background:'#100b20'}}>
    <b style={{color:'#c7a8ff'}}>GLOBAL WORLD COMPILER</b>
@@ -81,7 +81,7 @@ export default function StreetVerseGlobalWorld({onClose,onEnterChicago}:{onClose
   <button onClick={()=>setTampaPreview(true)} style={{...actionBtn,minHeight:52,fontSize:16}}>PLAY TAMPA RIVERWALK • PROTOTYPE</button>
   <h2 style={{fontSize:17,marginTop:18}}>CITY GRID</h2><p style={{fontSize:12}}>Every registered city shares the fictional hospital prototype. Interiors are reusable, not verified replicas of actual hospitals or active medical services.</p>
   <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(220px,1fr))',gap:10}}>
-   {STREETVERSE_GLOBAL_CITIES.map(c=><article key={c.id} style={{border:c.id===city.id?'1px solid #58e8ff':'1px solid #27384c',borderRadius:14,padding:12,background:'#08111b'}}>
+   {prioritizedGlobalCities().map(c=><article key={c.id} style={{border:c.id===city.id?'1px solid #58e8ff':'1px solid #27384c',borderRadius:14,padding:12,background:'#08111b'}}>
     <div style={{display:'flex',justifyContent:'space-between',gap:8}}><b>{c.name}</b><span style={{fontSize:10,opacity:.7}}>{c.status.toUpperCase()}</span></div>
     <div style={{fontSize:11,opacity:.65,marginTop:3}}>{c.region} • {c.country}</div>
     <div style={{fontSize:11,lineHeight:1.45,marginTop:8}}>{c.features.join(' • ')}</div>
