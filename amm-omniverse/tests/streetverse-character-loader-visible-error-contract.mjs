@@ -13,5 +13,5 @@ assert.match(hud,/streetverse-recovered-playable-error/,'visible GLB error liste
 assert.match(loader,/response\.status/,'HTTP status is captured')
 assert.match(loader,/HTML instead of GLB/,'protected or wrong GLB response is exposed')
 assert.match(loader,/Network or decoder error/,'decoder errors are exposed')
-assert.match(world,/if\(!requestedRecoveredParam&&savedPlayable\?\.assetId/,'old saved family character never overrides requested recovered actor')
+assert.match(world,/if\(!studioHuman&&!requestedRecoveredParam&&savedPlayable\?\.assetId/,'old saved family character never overrides requested recovered actor')
 console.log('StreetVerse real-character core-route error diagnostics source contract PASS')
