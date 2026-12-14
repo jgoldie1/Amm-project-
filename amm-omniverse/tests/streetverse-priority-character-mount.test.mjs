@@ -11,5 +11,5 @@ test('Jacobie and LaTeasia begin loading before optional native scenery',()=>{
  assert.match(code,/priorityLoader:true/,'priority mount emits evidence')
  assert.match(code,/if\(recoveredPlayableHandle\?\.id===requestedRecoveredParam&&recoveredPlayableHandle\.object\.parent\)/,'later native layer preserves original player')
  assert.match(code,/if\(recoveredParam&&!eagerRecoveredId\)void activateRecoveredPlayable\(recoveredParam\)/,'avoid duplicate initial load')
- assert.match(code,/if\(nativeCancelled\)\{handle\?\.dispose\(\);return\}/,'late GLB is disposed after unmount')
+ assert.match(code,/if\(nativeCancelled\|\|eagerEpoch!==playableLoadEpoch\)\{handle\?\.dispose\(\);return\}/,'late GLB is disposed after unmount')
 })
