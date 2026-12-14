@@ -12,7 +12,20 @@ export const GAME_EDITIONS=Object.freeze({
  'streetverse-racing':{engine:'tryamm',economy:'tryamm',brand:'original'},
  'streetverse-academy':{engine:'tryamm',economy:'tryamm',brand:'original'},
  'streetverse-ar':{engine:'tryamm-ar',economy:'tryamm',brand:'original'},
- starverse:{engine:'tryamm',economy:'tryamm',brand:'original'}
+ starverse:{engine:'tryamm',economy:'tryamm',brand:'original'},
+ 'faithverse':{engine:'tryamm',economy:'tryamm',brand:'original'},
+ 'streetverse-sports':{engine:'tryamm',economy:'tryamm',brand:'original'},
+ 'streetverse-tycoon':{engine:'tryamm',economy:'tryamm',brand:'original'},
+ 'streetverse-fashion':{engine:'tryamm',economy:'tryamm',brand:'original'},
+ 'streetverse-music':{engine:'tryamm',economy:'tryamm',brand:'original'},
+ 'streetverse-medical':{engine:'tryamm',economy:'tryamm',brand:'original'},
+ 'streetverse-logistics':{engine:'tryamm',economy:'tryamm',brand:'original'},
+ 'streetverse-justice':{engine:'tryamm',economy:'tryamm',brand:'original'},
+ 'streetverse-kids':{engine:'tryamm',economy:'tryamm',brand:'original'},
+ 'streetverse-holodrama':{engine:'tryamm',economy:'tryamm',brand:'original'},
+ 'streetverse-vr':{engine:'tryamm',economy:'tryamm',brand:'original'},
+ 'streetverse-pc':{engine:'tryamm',economy:'tryamm',brand:'original'},
+ 'streetverse-mobile':{engine:'tryamm',economy:'tryamm',brand:'original'}
 })
 export const FAMILY_MISSIONS=Object.freeze(['delivery','city-construction','business-management','music-practice','driving-course','campus-learning','parkour','community-service'])
 export function planGameEdition({edition,mission,rightsReviewed=false,platformApproved=false,ageRatingReviewed=false,privacyReviewed=false,safetyReviewed=false,deviceTested=false}={}){
