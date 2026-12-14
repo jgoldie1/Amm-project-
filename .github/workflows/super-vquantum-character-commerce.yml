@@ -10,6 +10,7 @@ on:
       - 'public/**'
       - 'amm-omniverse/tests/**'
       - 'amm-omniverse/scripts/android-build-with-retry.sh'
+      - 'amm-omniverse/scripts/quantum-world-asset-vault.mjs'
       - '.github/workflows/tryamm-android-candidate.yml'
       - 'amm-omniverse/amm-backend/lib/funded-workforce-policy.cjs'
       - 'amm-omniverse/src/data/familyBusinessRegistry.ts'
@@ -26,5 +27,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: node --test amm-omniverse/tests/quantum-commercial-regression.test.mjs amm-omniverse/tests/quantum-character-engine-bridge.test.mjs amm-omniverse/tests/flagship-character-navigation.test.mjs amm-omniverse/tests/quantum-archive-recovery.test.mjs amm-omniverse/tests/funded-workforce-policy.test.cjs amm-omniverse/tests/global-provider-registry.test.mjs amm-omniverse/tests/quantum-recovery-policy.test.mjs amm-omniverse/tests/global-app-factory-policy.test.mjs amm-omniverse/tests/android-build-recovery.test.mjs
+      - run: node --test amm-omniverse/tests/quantum-commercial-regression.test.mjs amm-omniverse/tests/quantum-character-engine-bridge.test.mjs amm-omniverse/tests/flagship-character-navigation.test.mjs amm-omniverse/tests/quantum-archive-recovery.test.mjs amm-omniverse/tests/funded-workforce-policy.test.cjs amm-omniverse/tests/global-provider-registry.test.mjs amm-omniverse/tests/quantum-recovery-policy.test.mjs amm-omniverse/tests/global-app-factory-policy.test.mjs amm-omniverse/tests/quantum-accessibility-policy.test.mjs amm-omniverse/tests/quantum-world-asset-vault.test.mjs amm-omniverse/tests/android-build-recovery.test.mjs
       - run: bash amm-omniverse/tests/android-build-recovery.test.sh
