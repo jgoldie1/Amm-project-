@@ -46,5 +46,5 @@ test('game uses original model in Greenville and keeps the animated player visib
  assert.match(world,/placements:greenvilleBirthdayMode\?\[\]:mobileNativePlacements/,'Greenville skips unrelated Chicago asset downloads')
  assert.match(player,/node\.frustumCulled=!\(node instanceof THREE\.SkinnedMesh\)/,'animated model must not disappear from stale bounds')
  assert.match(player,/object\.add\(model\)/,'model rig is grouped under a movable root')
- assert.match(world,/characterId:recoveredPlayableHandle\?\.id\|\|'bj-stubbs'/,'movement evidence follows actual actor')
+ assert.match(world,/characterId:recoveredPlayableHandle\?\.id\|\|studioPerson\?\.toLowerCase\(\)\|\|nativeHero\?\.userData\?\.characterId\|\|'bj-stubbs'/,'movement evidence follows actual actor')
 })

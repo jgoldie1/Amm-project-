@@ -1,4 +1,5 @@
 import {useEffect,useRef,useState} from 'react'
+import {originalPlayableRoute} from '../quantum-character-engine/characterBridge'
 import {importStreetVerseCharacterFiles} from '../runtime/StreetVerseCharacterLocalRecovery'
 
 type Character='bj'|'jacobie'|'lateasia'
@@ -7,10 +8,7 @@ type Evidence={id:string;name:string;loaded:boolean;clips:number;source?:string;
 const LABELS:Record<Character,string>={bj:'BJ',jacobie:'JACOBIE',lateasia:'LATEASIA'}
 
 function targetUrl(character:Character){
- const base='/streetverse?core=1&graphics=character'
- if(character==='bj')return base+'&bj=v15&character=bj'
- if(character==='jacobie')return base+'&character=jacobie&world=greenville'
- return base+'&character=lateasia'
+ return originalPlayableRoute(character)
 }
 
 export default function StreetVerseCharacterSwitchHUD(){
@@ -88,6 +86,9 @@ export default function StreetVerseCharacterSwitchHUD(){
    {open&&<div ref={menuRef} data-volcano-character-menu="open" style={{maxHeight:'65vh',overflowY:'auto',marginTop:7,width:260,maxWidth:'calc(100vw - 20px)',display:'grid',gap:7,padding:10,borderRadius:14,border:'1px solid #694a98',background:'rgba(7,7,18,.96)',color:'#fff'}}>
      <strong>PLAYABLE CHARACTER</strong><span role="status">Controller: D-pad • A select • B close</span>
      {(['bj','jacobie','lateasia'] as Character[]).map(id=><a key={id} href={targetUrl(id)} style={{minHeight:44,display:'grid',placeItems:'center',borderRadius:10,border:id===selected?'3px solid #ffe58b':'1px solid #37415c',background:id===active?'#4d2f79':'#111827',color:'#fff',fontWeight:900,textDecoration:'none'}}>PLAY AS {LABELS[id]}</a>)}
+     {active==='bj'&&<><a href="/bj-stubbs-store.html" style={{minHeight:48,display:'grid',placeItems:'center',color:'#fff',background:'#584321',borderRadius:10}}>Visit BJ Stubbs flagship store</a><a href="/streetverse-marcus-meet-the-stubbs.html" style={{minHeight:48,display:'grid',placeItems:'center',color:'#fff',background:'#183b65',borderRadius:10}}>Meet the Stubbs story</a></>}
+     {active==='lateasia'&&<a href="/lateasia-beauty-house.html" style={{minHeight:48,display:'grid',placeItems:'center',color:'#fff',background:'#512844',borderRadius:10}}>Visit BeautyVerse website</a>}
+     {active==='jacobie'&&<a href="/jacobie-visions.html" style={{minHeight:48,display:'grid',placeItems:'center',color:'#fff',background:'#183b65',borderRadius:10}}>Visit Jacobie Visions website</a>}
      {active!=='bj'&&<><div role="status" style={{fontSize:12,fontWeight:900,color:lastLoadStatus==='mounted'?'#9af8c3':'#ffcf8d'}}>Original 3D model: {lastLoadStatus.toUpperCase()}{loadIssue?' • '+loadIssue:''}</div><button type="button" onClick={()=>window.dispatchEvent(new CustomEvent('tryamm:streetverse-character-retry',{detail:{characterId:activeId,source:'character-switch-ui'}}))} style={{minHeight:50,borderRadius:10,border:'1px solid #d4a8ff',background:'#3f2765',color:'#fff',fontWeight:900}}>RELOAD ORIGINAL {LABELS[active]} GLB</button></>}
      {active==='lateasia'&&activeEvidence?.diagnosticAppearance&&<div role="alert" style={{padding:10,borderRadius:10,border:'2px solid #ffbb77',background:'#542b17',fontWeight:900,fontSize:13}}>WRONG APPEARANCE • The old untextured LaTeasia diagnostic model loaded. Import LaTeasia_Monroe_Textured_Seven_Motion_Recovery.glb below to replace it on this device. Do not accept this as the finished character.</div>}
      {active!=='bj'&&<label style={{display:'grid',gap:6,padding:8,border:'1px solid #9bd5df',borderRadius:10,background:'#123649',fontSize:13,fontWeight:900}}>

@@ -337,6 +337,10 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
+          cache: gradle
+          cache-dependency-path: |
+            amm-omniverse/package-lock.json
+            amm-omniverse/scripts/prepare-android-release.mjs
       - name: Install Android API 36
         shell: bash
         run: |
@@ -366,9 +370,7 @@ jobs:
           grep -F "android.permission.RECORD_AUDIO" android/app/src/main/AndroidManifest.xml
       - name: Build debug APK + release AAB
         run: |
-          cd android
-          ./gradlew assembleDebug
-          ./gradlew bundleRelease
+          bash scripts/android-build-with-retry.sh assembleDebug bundleRelease
       - name: Upload Android unsigned candidate
         uses: actions/upload-artifact@v4
         with:

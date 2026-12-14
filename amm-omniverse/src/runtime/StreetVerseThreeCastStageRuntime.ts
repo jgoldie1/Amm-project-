@@ -34,7 +34,7 @@ export function installStreetVerseThreeCastStage(scene:THREE.Scene,cityCollision
   return pattern.test(clip.name)
  }
  const clear=()=>{
-  for(const a of actors.values())a.mixer.stopAllAction()
+  for(const a of actors.values()){a.mixer.stopAllAction();a.mixer.uncacheRoot(a.root)}
   actors.clear()
   for(const root of roots){root.removeFromParent();root.traverse(node=>{
    if(node instanceof THREE.Mesh){node.geometry?.dispose();(Array.isArray(node.material)?node.material:[node.material]).forEach(m=>m?.dispose())}
@@ -86,7 +86,7 @@ export function installStreetVerseThreeCastStage(scene:THREE.Scene,cityCollision
     const t=Math.min(1,m.elapsed/m.duration)
     a.root.position.z=THREE.MathUtils.lerp(m.startZ,m.endZ,t)
     a.root.position.y=(m.kind==='jump'||m.kind==='hop'||m.kind==='vault')?Math.sin(t*Math.PI)*(m.kind==='vault'?HURDLE_HEIGHT+.38:m.kind==='hop'?.35:.7):0
-    if(t>=1){a.root.position.y=0;a.moving=null;result('action-complete',{actor:a.name,action:m.kind,validatedObstacle:m.kind==='vault'})}
+    if(t>=1){a.root.position.y=0;a.moving=null;const idle=a.clips.find(c=>/idle|stand/i.test(c.name));if(idle){a.active?.stop();a.active=a.mixer.clipAction(idle);a.active.reset().play()}result('action-complete',{actor:a.name,action:m.kind,validatedObstacle:m.kind==='vault'})}
    }
   }
   frame=requestAnimationFrame(tick)
@@ -112,11 +112,14 @@ export function installStreetVerseThreeCastStage(scene:THREE.Scene,cityCollision
     const skins=gltf.scene.getObjectsByProperty('type','SkinnedMesh').length
     if(!skins||!gltf.animations.length)throw new Error('Skinned rig or animations missing')
     const root=gltf.scene
+    if(disposed){root.traverse(node=>{if(node instanceof THREE.Mesh){node.geometry.dispose();(Array.isArray(node.material)?node.material:[node.material]).forEach(m=>m.dispose())}});break}
     root.name='restored-'+entry.id
     root.position.set(i*2.7-2.7,0,START_Z)
     stage.add(root);roots.push(root)
     const a:Actor={name:entry.name,root,mixer:new THREE.AnimationMixer(root),clips:gltf.animations,active:null,moving:null}
-    actors.set(entry.id,a);choose(a,'walk')
+    actors.set(entry.id,a)
+    const idle=a.clips.find(c=>/idle|stand/i.test(c.name))
+    if(idle){a.active=a.mixer.clipAction(idle);a.active.play()}
     outcomes.push({name:entry.name,status:'mounted',clips:gltf.animations.length,url:entry.url})
    }catch(error){outcomes.push({name:entry.name,status:'not-mounted',clips:0,url:entry.url,error:String(error)})}
    result('progress',{results:outcomes})
@@ -132,7 +135,7 @@ export function installStreetVerseThreeCastStage(scene:THREE.Scene,cityCollision
   action(detail.actor,detail.action)
  }
  const onReset=()=>{
-  for(const [id,a] of actors){const i=STREETVERSE_RECOVERED_THREE_CAST.findIndex(x=>x.id===id);a.root.position.set(i*2.7-2.7,0,START_Z);a.moving=null;choose(a,'walk')}
+  for(const [id,a] of actors){const i=STREETVERSE_RECOVERED_THREE_CAST.findIndex(x=>x.id===id);a.root.position.set(i*2.7-2.7,0,START_Z);a.moving=null;a.active?.stop();a.active=null;const idle=a.clips.find(c=>/idle|stand/i.test(c.name));if(idle){a.active=a.mixer.clipAction(idle);a.active.reset().play()}}
   result('reset',{message:'All three actors reset to original stage positions'})
  }
  window.addEventListener('tryamm:streetverse-cast-stage-open',onOpen)
