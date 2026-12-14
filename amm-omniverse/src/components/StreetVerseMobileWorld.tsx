@@ -318,7 +318,7 @@ export default function StreetVerseMobileWorld({onClose}:{onClose:()=>void}){
   const nativeHumanoidRig=(visual:THREE.Object3D|null):NativeHumanoidRig|null=>visual?{head:visual.getObjectByName('rig-head')||null,spine:visual.getObjectByName('rig-spine')||null,leftArm:visual.getObjectByName('rig-left-arm')||null,rightArm:visual.getObjectByName('rig-right-arm')||null,leftLeg:visual.getObjectByName('rig-left-leg')||null,rightLeg:visual.getObjectByName('rig-right-leg')||null,leftEyelid:visual.getObjectByName('eyelid-left')||null,rightEyelid:visual.getObjectByName('eyelid-right')||null,leftIris:visual.getObjectByName('iris-left')||null,rightIris:visual.getObjectByName('iris-right')||null,leftPupil:visual.getObjectByName('pupil-left')||null,rightPupil:visual.getObjectByName('pupil-right')||null,leftBrow:visual.getObjectByName('brow-left')||null,rightBrow:visual.getObjectByName('brow-right')||null,jaw:visual.getObjectByName('jaw')||null}:null
   const animateNativeHumanoid=(rig:NativeHumanoidRig|null|undefined,moving:boolean,run:boolean,now:number,phase:number,facialDetail:boolean,talking=false,focusYaw=0,liveTalkLevel=0,affectBreathing=.15,affectPosture='neutral')=>{if(!rig)return;const t=now*.001,rate=run?10:6.8,amp=moving?(run?.88:.58):.035,swing=Math.sin(t*rate+phase)*amp;if(rig.leftArm)rig.leftArm.rotation.x=swing;if(rig.rightArm)rig.rightArm.rotation.x=-swing;if(rig.leftLeg)rig.leftLeg.rotation.x=-swing*.76;if(rig.rightLeg)rig.rightLeg.rotation.x=swing*.76;if(rig.head){const idleYaw=moving?Math.sin(t*rate*.45+phase)*.045:Math.sin(t*.72+phase)*.10;rig.head.rotation.y=THREE.MathUtils.lerp(rig.head.rotation.y,talking?focusYaw:idleYaw,talking?.18:.10);rig.head.rotation.x=THREE.MathUtils.lerp(rig.head.rotation.x,talking?Math.sin(t*.85)*.018:0,.12)}const breathRate=1.15+THREE.MathUtils.clamp(affectBreathing,0,1)*1.35,breath=Math.sin(t*breathRate+phase)*.5+.5,breathDepth=.004+THREE.MathUtils.clamp(affectBreathing,0,1)*.010,postureLean=affectPosture==='withdrawn'?.045:affectPosture==='guarded'?.028:affectPosture==='open'?-.018:affectPosture==='energized'?-.010:0;if(rig.spine){rig.spine.rotation.z=moving?Math.sin(t*rate+phase)*.022:Math.sin(t*.55+phase)*.012;rig.spine.rotation.x=(moving?.025:Math.sin(t*.9+phase)*.008)+postureLean;rig.spine.scale.set(1+breath*breathDepth*.5,1+breath*breathDepth,1+breath*breathDepth*.4)}if(!facialDetail)return;const blinkClock=(t+phase*.41)%4.6,blink=blinkClock>4.36?Math.sin(((blinkClock-4.36)/.24)*Math.PI):0;for(const eyelid of [rig.leftEyelid,rig.rightEyelid])if(eyelid){eyelid.scale.y=.16+blink*.52;eyelid.position.y=.108-blink*.018}const glance=(talking?focusYaw*.22:0)+Math.sin(t*.73+phase)*.018;for(const eye of [rig.leftIris,rig.rightIris,rig.leftPupil,rig.rightPupil])if(eye)eye.rotation.y=glance;const expression=Math.sin(t*.31+phase),talkBrow=talking?.018:0;if(rig.leftBrow)rig.leftBrow.rotation.z=.05+expression*.025-talkBrow;if(rig.rightBrow)rig.rightBrow.rotation.z=-.05-expression*.025+talkBrow;if(rig.jaw){const synthetic=talking?Math.max(0,(Math.sin(t*12.4)+Math.sin(t*7.1+1.2)+.35)/2.35)*.09:Math.max(0,Math.sin(t*.47+phase))*.012;const mic=THREE.MathUtils.clamp(liveTalkLevel,0,1)*.115;rig.jaw.rotation.x=Math.max(synthetic,mic)}}
   const applySeatedDriverPose=(rig:NativeHumanoidRig|null|undefined)=>{if(!rig)return;if(rig.spine)rig.spine.rotation.x=.08;if(rig.leftLeg){rig.leftLeg.rotation.x=-1.18;rig.leftLeg.rotation.z=.06}if(rig.rightLeg){rig.rightLeg.rotation.x=-1.18;rig.rightLeg.rotation.z=-.06}if(rig.leftArm){rig.leftArm.rotation.x=-.72;rig.leftArm.rotation.z=-.30}if(rig.rightArm){rig.rightArm.rotation.x=-.72;rig.rightArm.rotation.z=.30}}
-  let bjHeroLoadEpoch=0,onBJPreviewRequest:((event:Event)=>void)|null=null,onBJProgressCleanup:(()=>void)|null=null,onRecoveredRetryCleanup:(()=>void)|null=null,residentCleanup:(()=>void)|null=null,residentFallbackTimer=0,deferredNpcTimers:number[]=[]
+  let bjHeroLoadEpoch=0,playableLoadEpoch=0,onBJPreviewRequest:((event:Event)=>void)|null=null,onBJProgressCleanup:(()=>void)|null=null,onRecoveredRetryCleanup:(()=>void)|null=null,residentCleanup:(()=>void)|null=null,residentFallbackTimer=0,deferredNpcTimers:number[]=[]
   let cc0FreeLayer:TryammCc0FreeAssetLayer|null=null,nativeLayer:THREE.Group|null=null,nativeHero:THREE.Object3D|null=null,nativeTrain:THREE.Object3D|null=null,nativeStarterCar:THREE.Object3D|null=null,nativeRepairCar:THREE.Object3D|null=null,nativeResidents:THREE.Object3D[]=[],nativeTrafficCars:THREE.Object3D[]=[],nativeBuildings:THREE.Object3D[]=[],primitiveBuildingVisuals:THREE.Object3D[][]=[],nativeHeroRig:NativeHumanoidRig|null=null,nativeResidentRigs:Array<NativeHumanoidRig|null>=[],nativeDriverDoorPivot:THREE.Object3D|null=null,nativePassengerDoorPivot:THREE.Object3D|null=null,nativeHoodPivot:THREE.Object3D|null=null,nativeCancelled=false,nativeWindLocs:THREE.Object3D[]=[],heroConversationUntil=0,heroConversationFocusYaw=0,heroLiveTalkLevel=0,heroAffectBreathing=.15,heroAffectPosture='neutral',heroBodyMovementScale=1,heroSprintAllowed=true,bjHeadRuntime:ReturnType<typeof installStreetVerseCharacterHeadRuntime>|null=null,bjPhotoMatch:ReturnType<typeof installBJPhotoMatchedHead>|null=null,bjPhotoMatchReady=false,bjMeshyHero:StreetVerseMeshyBJHeroHandle|null=null,publishedHeroBody:StreetVersePublishedBodyHandle|null=null,familyHeroHandle:StreetVerseMeshyLoadedCharacter|null=null,recoveredPlayableHandle:RecoveredPlayableHandle|null=null,meshyResidentHandles:Array<StreetVerseMeshyLoadedCharacter|null>=Array(12).fill(null),nativeHeroFallback:THREE.Object3D|null=null,onPlayerAssetSelect:((event:Event)=>void)|null=null
   const mobileNativePlacements:NativePlacement[]=[
     {asset:'sportSedan2027',position:[-8,0,50],rotationY:0,label:'mobile-repair-car-native'},
@@ -371,8 +371,9 @@ export default function StreetVerseMobileWorld({onClose}:{onClose:()=>void}){
   const studioHuman=studioPerson?createStudioHuman(studioPerson):null
   if(studioHuman){scene.add(studioHuman.object);nativeHero=studioHuman.object;nativeHeroRig=null;setMessage(studioPerson+' • original articulated prototype')}
   const eagerRecoveredId:RecoveredPlayableId|null=initialHeroParam.startsWith('jacobie')?'jacobie-stubbs':initialHeroParam.startsWith('lateasia')?'lateasia-monroe':null
+  const eagerEpoch=eagerRecoveredId?++playableLoadEpoch:0
   if(eagerRecoveredId)void loadRecoveredPlayable(eagerRecoveredId).then(handle=>{
-    if(nativeCancelled){handle?.dispose();return}
+    if(nativeCancelled||eagerEpoch!==playableLoadEpoch){handle?.dispose();return}
     if(!handle){
       setMessage((eagerRecoveredId==='jacobie-stubbs'?'JACOBIE':'LATEASIA')+' • original 3D file unavailable; retry or import the original GLB')
       window.dispatchEvent(new CustomEvent('tryamm:streetverse-recovered-playable-missing',{detail:{id:eagerRecoveredId,characterId:eagerRecoveredId,reason:'priority-model-load-failed',mounted:false}}))
@@ -390,7 +391,7 @@ export default function StreetVerseMobileWorld({onClose}:{onClose:()=>void}){
     window.dispatchEvent(new CustomEvent('tryamm:streetverse-recovered-playable-mounted',{detail:mountedDetail}))
     setMessage(handle.name.toUpperCase()+' • '+(handle.object.userData.textureVerified?'TEXTURED ORIGINAL':'DIAGNOSTIC APPEARANCE')+' • '+handle.clips.length+' animations')
   }).catch(error=>{
-    if(!nativeCancelled)window.dispatchEvent(new CustomEvent('tryamm:streetverse-recovered-playable-error',{detail:{characterId:eagerRecoveredId,reason:'priority-model-error: '+String(error).slice(0,180)}}))
+    if(!nativeCancelled&&eagerEpoch===playableLoadEpoch)window.dispatchEvent(new CustomEvent('tryamm:streetverse-recovered-playable-error',{detail:{characterId:eagerRecoveredId,reason:'priority-model-error: '+String(error).slice(0,180)}}))
   })
   // Greenville has its own optimized procedural campus. Do not download Chicago
   // traffic, residents, buildings or vehicle GLBs before rendering Jacobie.
@@ -449,6 +450,7 @@ export default function StreetVerseMobileWorld({onClose}:{onClose:()=>void}){
     // The old starter hero can be absent without blocking original GLB playback.
     if(nativeLayer){
       const activateBJHero=()=>{
+        ++playableLoadEpoch
         const request=++bjHeroLoadEpoch
         const requireV15=new URLSearchParams(window.location.search).get('bj')==='v15'
         setBJLoadStatus('loading')
@@ -494,6 +496,7 @@ export default function StreetVerseMobileWorld({onClose}:{onClose:()=>void}){
           bjMeshyHero?.dispose()
           publishedHeroBody?.dispose();publishedHeroBody=null
           familyHeroHandle?.dispose();familyHeroHandle=null
+          recoveredPlayableHandle?.dispose();recoveredPlayableHandle=null
           bjMeshyHero=handle
           bjPhotoMatch?.dispose();bjPhotoMatch=null;bjPhotoMatchReady=false
           bjHeadRuntime?.dispose();bjHeadRuntime=null
@@ -553,14 +556,16 @@ export default function StreetVerseMobileWorld({onClose}:{onClose:()=>void}){
       // Keep cleanup callable in the unmount scope; no extra global listener.
       onBJProgressCleanup=()=>window.removeEventListener('tryamm:bj-model-progress',onBJLoadProgress)
     }
-    let playableLoadEpoch=0
     const activatePublishedBody=async(assetId:string,label:string)=>{
       if(assetId!=='sv-james-body-base-v1')return
+      ++bjHeroLoadEpoch
       const epoch=++playableLoadEpoch
       const handle=await loadStreetVersePublishedBodyBase('sv-james-body-base-v1','global')
-      if(handle&&epoch!==playableLoadEpoch){handle.dispose();return}
+      if(nativeCancelled||epoch!==playableLoadEpoch){handle?.dispose();return}
       if(!handle){setMessage('JAMES YOUTH BODY BASE • waiting for the real published Meshy rig');return}
       if(nativeCancelled||!nativeLayer){handle.dispose();return}
+      recoveredPlayableHandle?.dispose();recoveredPlayableHandle=null
+      familyHeroHandle?.dispose();familyHeroHandle=null
       publishedHeroBody?.dispose()
       publishedHeroBody=handle
       bjMeshyHero?.dispose();bjMeshyHero=null
@@ -569,6 +574,7 @@ export default function StreetVerseMobileWorld({onClose}:{onClose:()=>void}){
       if(nativeHeroFallback)nativeHeroFallback.visible=false
       nativeLayer.add(handle.object)
       nativeHero=handle.object
+      nativeHero.userData.characterId='james-stubbs'
       nativeHero.position.copy(avatar.position)
       nativeHero.rotation.y=avatar.rotation.y
       nativeHeroRig=nativeHumanoidRig(nativeHero)
@@ -576,11 +582,13 @@ export default function StreetVerseMobileWorld({onClose}:{onClose:()=>void}){
       setMessage('JAMES YOUTH BODY BASE LIVE • rigged Meshy body loaded • final face and exact height still need approved reference tuning')
     }
     const activateFamilyStandIn=async(assetId:string,label:string,characterId?:string)=>{
+      ++bjHeroLoadEpoch
       const epoch=++playableLoadEpoch
       const handle=await loadStreetVerseMeshyCharacter(assetId)
-      if(handle&&epoch!==playableLoadEpoch){handle.dispose();return}
+      if(nativeCancelled||epoch!==playableLoadEpoch){handle?.dispose();return}
       if(!handle){setMessage((label||'FAMILY CHARACTER').toUpperCase()+' • waiting for published Meshy stand-in rig');return}
       if(nativeCancelled||!nativeLayer){handle.dispose();return}
+      recoveredPlayableHandle?.dispose();recoveredPlayableHandle=null
       familyHeroHandle?.dispose();familyHeroHandle=handle
       publishedHeroBody?.dispose();publishedHeroBody=null
       bjMeshyHero?.dispose();bjMeshyHero=null
@@ -597,10 +605,11 @@ export default function StreetVerseMobileWorld({onClose}:{onClose:()=>void}){
       setMessage((label||'FAMILY CHARACTER').toUpperCase()+' • generic rig live • likeness reference still separate')
     }
     const activateRecoveredPlayable=async(id:RecoveredPlayableId)=>{
+      ++bjHeroLoadEpoch
       const epoch=++playableLoadEpoch
       setMessage((id==='jacobie-stubbs'?'JACOBIE':'LATEASIA')+' • loading original 3D character')
       const handle=await loadRecoveredPlayable(id)
-      if(handle&&epoch!==playableLoadEpoch){handle.dispose();return}
+      if(nativeCancelled||epoch!==playableLoadEpoch){handle?.dispose();return}
       if(!handle){
         const displayName=id==='jacobie-stubbs'?'JACOBIE':'LATEASIA'
         if(epoch!==playableLoadEpoch)return
@@ -640,8 +649,8 @@ export default function StreetVerseMobileWorld({onClose}:{onClose:()=>void}){
       if(studioHuman)return
       const d=(event as CustomEvent<{assetId?:string;label?:string;characterId?:string}>).detail||{}
       const assetId=String(d.assetId||'')
-      if(assetId==='sv-james-body-base-v1'){void activatePublishedBody(assetId,String(d.label||'JAMES'));return}
       if(requestedRecoveredParam){void activateRecoveredPlayable(requestedRecoveredParam);return}
+      if(assetId==='sv-james-body-base-v1'){void activatePublishedBody(assetId,String(d.label||'JAMES'));return}
       if(assetId&&assetId!=='sv-bj-stubbs-v6')void activateFamilyStandIn(assetId,String(d.label||'FAMILY CHARACTER'),String(d.characterId||''))
     }
     addEventListener('tryamm:streetverse-player-asset-select',onPlayerAssetSelect)
