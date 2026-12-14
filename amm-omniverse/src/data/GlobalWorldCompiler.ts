@@ -1,4 +1,4 @@
-import {STREETVERSE_GLOBAL_CITIES,STREETVERSE_GLOBALIZATION_WAVES,GLOBAL_CONVERGENCE_REQUIREMENTS,type StreetVerseCity} from './StreetVerseGlobalRegistry'
+import {STREETVERSE_GLOBAL_CITIES,STREETVERSE_GLOBALIZATION_WAVES,GLOBAL_CONVERGENCE_REQUIREMENTS,US_CITY_BUILD_PRIORITY,DEFERRED_AFRICA_BUILD,prioritizedGlobalCities,type StreetVerseCity} from './StreetVerseGlobalRegistry'
 
 export type WorldCompilerStage=
  |'registry'|'geospatial'|'environment'|'mobility'|'population'
@@ -66,12 +66,13 @@ export const compileGlobalWorld=(cityId:string):CompiledWorldPlan=>{
  }
 }
 
-export const compileAllGlobalWorlds=()=>STREETVERSE_GLOBAL_CITIES.map(city=>compileGlobalWorld(city.id))
+export const compileAllGlobalWorlds=()=>prioritizedGlobalCities().map(city=>compileGlobalWorld(city.id))
 
 export const GLOBAL_WORLD_COMPILER={
  mode:'parallel-city-build',
  referenceCity:'chicago',
- firstGlobalWave:['lagos','abuja','accra','nairobi','johannesburg','addis-ababa'],
+ firstGlobalWave:US_CITY_BUILD_PRIORITY,
+ deferredAfricaWave:DEFERRED_AFRICA_BUILD,
  waves:STREETVERSE_GLOBALIZATION_WAVES,
  convergenceRequirements:GLOBAL_CONVERGENCE_REQUIREMENTS,
  principle:'One shared engine and service fabric; city manifests provide local identity rather than forking separate games.',
