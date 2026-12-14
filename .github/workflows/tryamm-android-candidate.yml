@@ -57,9 +57,9 @@ jobs:
           grep -F 'android.permission.CAMERA' android/app/src/main/AndroidManifest.xml
           grep -F 'android.permission.RECORD_AUDIO' android/app/src/main/AndroidManifest.xml
       - name: Build debug APK
-        run: cd android && ./gradlew assembleDebug
+        run: bash scripts/android-build-with-retry.sh assembleDebug
       - name: Build release bundle
-        run: cd android && ./gradlew bundleRelease
+        run: bash scripts/android-build-with-retry.sh bundleRelease
       - name: Sign release bundle when Play upload key is configured
         id: sign_bundle
         env:
