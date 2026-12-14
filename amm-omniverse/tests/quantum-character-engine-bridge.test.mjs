@@ -20,3 +20,14 @@ test('game mounts selected prototype, prevents default loader override and clean
  assert.ok(rig.includes('photorealistic:false'))
  assert.ok(rig.includes('o.geometry.dispose()'))
 })
+
+test('superseded original and global actor loads cannot mount after a newer request',()=>{
+ const world=read('components/StreetVerseMobileWorld.tsx')
+ assert.ok(world.includes('if(nativeCancelled||eagerEpoch!==playableLoadEpoch)'))
+ assert.ok(world.includes('++playableLoadEpoch\n        const request=++bjHeroLoadEpoch'))
+ assert.equal(world.split('++bjHeroLoadEpoch\n      const epoch=++playableLoadEpoch').length-1,3)
+ assert.equal(world.split('if(nativeCancelled||epoch!==playableLoadEpoch){handle?.dispose();return}').length-1,3)
+ assert.ok(world.includes('recoveredPlayableHandle?.dispose();recoveredPlayableHandle=null\n      familyHeroHandle?.dispose();familyHeroHandle=handle'))
+ const selection=world.slice(world.indexOf('onPlayerAssetSelect=(event:Event)=>'))
+ assert.ok(selection.indexOf('if(requestedRecoveredParam)')<selection.indexOf("if(assetId==='sv-james-body-base-v1')"))
+})
