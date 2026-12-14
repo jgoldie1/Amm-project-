@@ -1,5 +1,5 @@
 import {useEffect,useMemo,useState} from 'react'
-import {prioritizedGlobalCities,getStreetVerseCity} from '../data/StreetVerseGlobalRegistry'
+import {prioritizedGlobalCities,getStreetVerseCity,US_CITY_BUILD_PRIORITY} from '../data/StreetVerseGlobalRegistry'
 import {compileGlobalWorld,GLOBAL_WORLD_COMPILER} from '../data/GlobalWorldCompiler'
 import {getGlobalCityRuntimeEvidence,getGlobalCitySystemsEvidence} from '../runtime/GlobalCityVerseRuntime'
 import {loadPublishedMeshyManifest,type PublishedMeshyAsset} from '../runtime/StreetVerseMeshyAssetManifest'
@@ -79,6 +79,7 @@ export default function StreetVerseGlobalWorld({onClose,onEnterChicago}:{onClose
    <div style={{display:'flex',gap:6,flexWrap:'wrap',marginTop:8}}>{plan.modules.map(m=><span key={m.stage} style={{fontSize:9,padding:'4px 7px',border:'1px solid #443864',borderRadius:999}}>{m.stage.toUpperCase()}</span>)}</div>
   </section>
   <button onClick={()=>setTampaPreview(true)} style={{...actionBtn,minHeight:52,fontSize:16}}>PLAY TAMPA RIVERWALK • PROTOTYPE</button>
+  <section aria-label="Flying City travel hub" style={{marginTop:14,padding:12,border:'1px solid #58e8ff',borderRadius:14}}><h2 style={{fontSize:18}}>FLYING CITY • WORLD CONNECTION</h2><p style={{fontSize:12}}>Choose a destination to open its existing city preview. Continuous flight and landing are not yet connected.</p><div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(140px,1fr))',gap:8}}>{['chicago',...US_CITY_BUILD_PRIORITY].map(id=><button key={id} disabled={id===city.id} onClick={()=>openCity(id)} style={{...actionBtn,minHeight:48}}>{getStreetVerseCity(id).name}{id===city.id?' • HERE':' • TRAVEL PREVIEW'}</button>)}</div></section>
   <h2 style={{fontSize:17,marginTop:18}}>CITY GRID</h2><p style={{fontSize:12}}>Every registered city shares the fictional hospital prototype. Interiors are reusable, not verified replicas of actual hospitals or active medical services.</p>
   <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(220px,1fr))',gap:10}}>
    {prioritizedGlobalCities().map(c=><article key={c.id} style={{border:c.id===city.id?'1px solid #58e8ff':'1px solid #27384c',borderRadius:14,padding:12,background:'#08111b'}}>
