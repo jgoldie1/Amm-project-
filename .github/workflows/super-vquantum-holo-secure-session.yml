@@ -24,4 +24,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test amm-omniverse/tests/quantum-holo-secure-session.test.mjs amm-omniverse/tests/quantum-universal-translation.test.mjs amm-omniverse/tests/quantum-song-localization.test.mjs amm-omniverse/tests/quantum-music-distribution-split.test.mjs
+      - run: node --test amm-omniverse/tests/quantum-holo-secure-session.test.mjs amm-omniverse/tests/quantum-universal-translation.test.mjs amm-omniverse/tests/quantum-song-localization.test.mjs amm-omniverse/tests/quantum-music-distribution-split.test.mjs amm-omniverse/tests/quantum-entertainment-routing.test.mjs
