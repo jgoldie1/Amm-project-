@@ -54,3 +54,34 @@ test('iPhone-sized StreetVerse starts with optional HUD hidden and movement reac
  await exit.click({timeout:10000})
  await expect(root).toHaveCount(0,{timeout:15000})
 })
+
+// Real coordinate click; the acceptance event only prepares the vehicle fixture.
+test('vehicle Exit remains reachable in both orientations and handedness modes',async({page})=>{
+ test.setTimeout(180000)
+ await page.setViewportSize({width:390,height:844})
+ await page.goto('/streetverse?core=1&bj=v15')
+ const root=page.locator('[data-streetverse-world-root]')
+ await expect(root.locator(':scope > canvas')).toBeVisible({timeout:60000})
+ for(const viewport of [{width:390,height:844},{width:844,height:390}]){
+  await page.setViewportSize(viewport)
+  for(const hand of ['LEFT','RIGHT']){
+   await root.getByRole('button',{name:'Open StreetVerse quick menu'}).click()
+   await root.getByRole('menuitem',{name:new RegExp(hand+' HAND')}).click()
+   await expect(root).toHaveAttribute('data-control-side',hand.toLowerCase())
+   await page.evaluate(()=>window.dispatchEvent(new Event('tryamm:streetverse-acceptance-enter-vehicle')))
+   const exit=root.locator('[data-streetverse-vehicle-exit="true"]')
+   await expect(exit).toBeVisible({timeout:15000})
+   await expect.poll(()=>exit.evaluate(el=>{
+    const r=el.getBoundingClientRect()
+    const points=[[.5,.5],[.25,.5],[.75,.5],[.5,.25],[.5,.75]]
+    return points.map(([x,y])=>{
+     const px=r.left+r.width*x,py=r.top+r.height*y
+     const hit=document.elementFromPoint(px,py)
+     return hit&&(hit===el||el.contains(hit))?'reachable':JSON.stringify({x:px,y:py,blockers:document.elementsFromPoint(px,py).slice(0,5).map(n=>({tag:n.tagName,label:n.getAttribute('aria-label'),id:n.id,z:getComputedStyle(n).zIndex,pointer:getComputedStyle(n).pointerEvents}))})
+    })
+   }),{message:'Vehicle Exit hit test '+hand+' '+viewport.width}).toEqual(Array(5).fill('reachable'))
+   await exit.click()
+   await expect(exit).toHaveCount(0,{timeout:15000})
+  }
+ }
+})
