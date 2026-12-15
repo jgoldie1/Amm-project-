@@ -1,5 +1,6 @@
 import {useEffect,useState,lazy,Suspense} from 'react'
 import type {CSSProperties} from 'react'
+const BlenderArtifactViewer=lazy(()=>import('./BlenderArtifactViewer'))
 const Jarvis=lazy(()=>import('./JarvisLocalPanel'))
 type Task={id:string;label:string;state:string}
 type Plan={id:string;target:{label:string};tasks:Task[]}
@@ -22,7 +23,7 @@ export default function LiveEngineeringStudio(){
   return()=>{window.clearTimeout(retry);window.removeEventListener('tryamm:quantum-world-builder-state',receive)}
  },[])
  return <main style={{minHeight:'100dvh',background:'#081522',color:'#fff',fontFamily:'system-ui',padding:16,boxSizing:'border-box'}}>
- <header style={{display:'flex',gap:8,flexWrap:'wrap',alignItems:'center'}}><a style={button} href="/streetverse?core=1">Return to StreetVerse</a><a style={button} href="/?open=hologpt">HoloGPT</a><button style={button} onClick={()=>setShowJarvis(v=>!v)}>{showJarvis?'Hide Jarvis':'Talk to Jarvis'}</button></header>
+ <header style={{display:'flex',gap:8,flexWrap:'wrap',alignItems:'center'}}><a style={button} href="/streetverse?core=1">Return to StreetVerse</a><a style={button} href="/legacy?open=hologpt">HoloGPT</a><button style={button} onClick={()=>setShowJarvis(v=>!v)}>{showJarvis?'Hide Jarvis':'Talk to Jarvis'}</button></header>
  <h1>TRYAMM Live Engineering Studio</h1><p>Local World Factory planning telemetry. This is not authenticated build or release evidence.</p>
  <button style={button} onClick={()=>window.dispatchEvent(new Event('tryamm:quantum-world-builder-request-state'))}>Refresh world plan</button>
  <div style={{display:'grid',gridTemplateColumns:wide?'1fr':'repeat(auto-fit,minmax(min(100%,300px),1fr))',gap:16,marginTop:16}}>
@@ -34,6 +35,7 @@ export default function LiveEngineeringStudio(){
  <p>Blender live viewport: not connected. No simulated progress or automatic paid build.</p>
  <a style={button} href="/streetverse/global-builder/">Open existing World Builder</a>
  </section>
+ <Suspense fallback={<p>Opening artifact viewer…</p>}><BlenderArtifactViewer/></Suspense>
  {showJarvis&&<section style={{border:'1px solid #375b6c',borderRadius:12}}><Suspense fallback={<p>Opening local Jarvis…</p>}><Jarvis/></Suspense></section>}
  <section aria-label="Training academy" style={{border:'1px solid #375b6c',borderRadius:12,padding:16}}><h2>Learn the technology</h2><details><summary>World Factory basics</summary><p>Open the World Builder, select a district, inspect the plan and review rights and quality gates before requesting execution.</p></details><details><summary>Jarvis basics</summary><p>Open Jarvis, type a supported command or use on-device speech when supported. Confirm the destination before opening it.</p></details><details><summary>Release and spending safety</summary><p>Planning status is not proof of construction. Review actual artifacts and test evidence before authorizing a deployment.</p></details><p>Training preview is free. Paid courses and certificates are not activated.</p><a style={button} href="/all-american-university/">All American University</a></section>
  </div></main>
