@@ -1,0 +1,20 @@
+name: Super VQuantum Holo Secure Session
+on:
+  pull_request:
+    paths:
+      - 'amm-omniverse/src/runtime/QuantumHoloSecureSession.mjs'
+      - 'amm-omniverse/tests/quantum-holo-secure-session.test.mjs'
+      - '.github/workflows/super-vquantum-holo-secure-session.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  secure-session:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test amm-omniverse/tests/quantum-holo-secure-session.test.mjs
