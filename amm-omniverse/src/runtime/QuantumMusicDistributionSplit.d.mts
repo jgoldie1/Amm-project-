@@ -1,0 +1,1 @@
+export function reviewMusicDistribution(input:{grossMinor:number;deductionsMinor?:number;currency:string}):Readonly<{currency:string;grossMinor:number;deductionsMinor:number;distributableMinor:number;artistMinor:number;labelMinor:number;artistBasisPoints:7000;labelBasisPoints:3000;rounding:string;status:'review-only';payoutAuthorized:false}>;
