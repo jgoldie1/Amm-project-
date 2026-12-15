@@ -35,3 +35,10 @@ Next: browser/device acceptance, full-length test of hardened renderer, isolated
 
 ## Video Director (offline manifest UI)
 Serve this directory from a local static HTTP server (e.g. `python3 -m http.server 8000 --bind 127.0.0.1` from this directory), then open `http://127.0.0.1:8000/director.html`. Import media, preview and arrange shots, repeat to target duration, review rights and download project.json. Copy source files into the local renderer working directory with original filenames. This UI does not upload or render media. The renderer runs separately on the local Node/FFmpeg computer. The new renderer limits individual inputs to 100 MiB, restricts input formats and protocols, uses a five-minute subprocess deadline, probes the completed MP4 and publishes it with a no-overwrite hard link. Trusted files only: this is not a sandbox for adversarial uploads. No commercial launch or model calls are authorized. GitHub commits can automatically trigger Vercel previews even without manual deployment.
+
+
+## Quantum Beat Synchronizer — manual tempo cue planner
+`beat-sync.mjs` creates frame-accurate edit markers at 30 FPS from manually supplied BPM, first-beat offset and beats per cut. CSV export is supported. Example: `buildBeatCueSheet({bpm:120,duration:300,beatsPerCut:16})` gives 8-second intervals and exactly 9000 total frames. This is a cue sheet, not automatic audio detection or frame-accurate renderer integration; the current renderer uses whole-second shots. Do not treat the cue sheet as a render manifest.
+
+### Regression evidence (2026-12-15)
+Local hardened renderer copy successfully rendered 10 synthetic 30-second shots (still/video plus synthetic tone). FFprobe measured video and audio each at 300.000000 seconds, H264/AAC, 720x1280, 3374984 bytes. No paid provider calls. Fifteen inline beat planner assertions passed before commit; persistent tests included; full repository CI and browser acceptance remain outstanding. No production promotion.
