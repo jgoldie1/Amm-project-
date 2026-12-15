@@ -62,6 +62,7 @@ const KingdomWorkbookCenter=lazy(()=>import('./components/KingdomWorkbookCenter'
 const TimeMachineWorldFoundryCenter=lazy(()=>import('./components/TimeMachineWorldFoundryCenter'))
 const HoloLabGateway=lazy(()=>import('./components/HoloLabGateway'))
 const JarvisLocalPanel=lazy(()=>import('./components/JarvisLocalPanel'))
+const LiveEngineeringStudio=lazy(()=>import('./components/LiveEngineeringStudio'))
 const ImmersiveWorldViewport=lazy(()=>import('./components/ImmersiveWorldViewport'))
 const SECSConstructCenter=lazy(()=>import('./components/SECSConstructCenter'))
 const Chicago77HolographicAtlas=lazy(()=>import('./components/Chicago77HolographicAtlas'))
@@ -204,6 +205,7 @@ try {
   else if(isKingdomWorkbook)routeContent=<Suspense fallback={routeFallback}><KingdomWorkbookCenter /></Suspense>
   else if(isKingdomDistrict)routeContent=<Suspense fallback={routeFallback}><KingdomDistrictRoute /></Suspense>
   else if(isTimeMachineFoundry)routeContent=<Suspense fallback={routeFallback}><TimeMachineWorldFoundryCenter /></Suspense>
+  else if(currentPath==='/engineering-studio'||currentPath==='/engineering-studio/')routeContent=<Suspense fallback={routeFallback}><LiveEngineeringStudio/></Suspense>
   else if(currentPath==='/jarvis'||currentPath==='/jarvis/')routeContent=<Suspense fallback={routeFallback}>
     <main style={{minHeight:'100dvh',boxSizing:'border-box',padding:'max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))',background:'#091827',color:'#fff',fontFamily:'system-ui'}}>
       <div style={{maxWidth:640,margin:'0 auto'}}>
