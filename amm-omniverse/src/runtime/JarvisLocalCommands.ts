@@ -1,4 +1,7 @@
 export const destinations = [
+  {command:'open engineering studio',name:'Live Engineering Studio',url:'/engineering-studio'},
+  {command:'open holoverse',name:'HoloVerse Home',url:'/'},
+  {command:'open hologpt',name:'HoloGPT via legacy shell',url:'/legacy?open=hologpt'},
   {command:'open streetverse',name:'StreetVerse Safe Mode',url:'/streetverse?safe=1'},
   {command:'open world builder',name:'StreetVerse Global Builder',url:'/streetverse/global-builder'},
   {command:'open stubbs ai',name:'Stubbs AI Business OS',url:'/business-os'},
