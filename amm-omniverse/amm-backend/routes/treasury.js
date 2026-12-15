@@ -20,9 +20,15 @@ function createTreasuryRouter({ supabase }) {
   }
 
   router.use(requireUser)
+  // Internal treasury only; never trust editable user_metadata or a supplied entity key.
+  router.use((req,res,next)=>{
+    if(!['owner','admin','finance','treasury'].includes(String(req.user?.app_metadata?.role||'').toLowerCase()))return res.status(403).json({error:'Treasury operator required'})
+    if(req.query?.entity!==undefined&&req.query.entity!=='tryamm')return res.status(403).json({error:'Entity access denied'})
+    next()
+  })
 
   router.get('/summary', async (req, res) => {
-    const entityKey = String(req.query.entity || 'tryamm')
+    const entityKey = 'tryamm'
     const now = new Date().toISOString()
     const horizon = new Date(Date.now() + 30 * 86400000).toISOString()
     const [bills, reserves, forecast] = await Promise.all([
