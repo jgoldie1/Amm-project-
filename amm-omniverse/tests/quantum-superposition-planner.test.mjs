@@ -18,3 +18,11 @@ test('priority and malformed inputs',()=>{
  assert.throws(()=>planParallelWork([task('a'),task('a')]));
  assert.throws(()=>planParallelWork([],{maxParallel:4}));
 });
+
+test('zero budget and individually unaffordable tasks are deferred',()=>{
+ const p=planParallelWork([task('a',[],2),task('b',['a'],0),task('c',[],0)],{budgetUnits:0});
+ assert.deepEqual(p.waves,[['c']]);assert.deepEqual(p.deferred,['a','b']);assert.equal(p.plannedCostUnits,0);
+});
+test('cycle detection is independent of budget exhaustion',()=>{
+ assert.throws(()=>planParallelWork([task('a',[],2),task('b',['c']),task('c',['b'])],{budgetUnits:0}),/Dependency cycle/);
+});
