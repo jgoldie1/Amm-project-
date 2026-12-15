@@ -4,9 +4,12 @@ const cast=['bj-stubbs','jacobie-stubbs','lateasia-monroe','ARIA','NOVA','JARVIS
 export default function SecureHoloPanel({mode,project}:{mode:'rehearsal'|'project';project?:unknown}){
  const gate=useRef(createTurnGate()),[speaker,setSpeaker]=useState(cast[0]),[line,setLine]=useState(''),[active,setActive]=useState(false),[password,setPassword]=useState(''),[status,setStatus]=useState(''),[busy,setBusy]=useState(false),[file,setFile]=useState<Blob|null>(null)
  const utterance=useRef<SpeechSynthesisUtterance|null>(null)
+ const snapshot=JSON.stringify(mode==='project'?project:{speaker,line})
+ const latest=useRef(snapshot);latest.current=snapshot
+ const prepared=useRef('')
  function stop(){gate.current.stop();if(utterance.current){window.speechSynthesis?.cancel();utterance.current=null}setActive(false)}
  useEffect(()=>{const hide=()=>{if(document.hidden)stop()};window.addEventListener('pagehide',stop);document.addEventListener('visibilitychange',hide);return()=>{window.removeEventListener('pagehide',stop);document.removeEventListener('visibilitychange',hide);gate.current.stop();if(utterance.current)window.speechSynthesis?.cancel()}},[])
- useEffect(()=>{setFile(null)},[project,line,speaker])
+ useEffect(()=>{setFile(null)},[snapshot])
  function speak(){
   if(!line.trim()||!window.speechSynthesis||typeof SpeechSynthesisUtterance==='undefined'){setStatus('Speech unavailable or empty. Text remains available.');return}
   if(window.speechSynthesis.speaking||window.speechSynthesis.pending){setStatus('Another voice is active. Stop it before rehearsing.');return}
@@ -16,8 +19,8 @@ export default function SecureHoloPanel({mode,project}:{mode:'rehearsal'|'projec
   u.onend=()=>finish('Rehearsal finished.');u.onerror=()=>finish('Speech unavailable or interrupted.')
   try{window.speechSynthesis.speak(u)}catch{finish('Speech unavailable.')}
  }
- async function prepare(){setBusy(true);setFile(null);try{const encrypted=await encryptPlan(mode==='project'?project:{speaker,line},password);setFile(new Blob([JSON.stringify(encrypted)],{type:'application/json'}));setStatus('Encrypted copy ready. Save it using the button below.')}catch{setStatus('Encryption failed. No plaintext export was created.')}finally{setPassword('');setBusy(false)}}
- function save(){if(!file)return;const url=URL.createObjectURL(file),a=document.createElement('a');a.href=url;a.download='tryamm-secure-project.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)}
+ async function prepare(){setBusy(true);setFile(null);try{const source=snapshot;const encrypted=await encryptPlan(JSON.parse(source),password);if(latest.current!==source){setStatus('Project changed. Prepare a new encrypted copy.');return}prepared.current=source;setFile(new Blob([JSON.stringify(encrypted)],{type:'application/json'}));setStatus('Encrypted copy ready. Save it using the button below.')}catch{setStatus('Encryption failed. No plaintext export was created.')}finally{setPassword('');setBusy(false)}}
+ function save(){if(!file||prepared.current!==latest.current)return;const url=URL.createObjectURL(file),a=document.createElement('a');a.href=url;a.download='tryamm-secure-project.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)}
  const button={minHeight:44,minWidth:44}
  return <details><summary style={button}>Quantum Secure {mode==='project'?'Project':'Rehearsal'}</summary>
  {mode==='rehearsal'&&<><label>Character<select disabled={active||busy} value={speaker} onChange={e=>setSpeaker(e.target.value)}>{cast.map(id=><option key={id}>{id}</option>)}</select></label><label>Rehearsal line<textarea maxLength={2000} disabled={active||busy} value={line} onChange={e=>setLine(e.target.value)}/></label><button style={button} disabled={active||busy||!line.trim()} onClick={speak}>Speak line</button><button style={button} onClick={stop}>Stop speech</button><p>Uses the device voice, not a cloned character voice. No AI dialogue or facial synchronization.</p></>}
