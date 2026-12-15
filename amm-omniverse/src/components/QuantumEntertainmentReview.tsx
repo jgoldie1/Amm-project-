@@ -1,0 +1,12 @@
+import {useState} from 'react'
+import {ENTERTAINMENT_CHANNELS,reviewEntertainmentRelease} from '../runtime/QuantumEntertainmentRouting.mjs'
+import QuantumRecordLabelReview from './QuantumRecordLabelReview'
+const labels:Record<string,string>={'soul-ascension':'Soul Ascension','soul-train-2-planning':'Soul Train 2.0 (brand review required)','all-american-records':'All American Records','musicverse':'MusicVerse','all-american-radio':'All American Radio','streetverse-radio':'StreetVerse Radio','holostreaming':'HoloStreaming','omnilive':'OmniLIVE','holostudios':'HoloStudios'}
+const checks=['composition','master','performance','likeness','territory','broadcast','brand-license']
+export default function QuantumEntertainmentReview({title}:{title:string}){
+ const [channels,setChannels]=useState<string[]>(['all-american-records','musicverse'])
+ const [reviewed,setReviewed]=useState<Record<string,boolean>>({})
+ let result:ReturnType<typeof reviewEntertainmentRelease>|null=null
+ try{result=reviewEntertainmentRelease({title,channels,reviewed})}catch{}
+ return <details style={{border:'1px solid #39798d',borderRadius:14,padding:14,background:'#081623',color:'#e0f2fe'}}><summary style={{minHeight:44,color:'#67e8f9'}}>Quantum Entertainment Command · planning</summary><p>Local review only. No live connection, rights certification, publication or payment authorization.</p><h3>Distribution destinations</h3><div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(140px,1fr))',gap:8}}>{ENTERTAINMENT_CHANNELS.map(id=><button type="button" key={id} aria-pressed={channels.includes(id)} style={{minHeight:48,background:channels.includes(id)?'#134e4a':'#102c3e',color:'white',border:'1px solid #578ba4',borderRadius:8}} onClick={()=>{setChannels(v=>v.includes(id)?v.filter(x=>x!==id):[...v,id]);setReviewed({})}}>{labels[id]||id}</button>)}</div><h3>Preliminary review checklist</h3>{checks.map(k=><label key={k} style={{display:'flex',alignItems:'center',gap:8,minHeight:44}}><input type="checkbox" checked={reviewed[k]===true} onChange={e=>{const checked=e.target.checked;setReviewed(v=>({...v,[k]:checked}))}}/>{k} reviewed (self-reported)</label>)}<div role="status">{result?result.missing.length?'Review outstanding: '+result.missing.join(', '):'Human approval and independent verification still required.':'Enter a valid title and select a destination.'}</div><QuantumRecordLabelReview/></details>
+}
