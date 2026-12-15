@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {assessReelAccess} from './holo-wallet-bridge.mjs';
+const base={"ok":true,"wallet":{"holoCredits":25,"playCredits":20,"refundDebtUnits":0,"status":"active","withdrawable":false,"cashValueMinor":0},"entitlements":[]};
+const now=1797336000000;
+const entitlement={"id":"e1","sourceId":"s1","itemId":"premium-reel-render","status":"active","expiresAt":null};
+test('earned-first estimate, no mutation or authorization',()=>{const q=assessReelAccess(base,now);assert.equal(q.premiumReel.catalogCostUnits,40);assert.equal(q.premiumReel.estimatedHoloUnits,25);assert.equal(q.premiumReel.estimatedPlayUnits,15);assert.equal(q.premiumReel.requiresPurchasedCredits,true);assert.equal(q.premiumReel.canAfford,true);assert.equal(q.premiumReel.renderAuthorized,false);assert.equal(q.walletMutation,false);assert.equal(q.providerCalls,0);});
+test('frozen and debt wallet cannot spend; free project remains available',()=>{for(const patch of [{status:'frozen'},{refundDebtUnits:1}]){const q=assessReelAccess({...base,wallet:{...base.wallet,...patch}},now);assert.equal(q.premiumReel.canAfford,false);assert.equal(q.offlineProject.available,true);}});
+test('entitlement validity, expiry and duplicates',()=>{const q=assessReelAccess({...base,entitlements:[entitlement,entitlement,{...entitlement,id:'e2',expiresAt:'2026-12-14T00:00:00Z'},{...entitlement,id:'e3',expiresAt:'invalid'},{...entitlement,id:'e4',status:'consumed'},{...entitlement,id:'e5',itemId:'movie-render-pack'}]},now);assert.deepEqual(q.premiumReel.existingEntitlementIds,['e1']);});
+test('invalid units and policy fail closed',()=>{for(const patch of [{holoCredits:-1},{playCredits:1.5},{withdrawable:true}])assert.throws(()=>assessReelAccess({...base,wallet:{...base.wallet,...patch}},now));});
