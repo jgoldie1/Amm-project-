@@ -71,6 +71,7 @@ test('vehicle Exit remains reachable in both orientations and handedness modes',
    await page.evaluate(()=>window.dispatchEvent(new Event('tryamm:streetverse-acceptance-enter-vehicle')))
    const exit=root.locator('[data-streetverse-vehicle-exit="true"]')
    await expect(exit).toBeVisible({timeout:15000})
+   await expect(root.getByRole('button',{name:'Travel to Taylor Street UIC Medical District'})).toHaveCount(0)
    await expect.poll(()=>exit.evaluate(el=>{
     const r=el.getBoundingClientRect()
     const points=[[.5,.5],[.25,.5],[.75,.5],[.5,.25],[.5,.75]]
@@ -82,6 +83,7 @@ test('vehicle Exit remains reachable in both orientations and handedness modes',
    }),{message:'Vehicle Exit hit test '+hand+' '+viewport.width}).toEqual(Array(5).fill('reachable'))
    await exit.click()
    await expect(exit).toHaveCount(0,{timeout:15000})
+   await expect(root.locator('[data-streetverse-travel="true"]')).toHaveCount(1)
   }
  }
 })
