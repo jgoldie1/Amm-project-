@@ -1,0 +1,8 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {evaluateAssetPassport} from './asset-passport.mjs';
+const base={"asset":{"id":"a1","ownerUserId":"owner","version":1,"sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","provenanceStatus":"verified","rightsStatus":"verified","certificationStatus":"verified","revoked":false,"category":"character","commercialUseReviewed":true},"entitlement":{"id":"e1","userId":"u1","assetId":"a1","assetVersion":1,"sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","status":"active","expiresAt":null,"licenseScope":"tryamm-worlds"},"userId":"u1","usage":"world-preview","nowMs":1000};
+const q=(p={},a={},e={})=>evaluateAssetPassport({...base,...p,asset:{...base.asset,...a},entitlement:{...base.entitlement,...e}});
+test('valid preview remains advisory',()=>{assert.equal(q().eligible,true);assert.equal(q().serverAuthorization,false);assert.equal(q().providerCalls,0);});
+test('commercial use requires explicit license and reviewed rights',()=>{assert.equal(q({usage:'reel-commercial'}).eligible,false);assert.equal(q({usage:'reel-commercial'},{},{licenseScope:'reel-commercial'}).eligible,true);assert.equal(q({usage:'reel-commercial'},{commercialUseReviewed:false},{licenseScope:'reel-commercial'}).eligible,false);});
+test('revocation, expiry, account, version and hash mismatch deny eligibility',()=>{for(const result of [q({},{revoked:true}),q({},{rightsStatus:'pending'}),q({},{version:2}),q({},{},{userId:'other'}),q({},{},{status:'revoked'}),q({},{},{expiresAt:1000}),q({},{},{sha256:'b'.repeat(64)}),q({},{category:'unknown'}),q({},{},{licenseScope:'unknown'})])assert.equal(result.eligible,false);});

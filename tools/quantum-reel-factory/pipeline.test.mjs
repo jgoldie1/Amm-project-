@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {buildReelPlan} from './planner.mjs';
+import {prepareImportQueue,createRenderManifest,adapters} from './import-queue.mjs';
+import {validateProject} from './render.mjs';
+const plan=buildReelPlan({characterName:'Nova Rose',age:25,identityType:'fictional'});
+const assets=plan.clips.map(c=>({clipId:c.id,kind:'image',file:'local.png',rightsReviewed:true}));
+test('five minute free import and export manifest',()=>{const q=prepareImportQueue(plan,assets);assert.equal(q.remaining,0);assert.equal(q.paidGenerationCalls,0);assert.equal(q.automaticGeneration,false);assert.equal(validateProject(createRenderManifest(q,{rightsReviewed:true,fictionalAdultReviewed:true})),300);});
+test('unreviewed, missing, duplicate and invalid timeline rejected',()=>{assert.throws(()=>prepareImportQueue(plan,[{...assets[0],rightsReviewed:false}]));assert.throws(()=>prepareImportQueue(plan,[assets[0],assets[0]]));assert.throws(()=>createRenderManifest(prepareImportQueue(plan),{rightsReviewed:true,fictionalAdultReviewed:true}));assert.throws(()=>prepareImportQueue({...plan,duration:299},assets));assert.throws(()=>createRenderManifest(prepareImportQueue(plan,assets),{rightsReviewed:false,fictionalAdultReviewed:true}));});
+test('only offline import is implemented',()=>assert.deepEqual(adapters.filter(a=>a.implemented).map(a=>a.id),['manual-import']));
+test('render validation rejects invalid projects',()=>{const p=createRenderManifest(prepareImportQueue(plan,assets),{rightsReviewed:true,fictionalAdultReviewed:true});for(const bad of [{...p,rightsReviewed:false},{...p,fictionalAdultReviewed:false},{...p,disclosure:''},{...p,shots:[{kind:'image',file:'local.png',seconds:31}]},{...p,shots:Array(11).fill({kind:'image',file:'local.png',seconds:30})}])assert.throws(()=>validateProject(bad));});
