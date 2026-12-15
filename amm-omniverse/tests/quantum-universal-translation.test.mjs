@@ -18,11 +18,11 @@ test('preserve quoted source data, bound requests, reject unavailable provider r
  assert.equal(acceptTranslationResponse(response),'Habari')
  for(const x of [{degraded:true},{provider:'diagnostic'},{answer:'TRANSLATION_UNAVAILABLE'},{answer:''}])assert.throws(()=>acceptTranslationResponse({...response,...x}))
 })
-test('translator is shared, explicit-consent and uses matching local voice',()=>{
+test('secure convergence translation uses consent and local speech',()=>{
  const read=p=>readFileSync(new URL('../src/components/'+p+'.tsx',import.meta.url),'utf8')
- for(const name of ['LiveCenter','StaysAgencyFamilyHub','CrossVerseCreatorEconomyCenter'])assert.match(read(name),/<QuantumUniversalTranslationPanel\/>/)
+ assert.match(read('SecureHoloPanel'),/<QuantumUniversalTranslationPanel\/>/)
  assert.match(read('QuantumUniversalTranslationPanel'),/if\(!consent\|\|pending\.current\)return/)
  assert.match(read('QuantumUniversalTranslationPanel'),/providerPreference:'openai'/)
- assert.match(read('QuantumUniversalTranslationPanel'),/readOnly languageTag=\{output.tag\}/)
- assert.match(read('HoloHumanVoice'),/const voice = languageTag/)
+ assert.match(read('SecureHoloPanel'),/filter\(v=>v\.localService\)/)
+ assert.match(read('SecureHoloPanel'),/u\.lang=language/)
 })
