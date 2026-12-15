@@ -246,7 +246,12 @@ function createMiddleWearSecurityGateway({supabase}){
     if(req.method!=='POST'||!/^\/handoffs\/[^/]+\/status$/.test(req.path))return next()
     if(String(req.body?.status||'')!=='completed')return next()
 
-    const id=String(req.params?.id||'')
+    // Global middleware may run before the route parameter is populated.
+    // Bind security review to the exact resource addressed by the request.
+    const match=/^\/handoffs\/([^/]+)\/status$/.exec(req.path)
+    let id
+    try{id=decodeURIComponent(match[1])}catch{return res.status(400).json({error:'Invalid handoff reference',gate:'middlewear-completion'})}
+    if(!/^[A-Za-z0-9_-]{1,128}$/.test(id)||(req.params?.id!==undefined&&String(req.params.id)!==id))return res.status(400).json({error:'Invalid handoff reference',gate:'middlewear-completion'})
     const {data:handoff,error}=await supabase
       .from('middleverse_handoffs')
       .select('id,route_key,user_id,status')

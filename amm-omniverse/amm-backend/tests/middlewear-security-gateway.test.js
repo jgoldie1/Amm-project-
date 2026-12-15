@@ -132,12 +132,23 @@ async function run(){
     const supabase=createSupabase({route,handOff,userRole:'security'})
     const gateway=createMiddleWearSecurityGateway({supabase})
     const request=req('/handoffs/handoff-1/status','POST',{status:'completed'})
+    request.params={} // middleware executes before route matching
     const response=res();let next=false
     await gateway.authenticate(request,response,()=>{})
     await gateway.guardHighImpactCompletion(request,response,()=>{next=true})
     assert.equal(next,true)
   }
 
+  {
+    const gateway=createMiddleWearSecurityGateway({supabase:createSupabase()})
+    const request=req('/handoffs/handoff-1/status','POST',{status:'completed'})
+    request.params={id:'other-handoff'}
+    const response=res();let next=false
+    await gateway.authenticate(request,response,()=>{})
+    await gateway.guardHighImpactCompletion(request,response,()=>{next=true})
+    assert.equal(response.code,400)
+    assert.equal(next,false)
+  }
   console.log('TRYAMM MiddleWear Security Gateway contract: PASS')
 }
 
