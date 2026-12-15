@@ -9,6 +9,9 @@ on:
       - 'amm-omniverse/src/runtime/QuantumMusicDistributionSplit.mjs'
       - 'amm-omniverse/src/runtime/QuantumEntertainmentRouting.mjs'
       - 'amm-omniverse/tests/quantum-*.test.mjs'
+      - 'amm-omniverse/src/runtime/QuantumFranchiseReview.mjs'
+      - 'amm-omniverse/src/runtime/QuantumStoryWorkstreams.mjs'
+      - 'amm-omniverse/src/runtime/QuantumSuperpositionPlanner.mjs'
       - 'amm-omniverse/src/components/SecureHoloPanel.tsx'
       - 'amm-omniverse/src/components/QuantumUniversalTranslationPanel.tsx'
       - '.github/workflows/super-vquantum-holo-secure-session.yml'
@@ -24,4 +27,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test amm-omniverse/tests/quantum-holo-secure-session.test.mjs amm-omniverse/tests/quantum-universal-translation.test.mjs amm-omniverse/tests/quantum-song-localization.test.mjs amm-omniverse/tests/quantum-music-distribution-split.test.mjs amm-omniverse/tests/quantum-entertainment-routing.test.mjs
+      - run: node --test amm-omniverse/tests/quantum-holo-secure-session.test.mjs amm-omniverse/tests/quantum-universal-translation.test.mjs amm-omniverse/tests/quantum-song-localization.test.mjs amm-omniverse/tests/quantum-music-distribution-split.test.mjs amm-omniverse/tests/quantum-entertainment-routing.test.mjs amm-omniverse/tests/quantum-franchise-review.test.mjs amm-omniverse/tests/quantum-superposition-planner.test.mjs
