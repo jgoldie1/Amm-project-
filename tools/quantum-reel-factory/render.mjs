@@ -1,7 +1,7 @@
 import {execFileSync} from 'node:child_process';
-import {readFileSync, writeFileSync, mkdtempSync, rmSync, existsSync, statSync, linkSync} from 'node:fs';
-import {resolve, join, dirname, extname} from 'node:path';
+import {readFileSync, writeFileSync, mkdtempSync, rmSync, existsSync, statSync, linkSync, realpathSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
+import {resolve, join, dirname, extname} from 'node:path';
 export function validateProject(p) {
   if(p?.rightsReviewed!==true || p?.fictionalAdultReviewed!==true || p?.disclosure!=='AI-generated fictional performer') throw Error('Manual rights, adult character and disclosure review required');
   if(!Array.isArray(p.shots)||p.shots.length<1||p.shots.length>100) throw Error('Invalid shots');
@@ -15,19 +15,21 @@ export function renderProject(p,output){
   const seconds=validateProject(p);output=resolve(output);if(extname(output).toLowerCase()!=='.mp4')throw Error('Output must be MP4');if(existsSync(output))throw Error('Output already exists');
   const temp=mkdtempSync(join(dirname(output),'.reel-'));
   const deadline=Date.now()+300000;
-  const run=(args)=>{const left=deadline-Date.now();if(left<=0)throw Error('Render time limit reached');return execFileSync('ffmpeg',['-nostdin','-hide_banner','-loglevel','error','-threads','2','-filter_threads','2',...args],{stdio:'pipe',timeout:left});};
-  const input=(file,kind)=>{const path=resolve(file);const extensions={image:['.png','.jpg','.jpeg','.webp'],video:['.mp4','.mov','.m4v','.webm'],audio:['.wav','.mp3','.m4a','.aac','.flac','.ogg']};if(!extensions[kind].includes(extname(path).toLowerCase())||!existsSync(path))throw Error('Missing or unsupported local media');const st=statSync(path);if(!st.isFile()||st.size>250*1024*1024||!st.size)throw Error('Media must be a regular nonempty file at most 250 MiB');return path;};
+  const run=(args)=>execFileSync('ffmpeg',['-nostdin','-hide_banner','-loglevel','error','-threads','2','-filter_threads','2',...args],{stdio:'pipe',timeout:Math.max(1,deadline-Date.now()),maxBuffer:1024*1024});
+  const input=(file,kind)=>{const path=realpathSync(resolve(file));const st=statSync(path);const allowed={image:['.png','.jpg','.jpeg','.webp'],video:['.mp4','.mov','.webm'],audio:['.wav','.mp3','.m4a','.aac','.flac']}[kind];if(!st.isFile()||st.size<1||st.size>100*1024*1024||!allowed.includes(extname(path).toLowerCase()))throw Error('Unsupported local media or size exceeds 100 MiB');return path;};
   try{
     const names=[];
     for(const [i,s] of p.shots.entries()){
       const name=String(i)+'.mp4';names.push(name);
-      const src=input(s.file,s.kind);const args=s.kind==='image'?['-loop','1','-framerate','30','-protocol_whitelist','file','-i',src]:['-stream_loop','-1','-protocol_whitelist','file','-i',src];
-      run([...args,'-t',String(s.seconds),'-an','-vf','scale=720:1280:force_original_aspect_ratio=decrease,pad=720:1280:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=30,drawtext=text=AI-generated fictional performer:fontcolor=white:fontsize=22:box=1:boxcolor=black@0.8:boxborderw=8:x=(w-tw)/2:y=h-th-30','-c:v','libx264','-threads','2','-preset','ultrafast','-pix_fmt','yuv420p',join(temp,name)]);
+      const src=input(s.file,s.kind);const args=s.kind==='image'?['-protocol_whitelist','file,pipe','-loop','1','-framerate','30','-i',src]:['-protocol_whitelist','file,pipe','-stream_loop','-1','-i',src];
+      run([...args,'-t',String(s.seconds),'-an','-vf','scale=720:1280:force_original_aspect_ratio=decrease,pad=720:1280:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=30,drawtext=text=AI-generated fictional performer:fontcolor=white:fontsize=24:box=1:boxcolor=black@0.8:x=16:y=h-th-20','-c:v','libx264','-threads','2','-preset','ultrafast','-pix_fmt','yuv420p',join(temp,name)]);
     }
     const list=join(temp,'list.txt');writeFileSync(list,names.map(n=>"file '"+n+"'").join('\n')+'\n');
-    const audio=p.music?['-stream_loop','-1','-protocol_whitelist','file','-i',input(p.music,'audio')]:['-f','lavfi','-i','anullsrc=r=48000:cl=stereo'];
-    run(['-f','concat','-safe','1','-protocol_whitelist','file','-i',list,...audio,'-map','0:v:0','-map','1:a:0','-t',String(seconds),'-c:v','copy','-c:a','aac','-metadata','comment='+p.disclosure,'-movflags','+faststart','-n',join(temp,'complete.mp4')]);
-    linkSync(join(temp,'complete.mp4'),output);
+    const audio=p.music?['-protocol_whitelist','file,pipe','-stream_loop','-1','-i',input(p.music,'audio')]:['-f','lavfi','-i','anullsrc=r=48000:cl=stereo'];
+    run(['-f','concat','-safe','1','-i',list,...audio,'-map','0:v:0','-map','1:a:0','-t',String(seconds),'-c:v','copy','-c:a','aac','-metadata','comment='+p.disclosure,'-movflags','+faststart','-n',join(temp,'result.mp4')]);
+    const probe=JSON.parse(execFileSync('ffprobe',['-v','error','-show_streams','-show_format','-of','json',join(temp,'result.mp4')],{encoding:'utf8',timeout:Math.max(1,deadline-Date.now()),maxBuffer:1024*1024}));
+    const v=probe.streams.find(s=>s.codec_type==='video');const a=probe.streams.find(s=>s.codec_type==='audio');if(!v||v.width!==720||v.height!==1280||v.codec_name!=='h264'||a?.codec_name!=='aac'||!Number.isFinite(Number(probe.format.duration))||Math.abs(Number(probe.format.duration)-seconds)>0.15)throw Error('Output verification failed');
+    linkSync(join(temp,'result.mp4'),output);
     return {seconds,output,paidGenerationCalls:0};
   }finally{rmSync(temp,{recursive:true,force:true});}
 }

@@ -17,7 +17,7 @@ Product backlog #962; draft PR #963. Original application-layer modules, not a c
 | Aniyah Studio / HoloHuman / StreetVerse connectors | Pending |
 
 ## Offline workflow
-Requires Node.js and a local FFmpeg executable with libx264 and AAC support. Use trusted local media files only; CLI is not a server upload endpoint. No provider API calls or automatic publication. Run:
+Requires Node.js and a local FFmpeg executable with libx264, AAC, drawtext and fonts, plus ffprobe. Use trusted local media files only; CLI is not a server upload endpoint. No provider API calls or automatic publication. Run:
 ```sh
 node --test tools/quantum-reel-factory/*.test.mjs
 node tools/quantum-reel-factory/render.mjs project.json output.mp4
@@ -26,9 +26,12 @@ Example project (use paths relative to current working directory):
 ```json
 {"rightsReviewed":true,"fictionalAdultReviewed":true,"disclosure":"AI-generated fictional performer","shots":[{"kind":"image","file":"portrait.png","seconds":10},{"kind":"video","file":"dance.mp4","seconds":10}],"music":"original-track.wav"}
 ```
-Use up to 300 seconds; individual shots 1–30 seconds. Short videos and music loop; stills hold. Output 720x1280 H264/AAC. Existing output is not overwritten. Manual declarations are not verified evidence. Disclosure is metadata only; add a visible label and platform-specific disclosure before public release. No actual image/video synthesis or beat alignment yet.
+Use up to 300 seconds; individual shots 1–30 seconds. Short videos and music loop; stills hold. Output 720x1280 H264/AAC. Existing output is not overwritten. Manual declarations are not verified evidence. Visible disclosure is burned into the output and recorded in metadata; platform-specific disclosure remains required. No actual image/video synthesis or beat alignment yet.
 
 ## Ownership and commercial gates
 TRYAMM's original orchestration, UX, presets and integration code are the intended owned layer. Repository is public; verify existing repository licensing, rights and IP strategy before commercial release. FFmpeg, Blender, Wan, LTX-Video and ComfyUI are independent third-party projects, not TRYAMM property. Review exact versions, model weights, dependencies, licenses, attribution and commercial restrictions before integration or redistribution. GPU compute is not free by default. No network adapter activation, payment or deployment without separate authorization and testing. Free provider imports must respect watermark, terms and commercial rights; never bypass access restrictions.
 
-Next: trusted media ingestion, resource quotas, visible disclosure, browser-accessible editor, actual full-length integration test, licensed model adapters, audio beat alignment and release acceptance.
+Next: browser/device acceptance, full-length test of hardened renderer, isolated untrusted-media ingestion, licensed model adapters, beat alignment, StreetVerse connectors and release acceptance.
+
+## Video Director (offline manifest UI)
+Serve this directory from a local static HTTP server (e.g. `python3 -m http.server 8000 --bind 127.0.0.1` from this directory), then open `http://127.0.0.1:8000/director.html`. Import media, preview and arrange shots, repeat to target duration, review rights and download project.json. Copy source files into the local renderer working directory with original filenames. This UI does not upload or render media. The renderer runs separately on the local Node/FFmpeg computer. The new renderer limits individual inputs to 100 MiB, restricts input formats and protocols, uses a five-minute subprocess deadline, probes the completed MP4 and publishes it with a no-overwrite hard link. Trusted files only: this is not a sandbox for adversarial uploads. No commercial launch or model calls are authorized. GitHub commits can automatically trigger Vercel previews even without manual deployment.
