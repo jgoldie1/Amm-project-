@@ -7,13 +7,13 @@ Product backlog #962; draft PR #963. Original application-layer modules, not a c
 | Quantum Reel Timeline Director | Prototype implemented in planner.mjs |
 | Quantum Render Budget Guardian | Estimate and offline-only generation policy implemented |
 | Quantum Free Import Gateway | Manual import queue and manifest bridge implemented |
-| Quantum Local Media Assembly | FFmpeg MP4 assembly prototype; imported images, video, music |
+| Quantum Local Media Assembly | FFmpeg MP4 assembly prototype; imported images, video, music, visible disclosure, input limits and atomic output |
 | Quantum Likeness Guardian | Manual declaration gates only; independent verification pending |
-| VQuantum Video Regression | Planner and pipeline Node test files added; CI pending |
-| Quantum Influencer Studio / Character Factory | Persistent identity and character editor pending |
+| VQuantum Video Regression | Planner and pipeline Node test files added; nine local repaired-renderer smoke assertions passed; CI pending |
+| Quantum Influencer Studio / Character Factory | Offline mobile-friendly shot editor available in director.html; persistent identity pending |
 | Quantum Motion Director / Dance Sync / Wardrobe | Model and animation integrations pending |
 | Quantum Cinematic Engine / Music Video Director | Shot planner foundation; camera controls and beat sync pending |
-| Quantum Reel Publisher | Platform compliance, visible disclosure and publishing pending |
+| Quantum Reel Publisher | Visible AI disclosure added to rendered frames; platform compliance and publishing pending |
 | Aniyah Studio / HoloHuman / StreetVerse connectors | Pending |
 
 ## Offline workflow
