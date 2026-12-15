@@ -20,9 +20,11 @@ test('preserve quoted source data, bound requests, reject unavailable provider r
 })
 test('secure convergence translation uses consent and local speech',()=>{
  const read=p=>readFileSync(new URL('../src/components/'+p+'.tsx',import.meta.url),'utf8')
- assert.match(read('SecureHoloPanel'),/<QuantumUniversalTranslationPanel\/>/)
+ assert.match(read('SecureHoloPanel'),/<QuantumUniversalTranslationPanel onUseTranslation=/)
  assert.match(read('QuantumUniversalTranslationPanel'),/if\(!consent\|\|pending\.current\)return/)
  assert.match(read('QuantumUniversalTranslationPanel'),/providerPreference:'openai'/)
  assert.match(read('SecureHoloPanel'),/filter\(v=>v\.localService\)/)
  assert.match(read('SecureHoloPanel'),/u\.lang=language/)
+ assert.match(read('SecureHoloPanel'),/setLine\(text\);setLanguage\(tag\)/)
+ assert.match(read('QuantumUniversalTranslationPanel'),/clear\(\);setConsent\(false\);setSource\(e.target.value\)/)
 })
