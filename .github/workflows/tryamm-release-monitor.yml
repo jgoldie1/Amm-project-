@@ -35,7 +35,9 @@ jobs:
           # Do not require an empty React root. Production intentionally renders a
           # startup canary inside #root before the application bundle hydrates.
           if [ "$ROOT_CODE" = "200" ] && grep -Eqi '<div[^>]+id="root"' /tmp/root.html; then ROOT_OK=true; fi
-          if [ "$STREET_CODE" = "200" ] && grep -Eqi 'TRYAMM StreetVerse Safe World|streetverseSafe-' /tmp/streetverse.html; then STREET_OK=true; fi
+          # Canonical StreetVerse uses the React entry, not the legacy recovery page.
+          # This checks shell routing only; gameplay requires separate browser acceptance.
+          if [ "$STREET_CODE" = "200" ] && grep -Eqi '<div[^>]+id="root"' /tmp/streetverse.html && grep -Fq 'manifest.streetverse.json' /tmp/streetverse.html && grep -Fq 'StreetVerse — Living World Game' /tmp/streetverse.html && ! grep -Eqi 'TRYAMM StreetVerse Safe World|streetverseSafe-' /tmp/streetverse.html; then STREET_OK=true; fi
           if [ "$HEALTH_CODE" = "200" ] && jq -e '.ok == true' /tmp/health.json >/dev/null 2>&1; then HEALTH_OK=true; fi
           if [ "$SELFTEST_CODE" = "200" ] && jq -e '.ok == true and .degraded == false' /tmp/selftest.json >/dev/null 2>&1; then AI_OK=true; fi
 
@@ -80,14 +82,14 @@ jobs:
           BODY=$(printf '%s\n\n%s\n%s\n%s\n%s\n%s\n%s\n%s\n\n%s' \
             'Automated 15-minute production check detected a release blocker.' \
             "- App shell reachable: **$ROOT_OK**" \
-            "- StreetVerse reachable: **$STREET_OK**" \
+            "- StreetVerse canonical shell reachable: **$STREET_OK**" \
             "- HoloGPT health endpoint healthy: **$HEALTH_OK**" \
             "- HoloGPT real model self-test GREEN: **$AI_OK**" \
             "- Provider: **$PROVIDER**" \
             "- Model: **$MODEL**" \
             "- Provider/error detail: **${ERROR_TEXT:-none}**" \
             "- Checked at: **$(date -u +'%Y-%m-%d %H:%M:%S UTC')**" \
-            'Release discipline: CODED ≠ DEPLOYED ≠ VERIFIED. This issue stays open until the production probes are GREEN.')
+            'Release discipline: CODED ≠ DEPLOYED ≠ VERIFIED. This issue tracks HTTP probes only; gameplay acceptance remains a separate release requirement.')
           if [ -z "$ISSUE" ]; then
             gh issue create --repo "$GITHUB_REPOSITORY" --title "$TITLE" --body "$BODY"
           else
@@ -103,7 +105,7 @@ jobs:
           TITLE='[AUTO] TRYAMM production release blocker'
           ISSUE=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "$TITLE in:title" --json number,title --jq '.[0].number // empty')
           if [ -n "$ISSUE" ]; then
-            gh issue comment "$ISSUE" --repo "$GITHUB_REPOSITORY" --body "Production probes recovered to GREEN at $(date -u +'%Y-%m-%d %H:%M:%S UTC'). Closing automatically."
+            gh issue comment "$ISSUE" --repo "$GITHUB_REPOSITORY" --body "HTTP probes recovered to GREEN (not gameplay certification) at $(date -u +'%Y-%m-%d %H:%M:%S UTC'). Closing automatically."
             gh issue close "$ISSUE" --repo "$GITHUB_REPOSITORY" --reason completed
           fi
 
