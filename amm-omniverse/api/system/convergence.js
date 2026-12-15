@@ -71,7 +71,7 @@ function annotateRegistryRows(rows, now = Date.now()) {
   })
 }
 
-async function readRegistry() {
+async function readRegistryOnce() {
   const base = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL
   const key = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY
   if (!base || !key) return { status: 'unverified', rows: [], reason: 'Supabase public client env not configured' }
@@ -99,6 +99,15 @@ async function readRegistry() {
   }
 }
 
+async function readRegistry() {
+  const first = await readRegistryOnce()
+  if (first.status !== 'down') return first
+  // Retry transient registry transport failures once; do not mask persistent outages.
+  await new Promise(resolve => setTimeout(resolve, 500))
+  const second = await readRegistryOnce()
+  return { ...second, retry: { attempted: true, firstStatus: first.status, firstReason: first.reason, recovered: second.status === 'healthy' } }
+}
+
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store, max-age=0')
   res.setHeader('Content-Type', 'application/json; charset=utf-8')
@@ -115,11 +124,11 @@ export default async function handler(req, res) {
 
   const services = [publicWeb, render]
   const hasDown = services.some(item => item.status === 'down') || registry.status === 'down'
-  const hasDegraded = services.some(item => item.status === 'degraded') || ['degraded','unverified'].includes(registry.status)
+  const hasDegraded = services.some(item => item.status === 'degraded' || item.status === 'unverified') || ['degraded','unverified'].includes(registry.status) || (registry.status === 'healthy' && (registry.rows.length === 0 || registry.freshness.staleCount > 0))
   const overall = hasDown ? 'down' : hasDegraded ? 'degraded' : 'healthy'
 
   return res.status(hasDown ? 503 : 200).json({
-    ok: !hasDown,
+    ok: overall === 'healthy',
     controlPlane: 'TRYAMM Quantum Convergence v1',
     meaning: 'systems convergence and release verification; not a claim of quantum-computing execution',
     overall,
