@@ -101,3 +101,15 @@ export function transferFingerprint(quote:AniyahQuote,recipient:string){
 }
 
 export const ANIYAH_PRODUCTION_BOUNDARY = 'Real-money submission is disabled in the game client. A server-side provider adapter, verified KYC/KYB/AML/sanctions gates, provider credentials, signed webhook verification, idempotency, authoritative ledger settlement, reconciliation and explicit user confirmation are required before live transfer.'
+
+// Founder-stated succession intent, not a legal ownership record or settlement authority.
+export const ANIYAH_LEGACY_POLICY = Object.freeze({
+  enterprise:'Aniyah Global Pay', intendedBeneficiary:'Aniyah',
+  temporaryFeeShareUntilAge:18, temporaryFounderShareBasisPoints:null,
+  intendedBeneficiaryShareAfterTransitionBasisPoints:10000,
+  allocationBase:'distributable-app-fee-revenue-only',
+  customerPrincipalExcluded:true, recordingStudioRevenueSeparate:true,
+  automaticFamilyPooling:false, guardianApprovalRequiredWhereApplicable:true,
+  signedAgreementRequired:true, verifiedTransitionReviewRequired:true,
+  ownershipVerified:false, payoutAuthorized:false, status:'planning-only'
+} as const)

@@ -26,3 +26,10 @@ assert.match(service,/Cross-border preview requires an explicit illustrative FX 
 assert.match(center,/if\(!quote\|\|!canConfirm\) return/,'Confirmation must enforce current valid quote')
 assert.match(center,/function invalidateQuote\(\)/,'Quote changes must invalidate prior review')
 assert.match(hud,/quantum-reality-3d\.html/,'Family worlds must have a HUD entry')
+
+assert.match(service,/temporaryFounderShareBasisPoints:null/,'Never invent temporary founder share')
+assert.match(service,/intendedBeneficiaryShareAfterTransitionBasisPoints:10000/)
+assert.match(service,/customerPrincipalExcluded:true/)
+assert.match(service,/automaticFamilyPooling:false/)
+assert.match(service,/ownershipVerified:false, payoutAuthorized:false/)
+assert.match(center,/Enterprise ownership plan/)
