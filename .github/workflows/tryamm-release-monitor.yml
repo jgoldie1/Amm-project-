@@ -24,6 +24,7 @@ jobs:
           set +e
           ROOT_CODE=$(curl -L -sS -o /tmp/root.html -w '%{http_code}' --max-time 20 https://tryamm.online/)
           STREET_CODE=$(curl -L -sS -o /tmp/streetverse.html -w '%{http_code}' --max-time 30 https://tryamm.online/streetverse)
+          STREET_FINAL=$(curl -L -sS -o /dev/null -w '%{url_effective}' --max-redirs 4 --max-time 20 --proto '=https' --proto-redir '=https' https://tryamm.online/streetverse)
           HEALTH_CODE=$(curl -L -sS -o /tmp/health.json -w '%{http_code}' --max-time 30 https://tryamm.online/api/ai/health)
           SELFTEST_CODE=$(curl -L -sS -o /tmp/selftest.json -w '%{http_code}' --max-time 45 https://tryamm.online/api/ai/selftest)
 
@@ -36,6 +37,12 @@ jobs:
           # startup canary inside #root before the application bundle hydrates.
           if [ "$ROOT_CODE" = "200" ] && grep -Eqi '<div[^>]+id="root"' /tmp/root.html; then ROOT_OK=true; fi
           if [ "$STREET_CODE" = "200" ] && grep -Eqi 'TRYAMM StreetVerse Safe World|streetverseSafe-' /tmp/streetverse.html; then STREET_OK=true; fi
+          # Recognize the current React shell separately from verified game readiness.
+          # Do not clear the production blocker based on a generic SPA response.
+          STREET_REACT_SHELL=false
+          if [ "$STREET_CODE" = "200" ] && { [ "$STREET_FINAL" = "https://tryamm.online/streetverse" ] || [ "$STREET_FINAL" = "https://tryamm.online/streetverse/" ]; } && grep -Fq 'tryamm-bootstrap-canary' /tmp/streetverse.html && grep -Fq 'StreetVerse — Living World Game' /tmp/streetverse.html; then STREET_REACT_SHELL=true; fi
+          if [ "$STREET_FINAL" != "https://tryamm.online/streetverse" ] && [ "$STREET_FINAL" != "https://tryamm.online/streetverse/" ]; then STREET_OK=false; fi
+          echo "StreetVerse React shell=$STREET_REACT_SHELL (shell recognition is not gameplay acceptance)"
           if [ "$HEALTH_CODE" = "200" ] && jq -e '.ok == true' /tmp/health.json >/dev/null 2>&1; then HEALTH_OK=true; fi
           if [ "$SELFTEST_CODE" = "200" ] && jq -e '.ok == true and .degraded == false' /tmp/selftest.json >/dev/null 2>&1; then AI_OK=true; fi
 
