@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {startReality,moveReality,nextGoal,completeRealityGoal,campusWalls} from './QuantumRealityBuilder.mjs';
+import {campusGuides,talkToGuide} from './QuantumLivingCampusGuides.mjs';
 const $=id=>document.getElementById(id);
 const canvas=$('scene');
 let renderer;
@@ -28,11 +29,13 @@ function rebuild(){for(const child of [...terrain.children]){child.traverse(o=>{
  }else{box(terrain,z.w*.85,.04,.15,z.x,.15,z.z,0xffffff);box(terrain,.15,.04,z.d*.8,z.x,.15,z.z,0xffffff);}
  }
  for(const wall of campusWalls(state.zones))box(terrain,wall.w,3,wall.d,wall.x,1.5,wall.z,0xb6aa9a);
+ for(const guide of campusGuides(state.zones)){const npc=new T.Group();npc.position.set(guide.x,0,guide.z);terrain.add(npc);box(npc,.55,1.3,.35,0,.8,0,0x258c86);const face=new T.Mesh(new T.SphereGeometry(.23,10,8),mat(0xb98c68));face.position.y=1.65;npc.add(face);}
  marker=new T.Mesh(new T.RingGeometry(2,2.4,24),new T.MeshBasicMaterial({color:0xffdb55,side:T.DoubleSide}));marker.rotation.x=-Math.PI/2;terrain.add(marker);
  avatar.position.set(state.position.x,0,state.position.z);target.copy(avatar.position);body.material=mat({athlete:0x7358bd,musician:0xc6508e,broadcaster:0x2379ad}[state.role]);status();}
 function status(extra=''){const goal=nextGoal(state),zone=state.zones.find(z=>z.id===goal);marker.visible=!!zone;if(zone)marker.position.set(zone.x,.23,zone.z);$('status').textContent=(goal?'Next destination: '+goal:'All missions completed')+' • XP '+state.xp+extra;}
 function move(dx,dz){if(avatar.position.distanceTo(target)>.15)return;state=moveReality(state,dx,dz);target.set(state.position.x,0,state.position.z);heading=Math.atan2(dx,dz);status()}
 $('reset').onclick=()=>{if(marker)marker.material.dispose();state=startReality($('world').value,$('role').value);rebuild()};
+$('talk').onclick=()=>{if(avatar.position.distanceTo(target)>.15)return;const result=talkToGuide(state);state=result.state;status(' • '+result.message)};
 $('goal').onclick=()=>{if(avatar.position.distanceTo(target)>.15)return;const old=state;state=completeRealityGoal(state);status(old===state&&nextGoal(state)?' • Move closer.':'')};
 document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>move(...b.dataset.d.split(',').map(Number)));
 document.addEventListener('keydown',e=>{if(['INPUT','SELECT','BUTTON','TEXTAREA'].includes(e.target.tagName))return;const d={ArrowUp:[0,-3],ArrowDown:[0,3],ArrowLeft:[-3,0],ArrowRight:[3,0]}[e.key];if(d){e.preventDefault();move(...d)}});
