@@ -483,3 +483,16 @@ body:has([data-streetverse-world-root] [aria-label="StreetVerse master system te
     background: rgba(7,16,29,.78) !important;
   }
 }
+
+/* Mobile release recovery: keep navigation above nonmodal diagnostics in both HUD modes. */
+[data-streetverse-world-root] [aria-label="Exit StreetVerse"] {
+ z-index: 2147483647 !important;
+ touch-action: manipulation;
+ pointer-events: auto !important;
+}
+body:has([data-streetverse-world-root]) aside[style*="2147483647"]:has(> button[aria-expanded="false"]) {
+ top: calc(env(safe-area-inset-top, 0px) + 124px) !important;
+ z-index: 40000 !important;
+}
+[data-streetverse-world-root] { box-sizing: border-box; max-width: none !important; max-height: none !important; }
+[data-streetverse-world-root] > canvas { position: absolute; inset: 0; margin: 0; max-width: none !important; max-height: none !important; }

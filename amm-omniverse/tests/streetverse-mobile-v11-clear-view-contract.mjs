@@ -49,3 +49,6 @@ for(const gate of [
 ])must(build.includes(gate),'combined build missing preserved gate '+gate)
 
 console.log('STREETVERSE MOBILE V11 CLEAR-VIEW CONTRACT PASS: compact portrait HUD + V15-friendly closer safe framing + restrained facade glass + preserved Camera V10')
+
+must(mobile.includes('const saveSafePlayerPosition=')&&mobile.includes('resetAllMovement();saveSafePlayerPosition()'),'background and exit lifecycle must save safe player position')
+must(css.includes('Mobile release recovery: keep navigation above nonmodal diagnostics')&&css.includes('z-index: 40000 !important'),'collapsed diagnostics must remain below exit')
