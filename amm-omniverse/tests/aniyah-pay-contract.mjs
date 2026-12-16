@@ -44,3 +44,20 @@ assert.match(service,/founderBasisPoints:5000,aniyahGrossBasisPoints:5000,family
 assert.match(service,/const family=Math.floor\(aniyahGross\/10\)/)
 assert.match(service,/const distributable=Math.max\(0,values\[0\]-obligations\)/)
 assert.match(service,/taxesVerified:false,taxesPaid:false,payoutAuthorized:false/)
+
+// Execute financial close behavioral checks during the existing smoke contract.
+const {previewFinancialClose}=await import('../src/services/financialClosePreview.mjs')
+const base={currency:'USD',enterprise:'cross-border',earnedFees:2000000,providerCosts:200000,refunds:100000,operatingCosts:100000,taxesAndReserves:300000}
+const close=previewFinancialClose(base)
+assert.equal(close.distributable,1300000)
+assert.deepEqual([close.founder,close.beneficiary,close.family],[650000,585000,65000])
+assert.equal(close.entries.reduce((sum,x)=>sum+x.amount,0),2700000)
+assert.equal(close.payoutAuthorized,false)
+assert.equal(close.taxesPaid,false)
+assert.equal(close.missing.length,11)
+for(const [enterprise,expected] of [['studio',[195000,1105000,0]],['domestic-before-transition',[650000,650000,0]],['domestic-after-transition',[0,1300000,0]]]){const c=previewFinancialClose({...base,enterprise});assert.deepEqual([c.founder,c.beneficiary,c.family],expected)}
+const deficit=previewFinancialClose({...base,earnedFees:0});assert.equal(deficit.distributable,0);assert.equal(deficit.uncovered,700000);assert.ok(deficit.missing.includes('uncoveredObligations'))
+for(const amount of [NaN,Infinity,-1,1.5,1e13])assert.throws(()=>previewFinancialClose({...base,earnedFees:amount}))
+for(let n=0;n<100;n++){const c=previewFinancialClose({...base,earnedFees:700000+n});assert.equal(c.founder+c.beneficiary+c.family,c.distributable)}
+assert.equal(previewFinancialClose({...base,evidence:Object.fromEntries(close.missing.map(k=>[k,true]))}).payoutAuthorized,false)
+console.log('Financial close simulation behavioral checks: PASS')
