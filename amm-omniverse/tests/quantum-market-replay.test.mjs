@@ -1,0 +1,8 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {compareResearchStrategies,replayResearch} from '../src/runtime/quantumMarketReplay.mjs'
+const bars=Array.from({length:40},(_,i)=>({time:i+1,bid:1000+i*20,ask:1004+i*20}))
+test('four reproducible strategies on identical prices with cash baseline',()=>{const a=compareResearchStrategies({bars});assert.deepEqual(a,compareResearchStrategies({bars}));assert.equal(a.length,4);assert.equal(a.find(x=>x.strategy==='cash').endingCashCents,1000000);assert.ok(a.every(x=>x.paperOnly&&!x.realMoney&&!x.profitabilityVerified));assert.ok(a[0].feesCents>0&&a[0].slippageCents>0)})
+test('no future bar affects earlier fills',()=>{const changed=bars.map(b=>({...b}));changed.at(-1).bid=10;changed.at(-1).ask=12;assert.deepEqual(replayResearch({bars}).fills.filter(f=>f.time<40),replayResearch({bars:changed}).fills.filter(f=>f.time<40))})
+test('reject invalid chronology, spread and risk limits',()=>{assert.throws(()=>replayResearch({bars:[...bars].reverse()}));assert.throws(()=>replayResearch({bars,exposureBps:9999}));assert.throws(()=>replayResearch({bars:bars.map(b=>({...b,ask:1}))}))})
+test('gap loss halts new purchases and liquidation conserves accounting',()=>{const quotes=bars.map((b,i)=>i<20?b:{...b,bid:100,ask:104});const r=replayResearch({bars:quotes,exposureBps:2500,lossLimitBps:100});assert.equal(r.stopped,true);assert.ok(r.fills.filter(f=>f.time>=21).every(f=>f.side==='sell'));let cash=r.initialCashCents,held=0;for(const f of r.fills){cash+=(f.side==='buy'?-1:1)*f.units*f.price-f.feeCents;held+=(f.side==='buy'?1:-1)*f.units;assert.ok(cash>=0&&held>=0)}assert.equal(held,0);assert.equal(cash,r.endingCashCents)})

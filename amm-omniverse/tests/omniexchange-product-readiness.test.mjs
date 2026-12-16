@@ -1,0 +1,7 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {listProductPreviews,reviewProductReadiness} from '../src/runtime/omniExchangeProductReadiness.mjs'
+const revision='a'.repeat(40),artifactSha256='b'.repeat(64)
+test('every offer is preview only; live automation has no price',()=>{const offers=listProductPreviews();assert.equal(offers.length,4);assert.ok(offers.every(o=>!o.purchaseEnabled&&!o.liveTradingEnabled));assert.equal(offers.find(o=>o.id==='live-automation').priceCents,null)})
+test('empty and stale evidence cannot pass; even complete evidence cannot enable purchase',()=>{const first=reviewProductReadiness('forex-academy',{},revision);assert.ok(first.missing.length>0);const evidence=Object.fromEntries(first.missing.map(k=>[k,{passed:true,revision,artifactSha256,reviewRef:'fixture'}]));assert.equal(reviewProductReadiness('forex-academy',evidence,revision).readyForOwnerReview,true);assert.equal(reviewProductReadiness('forex-academy',evidence,revision).purchaseEnabled,false);assert.equal(reviewProductReadiness('forex-academy',evidence,'c'.repeat(40)).readyForOwnerReview,false)})
+test('market and live automation retain separate prerequisites',()=>{assert.ok(reviewProductReadiness('market-research',{},revision).missing.includes('commercialDataRights'));assert.ok(reviewProductReadiness('live-automation',{},revision).missing.includes('brokerAuthorization'));assert.throws(()=>reviewProductReadiness('constructor',{},revision))})
