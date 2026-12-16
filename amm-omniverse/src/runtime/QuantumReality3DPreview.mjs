@@ -1,6 +1,8 @@
 import * as T from 'three';
 import {startReality,moveReality,nextGoal,completeRealityGoal,campusWalls} from './QuantumRealityBuilder.mjs';
 import {campusGuides,talkToGuide} from './QuantumLivingCampusGuides.mjs';
+import {startCampusActivity,campusActivityStep,advanceCampusActivity} from './QuantumCampusActivities.mjs';
+let activity=null;
 const $=id=>document.getElementById(id);
 const canvas=$('scene');
 let renderer;
@@ -20,7 +22,7 @@ const head=new T.Mesh(new T.SphereGeometry(.28,12,8),mat(0xc89b73));head.positio
 function limb(x,y,h,color){const pivot=new T.Group();pivot.position.set(x,y,0);avatar.add(pivot);box(pivot,.22,h,.24,0,-h/2,0,color);return pivot}
 const legs=[limb(-.2,.83,.8,0x28374b),limb(.2,.83,.8,0x28374b)],arms=[limb(-.45,1.64,.7,0x7358bd),limb(.45,1.64,.7,0x7358bd)];
 let marker;
-function rebuild(){for(const child of [...terrain.children]){child.traverse(o=>{if(o.isMesh)o.geometry.dispose()});terrain.remove(child)}
+function rebuild(){activity=null;$('activity').textContent='Start activity';for(const child of [...terrain.children]){child.traverse(o=>{if(o.isMesh)o.geometry.dispose()});terrain.remove(child)}
  box(terrain,174,.2,174,0,-.11,0,0x739477);
  for(const z of state.zones){const field=['track','soccer','park'].includes(z.id);
  box(terrain,z.w,.12,z.d,z.x,.06,z.z,field?0x4d8b55:0x9a9fa4);
@@ -36,6 +38,7 @@ function status(extra=''){const goal=nextGoal(state),zone=state.zones.find(z=>z.
 function move(dx,dz){if(avatar.position.distanceTo(target)>.15)return;state=moveReality(state,dx,dz);target.set(state.position.x,0,state.position.z);heading=Math.atan2(dx,dz);status()}
 $('reset').onclick=()=>{if(marker)marker.material.dispose();state=startReality($('world').value,$('role').value);rebuild()};
 $('talk').onclick=()=>{if(avatar.position.distanceTo(target)>.15)return;const result=talkToGuide(state);state=result.state;status(' • '+result.message)};
+$('activity').onclick=()=>{if(avatar.position.distanceTo(target)>.15)return;if(!activity||activity.finished){activity=startCampusActivity(state);$('activity').textContent=activity?campusActivityStep(activity):'Start activity';status(activity?' • '+activity.title:' • Approach a mission destination.');return;}const result=advanceCampusActivity(state,activity,campusActivityStep(activity));state=result.state;activity=result.accepted?result.activity:null;$('activity').textContent=activity&&!activity.finished?campusActivityStep(activity):'Start activity';status(result.accepted?(activity.finished?' • Practice completed.':' • '+activity.title):' • Return to the activity location.');};
 $('goal').onclick=()=>{if(avatar.position.distanceTo(target)>.15)return;const old=state;state=completeRealityGoal(state);status(old===state&&nextGoal(state)?' • Move closer.':'')};
 document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>move(...b.dataset.d.split(',').map(Number)));
 document.addEventListener('keydown',e=>{if(['INPUT','SELECT','BUTTON','TEXTAREA'].includes(e.target.tagName))return;const d={ArrowUp:[0,-3],ArrowDown:[0,3],ArrowLeft:[-3,0],ArrowRight:[3,0]}[e.key];if(d){e.preventDefault();move(...d)}});
