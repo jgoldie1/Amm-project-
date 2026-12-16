@@ -33,7 +33,7 @@ function rebuild(){activity=null;$('activity').textContent='Start activity';for(
  for(const wall of campusWalls(state.zones))box(terrain,wall.w,3,wall.d,wall.x,1.5,wall.z,0xb6aa9a);
  for(const guide of campusGuides(state.zones)){const npc=new T.Group();npc.position.set(guide.x,0,guide.z);terrain.add(npc);box(npc,.55,1.3,.35,0,.8,0,0x258c86);const face=new T.Mesh(new T.SphereGeometry(.23,10,8),mat(0xb98c68));face.position.y=1.65;npc.add(face);}
  marker=new T.Mesh(new T.RingGeometry(2,2.4,24),new T.MeshBasicMaterial({color:0xffdb55,side:T.DoubleSide}));marker.rotation.x=-Math.PI/2;terrain.add(marker);
- avatar.position.set(state.position.x,0,state.position.z);target.copy(avatar.position);body.material=mat({athlete:0x7358bd,musician:0xc6508e,broadcaster:0x2379ad,'logistics-owner':0x24756a}[state.role]);status();}
+ avatar.position.set(state.position.x,0,state.position.z);target.copy(avatar.position);body.material=mat({athlete:0x7358bd,musician:0xc6508e,broadcaster:0x2379ad,'logistics-owner':0x24756a,'media-owner':0x2379ad}[state.role]);status();}
 function status(extra=''){const goal=nextGoal(state),zone=state.zones.find(z=>z.id===goal);marker.visible=!!zone;if(zone)marker.position.set(zone.x,.23,zone.z);$('status').textContent=(goal?'Next destination: '+goal:'All missions completed')+' • XP '+state.xp+(state.company?' • '+state.company.owner+' — owner • '+state.fictionalCredits+' simulated credits':'')+extra;}
 function move(dx,dz){if(avatar.position.distanceTo(target)>.15)return;state=moveReality(state,dx,dz);target.set(state.position.x,0,state.position.z);heading=Math.atan2(dx,dz);status()}
 $('reset').onclick=()=>{if(marker)marker.material.dispose();state=startReality($('world').value,$('role').value);rebuild()};
