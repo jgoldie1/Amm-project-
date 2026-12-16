@@ -1,0 +1,5 @@
+// TRYAMM LLC Chicago First skill contest — draft, not open for entries.
+export const PRIZES=Object.freeze({grand:{quantity:1,items:['StreetVerse storefront','personalized digital human','promotional reel'],valueCents:null},website:{quantity:5,referencePriceCents:49900}});
+export const RUBRIC=Object.freeze({originality:30,clarity:25,execution:25,communityRelevance:20});
+export function scoreEntry(scores){if(!scores||typeof scores!=='object')throw Error('Scores required');return Object.entries(RUBRIC).reduce((sum,[k,max])=>{const n=scores[k];if(!Number.isInteger(n)||n<0||n>max)throw Error('Invalid score: '+k);return sum+n},0)}
+export function reviewLaunch({rulesApproved,legalReview,prizeDeliveryVerified,prizeFundingReserved,platformReview,privacyReview,judgesConfirmed,entryRouteVerified}={}){const checks={rulesApproved,legalReview,prizeDeliveryVerified,prizeFundingReserved,platformReview,privacyReview,judgesConfirmed,entryRouteVerified};return {missing:Object.keys(checks).filter(k=>checks[k]!==true),entryFeeCents:0,purchaseRequired:false,donationRequired:false,likesAffectScore:false,randomDraw:false,launchAuthorized:false,reviewOnly:true}}
