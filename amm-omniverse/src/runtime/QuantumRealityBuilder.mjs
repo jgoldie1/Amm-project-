@@ -1,8 +1,12 @@
 import {createFamilyWorld} from './StreetVerseFamilyAvatarNetwork.mjs';
+export const NIKKI_LOGISTICS=Object.freeze({id:'nikki-logistics',name:'Nikki Francis Logistics',owner:'Nikki Francis',fictional:true});
+const LOGISTICS_ZONES=Object.freeze([{id:'receiving',x:0,z:0,w:34,d:20},{id:'inventory',x:55,z:0,w:30,d:20},{id:'packing',x:55,z:45,w:30,d:20},{id:'dispatch',x:0,z:40,w:26,d:18},{id:'delivery',x:-45,z:40,w:20,d:16}].map(Object.freeze));
+const LOGISTICS_GOALS=Object.freeze(LOGISTICS_ZONES.map(z=>z.id));
 export const ROLES=Object.freeze(['broadcaster','musician','athlete']);
 const goals={broadcaster:['campus','studio','gym'],musician:['campus','soccer','studio'],athlete:['campus','track','gym']};
 export function startReality(worldId='belleville-family',role='athlete'){
  if(!ROLES.includes(role))throw Error('Unknown role');
+ if(worldId===NIKKI_LOGISTICS.id)return {worldId,role:'logistics-owner',company:NIKKI_LOGISTICS,zones:structuredClone(LOGISTICS_ZONES),position:{x:0,z:-12},completed:[],xp:0,fictionalCredits:0};
  const {world}=createFamilyWorld(worldId);
  return {worldId,role,zones:world.zones,position:{x:0,z:-12},completed:[],xp:0};
 }
@@ -25,10 +29,10 @@ export function moveReality(state,dx,dz){
  }
  return {...state,position:{x,z}};
 }
-export function nextGoal(state){return goals[state.role].find(id=>!state.completed.includes(id))||null}
+export function nextGoal(state){return (state.worldId===NIKKI_LOGISTICS.id?LOGISTICS_GOALS:goals[state.role]).find(id=>!state.completed.includes(id))||null}
 export function completeRealityGoal(state){
  const id=nextGoal(state);if(!id)return state;
  const zone=state.zones.find(z=>z.id===id);
  if(!zone||Math.abs(state.position.x-zone.x)>zone.w/2||Math.abs(state.position.z-zone.z)>zone.d/2)return state;
- return {...state,completed:[...state.completed,id],xp:state.xp+25};
+ return {...state,completed:[...state.completed,id],xp:state.xp+25,...(state.worldId===NIKKI_LOGISTICS.id?{fictionalCredits:state.fictionalCredits+(id==='delivery'?100:0)}:{})};
 }
