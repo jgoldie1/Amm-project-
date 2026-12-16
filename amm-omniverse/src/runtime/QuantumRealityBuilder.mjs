@@ -1,8 +1,15 @@
 import {createFamilyWorld} from './StreetVerseFamilyAvatarNetwork.mjs';
+export const NIKKI_LOGISTICS=Object.freeze({id:'nikki-logistics',name:'Nikki Francis Logistics',owner:'Nikki Francis',city:'Detroit',region:'Michigan',fictional:true});
+const LOGISTICS_ZONES=Object.freeze([{id:'receiving',x:0,z:0,w:34,d:20},{id:'inventory',x:55,z:0,w:30,d:20},{id:'packing',x:55,z:45,w:30,d:20},{id:'dispatch',x:0,z:40,w:26,d:18},{id:'delivery',x:-45,z:40,w:20,d:16}].map(Object.freeze));
+const LOGISTICS_GOALS=Object.freeze(LOGISTICS_ZONES.map(z=>z.id));
+export const ISAIAH_TV=Object.freeze({id:'isaiah-tv',name:'Isaiah AI TV',owner:'Isaiah',fictional:true});
+const TV_ZONES=Object.freeze([{id:'newsroom',x:0,z:0,w:34,d:20},{id:'production',x:55,z:0,w:30,d:20},{id:'starverse',x:55,z:45,w:30,d:20},{id:'broadcast',x:0,z:40,w:26,d:18},{id:'sports-media',x:-45,z:40,w:20,d:16}].map(Object.freeze));
 export const ROLES=Object.freeze(['broadcaster','musician','athlete']);
 const goals={broadcaster:['campus','studio','gym'],musician:['campus','soccer','studio'],athlete:['campus','track','gym']};
 export function startReality(worldId='belleville-family',role='athlete'){
  if(!ROLES.includes(role))throw Error('Unknown role');
+ if(worldId===NIKKI_LOGISTICS.id)return {worldId,role:'logistics-owner',company:NIKKI_LOGISTICS,zones:structuredClone(LOGISTICS_ZONES),position:{x:0,z:-12},completed:[],xp:0,fictionalCredits:0};
+ if(worldId===ISAIAH_TV.id)return {worldId,role:'media-owner',company:ISAIAH_TV,zones:structuredClone(TV_ZONES),position:{x:0,z:-12},completed:[],xp:0,fictionalCredits:0};
  const {world}=createFamilyWorld(worldId);
  return {worldId,role,zones:world.zones,position:{x:0,z:-12},completed:[],xp:0};
 }
@@ -25,10 +32,10 @@ export function moveReality(state,dx,dz){
  }
  return {...state,position:{x,z}};
 }
-export function nextGoal(state){return goals[state.role].find(id=>!state.completed.includes(id))||null}
+export function nextGoal(state){return (state.worldId===NIKKI_LOGISTICS.id?LOGISTICS_GOALS:state.worldId===ISAIAH_TV.id?TV_ZONES.map(z=>z.id):goals[state.role]).find(id=>!state.completed.includes(id))||null}
 export function completeRealityGoal(state){
  const id=nextGoal(state);if(!id)return state;
  const zone=state.zones.find(z=>z.id===id);
  if(!zone||Math.abs(state.position.x-zone.x)>zone.w/2||Math.abs(state.position.z-zone.z)>zone.d/2)return state;
- return {...state,completed:[...state.completed,id],xp:state.xp+25};
+ return {...state,completed:[...state.completed,id],xp:state.xp+25,...(state.company?{fictionalCredits:state.fictionalCredits+(['delivery','sports-media'].includes(id)?100:0)}:{})};
 }
