@@ -18,6 +18,7 @@ export default defineConfig({
   projects: [
     { name: 'desktop-chromium', use: { ...devices['Desktop Chrome'] } },
     { name: 'mobile-chromium', use: { ...devices['Pixel 7'] } },
+    ...(process.env.STREETVERSE_WEBKIT === '1' ? [{ name: 'mobile-webkit', use: { ...devices['iPhone 13'], browserName: 'webkit' as const } }] : []),
   ],
   webServer: process.env.TRYAMM_BASE_URL || process.env.E2E_BASE_URL ? undefined : {
     command: 'npm run preview -- --host 127.0.0.1 --port 4173',

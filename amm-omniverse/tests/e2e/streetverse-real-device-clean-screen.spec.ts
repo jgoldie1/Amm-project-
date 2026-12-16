@@ -28,6 +28,22 @@ test('iPhone-sized StreetVerse starts with optional HUD hidden and movement reac
  await expect(root.locator('[data-streetverse-optional-diagnostics]:visible')).toHaveCount(0)
  const joystick=root.getByLabel('StreetVerse analog joystick',{exact:true})
  await expect(joystick).toBeVisible()
+ // Safari physical report: native selection handles and copy menu appeared during gameplay.
+ await expect(root).toHaveCSS('user-select','none')
+ await expect(joystick).toHaveCSS('user-select','none')
+ await expect(joystick).toHaveCSS('touch-action','none')
+ await expect(canvas).toHaveCSS('touch-action','none')
+ await expect(root.getByRole('button',{name:'Open StreetVerse quick menu'})).toHaveCSS('user-select','none')
+ // Keep actual editing controls selectable; temporary fixture checks scoped CSS only.
+ const editableStyle=await root.evaluate(el=>{
+   const field=document.createElement('textarea')
+   el.appendChild(field)
+   const style=getComputedStyle(field).userSelect
+   field.remove()
+   return style
+ })
+ expect(editableStyle).toBe('text')
+
  await expect.poll(()=>joystick.evaluate(el=>{const r=el.getBoundingClientRect();const hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return !!hit&&(hit===el||el.contains(hit))})).toBe(true)
  for(const name of ['Open StreetVerse quick menu','Exit StreetVerse','Open Holo FON']){
    console.log('[clean-screen] checking '+name)
@@ -54,3 +70,45 @@ test('iPhone-sized StreetVerse starts with optional HUD hidden and movement reac
  await exit.click({timeout:10000})
  await expect(root).toHaveCount(0,{timeout:15000})
 })
+
+// The acceptance event prepares the vehicle fixture only; real touch exits the car.
+// Separate orientations so a slow software-rendered runner cannot consume the
+// entire four-configuration budget before the final case. All checks remain required.
+for(const viewport of [{width:390,height:844},{width:844,height:390}]){
+ test('vehicle Exit reachable '+viewport.width+'x'+viewport.height+' for both hands',async({page},testInfo)=>{
+  test.setTimeout(180000)
+  page.setDefaultTimeout(20000)
+  await page.setViewportSize(viewport)
+  await page.goto('/streetverse?core=1&bj=v15')
+  const root=page.locator('[data-streetverse-world-root]')
+  await expect(root.locator(':scope > canvas')).toBeVisible({timeout:60000})
+  for(const hand of ['LEFT','RIGHT']){
+   const label=hand+' '+viewport.width+'x'+viewport.height
+   const started=Date.now()
+   console.log('[vehicle-exit] '+label+' begin')
+   await root.getByRole('button',{name:'Open StreetVerse quick menu'}).click()
+   await root.getByRole('menuitem',{name:new RegExp(hand+' HAND')}).click()
+   await expect(root).toHaveAttribute('data-control-side',hand.toLowerCase())
+   await page.evaluate(()=>window.dispatchEvent(new Event('tryamm:streetverse-acceptance-enter-vehicle')))
+   const exit=root.locator('[data-streetverse-vehicle-exit="true"]')
+   await expect(exit).toBeVisible({timeout:20000})
+   await expect(root.getByRole('button',{name:'Travel to Taylor Street UIC Medical District'})).toHaveCount(0)
+   console.log('[vehicle-exit] '+label+' entered; shortcut absent')
+   await expect.poll(()=>exit.evaluate(el=>{
+    const r=el.getBoundingClientRect()
+    const points=[[.5,.5],[.25,.5],[.75,.5],[.5,.25],[.5,.75]]
+    return points.map(([x,y])=>{
+     const px=r.left+r.width*x,py=r.top+r.height*y
+     const hit=document.elementFromPoint(px,py)
+     return hit&&(hit===el||el.contains(hit))?'reachable':JSON.stringify({x:px,y:py,blockers:document.elementsFromPoint(px,py).slice(0,5).map(n=>({tag:n.tagName,label:n.getAttribute('aria-label'),id:n.id,z:getComputedStyle(n).zIndex,pointer:getComputedStyle(n).pointerEvents}))})
+    })
+   }),{timeout:25000,message:'Vehicle Exit hit test '+label}).toEqual(Array(5).fill('reachable'))
+   console.log('[vehicle-exit] '+label+' five points reachable')
+   if(testInfo.project.use.hasTouch)await exit.tap({timeout:20000})
+   else await exit.click({timeout:20000})
+   await expect(exit).toHaveCount(0,{timeout:20000})
+   await expect(root.locator('[data-streetverse-travel="true"]')).toHaveCount(1)
+   console.log('[vehicle-exit] '+label+' exited; shortcut restored; runner elapsed '+(Date.now()-started)+'ms')
+  }
+ })
+}
