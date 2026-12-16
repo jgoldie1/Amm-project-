@@ -254,6 +254,10 @@ export default async function handler(req,res){
    return json(res,500,{error:'Unable to verify server catalog'});
  }
 
+ // School/family service purchases must remain blocked until authenticated guardian
+ // relationships and single-use purchase approvals are verified server-side.
+ // Never accept a client-supplied approval flag as authority.
+ if(priced.some(item=>item.seller==='aniyah-64-track-studio'))return json(res,423,{ok:false,state:'GUARDIAN_APPROVAL_GATED',error:'Studio checkout requires verified family purchase authorization. No charge initiated.'});
  if(total<50||total>500000)return json(res,400,{error:'Cart total outside allowed range'});
  const kinds=new Set(priced.map(x=>x.kind));
  const digitalKinds=['asset','service','credit-pack'];

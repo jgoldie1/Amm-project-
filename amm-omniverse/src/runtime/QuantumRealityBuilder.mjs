@@ -1,0 +1,34 @@
+import {createFamilyWorld} from './StreetVerseFamilyAvatarNetwork.mjs';
+export const ROLES=Object.freeze(['broadcaster','musician','athlete']);
+const goals={broadcaster:['campus','studio','gym'],musician:['campus','soccer','studio'],athlete:['campus','track','gym']};
+export function startReality(worldId='belleville-family',role='athlete'){
+ if(!ROLES.includes(role))throw Error('Unknown role');
+ const {world}=createFamilyWorld(worldId);
+ return {worldId,role,zones:world.zones,position:{x:0,z:-12},completed:[],xp:0};
+}
+export function campusWalls(zones){
+ return zones.filter(z=>!['track','soccer','park'].includes(z.id)).flatMap(z=>{
+ const half=(z.w-4)/2;
+ return [{x:z.x,z:z.z+z.d/2,w:z.w,d:.35},{x:z.x-z.w/2,z:z.z,w:.35,d:z.d},{x:z.x+z.w/2,z:z.z,w:.35,d:z.d},{x:z.x-(z.w+4)/4,z:z.z-z.d/2,w:half,d:.35},{x:z.x+(z.w+4)/4,z:z.z-z.d/2,w:half,d:.35}];
+ });
+}
+export function moveReality(state,dx,dz){
+ if(!Number.isFinite(dx)||!Number.isFinite(dz))throw Error('Invalid movement');
+ const length=Math.hypot(dx,dz),scale=length>3?3/length:1;
+ const walls=campusWalls(state.zones),steps=Math.max(1,Math.ceil(Math.min(length,3)/.15));
+ let {x,z}=state.position;
+ const clear=(a,b)=>!walls.some(w=>Math.abs(a-w.x)<w.w/2+.42&&Math.abs(b-w.z)<w.d/2+.42);
+ const bound=v=>Math.max(-85,Math.min(85,v));
+ for(let i=0;i<steps;i++){
+ const nx=bound(x+dx*scale/steps),nz=bound(z+dz*scale/steps);
+ if(clear(nx,nz)){x=nx;z=nz;}else{break;}
+ }
+ return {...state,position:{x,z}};
+}
+export function nextGoal(state){return goals[state.role].find(id=>!state.completed.includes(id))||null}
+export function completeRealityGoal(state){
+ const id=nextGoal(state);if(!id)return state;
+ const zone=state.zones.find(z=>z.id===id);
+ if(!zone||Math.abs(state.position.x-zone.x)>zone.w/2||Math.abs(state.position.z-zone.z)>zone.d/2)return state;
+ return {...state,completed:[...state.completed,id],xp:state.xp+25};
+}
