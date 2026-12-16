@@ -58,3 +58,5 @@ must(reader.includes('READ ALOUD'),'accessible scripture read-aloud missing')
 console.log('STREETVERSE IPHONE PLAYER JOURNEY CONTRACT PASS: compact mobile world → mission → repair → drive → NPC → reward/Reel/Faith without duplicate shell overlays')
 
 must(world.includes("interact:true,source:'mobile-context-button'")&&world.includes('if(d.interact)activateCurrentInteraction()'),'touch context must use same authoritative interaction as keyboard')
+
+must(world.includes('if(!firstJourneyReady||!firstJourneyReadyRef.current)return;firstJourneyReadyRef.current=false;setFirstJourneyReady(false);'),'first ride completion must consume readiness synchronously before dispatching rewards')
