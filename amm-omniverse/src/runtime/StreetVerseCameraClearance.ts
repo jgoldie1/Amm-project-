@@ -65,7 +65,7 @@ export function resolveStreetVerseThirdPersonCameraSafety(
 
   let safeTarget:THREE.Vector3|null=null
   let safeClearance=primaryClearance
-  if(primaryClearance>=minDistance&&!pointBlocked(desired,origin,obstacles,radius)){
+  if(targetDistance>=minDistance&&primaryClearance>=targetDistance-.01&&!pointBlocked(desired,origin,obstacles,radius)){
     safeTarget=desired.clone()
     safeClearance=Math.min(primaryClearance,targetDistance)
   }else{
@@ -94,9 +94,11 @@ export function resolveStreetVerseThirdPersonCameraSafety(
   if(!safeTarget){
     for(const lift of [minDistance,3.6,4.8,6.2]){
       scratchCandidate.set(origin.x,origin.y+lift,origin.z)
-      if(!pointBlocked(scratchCandidate,origin,obstacles,radius)){
+      const distance=origin.distanceTo(scratchCandidate)
+      const clearance=rayClearance(origin,scratchCandidate,obstacles,radius)
+      if(distance>=minDistance&&clearance>=distance-.01&&!pointBlocked(scratchCandidate,origin,obstacles,radius)){
         safeTarget=scratchCandidate.clone()
-        safeClearance=origin.distanceTo(safeTarget)
+        safeClearance=clearance
         break
       }
     }
@@ -127,12 +129,13 @@ export function resolveStreetVerseThirdPersonCameraSafety(
     finalDistance=origin.distanceTo(position)
   }
 
+  const finalClearance=rayClearance(origin,position,obstacles,radius)
   const insideGeometry=pointBlocked(position,origin,obstacles,radius)
   return{
     position,
-    clearance:safeClearance,
+    clearance:Math.min(safeClearance,finalClearance),
     targetDistance,
-    obstructed,
+    obstructed:obstructed||finalClearance<finalDistance-.01,
     insideGeometry,
     honoredMinDistance:finalDistance>=minDistance-.001,
   }
