@@ -20,6 +20,9 @@ export function previewFinancialClose(input){
  // Reserve transfer is a separate asset bucket, not proof of tax payment.
  post(accounts.taxReserve,accounts.businessCash,taxesAndReserves)
  const missing=requiredEvidence.filter(key=>input.evidence?.[key]!==true)
+ // Evidence flags are untrusted preview inputs, never authenticated attestations.
+ const evidenceVerified=false
+ const proposedDistributions=Object.freeze([{account:accounts.founderPayable,amount:founder},{account:accounts.beneficiaryPayable,amount:beneficiary},{account:accounts.familyPayable,amount:family}].filter(x=>x.amount>0).map(Object.freeze))
  if(obligations>earnedFees)missing.push('uncoveredObligations')
- return Object.freeze({currency:input.currency,enterprise:input.enterprise,entries:Object.freeze(entries),distributable:net,founder,beneficiary,family,uncovered:Math.max(0,obligations-earnedFees),missing:Object.freeze(missing),status:'simulation-only',payoutAuthorized:false,taxesPaid:false,customerPrincipalExcluded:true})
+ return Object.freeze({currency:input.currency,enterprise:input.enterprise,entries:Object.freeze(entries),distributable:net,founder,beneficiary,family,uncovered:Math.max(0,obligations-earnedFees),missing:Object.freeze(missing),proposedDistributions,evidenceVerified,status:'simulation-only',payoutAuthorized:false,taxesPaid:false,customerPrincipalExcluded:true})
 }

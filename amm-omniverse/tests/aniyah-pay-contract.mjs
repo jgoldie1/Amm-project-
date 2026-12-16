@@ -61,3 +61,8 @@ for(const amount of [NaN,Infinity,-1,1.5,1e13])assert.throws(()=>previewFinancia
 for(let n=0;n<100;n++){const c=previewFinancialClose({...base,earnedFees:700000+n});assert.equal(c.founder+c.beneficiary+c.family,c.distributable)}
 assert.equal(previewFinancialClose({...base,evidence:Object.fromEntries(close.missing.map(k=>[k,true]))}).payoutAuthorized,false)
 console.log('Financial close simulation behavioral checks: PASS')
+
+assert.equal(close.evidenceVerified,false)
+assert.equal(close.proposedDistributions.reduce((s,x)=>s+x.amount,0),close.distributable)
+assert.ok(Object.isFrozen(close.proposedDistributions))
+assert.equal(previewFinancialClose({...base,evidence:Object.fromEntries(close.missing.map(k=>[k,true]))}).evidenceVerified,false)
