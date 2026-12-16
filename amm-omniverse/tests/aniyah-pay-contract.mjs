@@ -27,7 +27,8 @@ assert.match(center,/if\(!quote\|\|!canConfirm\) return/,'Confirmation must enfo
 assert.match(center,/function invalidateQuote\(\)/,'Quote changes must invalidate prior review')
 assert.match(hud,/quantum-reality-3d\.html/,'Family worlds must have a HUD entry')
 
-assert.match(service,/temporaryFounderShareBasisPoints:null/,'Never invent temporary founder share')
+assert.match(service,/temporaryFounderShareBasisPoints:5000/,'Preserve founder-confirmed temporary 50% share')
+assert.match(service,/temporaryBeneficiaryShareBasisPoints:5000/,'Preserve Aniyah temporary 50% share')
 assert.match(service,/intendedBeneficiaryShareAfterTransitionBasisPoints:10000/)
 assert.match(service,/customerPrincipalExcluded:true/)
 assert.match(service,/automaticFamilyPooling:false/)
