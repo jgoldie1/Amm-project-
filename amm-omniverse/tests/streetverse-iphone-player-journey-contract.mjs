@@ -56,3 +56,5 @@ must(reader.includes('bible-api.com'),'working online KJV reader provider missin
 must(reader.includes('READ ALOUD'),'accessible scripture read-aloud missing')
 
 console.log('STREETVERSE IPHONE PLAYER JOURNEY CONTRACT PASS: compact mobile world → mission → repair → drive → NPC → reward/Reel/Faith without duplicate shell overlays')
+
+must(world.includes("interact:true,source:'mobile-context-button'")&&world.includes('if(d.interact)activateCurrentInteraction()'),'touch context must use same authoritative interaction as keyboard')
