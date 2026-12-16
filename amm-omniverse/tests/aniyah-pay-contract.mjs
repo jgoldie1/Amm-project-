@@ -34,3 +34,8 @@ assert.match(service,/customerPrincipalExcluded:true/)
 assert.match(service,/automaticFamilyPooling:false/)
 assert.match(service,/ownershipVerified:false, payoutAuthorized:false/)
 assert.match(center,/Enterprise ownership plan/)
+
+assert.match(service,/const provider = candidates\[0\] \?\? null/,'Unsupported quote must not show a default provider')
+assert.match(center,/Illustrative exchange rate \(not live\)/)
+assert.match(center,/fxRate:sourceCurrency===destinationCurrency\?1:Number\(illustrativeFx\)/)
+assert.match(center,/quote.status==='quoted'\?\x60\$\{quote.destinationCurrency\}/,'Blocked quote must hide recipient estimate')

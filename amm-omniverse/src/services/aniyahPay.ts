@@ -5,7 +5,7 @@ export type TransferStatus = 'draft' | 'quoted' | 'ready' | 'blocked' | 'submitt
 
 export type AniyahQuote = {
   id: string
-  provider: AniyahProvider
+  provider: AniyahProvider | null
   fallbackProviders: AniyahProvider[]
   sourceCurrency: string
   destinationCurrency: string
@@ -60,7 +60,7 @@ export function getAniyahProviderCandidates(sourceCurrency:string,destinationCur
     const compatible = new Set(routePaymentRails({currency:destination,method}).map(rail=>rail.id))
     return mapped.filter(id=>compatible.has(id))
   }
-  return routePaymentRails({currency:destination,method}).map(rail=>rail.id)
+  return []
 }
 
 export function chooseAniyahProvider(sourceCurrency:string,destinationCurrency:string,method?:PaymentMethod):AniyahProvider{
@@ -72,8 +72,8 @@ export function buildAniyahQuote(input:{amount:number;sourceCurrency:string;dest
   const sourceCurrency = input.sourceCurrency.toUpperCase()
   const destinationCurrency = input.destinationCurrency.toUpperCase()
   const candidates = getAniyahProviderCandidates(sourceCurrency,destinationCurrency,input.method)
-  const provider = candidates[0] ?? 'stripe'
-  const fxRate = Number.isFinite(input.fxRate) && Number(input.fxRate) > 0 ? Number(input.fxRate) : 1
+  const provider = candidates[0] ?? null
+  const fxRate = sourceCurrency===destinationCurrency ? 1 : Number.isFinite(input.fxRate) && Number(input.fxRate)>0 ? Number(input.fxRate) : 0
   const platformFee = aniyahPlatformFee(amount)
   const providerFeeEstimate = Number(input.providerFeeEstimate ?? 0)
   const net = Math.max(0, amount - platformFee - providerFeeEstimate)
@@ -93,7 +93,7 @@ export function buildAniyahQuote(input:{amount:number;sourceCurrency:string;dest
 }
 
 export function canReviewAniyahSandbox(quote:AniyahQuote|null,recipient:string,amount:number,sourceCurrency:string,destinationCurrency:string,confirmed:boolean){
-  return Boolean(!confirmed && quote && quote.mode==='sandbox' && quote.status==='quoted' && quote.sendAmount===amount && quote.sourceCurrency===sourceCurrency && quote.destinationCurrency===destinationCurrency && /^[a-zA-Z0-9_-]{1,64}$/.test(recipient.trim()))
+  return Boolean(!confirmed && quote && quote.mode==='sandbox' && quote.status==='quoted' && quote.provider!==null && quote.sendAmount===amount && quote.sourceCurrency===sourceCurrency && quote.destinationCurrency===destinationCurrency && /^[a-zA-Z0-9_-]{1,64}$/.test(recipient.trim()))
 }
 
 export function transferFingerprint(quote:AniyahQuote,recipient:string){
