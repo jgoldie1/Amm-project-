@@ -1,0 +1,46 @@
+import * as T from 'three';
+import {startReality,moveReality,nextGoal,completeRealityGoal} from './QuantumRealityBuilder.mjs';
+const $=id=>document.getElementById(id);
+const canvas=$('scene');
+let renderer;
+try{renderer=new T.WebGLRenderer({canvas,antialias:false,powerPreference:'low-power'});}catch(e){$('status').textContent='3D unavailable. Open the 2D fallback.';throw e}
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));renderer.setSize(720,480,false);
+const scene=new T.Scene();scene.background=new T.Color(0xaacfe5);
+const camera=new T.PerspectiveCamera(52,1.5,0.1,300);
+scene.add(new T.HemisphereLight(0xffffff,0x52634b,2));
+const sun=new T.DirectionalLight(0xffffff,2);sun.position.set(30,60,20);scene.add(sun);
+const terrain=new T.Group(),avatar=new T.Group();scene.add(terrain,avatar);
+const materials=new Map();
+function mat(color){if(!materials.has(color))materials.set(color,new T.MeshStandardMaterial({color}));return materials.get(color)}
+function box(parent,w,h,d,x,y,z,color){const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat(color));m.position.set(x,y,z);parent.add(m);return m}
+let state=startReality(),target=new T.Vector3(),heading=0;
+const body=box(avatar,.65,.85,.4,0,1.25,0,0x7358bd);
+const head=new T.Mesh(new T.SphereGeometry(.28,12,8),mat(0xc89b73));head.position.y=1.98;avatar.add(head);
+function limb(x,y,h,color){const pivot=new T.Group();pivot.position.set(x,y,0);avatar.add(pivot);box(pivot,.22,h,.24,0,-h/2,0,color);return pivot}
+const legs=[limb(-.2,.83,.8,0x28374b),limb(.2,.83,.8,0x28374b)],arms=[limb(-.45,1.64,.7,0x7358bd),limb(.45,1.64,.7,0x7358bd)];
+let marker;
+function rebuild(){for(const child of [...terrain.children]){child.traverse(o=>{if(o.isMesh)o.geometry.dispose()});terrain.remove(child)}
+ box(terrain,174,.2,174,0,-.11,0,0x739477);
+ for(const z of state.zones){const field=['track','soccer','park'].includes(z.id);
+ box(terrain,z.w,.12,z.d,z.x,.06,z.z,field?0x4d8b55:0x9a9fa4);
+ if(!field){ // Open-roof fictional rooms; geometry is visual only.
+ const color=0xb6aa9a;
+ box(terrain,z.w,3,.35,z.x,1.5,z.z+z.d/2,color);
+ box(terrain,.35,3,z.d,z.x-z.w/2,1.5,z.z,color);
+ box(terrain,.35,3,z.d,z.x+z.w/2,1.5,z.z,color);
+ for(let i=-1;i<=1;i++)box(terrain,2,.8,1,z.x+i*4,.4,z.z+2,0x687d92);
+ }else{box(terrain,z.w*.85,.04,.15,z.x,.15,z.z,0xffffff);box(terrain,.15,.04,z.d*.8,z.x,.15,z.z,0xffffff);}
+ }
+ marker=new T.Mesh(new T.RingGeometry(2,2.4,24),new T.MeshBasicMaterial({color:0xffdb55,side:T.DoubleSide}));marker.rotation.x=-Math.PI/2;terrain.add(marker);
+ avatar.position.set(state.position.x,0,state.position.z);target.copy(avatar.position);body.material=mat({athlete:0x7358bd,musician:0xc6508e,broadcaster:0x2379ad}[state.role]);status();}
+function status(extra=''){const goal=nextGoal(state),zone=state.zones.find(z=>z.id===goal);marker.visible=!!zone;if(zone)marker.position.set(zone.x,.23,zone.z);$('status').textContent=(goal?'Next destination: '+goal:'All missions completed')+' • XP '+state.xp+extra;}
+function move(dx,dz){if(avatar.position.distanceTo(target)>.15)return;state=moveReality(state,dx,dz);target.set(state.position.x,0,state.position.z);heading=Math.atan2(dx,dz);status()}
+$('reset').onclick=()=>{if(marker)marker.material.dispose();state=startReality($('world').value,$('role').value);rebuild()};
+$('goal').onclick=()=>{if(avatar.position.distanceTo(target)>.15)return;const old=state;state=completeRealityGoal(state);status(old===state&&nextGoal(state)?' • Move closer.':'')};
+document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>move(...b.dataset.d.split(',').map(Number)));
+document.addEventListener('keydown',e=>{if(['INPUT','SELECT','BUTTON','TEXTAREA'].includes(e.target.tagName))return;const d={ArrowUp:[0,-3],ArrowDown:[0,3],ArrowLeft:[-3,0],ArrowRight:[3,0]}[e.key];if(d){e.preventDefault();move(...d)}});
+let last=performance.now(),phase=0;
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;const delta=target.clone().sub(avatar.position),dist=delta.length();if(dist>.001){avatar.position.addScaledVector(delta,Math.min(1,dt*9/dist));avatar.rotation.y=heading;phase+=dt*13;}
+ const swing=dist>.02?Math.sin(phase)*.55:0;legs[0].rotation.x=swing;legs[1].rotation.x=-swing;arms[0].rotation.x=-swing;arms[1].rotation.x=swing;
+ camera.position.set(avatar.position.x+12,avatar.position.y+15,avatar.position.z+18);camera.lookAt(avatar.position.x,1,avatar.position.z);renderer.render(scene,camera);requestAnimationFrame(frame)}
+rebuild();requestAnimationFrame(frame);
