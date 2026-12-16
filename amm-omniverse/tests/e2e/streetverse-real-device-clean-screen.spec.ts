@@ -28,6 +28,22 @@ test('iPhone-sized StreetVerse starts with optional HUD hidden and movement reac
  await expect(root.locator('[data-streetverse-optional-diagnostics]:visible')).toHaveCount(0)
  const joystick=root.getByLabel('StreetVerse analog joystick',{exact:true})
  await expect(joystick).toBeVisible()
+ // Safari physical report: native selection handles and copy menu appeared during gameplay.
+ await expect(root).toHaveCSS('user-select','none')
+ await expect(joystick).toHaveCSS('user-select','none')
+ await expect(joystick).toHaveCSS('touch-action','none')
+ await expect(canvas).toHaveCSS('touch-action','none')
+ await expect(root.getByRole('button',{name:'Open StreetVerse quick menu'})).toHaveCSS('user-select','none')
+ // Keep actual editing controls selectable; temporary fixture checks scoped CSS only.
+ const editableStyle=await root.evaluate(el=>{
+   const field=document.createElement('textarea')
+   el.appendChild(field)
+   const style=getComputedStyle(field).userSelect
+   field.remove()
+   return style
+ })
+ expect(editableStyle).toBe('text')
+
  await expect.poll(()=>joystick.evaluate(el=>{const r=el.getBoundingClientRect();const hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return !!hit&&(hit===el||el.contains(hit))})).toBe(true)
  for(const name of ['Open StreetVerse quick menu','Exit StreetVerse','Open Holo FON']){
    console.log('[clean-screen] checking '+name)
