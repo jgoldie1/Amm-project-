@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {startReality,moveReality,nextGoal,completeRealityGoal} from './QuantumRealityBuilder.mjs';
+import {startReality,moveReality,nextGoal,completeRealityGoal,campusWalls} from './QuantumRealityBuilder.mjs';
 const $=id=>document.getElementById(id);
 const canvas=$('scene');
 let renderer;
@@ -23,14 +23,11 @@ function rebuild(){for(const child of [...terrain.children]){child.traverse(o=>{
  box(terrain,174,.2,174,0,-.11,0,0x739477);
  for(const z of state.zones){const field=['track','soccer','park'].includes(z.id);
  box(terrain,z.w,.12,z.d,z.x,.06,z.z,field?0x4d8b55:0x9a9fa4);
- if(!field){ // Open-roof fictional rooms; geometry is visual only.
- const color=0xb6aa9a;
- box(terrain,z.w,3,.35,z.x,1.5,z.z+z.d/2,color);
- box(terrain,.35,3,z.d,z.x-z.w/2,1.5,z.z,color);
- box(terrain,.35,3,z.d,z.x+z.w/2,1.5,z.z,color);
- for(let i=-1;i<=1;i++)box(terrain,2,.8,1,z.x+i*4,.4,z.z+2,0x687d92);
+ if(!field){
+ // Furniture is deferred until its collision geometry is registered.
  }else{box(terrain,z.w*.85,.04,.15,z.x,.15,z.z,0xffffff);box(terrain,.15,.04,z.d*.8,z.x,.15,z.z,0xffffff);}
  }
+ for(const wall of campusWalls(state.zones))box(terrain,wall.w,3,wall.d,wall.x,1.5,wall.z,0xb6aa9a);
  marker=new T.Mesh(new T.RingGeometry(2,2.4,24),new T.MeshBasicMaterial({color:0xffdb55,side:T.DoubleSide}));marker.rotation.x=-Math.PI/2;terrain.add(marker);
  avatar.position.set(state.position.x,0,state.position.z);target.copy(avatar.position);body.material=mat({athlete:0x7358bd,musician:0xc6508e,broadcaster:0x2379ad}[state.role]);status();}
 function status(extra=''){const goal=nextGoal(state),zone=state.zones.find(z=>z.id===goal);marker.visible=!!zone;if(zone)marker.position.set(zone.x,.23,zone.z);$('status').textContent=(goal?'Next destination: '+goal:'All missions completed')+' • XP '+state.xp+extra;}
