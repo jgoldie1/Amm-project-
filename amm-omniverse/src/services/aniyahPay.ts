@@ -114,3 +114,15 @@ export const ANIYAH_LEGACY_POLICY = Object.freeze({
   signedAgreementRequired:true, verifiedTransitionReviewRequired:true,
   ownershipVerified:false, payoutAuthorized:false, status:'planning-only'
 } as const)
+
+// Planning-only allocation; all amounts are integer minor units in one currency.
+export const ANIYAH_CROSS_BORDER_POLICY=Object.freeze({founderBasisPoints:5000,aniyahGrossBasisPoints:5000,familyResponsibilityFromAniyahBasisPoints:1000,permanentSplit:true,customerPrincipalExcluded:true,taxAndObligationsFirst:true,payoutAuthorized:false} as const)
+export function previewCrossBorderAllocation(input:{earnedFeesCents:number;providerCostsCents:number;refundsCents:number;operatingCostsCents:number;taxesAndReservesCents:number}){
+ const values=[input.earnedFeesCents,input.providerCostsCents,input.refundsCents,input.operatingCostsCents,input.taxesAndReservesCents]
+ if(values.some(v=>!Number.isSafeInteger(v)||v<0||v>1000000000000))throw Error('Invalid minor-unit amount')
+ const obligations=values.slice(1).reduce((a,b)=>a+b,0)
+ const distributable=Math.max(0,values[0]-obligations)
+ const founder=Math.floor(distributable/2),aniyahGross=distributable-founder
+ const family=Math.floor(aniyahGross/10),aniyah=aniyahGross-family
+ return {distributableCents:distributable,founderCents:founder,aniyahCents:aniyah,familyResponsibilityCents:family,uncoveredObligationsCents:Math.max(0,obligations-values[0]),status:'planning-only',taxesVerified:false,taxesPaid:false,payoutAuthorized:false,customerPrincipalExcluded:true}
+}

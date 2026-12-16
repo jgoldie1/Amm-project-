@@ -39,3 +39,8 @@ assert.match(service,/const provider = candidates\[0\] \?\? null/,'Unsupported q
 assert.match(center,/Illustrative exchange rate \(not live\)/)
 assert.match(center,/fxRate:sourceCurrency===destinationCurrency\?1:Number\(illustrativeFx\)/)
 assert.match(center,/quote.status==='quoted'\?\x60\$\{quote.destinationCurrency\}/,'Blocked quote must hide recipient estimate')
+
+assert.match(service,/founderBasisPoints:5000,aniyahGrossBasisPoints:5000,familyResponsibilityFromAniyahBasisPoints:1000/)
+assert.match(service,/const family=Math.floor\(aniyahGross\/10\)/)
+assert.match(service,/const distributable=Math.max\(0,values\[0\]-obligations\)/)
+assert.match(service,/taxesVerified:false,taxesPaid:false,payoutAuthorized:false/)
