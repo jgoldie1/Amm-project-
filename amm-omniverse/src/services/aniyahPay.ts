@@ -56,7 +56,7 @@ export function getAniyahProviderCandidates(sourceCurrency:string,destinationCur
   const key = `${source}:${destination}`
   const mapped = corridorMap[key]
   if(mapped){
-    if(!method) return mapped
+    if(!method) return [...mapped]
     const compatible = new Set(routePaymentRails({currency:destination,method}).map(rail=>rail.id))
     return mapped.filter(id=>compatible.has(id))
   }
@@ -75,11 +75,14 @@ export function buildAniyahQuote(input:{amount:number;sourceCurrency:string;dest
   const provider = candidates[0] ?? 'stripe'
   const fxRate = Number.isFinite(input.fxRate) && Number(input.fxRate) > 0 ? Number(input.fxRate) : 1
   const platformFee = aniyahPlatformFee(amount)
-  const providerFeeEstimate = Math.max(0, Number(input.providerFeeEstimate ?? 0))
+  const providerFeeEstimate = Number(input.providerFeeEstimate ?? 0)
   const net = Math.max(0, amount - platformFee - providerFeeEstimate)
   const recipientAmount = Number((net * fxRate).toFixed(2))
   const reasons:string[] = []
-  if(amount <= 0) reasons.push('Enter a transfer amount greater than zero.')
+  if(!Number.isFinite(amount) || amount <= 0 || amount > 10000 || Math.abs(amount*100-Math.round(amount*100))>0.000001) reasons.push('Enter a valid sandbox amount between 0.01 and 10,000 with at most two decimal places.')
+  if(!Number.isFinite(providerFeeEstimate) || providerFeeEstimate<0 || platformFee+providerFeeEstimate>=amount) reasons.push('Fees must be finite and less than the transfer amount.')
+  if(sourceCurrency!==destinationCurrency && !(Number.isFinite(input.fxRate) && Number(input.fxRate)>0)) reasons.push('Cross-border preview requires an explicit illustrative FX rate; no live quote is available.')
+  if(!Number.isFinite(recipientAmount)) reasons.push('Recipient estimate is invalid.')
   if(!corridorMap[`${sourceCurrency}:${destinationCurrency}`]) reasons.push('Corridor needs provider verification before live transfer.')
   if(!candidates.length) reasons.push('No adapter-ready provider supports the selected payment method and destination currency.')
   return {
@@ -87,6 +90,10 @@ export function buildAniyahQuote(input:{amount:number;sourceCurrency:string;dest
     platformFee, providerFeeEstimate, fxRate, recipientAmount,
     status: reasons.length ? 'blocked' : 'quoted', mode:'sandbox', reasons,
   }
+}
+
+export function canReviewAniyahSandbox(quote:AniyahQuote|null,recipient:string,amount:number,sourceCurrency:string,destinationCurrency:string,confirmed:boolean){
+  return Boolean(!confirmed && quote && quote.mode==='sandbox' && quote.status==='quoted' && quote.sendAmount===amount && quote.sourceCurrency===sourceCurrency && quote.destinationCurrency===destinationCurrency && /^[a-zA-Z0-9_-]{1,64}$/.test(recipient.trim()))
 }
 
 export function transferFingerprint(quote:AniyahQuote,recipient:string){

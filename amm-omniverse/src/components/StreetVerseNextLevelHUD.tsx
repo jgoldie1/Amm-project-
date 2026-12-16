@@ -40,7 +40,8 @@ export default function StreetVerseNextLevelHUD({district='CHICAGO • DISTRICT 
      {label:'HoloGPT',icon:'◈',names:['__showHoloGPT'],hint:'Ask, navigate and get mission help.'},
      {label:'Holo Fon',icon:'📱',names:['__showHoloFon'],hint:'Calls, messages, services and world controls.'},
      {label:'Volcano Gaming',icon:'🌋',run:()=>setShowVolcano(true),hint:'Phone + gamepad + TV / AR / VR control bridge.'},
-     {label:'Aniyah Pay',icon:'💸',run:()=>setShowAniyahPay(true),hint:'Send, request, split and cross-border.'},
+     {label:'Aniyah Pay',icon:'💸',run:()=>setShowAniyahPay(true),hint:'Sandbox P2P and cross-border readiness.'},
+     {label:'Family Worlds',icon:'◇',run:()=>{window.location.assign('/quantum-reality-3d.html')},hint:'Open separate fictional family and business mission preview.'},
      {label:'Holoverse',icon:'◎',names:['__showHoloverse'],hint:'Move between connected worlds.'},
    ],
    create:[

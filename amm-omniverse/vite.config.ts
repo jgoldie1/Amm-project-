@@ -75,6 +75,8 @@ export default defineConfig({
         main: fileURLToPath(new URL('./index.html', import.meta.url)),
         streetverseSafe: fileURLToPath(new URL('./streetverse-safe.html', import.meta.url)),
         streetverseGlobalBuilder: fileURLToPath(new URL('./streetverse-global-builder.html', import.meta.url)),
+        quantumRealityPreview: fileURLToPath(new URL('./quantum-reality-preview.html', import.meta.url)),
+        quantumReality3D: fileURLToPath(new URL('./quantum-reality-3d.html', import.meta.url)),
       },
       output: {
         onlyExplicitManualChunks: true,

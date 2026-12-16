@@ -20,3 +20,9 @@ assert.match(hud,/Aniyah Pay/,'StreetVerse HUD must launch Aniyah Pay')
 assert.match(hud,/Holo Fon/,'StreetVerse HUD must retain Holo Fon access')
 
 console.log('Aniyah Pay contract: PASS')
+
+assert.match(service,/!Number\.isFinite\(amount\)/,'Non-finite amounts must be blocked')
+assert.match(service,/Cross-border preview requires an explicit illustrative FX rate/)
+assert.match(center,/if\(!quote\|\|!canConfirm\) return/,'Confirmation must enforce current valid quote')
+assert.match(center,/function invalidateQuote\(\)/,'Quote changes must invalidate prior review')
+assert.match(hud,/quantum-reality-3d\.html/,'Family worlds must have a HUD entry')
