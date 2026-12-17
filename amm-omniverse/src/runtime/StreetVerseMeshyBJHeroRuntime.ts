@@ -217,7 +217,13 @@ function disposeObject(root:THREE.Object3D){
   root.removeFromParent()
 }
 
-export async function loadStreetVerseMeshyBJHero():Promise<StreetVerseMeshyBJHeroHandle|null>{
+export type BJOutfit='suit'|'tee'
+export const bjOutfits={
+  suit:'/tryamm-assets/meshy/characters/BJ_Stubbs_REAL_SUIT_RIGGED_V15.glb',
+  // Historical filename. This original GLB has the black printed T-shirt.
+  tee:'/tryamm-assets/meshy/characters/BJ_Stubbs_V15_Black_Suit_Purple_Shirt_Restore.glb'
+}
+export async function loadStreetVerseMeshyBJHero(outfit?:BJOutfit):Promise<StreetVerseMeshyBJHeroHandle|null>{
   const verifiedPhotoMatch=canClaimPhotoMatched(BJ_MESHY_V6_ASSET.characterId)
   const cityScope=typeof document!=='undefined'?(document.documentElement.dataset.streetverseCity||'global'):'global'
   // Do not wait for an unrelated Meshy API before starting the owned BJ V15 GLB.
@@ -237,10 +243,13 @@ export async function loadStreetVerseMeshyBJHero():Promise<StreetVerseMeshyBJHer
   // Never load a MetaHuman candidate by default; preview is explicitly opted-in.
   const metaHumanPreviewUrl=getPreviewBJMetaHumanUrl()
   // Default to the actual V15 hero; ?bj=legacy preserves a manual fallback.
-  const localImportedBJ=await readLocalCastAsset('bj-stubbs').catch(()=>null)
+  const preferImported=(()=>{
+    try{return new URLSearchParams(location.search).get('accept')==='1'||localStorage.getItem('tryamm:streetverse:cast-source:bj-stubbs')==='device-local'}catch{return false}
+  })()
+  const localImportedBJ=!outfit&&preferImported?await readLocalCastAsset('bj-stubbs').catch(()=>null):null
   const localBJMarker='local-device:bj-stubbs-v15'
-  const candidates=[metaHumanPreviewUrl,...(localImportedBJ?[localBJMarker]:[]),...v15LocalUrls,v15PreviewUrl,published?.url,BJ_MESHY_V6_ASSET.productionUrl,BJ_MESHY_V6_ASSET.legacyProductionUrl,BJ_MESHY_V6_ASSET.url].filter((url):url is string=>Boolean(url))
-  const v15Candidates=new Set<string>([localBJMarker,...v15LocalUrls,...(v15PreviewUrl?[v15PreviewUrl]:[])])
+  const candidates=outfit?[bjOutfits[outfit]]:[metaHumanPreviewUrl,...(localImportedBJ?[localBJMarker]:[]),...v15LocalUrls,v15PreviewUrl,published?.url,BJ_MESHY_V6_ASSET.productionUrl,BJ_MESHY_V6_ASSET.legacyProductionUrl,BJ_MESHY_V6_ASSET.url].filter((url):url is string=>Boolean(url))
+  const v15Candidates=new Set<string>([...Object.values(bjOutfits),localBJMarker,...v15LocalUrls,...(v15PreviewUrl?[v15PreviewUrl]:[])])
   let sourceUrl=''
   let publishedGlb:Awaited<ReturnType<typeof loader.loadAsync>>|null=null
   let usingMetaHumanPreview=false
