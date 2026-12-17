@@ -227,7 +227,7 @@ export async function loadStreetVerseMeshyBJHero():Promise<StreetVerseMeshyBJHer
   // Prefer user-owned recovered rigged V15 files when present in TRYAMM public assets.
   // Missing local files fail quickly and fall back to the existing V15 CDN URL.
   const v15LocalUrls=v15PreviewUrl?[
-    '/tryamm-assets/meshy/characters/BJ_Stubbs_V15_Black_Suit_Purple_Shirt_Restore.glb',
+    '/tryamm-assets/meshy/characters/BJ_Stubbs_REAL_SUIT_RIGGED_V15.glb',
     '/tryamm-assets/meshy/characters/BJ_STUBBS_V15_MOTION_ENHANCED.glb',
   ]:[]
   const published=v15PreviewUrl?null:await Promise.race([
