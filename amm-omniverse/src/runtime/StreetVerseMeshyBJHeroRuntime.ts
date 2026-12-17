@@ -126,12 +126,12 @@ const BJ_FACE_MORPHS:ReadonlyArray<[keyof BJFacePose,RegExp[]]>=[
   ['cheekRaise',[/cheek.?squint/i,/cheek.?raise/i]],
   // V14 GLB adds seven deliberate mouth targets; these are not audio-verified lip sync.
   ['visemeAA',[/^viseme_aa$/i]],
-  ['visemeEE',[/^viseme_(ee|e)$/i]],
-  ['visemeOH',[/^viseme_(oh|o)$/i]],
-  ['visemeOO',[/^viseme_u$/i]],
-  ['visemePP',[/^viseme_pp$/i]],
-  ['visemeFF',[/^viseme_ff$/i]],
-  ['visemeTH',[/^viseme_th$/i]],
+  ['visemeEE',[/^viseme_EE$/i,/^viseme_E$/i]],
+  ['visemeOH',[/^viseme_OH$/i,/^viseme_O$/i]],
+  ['visemeOO',[/^viseme_U$/i]],
+  ['visemePP',[/^viseme_PP$/i]],
+  ['visemeFF',[/^viseme_FF$/i]],
+  ['visemeTH',[/^viseme_TH$/i]],
   ['visemeMBP',[/^viseme_mbp$/i]],
   ['visemeFV',[/^viseme_fv$/i]],
   ['visemeL',[/^viseme_l$/i]],
@@ -239,7 +239,7 @@ export async function loadStreetVerseMeshyBJHero():Promise<StreetVerseMeshyBJHer
   // Default to the actual V15 hero; ?bj=legacy preserves a manual fallback.
   const localImportedBJ=await readLocalCastAsset('bj-stubbs').catch(()=>null)
   const localBJMarker='local-device:bj-stubbs-v15'
-  const candidates=[...(localImportedBJ?[localBJMarker]:[]),...v15LocalUrls,v15PreviewUrl,metaHumanPreviewUrl,published?.url,BJ_MESHY_V6_ASSET.productionUrl,BJ_MESHY_V6_ASSET.legacyProductionUrl,BJ_MESHY_V6_ASSET.url].filter((url):url is string=>Boolean(url))
+  const candidates=[metaHumanPreviewUrl,...(localImportedBJ?[localBJMarker]:[]),...v15LocalUrls,v15PreviewUrl,published?.url,BJ_MESHY_V6_ASSET.productionUrl,BJ_MESHY_V6_ASSET.legacyProductionUrl,BJ_MESHY_V6_ASSET.url].filter((url):url is string=>Boolean(url))
   const v15Candidates=new Set<string>([localBJMarker,...v15LocalUrls,...(v15PreviewUrl?[v15PreviewUrl]:[])])
   let sourceUrl=''
   let publishedGlb:Awaited<ReturnType<typeof loader.loadAsync>>|null=null
@@ -494,9 +494,9 @@ export async function loadStreetVerseMeshyBJHero():Promise<StreetVerseMeshyBJHer
     let gestureUntil=0
     let previousNow=performance.now()
     const gesturePatterns:Record<BJGesture,RegExp>={
-      'nod':/BJ_V15_(?:ListenAndNod|Listening_Nod)/i,
-      'look-around':/BJ_V15_(?:LookAround|Observe_Left_Right)/i,
-      'acknowledge':/BJ_V15_(?:AcknowledgeAndSmile|Conversational_Gesture)/i,
+      'nod':/BJ_V15_ListenAndNod|BJ_V15_Listening_Nod/i,
+      'look-around':/BJ_V15_LookAround|BJ_V15_Observe_Left_Right/i,
+      'acknowledge':/BJ_V15_AcknowledgeAndSmile|BJ_V15_Conversational_Gesture/i,
       'converse':/BJ_V14_Speaking_Visemes/i,
       'greet':/BJ_Greeting_Wave/i,
     }
