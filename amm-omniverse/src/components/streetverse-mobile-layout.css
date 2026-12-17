@@ -496,3 +496,12 @@ body:has([data-streetverse-world-root]) aside[style*="2147483647"]:has(> button[
 }
 [data-streetverse-world-root] { box-sizing: border-box; max-width: none !important; max-height: none !important; }
 [data-streetverse-world-root] > canvas { position: absolute; inset: 0; margin: 0; max-width: none !important; max-height: none !important; }
+
+/* Keep the mission and the navigation controls in separate rows. */
+@media (max-width: 540px) and (orientation: portrait) {
+  [data-streetverse-world-root][data-hud-focus="true"] [data-streetverse-mission] {
+    top: calc(env(safe-area-inset-top, 0px) + 102px) !important;
+    font-size: 12px !important;
+    max-height: 48px !important;
+  }
+}
