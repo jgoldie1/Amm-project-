@@ -35,7 +35,54 @@ jobs:
           # Do not require an empty React root. Production intentionally renders a
           # startup canary inside #root before the application bundle hydrates.
           if [ "$ROOT_CODE" = "200" ] && grep -Eqi '<div[^>]+id="root"' /tmp/root.html; then ROOT_OK=true; fi
-          if [ "$STREET_CODE" = "200" ] && grep -Eqi 'TRYAMM StreetVerse Safe World|streetverseSafe-' /tmp/streetverse.html; then STREET_OK=true; fi
+          # SPA route hydrates after the initial HTML. Require both live controls.
+          if [ "$STREET_CODE" = "200" ] && timeout 65s node <<'NODE'
+          const {spawn}=require('node:child_process')
+          const fs=require('node:fs'), os=require('node:os'), path=require('node:path')
+          const dir=fs.mkdtempSync(path.join(os.tmpdir(),'street-check-'))
+          const chrome=spawn('google-chrome',['--headless=new','--remote-debugging-pipe','--no-first-run','--user-data-dir='+dir,'about:blank'],{stdio:['ignore','ignore','ignore','pipe','pipe'],env:{HOME:dir,PATH:process.env.PATH}})
+          process.exitCode=1
+          let seq=0,buf=''
+          const pending=new Map()
+          chrome.stdio[4].setEncoding('utf8').on('data',chunk=>{
+            buf+=chunk
+            const messages=buf.split('\0')
+            buf=messages.pop()
+            for(const line of messages){
+              const m=JSON.parse(line)
+              if(pending.has(m.id)){pending.get(m.id)(m);pending.delete(m.id)}
+            }
+          })
+          async function call(method,params={},sessionId){
+            const id=++seq
+            const reply=new Promise(resolve=>pending.set(id,resolve))
+            chrome.stdio[3].write(JSON.stringify({id,method,params,sessionId})+'\0')
+            const m=await reply
+            if(m.error)throw Error(method)
+            return m.result
+          }
+          async function check(){
+            const {targetId}=await call('Target.createTarget',{url:'about:blank'})
+            const {sessionId}=await call('Target.attachToTarget',{targetId,flatten:true})
+            const url='https://tryamm.online/streetverse'
+            const nav=await call('Page.navigate',{url},sessionId)
+            if(nav.errorText)throw Error(nav.errorText)
+            const expression=`location.href==='https://tryamm.online/streetverse' &&
+              [...document.querySelectorAll('[aria-label]')].some(e=>/streetverse analog joystick/i.test(e.getAttribute('aria-label')) && e.getClientRects().length>0) &&
+              [...document.querySelectorAll('button')].some(e=>e.getClientRects().length>0 && /hologpt/i.test(e.innerText+' '+e.getAttribute('aria-label')))`
+            for(let i=0;i<40;i++){
+              const {result}=await call('Runtime.evaluate',{expression},sessionId)
+              if(result?.value===true){process.exitCode=0;return}
+              await new Promise(r=>setTimeout(r,1000))
+            }
+            throw Error('Missing rendered joystick or HoloGPT control')
+          }
+          check().catch(e=>{console.error(e.message);process.exitCode=1}).finally(()=>{
+            chrome.kill()
+            chrome.once('exit',()=>fs.rmSync(dir,{recursive:true,force:true}))
+          })
+          NODE
+          then STREET_OK=true; fi
           if [ "$HEALTH_CODE" = "200" ] && jq -e '.ok == true' /tmp/health.json >/dev/null 2>&1; then HEALTH_OK=true; fi
           if [ "$SELFTEST_CODE" = "200" ] && jq -e '.ok == true and .degraded == false' /tmp/selftest.json >/dev/null 2>&1; then AI_OK=true; fi
 
