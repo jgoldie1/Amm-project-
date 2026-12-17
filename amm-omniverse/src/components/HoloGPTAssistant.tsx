@@ -1,3 +1,4 @@
+import ServiceDialog from './ServiceDialog'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import JarvisLocalPanel from './JarvisLocalPanel'
 import HoloHumanVoice from './HoloHumanVoice'
@@ -226,7 +227,7 @@ export default function HoloGPTAssistant({guide:modalGuide,onDismiss,showLaunche
   const statusColor=health?.ok?'#78ffb4':'#e8b944'
   const panel=(
       <div onClick={e=>e.stopPropagation()} style={{width:character?'100%':'min(96vw,460px)',height:character?'clamp(600px,85dvh,730px)':'min(82vh,690px)',background:'linear-gradient(160deg,#06101a,#080615)',border:'1px solid #4fe3ff77',borderRadius:22,display:'flex',flexDirection:'column',overflowY:'auto',boxShadow:'0 28px 90px #000d'}}>
-        <header style={{padding:'14px 16px',borderBottom:'1px solid #4fe3ff22',display:'flex',alignItems:'center',gap:10}}><div style={{fontSize:27}}>◈</div><div style={{flex:1}}><div style={{color:'#fff',fontWeight:950}}>HoloGPT{guide && ' · '+guide}</div><div role="status" style={{fontSize:9,color:statusColor,fontFamily:'monospace'}}>{status}{health?.provider?` · ${health.provider}`:''}</div></div>{!character&&<button aria-label="Close HoloGPT" onClick={()=>{setOpen(false);onDismiss?.()}} style={{background:'transparent',border:'1px solid #334',color:'#fff',borderRadius:'50%',width:34,height:34,cursor:'pointer'}}>×</button>}</header>
+        <header style={{padding:'14px 16px',borderBottom:'1px solid #4fe3ff22',display:'flex',alignItems:'center',gap:10}}><div style={{fontSize:27}}>◈</div><div style={{flex:1}}><div style={{color:'#fff',fontWeight:950}}>HoloGPT{guide && ' · '+guide}</div><div role="status" style={{fontSize:9,color:statusColor,fontFamily:'monospace'}}>{status}{health?.provider?` · ${health.provider}`:''}</div></div>{!character&&<button aria-label="Close HoloGPT" onClick={()=>{setOpen(false);onDismiss?.()}} style={{background:'transparent',border:'1px solid #334',color:'#fff',borderRadius:'50%',width:48,height:48,flexShrink:0,cursor:'pointer'}}>×</button>}</header>
         <button type="button" aria-pressed={jarvisLocal} disabled={busy||listening} onClick={()=>setJarvisLocal(value=>!value)}
           style={{minHeight:44,margin:'8px 12px',borderRadius:10,border:'1px solid #7ce3ef',background:'#123048',color:'#fff'}}>
           {jarvisLocal?'Return to HoloGPT':'Open Jarvis Local'}
@@ -284,8 +285,8 @@ export default function HoloGPTAssistant({guide:modalGuide,onDismiss,showLaunche
   if(character)return panel
   return <>
     {showLauncher&&<button aria-label="Open HoloGPT" onClick={()=>setOpen(true)} style={{position:'fixed',right:12,bottom:18,zIndex:10030,border:'1px solid #4fe3ffaa',borderRadius:999,padding:'12px 16px',background:'linear-gradient(135deg,#061c29,#171128)',color:'#4fe3ff',fontFamily:'monospace',fontWeight:950,fontSize:11,cursor:'pointer',boxShadow:'0 0 28px #4fe3ff33'}}>◈ HOLOGPT</button>}
-    {open&&<div role="dialog" aria-label="HoloGPT" style={{position:'fixed',inset:0,zIndex:12000,background:'rgba(1,3,10,.82)',backdropFilter:'blur(8px)',display:'flex',alignItems:'flex-end',justifyContent:'flex-end',padding:12}} onClick={()=>{setOpen(false);onDismiss?.()}}>
+    {open&&<ServiceDialog label="HoloGPT" dismiss={()=>{setOpen(false);onDismiss?.()}}><div style={{position:'fixed',inset:0,zIndex:12000,background:'rgba(1,3,10,.82)',backdropFilter:'blur(8px)',display:'flex',alignItems:'flex-end',justifyContent:'flex-end',padding:12}} onClick={()=>{setOpen(false);onDismiss?.()}}>
       {panel}
-    </div>}
+    </div></ServiceDialog>}
   </>
 }

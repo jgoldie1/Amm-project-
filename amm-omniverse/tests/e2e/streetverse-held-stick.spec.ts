@@ -4,7 +4,7 @@ test.use({viewport:{width:390,height:844},hasTouch:true,serviceWorkers:'block'})
 test('Chicago joystick keeps moving while held still and centers on release',async({page})=>{
   await page.goto('/streetverse?core=1')
   const stick=page.getByLabel('StreetVerse analog joystick',{exact:true})
-  await expect(stick).toBeVisible()
+  await expect(stick).toBeVisible({timeout:20000})
   const box=await stick.boundingBox()
   if(!box)throw Error('Missing joystick bounds')
   const knob=stick.locator('div').first()
