@@ -7,3 +7,10 @@ assert.throws(()=>requestFor('x'.repeat(601)))
 assert.equal(requestFor('hello').history.length,0)
 assert.equal(requestFor('next',{question:'why',answer:'ok'}).history.length,2)
 console.log('10 assertions passed')
+
+import {directAnswer} from '../src/bennyCore.ts'
+const valid={provider:'openai',ok:true,authenticated:true,degraded:false,answer:'Hello'}
+assert.equal(requestFor('Hi').providerPreference,'openai')
+assert.equal(directAnswer(valid),'Hello')
+for(const change of [{provider:'auto'},{ok:false},{authenticated:false},{degraded:true},{answer:''}])assert.throws(()=>directAnswer({...valid,...change}))
+console.log('7 provider checks passed')
