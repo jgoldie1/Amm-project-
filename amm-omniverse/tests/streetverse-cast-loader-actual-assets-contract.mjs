@@ -13,7 +13,7 @@ test('late scenery may never overwrite early real Jacobie or LaTeasia character'
  assert.match(world,/if\(eagerRecoveredId\)void loadRecoveredPlayable\(eagerRecoveredId\)/)
 })
 test('diagnostic directly checks actual deployed GLB responses',()=>{
- for(const file of ['Jacobie_Stubbs_12_Motions_Restore.glb','LaTeasia_Monroe_7_Motions_Diagnostic.glb'])assert.ok(checker.includes(file))
+ for(const file of ['Jacobie_Stubbs_12_Motions_Restore.glb','LaTeasia_Monroe_Textured_Seven_Motion_Recovery.glb'])assert.ok(checker.includes(file))
  assert.match(checker,/fetch\(url,\{cache:'no-store',signal:controller.signal\}\)/)
  assert.match(checker,/GLB header length mismatch/)
  assert.match(checker,/asset\.animations/)

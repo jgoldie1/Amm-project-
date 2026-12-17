@@ -24,8 +24,8 @@ export function installStreetVerseThreeCastStage(scene:THREE.Scene,cityCollision
  const result=(status:string,detail:Record<string,unknown>={})=>{if(!disposed)window.dispatchEvent(new CustomEvent('tryamm:streetverse-cast-stage-result',{detail:{status,...detail}}))}
  let disposed=false,loading=false,frame=0,last=performance.now(),lastFrame=0
  const choose=(actor:Actor,kind:Action)=>{
-  const pattern=kind==='jump'||kind==='vault'||kind==='hop'?/jumprun|jump|vault|hop/i:kind==='run'?/run|jog/i:/walk|locomotion/i
-  const clip=actor.clips.find(c=>pattern.test(c.name))||actor.clips.find(c=>/idle|stand/i.test(c.name))||actor.clips[0]
+  const pattern=kind==='jump'||kind==='vault'||kind==='hop'?/jumprun|jump|vault|hop/i:kind==='run'?/^(?!.*jump).*(run|jog|sprint)/i:/walk|locomotion/i
+  const clip=(kind==='run'&&actor.clips.find(c=>/^run$/i.test(c.name)))||actor.clips.find(c=>pattern.test(c.name))||actor.clips.find(c=>/idle|stand/i.test(c.name))||actor.clips[0]
   if(!clip)return false
   const action=actor.mixer.clipAction(clip);action.enabled=true
   action.reset().play()

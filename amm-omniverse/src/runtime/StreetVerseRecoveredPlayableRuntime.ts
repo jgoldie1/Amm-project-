@@ -82,11 +82,11 @@ export async function loadRecoveredPlayable(id:RecoveredPlayableId):Promise<Reco
    source='app-asset'
    // A binary asset can be omitted by the hosting pipeline even when it exists
    // in GitHub. Try the hosted GLB first, then the repository's raw original.
-   // LaTeasia's approved textured recovery has its own versioned path; it is
+   // LaTeasia's experimental textured recovery has its own versioned path; it is
    // NEVER misrepresented as installed when it returns a 404.
    const repoRoot='https://raw.githubusercontent.com/jgoldie1/Amm-project-/feature/ai-commons-one-push-20261118/amm-omniverse/public'
    const candidates=id==='lateasia-monroe'
-     ? ['/tryamm-assets/meshy/characters/LaTeasia_Monroe_Textured_Seven_Motion_Recovery.glb',entry.url,repoRoot+entry.url]
+     ? [entry.url,repoRoot+entry.url,'/tryamm-assets/meshy/characters/LaTeasia_Monroe_7_Motions_Diagnostic.glb']
      : [entry.url,repoRoot+entry.url]
    const attempts:string[]=[]
    for(const candidate of candidates){
@@ -121,6 +121,12 @@ export async function loadRecoveredPlayable(id:RecoveredPlayableId):Promise<Reco
  // A player position update must not erase the original model's centering,
  // skeleton transforms or grounded feet.
  const model=gltf.scene
+ // Correct only the known nine-joint recovery, leaving owner imports untouched.
+ if(id==='lateasia-monroe'&&source==='app-asset'&&clips.some(c=>c.name==='SalonStyle_LeftArm_DIAGNOSTIC')){
+   model.rotation.order='YXZ'
+   model.rotation.y=-Math.PI/2
+   model.rotation.z=.32
+ }
  let fitted:{height:number;scale:number;sourceHeight:number}
  try{fitted=fitRecoveredCharacter(model)}catch(error){fail('Rig framing failed: '+String(error).slice(0,160));return null}
  const object=new THREE.Group()
@@ -133,7 +139,7 @@ export async function loadRecoveredPlayable(id:RecoveredPlayableId):Promise<Reco
  })
  object.userData={recoveredPlayable:true,characterId:id,displayName:entry.name,source,clipCount:clips.length,
    textureVerified:hasPhotoTextures,diagnosticAppearance:id==='lateasia-monroe'&&!hasPhotoTextures,
-   experimentalSkinTransfer:id==='lateasia-monroe'&&hasPhotoTextures&&source==='device-local',
+   experimentalSkinTransfer:id==='lateasia-monroe'&&hasPhotoTextures,
    likenessVerified:false,visualHeightMeters:fitted.height,modelScaleCorrection:fitted.scale,sourcePosedHeightMeters:fitted.sourceHeight}
  object.add(model)
  object.traverse(node=>{
@@ -150,7 +156,7 @@ export async function loadRecoveredPlayable(id:RecoveredPlayableId):Promise<Reco
  const map={
    idle:find([/idle/i,/stand/i,/breath/i]),
    walk:find([/walk/i,/locomotion/i]),
-   run:find([/run/i,/jog/i,/sprint/i]),
+   run:find([/^run$/i])||find([/^(?!.*jump).*run/i,/jog/i,/sprint/i]),
  }
  let active:THREE.AnimationAction|null=null
  let activeName=''

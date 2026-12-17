@@ -558,9 +558,9 @@ export default function StreetVerseNearWest3D(){
   return()=>window.removeEventListener('tryamm:bj-meshy-v6-ready',onBJReady)
  },[])
  const bjGestureOptions=[
-  {id:'look-around',label:'LOOK AROUND',clip:/BJ_V15_LookAround/i},
-  {id:'nod',label:'NOD YES',clip:/BJ_V15_ListenAndNod/i},
-  {id:'acknowledge',label:'SMILE',clip:/BJ_V15_AcknowledgeAndSmile/i},
+  {id:'look-around',label:'LOOK AROUND',clip:/BJ_V15_LookAround|BJ_V15_Observe_Left_Right/i},
+  {id:'nod',label:'NOD YES',clip:/BJ_V15_ListenAndNod|BJ_V15_Listening_Nod/i},
+  {id:'acknowledge',label:'ACKNOWLEDGE',clip:/BJ_V15_AcknowledgeAndSmile|BJ_V15_Conversational_Gesture/i},
   {id:'greet',label:'WAVE',clip:/BJ_Greeting_Wave/i},
  ] as const
  const playBJGesture=(gesture:(typeof bjGestureOptions)[number])=>{

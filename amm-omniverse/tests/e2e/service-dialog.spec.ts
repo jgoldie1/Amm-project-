@@ -8,7 +8,7 @@ test('service dialogs shield game controls and reopen',async({page})=>{
   for(const name of ['HoloGPT','HoloGPT','TRYAMM Connect']){
     await page.evaluate(n=>n==='HoloGPT'?(window as any).__showHoloGPT():(window as any).__showTryAMMConnect(),name)
     const dialog=page.getByRole('dialog',{name,exact:true})
-    await expect(dialog).toBeVisible()
+    await expect(dialog).toBeVisible({timeout:15000})
     expect(await dialog.evaluate(el=>el.matches(':modal') && el.contains(document.elementFromPoint(24,24)))).toBe(true)
     if(name==='HoloGPT')await dialog.getByLabel('Close HoloGPT').click()
     else await page.keyboard.press('Escape')

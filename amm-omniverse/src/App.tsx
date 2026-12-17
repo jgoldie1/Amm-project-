@@ -227,7 +227,11 @@ export default function App() {
   ;(window as any).__showPricing = () => setShowPricing(true)
   ;(window as any).__showHoloverse = () => setShowHoloverse(true)
   ;(window as any).__showBennie = () => setShowBennie(true)
-  ;(window as any).__showHoloGPT = () => { setShowHoloGPT(true); window.dispatchEvent(new Event('tryamm:open-hologpt')) }
+  ;(window as any).__showHoloGPT = () => {
+    if(document.querySelector('button[aria-label="Open HoloGPT"]')) {
+      window.dispatchEvent(new Event('tryamm:open-hologpt'))
+    } else setShowHoloGPT(true)
+  }
   ;(window as any).__showMobility360 = () => { window.location.href='/mobility360.html' }
   ;(window as any).__showProAudio = () => setShowProAudio(true)
   ;(window as any).__showOmniverse = () => setShowOmniverse(true)
@@ -428,7 +432,7 @@ export default function App() {
         {showHoloCore && <HoloCoreCenter onClose={() => setShowHoloCore(false)} />}
         {showHoloServices && <HoloServicesHub onClose={() => setShowHoloServices(false)} />}
         {showOmniWear && <OmniWearCenter onClose={() => setShowOmniWear(false)} />}
-        {showConnect && <TryAMMConnectCenter onClose={() => setShowConnect(false)} />}
+        {showConnect && <Suspense fallback={null}><TryAMMConnectCenter onClose={() => setShowConnect(false)} /></Suspense>}
         {showCafe && <AICafeRestaurant onClose={() => setShowCafe(false)} />}
         {showSchoolNetwork && <SchoolNetworkPortal onClose={() => setShowSchoolNetwork(false)} />}
         {showAdvanced && <AdvancedWorldSystems onClose={() => setShowAdvanced(false)} />}
@@ -451,7 +455,7 @@ export default function App() {
         {showHoloPlayCard && <HoloPlayCard onClose={() => setShowHoloPlayCard(false)} />}
         {showCrossVerseEconomy && <CrossVerseCreatorEconomyCenter onClose={() => setShowCrossVerseEconomy(false)} />}
         {showTryammTv && <TryammTvHome onClose={() => setShowTryammTv(false)} />}
-        {showHoloGPT && <HoloGPTAssistant showLauncher={false} openOnMount onDismiss={()=>setShowHoloGPT(false)} />}
+        {showHoloGPT && <Suspense fallback={null}><HoloGPTAssistant showLauncher={false} openOnMount onDismiss={()=>setShowHoloGPT(false)} /></Suspense>}
         {showBJViewer && <BJStubbsV7Viewer onClose={() => {setShowBJViewer(false); if(window.location.pathname.startsWith('/bj-')) window.location.href='/streetverse'}} />}
 
         {showSwipeTip && signedIn && <SwipeTutorial onDismiss={() => {setShowSwipeTip(false);localStorage.setItem('amm_swiped','1')}} />}
