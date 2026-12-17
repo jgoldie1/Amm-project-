@@ -39,7 +39,7 @@ must(hero.includes("resolvePublishedMeshyAsset('sv-bj-stubbs-v6'"),'BJ runtime m
 // Verify their priority, plus published Meshy and legacy fallback ordering, without
 // requiring an obsolete hard-coded expression.
 const candidateLine=hero.split('\n').find(line=>line.includes('const candidates='))||''
-const inOrder=['localBJMarker','...v15LocalUrls','v15PreviewUrl','metaHumanPreviewUrl','published?.url','BJ_MESHY_V6_ASSET.productionUrl','BJ_MESHY_V6_ASSET.legacyProductionUrl','BJ_MESHY_V6_ASSET.url']
+const inOrder=['bjOutfits[outfit]','metaHumanPreviewUrl','localBJMarker','...v15LocalUrls','v15PreviewUrl','published?.url','BJ_MESHY_V6_ASSET.productionUrl','BJ_MESHY_V6_ASSET.legacyProductionUrl','BJ_MESHY_V6_ASSET.url']
 let cursor=-1
 for(const candidate of inOrder){
   const next=candidateLine.indexOf(candidate,cursor+1)

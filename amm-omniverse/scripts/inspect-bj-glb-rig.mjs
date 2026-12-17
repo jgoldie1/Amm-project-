@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 
-const restored='public/tryamm-assets/meshy/characters/BJ_Stubbs_V15_Black_Suit_Purple_Shirt_Restore.glb'
+const restored='public/tryamm-assets/meshy/characters/BJ_Stubbs_REAL_SUIT_RIGGED_V15.glb'
 const legacy='public/tryamm-assets/meshy/characters/SV_HERO_BJ_STUBBS_V12.glb'
 const file=process.argv[2]||(fs.existsSync(restored)?restored:legacy)
 if(!fs.existsSync(file)){console.error('BJ RIG AUDIT FAIL: GLB missing:',file);process.exit(1)}

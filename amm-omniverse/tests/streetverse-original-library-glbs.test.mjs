@@ -56,3 +56,12 @@ test('game uses original model in Greenville and keeps the animated player visib
  assert.match(player,/object\.add\(model\)/,'model rig is grouped under a movable root')
  assert.match(world,/characterId:recoveredPlayableHandle\?\.id\|\|'bj-stubbs'/,'movement evidence follows actual actor')
 })
+test('BJ wears the restored black suit with purple shirt and satin lapels',()=>{
+ const glb=loadOriginal(manifest.models.find(x=>x.id==='bj-stubbs'))
+ const used=new Set(glb.meshes.flatMap(m=>m.primitives.map(p=>glb.materials[p.material]?.name)))
+ for(const material of ['BJ_RESTORED_SUIT_BASE_TORSO_AND_SHOULDERS','BJ_RESTORED_SUIT_SLEEVES','BJ_RESTORED_BLACK_SUIT_TROUSERS','BJ_RESTORED_RICH_PURPLE_SHIRT','BJ_RESTORED_SATIN_BLACK_LAPELS']){
+   assert.ok(used.has(material),material)
+ }
+ assert.equal(glb.animations.length,8)
+ assert.ok(glb.animations.some(c=>/walk/i.test(c.name)))
+})

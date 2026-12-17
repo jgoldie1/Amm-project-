@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>StreetVerse original character asset check</title><style>body{margin:0;background:#091625;color:#f5f7fb;font:18px system-ui;padding:clamp(14px,4vw,32px)}main{max-width:760px;margin:auto}h1{font-size:clamp(25px,5vw,38px)}.panel{background:#12283d;border:1px solid #526b80;border-radius:20px;padding:18px;margin:15px 0}.panel p{overflow-wrap:anywhere;line-height:1.5}button,a.action{box-sizing:border-box;min-height:58px;display:block;width:100%;border-radius:13px;background:#6f45ad;color:#fff;font:800 18px system-ui;padding:15px;text-align:center;border:2px solid #d9c2fa;margin:12px 0;text-decoration:none;cursor:pointer}.pass{color:#9cf3b6}.fail{color:#ffb89a}.pending{color:#f2e49a}small{line-height:1.5;color:#c6d2e0}</style></head><body><main><h1>StreetVerse 3D character file check</h1><p>Verifies the real model bytes on this exact website. Does not claim visual likeness or certify graphics hardware.</p><button id="run">ONE PUSH — CHECK BOTH CHARACTER FILES</button><div id="results" aria-live="polite" role="status"></div><button id="export" disabled>DOWNLOAD TEST REPORT</button><a class="action" href="/streetverse?core=1&character=jacobie&world=greenville&graphics=character">OPEN JACOBIE GAME</a><a class="action" href="/streetverse?core=1&character=lateasia&graphics=character">OPEN LATEASIA GAME</a><small>Original models: Jacobie is the textured, 12-motion Library restore. The hosted LaTeasia model is a 7-motion untextured diagnostic, not an approved final likeness.</small></main><script>
 const files=[
- {id:'bj-stubbs',name:'BJ Stubbs',file:'BJ_Stubbs_V15_Black_Suit_Purple_Shirt_Restore.glb',size:6220868,expectedAnimations:9,expectedImages:6},
+ {id:'bj-stubbs',name:'BJ Stubbs',file:'BJ_Stubbs_REAL_SUIT_RIGGED_V15.glb',size:6227396,expectedAnimations:8,expectedImages:6},
  {id:'jacobie-stubbs',name:'Jacobie Stubbs',file:'Jacobie_Stubbs_12_Motions_Restore.glb',size:7860680,expectedAnimations:12,expectedImages:3},
  {id:'lateasia-monroe',name:'LaTeasia Monroe',file:'LaTeasia_Monroe_Textured_Seven_Motion_Recovery.glb',size:3721476,expectedAnimations:7,expectedImages:3},
 ];
@@ -22,6 +22,12 @@ const check=async item=>{
   const asset=JSON.parse(new TextDecoder().decode(new Uint8Array(bytes,20,jsonSize)));
   const animations=(asset.animations||[]).length,skins=(asset.skins||[]).length,images=(asset.images||[]).length,meshes=(asset.meshes||[]).length;
   if(bytes.byteLength!==item.size||animations!==item.expectedAnimations||images!==item.expectedImages||skins<1||meshes<1)throw Error('Unexpected original: '+bytes.byteLength+' bytes, '+animations+' animations, '+images+' images, '+skins+' skins');
+  if(item.id==='bj-stubbs'){
+    const used=new Set(asset.meshes.flatMap(m=>m.primitives.map(p=>asset.materials[p.material]?.name)));
+    for(const name of ['BJ_RESTORED_SUIT_BASE_TORSO_AND_SHOULDERS','BJ_RESTORED_SUIT_SLEEVES','BJ_RESTORED_BLACK_SUIT_TROUSERS','BJ_RESTORED_RICH_PURPLE_SHIRT','BJ_RESTORED_SATIN_BLACK_LAPELS']){
+      if(!used.has(name))throw Error('BJ wardrobe mismatch: '+name);
+    }
+  }
   return {id:item.id,status:'PASS',http:response.status,bytes:bytes.byteLength,animations,skins,images,meshes,contentType:ct,url};
  }catch(error){return{id:item.id,status:'FAIL',reason:String(error),url}}
  finally{clearTimeout(timer)}

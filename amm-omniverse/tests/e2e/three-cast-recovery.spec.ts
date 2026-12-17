@@ -1,6 +1,6 @@
 import {test,expect} from '@playwright/test'
 test.use({viewport:{width:390,height:844},hasTouch:true,serviceWorkers:'block'})
-for(const [id,clips] of [['bj-stubbs',9],['jacobie-stubbs',12],['lateasia-monroe',7]] as const){
+for(const [id,clips] of [['bj-stubbs',8],['jacobie-stubbs',12],['lateasia-monroe',7]] as const){
  test('mount recovered '+id,async({page})=>{
   test.setTimeout(65000)
   await page.addInitScript(()=>{
@@ -17,7 +17,10 @@ for(const [id,clips] of [['bj-stubbs',9],['jacobie-stubbs',12],['lateasia-monroe
   await expect(root).toHaveAttribute(attr,/characterId/,{timeout:45000})
   const data=JSON.parse((await root.getAttribute(attr))!)
   expect(data.animationCount??data.clipCount).toBeGreaterThanOrEqual(clips)
-  if(id==='bj-stubbs')expect(data.skinnedMeshCount).toBeGreaterThan(0)
+  if(id==='bj-stubbs'){
+    expect(data.skinnedMeshCount).toBeGreaterThan(0)
+    expect(data.sourceUrl).toContain('BJ_Stubbs_REAL_SUIT_RIGGED_V15.glb')
+  }
   else expect(data.textureVerified).toBe(true)
   await page.screenshot({path:test.info().outputPath(id+'.png')})
  })
