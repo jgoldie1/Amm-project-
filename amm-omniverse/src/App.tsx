@@ -451,7 +451,7 @@ export default function App() {
         {showHoloPlayCard && <HoloPlayCard onClose={() => setShowHoloPlayCard(false)} />}
         {showCrossVerseEconomy && <CrossVerseCreatorEconomyCenter onClose={() => setShowCrossVerseEconomy(false)} />}
         {showTryammTv && <TryammTvHome onClose={() => setShowTryammTv(false)} />}
-        {showHoloGPT && <HoloGPTAssistant showLauncher={false} openOnMount />}
+        {showHoloGPT && <HoloGPTAssistant showLauncher={false} openOnMount onDismiss={()=>setShowHoloGPT(false)} />}
         {showBJViewer && <BJStubbsV7Viewer onClose={() => {setShowBJViewer(false); if(window.location.pathname.startsWith('/bj-')) window.location.href='/streetverse'}} />}
 
         {showSwipeTip && signedIn && <SwipeTutorial onDismiss={() => {setShowSwipeTip(false);localStorage.setItem('amm_swiped','1')}} />}
