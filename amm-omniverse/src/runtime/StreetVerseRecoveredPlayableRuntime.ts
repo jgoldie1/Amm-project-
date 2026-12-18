@@ -85,9 +85,7 @@ export async function loadRecoveredPlayable(id:RecoveredPlayableId):Promise<Reco
    // LaTeasia's experimental textured recovery has its own versioned path; it is
    // NEVER misrepresented as installed when it returns a 404.
    const repoRoot='https://raw.githubusercontent.com/jgoldie1/Amm-project-/feature/ai-commons-one-push-20261118/amm-omniverse/public'
-   const candidates=id==='lateasia-monroe'
-     ? [entry.url,repoRoot+entry.url,'/tryamm-assets/meshy/characters/LaTeasia_Monroe_7_Motions_Diagnostic.glb']
-     : [entry.url,repoRoot+entry.url]
+   const candidates=[entry.url,repoRoot+entry.url]
    const attempts:string[]=[]
    for(const candidate of candidates){
      const controller=new AbortController()
@@ -137,6 +135,14 @@ export async function loadRecoveredPlayable(id:RecoveredPlayableId):Promise<Reco
    const materials=Array.isArray(node.material)?node.material:[node.material]
    if(materials.some(m=>m instanceof THREE.MeshStandardMaterial&&Boolean(m.map)))hasPhotoTextures=true
  })
+ if(id==='lateasia-monroe'&&!hasPhotoTextures){
+   model.traverse(node=>{if(node instanceof THREE.Mesh){
+     node.geometry.dispose()
+     for(const material of Array.isArray(node.material)?node.material:[node.material])material.dispose()
+   }})
+   fail('LaTeasia texture missing. Diagnostic mesh blocked.')
+   return null
+ }
  object.userData={recoveredPlayable:true,characterId:id,displayName:entry.name,source,clipCount:clips.length,
    textureVerified:hasPhotoTextures,diagnosticAppearance:id==='lateasia-monroe'&&!hasPhotoTextures,
    experimentalSkinTransfer:id==='lateasia-monroe'&&hasPhotoTextures,

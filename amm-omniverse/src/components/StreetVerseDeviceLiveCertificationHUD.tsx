@@ -35,7 +35,7 @@ export default function StreetVerseDeviceLiveCertificationHUD(){
   const url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}))
   const a=document.createElement('a');a.href=url;a.download='StreetVerse_Device_Live_Certification_Report.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)
  }
- const diagnosticsEnabled=new URLSearchParams(window.location.search).has('accept')||new URLSearchParams(window.location.search).get('diagnostics')==='1'
+ const diagnosticsEnabled=new URLSearchParams(window.location.search).get('diagnostics')==='1'
  if(!diagnosticsEnabled)return null
  return <aside style={{position:'fixed',left:8,top:'calc(env(safe-area-inset-top, 0px) + 8px)',zIndex:2147483647,color:'#fff',fontFamily:'system-ui',pointerEvents:'none'}}>
   {!open&&<button style={{...btn,pointerEvents:'auto',minHeight:46,fontSize:15,padding:'8px 12px',boxShadow:'0 6px 18px #000c'}} onClick={()=>setOpen(true)} aria-expanded={false}>📱 LIVE TEST</button>}

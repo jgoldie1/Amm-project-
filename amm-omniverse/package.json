@@ -6,6 +6,7 @@
     "node": ">=24 <25"
   },
   "scripts": {
+    "prebuild": "node tests/judah-art.mjs",
     "dev": "vite",
     "characters:verify": "node --test tests/streetverse-original-library-glbs.test.mjs tests/streetverse-original-character-startup-liveness.test.mjs tests/streetverse-priority-character-mount.test.mjs tests/greenville-original-characters-color-scene-contract.mjs tests/streetverse-lateasia-library-texture-recovery.test.mjs",
     "faithverse:test": "python3 tests/test_faithverse_import_web.py",

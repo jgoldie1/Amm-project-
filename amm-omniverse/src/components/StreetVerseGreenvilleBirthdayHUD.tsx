@@ -36,7 +36,7 @@ export default function StreetVerseGreenvilleBirthdayHUD(){
  const target=GREENVILLE_CAMPUS_ZONES[index]||null
  const distance=position&&target?Math.hypot(position.x-target.x,position.z-target.z):null
  const withinCheckpoint=worldReady&&distance!==null&&distance<=10
- const [open,setOpen]=useState(true)
+ const [open,setOpen]=useState(false)
  const stage=STAGES[index]||null
  const complete=()=>{
    if(!stage||!withinCheckpoint)return
@@ -45,14 +45,15 @@ export default function StreetVerseGreenvilleBirthdayHUD(){
    setIndex(i=>Math.min(STAGES.length,i+1))
  }
  const progress=useMemo(()=>Math.round((Math.min(index,STAGES.length)/STAGES.length)*100),[index])
- return <aside data-greenville-birthday="true" style={{position:'fixed',left:'max(10px,env(safe-area-inset-left))',top:'calc(env(safe-area-inset-top) + 62px)',zIndex:48000,width:open?290:'auto',maxWidth:'calc(100vw - 20px)',border:'1px solid #f1c85b',borderRadius:16,background:'rgba(13,22,35,.96)',color:'#fff',boxShadow:'0 16px 48px #000a',fontFamily:'system-ui,sans-serif'}}>
-   <button type="button" onClick={()=>setOpen(v=>!v)} style={{width:'100%',minHeight:50,padding:'9px 12px',border:0,borderRadius:16,background:'linear-gradient(135deg,#173e68,#5e2b84)',color:'#fff',fontWeight:950,textAlign:'left'}}>🎂 JACOBIE • GREENVILLE {progress}%</button>
+ return <aside data-greenville-birthday="true" style={{position:'fixed',left:'max(10px,env(safe-area-inset-left))',top:'calc(env(safe-area-inset-top) + 62px)',zIndex:48000,width:open?290:'auto',maxHeight:'calc(100dvh - 255px)',overflowY:'auto',maxWidth:'calc(100vw - 20px)',border:'1px solid #f1c85b',borderRadius:16,background:'rgba(13,22,35,.96)',color:'#fff',boxShadow:'0 16px 48px #000a',fontFamily:'system-ui,sans-serif'}}>
+   <button type="button" aria-expanded={open} onClick={()=>setOpen(v=>!v)} style={{width:'100%',minHeight:50,padding:'9px 12px',border:0,borderRadius:16,background:'linear-gradient(135deg,#173e68,#5e2b84)',color:'#fff',fontWeight:950,textAlign:'left'}}>{open?"Close":"Campus mission"} · {progress}%</button>
    {open&&<div style={{display:'grid',gap:9,padding:12}}>
      <div style={{fontSize:11,fontWeight:900,color:'#ffe89d'}}>GREENVILLE UNIVERSITY • CAMPUSVERSE</div>
      {stage?<><strong style={{fontSize:16}}>{stage.title}</strong><span style={{fontSize:12,lineHeight:1.4,color:'#cbd5e8'}}>{stage.objective}</span>
        <span role="status" style={{fontSize:12,color:withinCheckpoint?'#b1ffd0':'#ffdca1'}}>{!worldReady?'WAITING FOR 3D CAMPUS':distance===null?'MOVE JACOBIE IN THE WORLD TO START':withinCheckpoint?'✓ LOCATION REACHED • COMPLETE CHECKPOINT':`GO TO MARKER • ${Math.ceil(distance)} WORLD UNITS AWAY`}</span>
        <button type="button" onClick={()=>{
          window.dispatchEvent(new CustomEvent('tryamm:streetverse-mission-start',{detail:{missionId:stage.id,title:stage.title,objective:stage.objective,world:'greenville',characterId:'jacobie-stubbs',source:'greenville-birthday'}}))
+         setOpen(false)
          const zone=GREENVILLE_CAMPUS_ZONES.find(z=>z.id===stage.id)
          window.dispatchEvent(new CustomEvent('tryamm:city-navigation-target',{detail:{type:'mission',missionId:stage.id,label:stage.title,world:'greenville',x:zone?.x,z:zone?.z}}))
        }} style={{minHeight:48,borderRadius:12,border:'1px solid #7fd8ff',background:'#0f3553',color:'#fff',fontWeight:900}}>START / FOCUS</button>
