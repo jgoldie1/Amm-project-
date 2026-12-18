@@ -85,7 +85,9 @@ export async function loadRecoveredPlayable(id:RecoveredPlayableId):Promise<Reco
    // LaTeasia's experimental textured recovery has its own versioned path; it is
    // NEVER misrepresented as installed when it returns a 404.
    const repoRoot='https://raw.githubusercontent.com/jgoldie1/Amm-project-/feature/ai-commons-one-push-20261118/amm-omniverse/public'
-   const candidates=[entry.url,repoRoot+entry.url]
+   const candidates=id==='lateasia-monroe'
+     ? ['/tryamm-assets/meshy/characters/LaTeasia-V5.glb']
+     : [entry.url,repoRoot+entry.url]
    const attempts:string[]=[]
    for(const candidate of candidates){
      const controller=new AbortController()
@@ -96,6 +98,10 @@ export async function loadRecoveredPlayable(id:RecoveredPlayableId):Promise<Reco
        if((response.headers.get('content-type')||'').includes('text/html')){attempts.push('HTML instead of GLB '+candidate);continue}
        const bytes=await response.arrayBuffer()
        if(bytes.byteLength<20){attempts.push('Empty GLB '+candidate);continue}
+       if(id==='lateasia-monroe'){
+         const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('')
+         if(hash!=='ab28d6b2684addba5f69ddae315ed4c046181e0e4255f0ad25aa956264e8c85f'){attempts.push('V5 integrity mismatch');continue}
+       }
        let decodeTimer:number|undefined
        try{
          gltf=await Promise.race([
@@ -119,12 +125,8 @@ export async function loadRecoveredPlayable(id:RecoveredPlayableId):Promise<Reco
  // A player position update must not erase the original model's centering,
  // skeleton transforms or grounded feet.
  const model=gltf.scene
- // Correct only the known nine-joint recovery, leaving owner imports untouched.
- if(id==='lateasia-monroe'&&source==='app-asset'&&clips.some(c=>c.name==='SalonStyle_LeftArm_DIAGNOSTIC')){
-   model.rotation.order='YXZ'
-   model.rotation.y=-Math.PI/2
-   model.rotation.z=.32
- }
+ // The V5 mesh faces +X. Preserve its vertical rest pose and all authored joint rotations.
+ if(id==='lateasia-monroe'&&source==='app-asset')model.rotation.y=-Math.PI/2
  let fitted:{height:number;scale:number;sourceHeight:number}
  try{fitted=fitRecoveredCharacter(model)}catch(error){fail('Rig framing failed: '+String(error).slice(0,160));return null}
  const object=new THREE.Group()

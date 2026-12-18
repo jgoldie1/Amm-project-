@@ -82,8 +82,8 @@ export function createStreetVerseChicagoPedestrianRoutines(
   const matrix=new THREE.Object3D()
   const tint=new THREE.Color()
 
-  const bodyGeometry=new THREE.BoxGeometry(.62,1.48,.44)
-  const headGeometry=new THREE.SphereGeometry(.27,7,5)
+  const bodyGeometry=new THREE.CapsuleGeometry(.245,.35,4,8)
+  const headGeometry=new THREE.SphereGeometry(.19,7,5)
   const parcelGeometry=new THREE.BoxGeometry(.34,.28,.28)
   const bodyMaterial=new THREE.MeshLambertMaterial({color:0xffffff})
   const headMaterial=new THREE.MeshLambertMaterial({color:0xffffff})
@@ -103,7 +103,15 @@ export function createStreetVerseChicagoPedestrianRoutines(
   bodies.name='streetverse-mobile-crossing-resident-bodies'
   heads.name='streetverse-mobile-crossing-resident-heads'
   parcels.name='streetverse-mobile-crossing-resident-parcels'
-  root.add(bodies,heads,parcels)
+  const limbs=[-1,1,-1,1].map((side,index)=>{
+    const leg=index<2
+    const mesh=new THREE.InstancedMesh(new THREE.CapsuleGeometry(leg?.095:.074,leg?.67:.49,3,6),
+      new THREE.MeshLambertMaterial({color:leg?0x283248:0xffffff}),residents.length)
+    if(!leg) mesh.instanceColor=bodies.instanceColor?new THREE.InstancedBufferAttribute(new Float32Array(bodies.instanceColor.array),3):null
+    mesh.frustumCulled=false
+    return {mesh,side,leg}
+  })
+  root.add(bodies,heads,parcels,...limbs.map(l=>l.mesh))
 
   const walkSignalSpots:{x:number;z:number;trafficAxis:StreetVerseTrafficAxis}[]=[]
   for(const x of INTERSECTIONS)for(const z of INTERSECTIONS){
@@ -192,15 +200,26 @@ export function createStreetVerseChicagoPedestrianRoutines(
         :(resident.direction>0?0:Math.PI)
       const bob=mustWait?0:Math.sin(nowMs/1000*5.4+resident.phase)*.026
 
-      matrix.position.set(x,.9+bob,z)
+      matrix.position.set(x,1.17+bob,z)
       matrix.rotation.set(0,heading,0)
       matrix.scale.set(1,1,1)
       matrix.updateMatrix()
       bodies.setMatrixAt(i,matrix.matrix)
 
-      matrix.position.set(x,1.86+bob,z)
+      matrix.position.set(x,1.75+bob,z)
       matrix.updateMatrix()
       heads.setMatrixAt(i,matrix.matrix)
+      for(const {mesh,side,leg} of limbs){
+        const angle=mustWait?0:side*(leg?1:-1)*Math.sin(nowMs*.0054+resident.phase)*.48
+        matrix.position.set(x,(leg?.9:1.43)+bob,z)
+        matrix.rotation.set(0,heading,0)
+        matrix.translateX(side*(leg?.13:.31))
+        matrix.rotateX(angle)
+        matrix.translateY(leg?-.425:-.32)
+        matrix.updateMatrix()
+        mesh.setMatrixAt(i,matrix.matrix)
+      }
+      matrix.rotation.set(0,heading,0)
 
       if(resident.routine==='delivery'){
         matrix.position.set(
@@ -223,6 +242,7 @@ export function createStreetVerseChicagoPedestrianRoutines(
 
     bodies.instanceMatrix.needsUpdate=true
     heads.instanceMatrix.needsUpdate=true
+    for(const {mesh} of limbs)mesh.instanceMatrix.needsUpdate=true
     parcels.instanceMatrix.needsUpdate=true
 
     if(nowMs-telemetryAt>2500){
@@ -251,7 +271,7 @@ export function createStreetVerseChicagoPedestrianRoutines(
     tick,
     dispose(){
       root.removeFromParent()
-      ;[bodies,heads,parcels,walkSignals].forEach(disposeInstanced)
+      ;[bodies,heads,parcels,walkSignals,...limbs.map(l=>l.mesh)].forEach(disposeInstanced)
     },
   }
 }

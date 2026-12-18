@@ -40,3 +40,33 @@ for(const [create,focus,hour] of [[insects,[-35,35],12],[insects,[-20,58],23],[i
  rig.dispose();assert.equal(scene.children.length,0)
 }
 console.log('PASS 1500 wildlife frames, activity, finite transforms, range and cleanup')
+{
+const shuttle=build('runtime/StreetVerseShuttle.ts')
+const {shuttleAt,landing,stops,platformZ}=shuttle
+assert.equal(landing(0,()=>false),null)
+assert.deepEqual(landing(1,x=>x===25),{x:25,z:platformZ})
+assert.equal(shuttleAt(5999).station,0)
+assert.equal(shuttleAt(6000).station,-1)
+assert.equal(shuttleAt(11000).x,0)
+assert.equal(shuttleAt(16000).station,1)
+assert.equal(shuttleAt(32000).station,0)
+const block=world.slice(world.indexOf('  let aboard=false'),world.indexOf('  const enterVehicle='))
+const js=esbuild.transformSync(block,{loader:'ts',target:'es2022'}).code
+function trip(start,blocked,cancel){
+ const avatar={position:new T.Vector3(stops[start].x,0,platformZ)},railAction={},train={position:new T.Vector3()}
+ const noop=()=>{},data={...shuttle,avatar,railAction,train,performance:{now:()=>start*16000+100},canTraverse:x=>!blocked||x===stops[start].x,storeInteriorCollision:()=>({inside:false}),activeCar:null,firstJourneyActive:false,underwaterPool:{isActive:()=>false},greenvilleBirthdayMode:false,setMessage:noop,setRailHint:noop,setOnRail:noop,setMenuOpen:noop,setRailGuide:noop,resetAllMovement:noop}
+ const ride=new Function(...Object.keys(data),js+';return {moveTrain,aboard:()=>aboard}')(...Object.values(data))
+ railAction.current();assert(ride.aboard())
+ ride.moveTrain(start*16000+11000);assert.equal(avatar.position.x,0)
+ if(cancel)railAction.current();else ride.moveTrain((start+1)*16000)
+ assert(!ride.aboard());assert.equal(avatar.position.y,0)
+ assert.equal(avatar.position.x,stops[blocked||cancel?start:1-start].x)
+}
+for(const start of [0,1]){trip(start,false,false);trip(start,true,false);trip(start,false,true)}
+console.log('PASS shuttle timing, two directions, blocked arrivals and return')
+const pedestrians=build('runtime/StreetVerseChicagoPedestrianRoutineRuntime.ts').createStreetVerseChicagoPedestrianRoutines(scene,()=> 'red')
+assert.equal(pedestrians.counts.crossingResidents,18)
+for(let i=0;i<100;i++){pedestrians.tick(i*40);scene.traverse(m=>{if(m.isInstancedMesh)assert(m.instanceMatrix.array.every(Number.isFinite))})}
+pedestrians.dispose();assert.equal(scene.children.length,0)
+console.log('PASS 18 walking pedestrians, matrices and disposal')
+}
