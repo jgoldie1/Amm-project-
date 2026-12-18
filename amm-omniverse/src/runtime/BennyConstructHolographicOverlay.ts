@@ -55,3 +55,5 @@ export function installBennyConstructHolographicOverlay(){
  window.addEventListener('tryamm:benny:overlay-hide',hide)
  emit('tryamm:benny:construct-overlay-ready',{software:true,physicalProjection:false,defaultVisible:false,summonOnly:true,layers:['volumetric-rim','depth-grid','scanline-shell','world-anchor','caption-panel','mission-pointer'],accessibility:['captions','high-contrast','reduced-motion-compatible','audio-description-hooks'],modes:Object.keys(MODE_COPY)})
 }
+
+export const bennyBusinessWelcome = "I'm Benny, your TRYAMM guide. I can help you plan a website or explore StreetVerse."

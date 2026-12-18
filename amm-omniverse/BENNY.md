@@ -1,0 +1,4 @@
+# Benny and Judah
+Based on PR 985. Master reference: Crowned American Flag Lion Emblem(2).png, Library libfile_3f0205b47ea88191b906ab389da79a31. Web derivative pinned by tests/judah-art.mjs. Retain original and document creator, date, permission and voice rights separately before licensing. No ownership determination.
+Run node tests/benny.mjs on Node 24 and node tests/judah-art.mjs. Test signed-out links, speech stop, reduced motion, real provider and expired sessions. Audio uses device speech. Motion transforms the entire image.
+Optional staging: review benny.sql, apply once to staging only. Test anonymous denial, two unrelated accounts (read/write/delete isolation), sign-out mid-request, same-account resume and deletion on a second phone before enabling VITE_BENNY_SYNC=true in production. Last explicit save wins. No secrets or full chat archives. Remove flag to disable UI. No migration applied.
