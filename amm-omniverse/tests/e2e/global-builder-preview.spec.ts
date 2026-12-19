@@ -218,6 +218,12 @@ for(const [id,name] of [['bj-stubbs','BJ Stubbs'],['jacobie-stubbs','Jacobie Stu
   await page.locator('#walk').click()
   await expect(page.locator('#inspect')).toContainText('z=-2.0')
   await expect(page.locator('#cast-info')).toContainText('rig preview')
+  const box=await page.locator('#viewport canvas').boundingBox()
+  const view=page.viewportSize()
+  if(view&&view.height>=650&&view.width>=350){
+   expect(box).not.toBeNull()
+   expect(box!.y+box!.height).toBeLessThanOrEqual(view.height)
+  }
   await page.screenshot({path:'test-results/player-'+id+'-'+test.info().project.name+'.png'})
   await page.locator('#cast').selectOption({value:''})
   await expect(page.locator('#cast-info')).toHaveText('First-person view')
