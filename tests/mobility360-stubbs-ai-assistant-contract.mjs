@@ -40,7 +40,7 @@ test('HoloGPT is an optional explicit app handoff with no private query embedded
   assert.match(guide,/\/\?open=hologpt&amp;context=mobility360/)
   assert.match(app,/lazy\(\(\) => import\('\.\/components\/HoloGPTAssistant'\)\)/)
   assert.match(app,/get\('open'\) === 'hologpt'/)
-  assert.match(app,/showHoloGPT && <HoloGPTAssistant showLauncher=\{false\} openOnMount/)
+  assert.match(app,/showHoloGPT && <Suspense fallback=\{null\}><HoloGPTAssistant showLauncher=\{false\} openOnMount/)
   assert.match(app,/window\.dispatchEvent\(new Event\('tryamm:open-hologpt'\)\)/)
   assert.match(hologpt,/openOnMount=false/)
   assert.match(hologpt,/Opening Stubbs Mobility 360\./)

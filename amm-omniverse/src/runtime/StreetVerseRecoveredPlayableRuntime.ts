@@ -82,11 +82,11 @@ export async function loadRecoveredPlayable(id:RecoveredPlayableId):Promise<Reco
    source='app-asset'
    // A binary asset can be omitted by the hosting pipeline even when it exists
    // in GitHub. Try the hosted GLB first, then the repository's raw original.
-   // LaTeasia's approved textured recovery has its own versioned path; it is
+   // LaTeasia's experimental textured recovery has its own versioned path; it is
    // NEVER misrepresented as installed when it returns a 404.
    const repoRoot='https://raw.githubusercontent.com/jgoldie1/Amm-project-/feature/ai-commons-one-push-20261118/amm-omniverse/public'
    const candidates=id==='lateasia-monroe'
-     ? ['/tryamm-assets/meshy/characters/LaTeasia_Monroe_Textured_Seven_Motion_Recovery.glb',entry.url,repoRoot+entry.url]
+     ? ['/tryamm-assets/meshy/characters/LaTeasia-V5.glb']
      : [entry.url,repoRoot+entry.url]
    const attempts:string[]=[]
    for(const candidate of candidates){
@@ -98,6 +98,10 @@ export async function loadRecoveredPlayable(id:RecoveredPlayableId):Promise<Reco
        if((response.headers.get('content-type')||'').includes('text/html')){attempts.push('HTML instead of GLB '+candidate);continue}
        const bytes=await response.arrayBuffer()
        if(bytes.byteLength<20){attempts.push('Empty GLB '+candidate);continue}
+       if(id==='lateasia-monroe'){
+         const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('')
+         if(hash!=='ab28d6b2684addba5f69ddae315ed4c046181e0e4255f0ad25aa956264e8c85f'){attempts.push('V5 integrity mismatch');continue}
+       }
        let decodeTimer:number|undefined
        try{
          gltf=await Promise.race([
@@ -121,6 +125,8 @@ export async function loadRecoveredPlayable(id:RecoveredPlayableId):Promise<Reco
  // A player position update must not erase the original model's centering,
  // skeleton transforms or grounded feet.
  const model=gltf.scene
+ // The V5 mesh faces +X. Preserve its vertical rest pose and all authored joint rotations.
+ if(id==='lateasia-monroe'&&source==='app-asset')model.rotation.y=-Math.PI/2
  let fitted:{height:number;scale:number;sourceHeight:number}
  try{fitted=fitRecoveredCharacter(model)}catch(error){fail('Rig framing failed: '+String(error).slice(0,160));return null}
  const object=new THREE.Group()
@@ -131,9 +137,17 @@ export async function loadRecoveredPlayable(id:RecoveredPlayableId):Promise<Reco
    const materials=Array.isArray(node.material)?node.material:[node.material]
    if(materials.some(m=>m instanceof THREE.MeshStandardMaterial&&Boolean(m.map)))hasPhotoTextures=true
  })
+ if(id==='lateasia-monroe'&&!hasPhotoTextures){
+   model.traverse(node=>{if(node instanceof THREE.Mesh){
+     node.geometry.dispose()
+     for(const material of Array.isArray(node.material)?node.material:[node.material])material.dispose()
+   }})
+   fail('LaTeasia texture missing. Diagnostic mesh blocked.')
+   return null
+ }
  object.userData={recoveredPlayable:true,characterId:id,displayName:entry.name,source,clipCount:clips.length,
    textureVerified:hasPhotoTextures,diagnosticAppearance:id==='lateasia-monroe'&&!hasPhotoTextures,
-   experimentalSkinTransfer:id==='lateasia-monroe'&&hasPhotoTextures&&source==='device-local',
+   experimentalSkinTransfer:id==='lateasia-monroe'&&hasPhotoTextures,
    likenessVerified:false,visualHeightMeters:fitted.height,modelScaleCorrection:fitted.scale,sourcePosedHeightMeters:fitted.sourceHeight}
  object.add(model)
  object.traverse(node=>{
@@ -150,7 +164,7 @@ export async function loadRecoveredPlayable(id:RecoveredPlayableId):Promise<Reco
  const map={
    idle:find([/idle/i,/stand/i,/breath/i]),
    walk:find([/walk/i,/locomotion/i]),
-   run:find([/run/i,/jog/i,/sprint/i]),
+   run:find([/^run$/i])||find([/^(?!.*jump).*run/i,/jog/i,/sprint/i]),
  }
  let active:THREE.AnimationAction|null=null
  let activeName=''

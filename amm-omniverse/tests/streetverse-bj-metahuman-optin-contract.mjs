@@ -20,7 +20,7 @@ assert.match(hero,/auditBJMetaHumanForStreetVerse\(candidateGlb\.scene,candidate
 assert.match(hero,/if\(!audit\.ok\)\{disposeObject\(candidateGlb\.scene\);continue\}/)
 assert.match(hero,/BJ_MESHY_V6_ASSET\.productionUrl/)
 assert.match(hero,/metahumanWebPreview:usingMetaHumanPreview/)
-assert.match(cast,/if\(!loaded\.object\.userData\.metahumanWebPreview\)try\{/)
+assert.match(cast,/if\(!loaded\.object\.userData\.metahumanWebPreview&&!loaded\.object\.userData\.bjV15RealGlbPreview\)try\{/)
 assert.match(bridge,/referencePhotosPublic:false/)
 assert.match(bridge,/likenessApproved:false/)
 assert.match(docs,/not.*one-click GLB/i)

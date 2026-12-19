@@ -126,12 +126,12 @@ const BJ_FACE_MORPHS:ReadonlyArray<[keyof BJFacePose,RegExp[]]>=[
   ['cheekRaise',[/cheek.?squint/i,/cheek.?raise/i]],
   // V14 GLB adds seven deliberate mouth targets; these are not audio-verified lip sync.
   ['visemeAA',[/^viseme_aa$/i]],
-  ['visemeEE',[/^viseme_(ee|e)$/i]],
-  ['visemeOH',[/^viseme_(oh|o)$/i]],
-  ['visemeOO',[/^viseme_u$/i]],
-  ['visemePP',[/^viseme_pp$/i]],
-  ['visemeFF',[/^viseme_ff$/i]],
-  ['visemeTH',[/^viseme_th$/i]],
+  ['visemeEE',[/^viseme_EE$/i,/^viseme_E$/i]],
+  ['visemeOH',[/^viseme_OH$/i,/^viseme_O$/i]],
+  ['visemeOO',[/^viseme_U$/i]],
+  ['visemePP',[/^viseme_PP$/i]],
+  ['visemeFF',[/^viseme_FF$/i]],
+  ['visemeTH',[/^viseme_TH$/i]],
   ['visemeMBP',[/^viseme_mbp$/i]],
   ['visemeFV',[/^viseme_fv$/i]],
   ['visemeL',[/^viseme_l$/i]],
@@ -217,7 +217,13 @@ function disposeObject(root:THREE.Object3D){
   root.removeFromParent()
 }
 
-export async function loadStreetVerseMeshyBJHero():Promise<StreetVerseMeshyBJHeroHandle|null>{
+export type BJOutfit='suit'|'tee'
+export const bjOutfits={
+  suit:'/tryamm-assets/meshy/characters/BJ_Stubbs_REAL_SUIT_RIGGED_V15.glb',
+  // Historical filename. This original GLB has the black printed T-shirt.
+  tee:'/tryamm-assets/meshy/characters/BJ_Stubbs_V15_Black_Suit_Purple_Shirt_Restore.glb'
+}
+export async function loadStreetVerseMeshyBJHero(outfit?:BJOutfit):Promise<StreetVerseMeshyBJHeroHandle|null>{
   const verifiedPhotoMatch=canClaimPhotoMatched(BJ_MESHY_V6_ASSET.characterId)
   const cityScope=typeof document!=='undefined'?(document.documentElement.dataset.streetverseCity||'global'):'global'
   // Do not wait for an unrelated Meshy API before starting the owned BJ V15 GLB.
@@ -227,7 +233,7 @@ export async function loadStreetVerseMeshyBJHero():Promise<StreetVerseMeshyBJHer
   // Prefer user-owned recovered rigged V15 files when present in TRYAMM public assets.
   // Missing local files fail quickly and fall back to the existing V15 CDN URL.
   const v15LocalUrls=v15PreviewUrl?[
-    '/tryamm-assets/meshy/characters/BJ_Stubbs_V15_Black_Suit_Purple_Shirt_Restore.glb',
+    '/tryamm-assets/meshy/characters/BJ_Stubbs_REAL_SUIT_RIGGED_V15.glb',
     '/tryamm-assets/meshy/characters/BJ_STUBBS_V15_MOTION_ENHANCED.glb',
   ]:[]
   const published=v15PreviewUrl?null:await Promise.race([
@@ -237,10 +243,13 @@ export async function loadStreetVerseMeshyBJHero():Promise<StreetVerseMeshyBJHer
   // Never load a MetaHuman candidate by default; preview is explicitly opted-in.
   const metaHumanPreviewUrl=getPreviewBJMetaHumanUrl()
   // Default to the actual V15 hero; ?bj=legacy preserves a manual fallback.
-  const localImportedBJ=await readLocalCastAsset('bj-stubbs').catch(()=>null)
+  const preferImported=(()=>{
+    try{return new URLSearchParams(location.search).get('accept')==='1'||localStorage.getItem('tryamm:streetverse:cast-source:bj-stubbs')==='device-local'}catch{return false}
+  })()
+  const localImportedBJ=!outfit&&preferImported?await readLocalCastAsset('bj-stubbs').catch(()=>null):null
   const localBJMarker='local-device:bj-stubbs-v15'
-  const candidates=[...(localImportedBJ?[localBJMarker]:[]),...v15LocalUrls,v15PreviewUrl,metaHumanPreviewUrl,published?.url,BJ_MESHY_V6_ASSET.productionUrl,BJ_MESHY_V6_ASSET.legacyProductionUrl,BJ_MESHY_V6_ASSET.url].filter((url):url is string=>Boolean(url))
-  const v15Candidates=new Set<string>([localBJMarker,...v15LocalUrls,...(v15PreviewUrl?[v15PreviewUrl]:[])])
+  const candidates=outfit?[bjOutfits[outfit]]:[metaHumanPreviewUrl,...(localImportedBJ?[localBJMarker]:[]),...v15LocalUrls,v15PreviewUrl,published?.url,BJ_MESHY_V6_ASSET.productionUrl,BJ_MESHY_V6_ASSET.legacyProductionUrl,BJ_MESHY_V6_ASSET.url].filter((url):url is string=>Boolean(url))
+  const v15Candidates=new Set<string>([...Object.values(bjOutfits),localBJMarker,...v15LocalUrls,...(v15PreviewUrl?[v15PreviewUrl]:[])])
   let sourceUrl=''
   let publishedGlb:Awaited<ReturnType<typeof loader.loadAsync>>|null=null
   let usingMetaHumanPreview=false
@@ -494,9 +503,9 @@ export async function loadStreetVerseMeshyBJHero():Promise<StreetVerseMeshyBJHer
     let gestureUntil=0
     let previousNow=performance.now()
     const gesturePatterns:Record<BJGesture,RegExp>={
-      'nod':/BJ_V15_(?:ListenAndNod|Listening_Nod)/i,
-      'look-around':/BJ_V15_(?:LookAround|Observe_Left_Right)/i,
-      'acknowledge':/BJ_V15_(?:AcknowledgeAndSmile|Conversational_Gesture)/i,
+      'nod':/BJ_V15_ListenAndNod|BJ_V15_Listening_Nod/i,
+      'look-around':/BJ_V15_LookAround|BJ_V15_Observe_Left_Right/i,
+      'acknowledge':/BJ_V15_AcknowledgeAndSmile|BJ_V15_Conversational_Gesture/i,
       'converse':/BJ_V14_Speaking_Visemes/i,
       'greet':/BJ_Greeting_Wave/i,
     }
