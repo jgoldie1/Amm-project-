@@ -1,0 +1,33 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>TRYAMM • Mining Grid</title>
+<style>
+*{box-sizing:border-box}body{background:#09141d;color:#edf5ff;font:17px/1.5 system-ui;margin:24px auto;padding:0 16px;max-width:810px}strong,small{color:#70e7ca;letter-spacing:2px}h1{line-height:1.1;margin:16px 0}section{background:#122433;border:1px solid #304657;border-radius:18px;padding:18px;margin:16px 0}h2{font-size:20px;margin:0 0 12px}div{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}input,button{width:100%;padding:13px;border-radius:10px;font:inherit;border:1px solid #49637b;background:#09141d;color:white}button{background:#70e7ca;color:#09141d;font-weight:bold;cursor:pointer}label,p{color:#c0d1df;font-size:15px}b{display:block;font-size:30px;color:#70e7ca;overflow-wrap:anywhere}output{display:block;margin-top:16px}hr{border:1px solid #304657}
+</style>
+<strong>TRYAMM / ENERGY</strong><h1>Quantum Mining Grid</h1><small>SIMULATION • USD • 30 DAYS</small>
+<p>Compare selling monitoring software with running equipment. All values are editable examples. No live mining, payments or device connections.</p>
+<form id=calc>
+<section><h2>01　Subscription business</h2><div id=sales></div><output id=business aria-live=polite></output></section>
+<section><h2>02　Mining equipment</h2><div id=rig></div><output id=mine aria-live=polite></output>
+<p>Starting example using S21 specs and a Dec 18, 2026 revenue snapshot. Revenue per PH/s per day changes. Assumes continuous operation. Excludes purchase costs, taxes and financing.</p></section>
+<section><h2>Quantum Superposition</h2><p>Compare three 30-day mining outcomes using your costs. Only gross mining revenue changes. These are hypothetical scenarios.</p><output id=scenarios></output></section><button type=reset>Reset examples</button></form>
+<section><h2>03　Backend check</h2><p id=status>Check this site's /api/health when hosted on TRYAMM. Offline calculations work independently.</p><button id=check>Check server</button></section>
+<script>
+const el=id=>document.getElementById(id),form=el('calc');
+function fields(id,items){for(const [name,value,step='any',max=1e8] of items){
+const label=document.createElement('label'),input=document.createElement('input');
+label.textContent=name;Object.assign(input,{type:'number',required:true,min:0,max,step,defaultValue:value});label.append(input);el(id).append(label)}}
+fields('sales',[['Customers',10,1],['Monthly price ($)',29.99],['Fee (%)',3.6,'any',100],['Fee per sale ($)',0.30],['Monthly costs ($)',50]]);
+fields('rig',[['Machines',1,1],['TH/s each',200],['Watts each',3500],['Power (¢/kWh)',19.14],['$/PH/s per day',21.58],['Pool fee (%)',2,'any',100],['Other costs ($)',70]]);
+const usd=n=>n.toLocaleString('en-US',{style:'currency',currency:'USD'});
+function show(id,title,total,detail){el(id).innerHTML=title+'<b style="color:'+(total<0?'#ffac94':'#70e7ca')+'">'+usd(total)+'</b>'+detail}
+function update(){
+if(!form.checkValidity()){el('scenarios').textContent=el('business').textContent=el('mine').textContent='Check missing or invalid values.';return}
+let [n,p,f,c,m,q,h,w,r,d,t,a]=Array.from(form.querySelectorAll('input'),i=>i.valueAsNumber);
+let unit=p*(1-f/100)-c,g=n*p,k=q*w*.72,v=q*h*d*.03,net=v*(1-t/100),cost=k*r/100;
+el('scenarios').innerHTML=[.75,1,1.25].map((factor,i)=>'<p>'+['Down 25%','Base case','Up 25%'][i]+'<b>'+usd(net*factor-cost-a)+'</b></p>').join('')
+show('business','Monthly surplus before tax',n*unit-m,'Sales '+usd(g)+' · Fees '+usd(g-n*unit)+'<hr>'+(unit>0?'Break-even at '+Math.ceil(m/unit)+' customers':'No positive margin per sale'));
+show('mine','Monthly result before tax',net-cost-a,'Gross '+usd(v)+' · Pool '+usd(v-net)+' · Electricity '+usd(cost)+' ('+k.toFixed(1)+' kWh)<hr>'+(k&&net>=a?'Break-even power rate '+((net-a)*100/k).toFixed(2)+'¢/kWh':'No positive break-even power rate'))}
+form.oninput=update;form.onreset=()=>setTimeout(update);form.onsubmit=e=>e.preventDefault();update();
+el('check').onclick=async()=>{let s=el('status');if(!/^https?:$/.test(location.protocol)){s.textContent='Offline file. Host on the API origin to check the backend.';return}
+s.textContent='Checking…';try{let r=await fetch('/api/health',{cache:'no-store',signal:AbortSignal.timeout(6000),redirect:'error'}),j=await r.json().catch(()=>null);
+s.textContent='HTTP '+r.status+' • '+(r.ok&&j?.ok===true&&j.service==='TryAMM Creator Live + Music'?'Health check passed • '+(j.service||'Unknown service')+' '+(j.version||'')+(j.stripeConfigured===false?' • Stripe unavailable':'')+(j.commit?' • '+j.commit:' • Revision unverified'):'Unexpected response. Check service, routing and deployed branch.')}catch{s.textContent='Server unreachable, redirected or timed out.'}}
+</script></html>
