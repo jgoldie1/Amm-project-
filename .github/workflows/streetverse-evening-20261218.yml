@@ -11,8 +11,8 @@ concurrency:
 jobs:
   verify:
     if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'work/streetverse-evening-20261218'
-    runs-on: ubuntu-latest
-    timeout-minutes: 73
+    runs-on: ubuntu-24.04
+    timeout-minutes: 72
     env:
       CI: 'true'
     steps:
