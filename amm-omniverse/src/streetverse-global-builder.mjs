@@ -4,6 +4,84 @@ import {createDistrictPlaytest,canWalk,inspectStation} from './runtime/StreetVer
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
 const get=id=>document.getElementById(id)
 const cities=new Set(['chicago','tampa','detroit','cleburne'])
+import {loadPlayer} from './runtime/DistrictCast.mjs'
+import {STREETVERSE_GLOBAL_CITIES} from './data/StreetVerseGlobalRegistry.ts'
+const hashes=new Map()
+async function expand(){
+ try{
+  const r=await fetch('/generated-assets/global-builder/verified.json',{cache:'no-store'})
+  if(!r.ok)return
+  const rows=await r.json()
+  if(!Array.isArray(rows))return
+  for(const {id,name} of STREETVERSE_GLOBAL_CITIES){
+   const row=rows.find(x=>x?.id===id&&x.passed===true&&x.visits===16&&/^[a-f0-9]{64}$/.test(x.sha256))
+   if(!row||cities.has(id))continue
+   hashes.set(id,row.sha256);cities.add(id);get('city').add(new Option(name,id))
+  }
+ }catch{/* The four built-in districts remain independently loadable. */}
+}
+void expand()
+let player,request,frame,until=0,last=0,origin=null
+function follow(){
+ if(!player)return
+ let {x,z}=position
+ if(origin&&performance.now()<until){
+  const k=Math.max(0,Math.min(1,(until-performance.now())/origin.duration))
+  x+=(origin.x-x)*k;z+=(origin.z-z)*k
+ }
+ player.root.position.set(x,.05,z)
+ player.root.rotation.y=Math.PI-heading
+ if(overhead)return
+ const dx=Math.sin(heading),dz=-Math.cos(heading)
+ for(const d of [4,3,2,1,0]){
+  const q={x:x-d*dx,z:z-d*dz}
+  if(canWalk(layout,position,q)){
+   camera.position.set(q.x,2.4+(4-d)*.7,q.z)
+   camera.lookAt(x+dx*.45,1,z+dz*.45);break
+  }
+ }
+}
+function animatePlayer(now){
+ frame=null
+ if(!player||!model||xrPending||xrSession||document.hidden)return
+ follow();player.animate(Math.min(.06,(now-last)/1000),now<until)
+ last=now;renderer.render(scene,camera)
+ if(now<until)frame=requestAnimationFrame(animatePlayer)
+}
+function walking(){
+ if(!player||overhead)return
+ origin={x:position.x,z:position.z,duration:timer?180:450}
+ until=performance.now()+origin.duration
+ if(!frame){last=performance.now();frame=requestAnimationFrame(animatePlayer)}
+}
+function clearCast(){
+ origin=null;until=0;request?.abort();cancelAnimationFrame(frame);frame=null
+ player?.dispose();player=null
+}
+get('cast').onchange=async()=>{
+ clearCast()
+ const id=get('cast').value
+ get('cast-info').textContent=id?'Checking saved model…':'First-person view'
+ draw()
+ if(!id)return
+ const controller=new AbortController()
+ request=controller
+ const timeout=setTimeout(()=>controller.abort(),25000)
+ try{
+  const actor=await loadPlayer(id,controller.signal)
+  if(controller.signal.aborted){actor.dispose();throw Error('Load cancelled')}
+  player=actor
+  get('cast-info').textContent=get('cast').selectedOptions[0].text+' · '+actor.joints+' joints · '+actor.clip+' · rig preview'
+  if(model){model.add(actor.root);draw()}
+ }catch{
+  if(controller===request){
+   clearCast();get('cast').value=''
+   get('cast-info').textContent='Model unavailable or failed validation. First-person view restored.'
+   draw()
+  }
+ }finally{clearTimeout(timeout)}
+}
+
 const buttons=['walk','left','right','reset','overview','inspect-station'].map(get)
 const setEnabled=enabled=>buttons.forEach(b=>b.disabled=!enabled)
 const status=get('status'), viewport=get('viewport'), inspect=get('inspect')
@@ -55,7 +133,7 @@ function moveOrTalk(){
  }else{
   const next=step(layout,position,stops[count])
   if(!next){stopGuide();position={x:0,z:0};status.textContent='Path blocked. Returned to spawn with progress intact.'}
-  else {heading=Math.atan2(next.x-position.x,position.z-next.z);position=next}
+  else {heading=Math.atan2(next.x-position.x,position.z-next.z);walking();position=next}
  }
  overhead=false;draw()
 }
@@ -70,6 +148,7 @@ function draw(){
  if(!renderer||!model||xrSession||xrPending)return
  if(overhead){camera.position.set(78,110,78);camera.lookAt(0,0,0)}
  else{camera.position.set(position.x,1.6,position.z);camera.lookAt(position.x+Math.sin(heading)*10,1.6,position.z-Math.cos(heading)*10)}
+ follow()
  camera.aspect=Math.max(1,viewport.clientWidth)/Math.max(1,viewport.clientHeight);camera.updateProjectionMatrix()
  renderer.setSize(viewport.clientWidth,viewport.clientHeight,false);renderer.render(scene,camera)
  inspect.textContent=manifest.cityName+' | '+manifest.geometry.meshCount+' meshes | x='+position.x.toFixed(1)+' z='+position.z.toFixed(1)+' | '+(overhead?'Overhead':'Street level')
@@ -108,6 +187,7 @@ async function load(){
   const view=new DataView(bytes)
   if(bytes.byteLength<20||view.getUint32(0,true)!==0x46546c67||view.getUint32(4,true)!==2||view.getUint32(8,true)!==bytes.byteLength||m.geometry.bytes!==bytes.byteLength)throw Error('Invalid GLB')
   const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('')
+  if(hashes.has(id)&&hashes.get(id)!==digest)throw Error('Stale district catalog')
   if(digest!==m.geometry.sha256)throw Error('Geometry digest mismatch')
   pending=(await new GLTFLoader().parseAsync(bytes,base)).scene
   let meshes=0;pending.traverse(o=>{if(o.isMesh)meshes++})
@@ -119,24 +199,24 @@ async function load(){
   key='streetverse.rounds.v1.'+id+'.'+digest
   saved=true
   try{count=resume(localStorage,key,stops)}catch{count=0;saved=false}
-  if(model){scene.remove(model);dispose(model)}
-  model=pending;pending=null;scene.add(model);manifest=m;layout=nextLayout;visited=[];missionStatus()
-  position={x:0,z:0};heading=0;overhead=false;draw()
+  player?.root.removeFromParent();if(model){scene.remove(model);dispose(model)}
+  model=pending;pending=null;scene.add(model);if(player)model.add(player.root);manifest=m;layout=nextLayout;visited=[];missionStatus()
+  origin=null;until=0;position={x:0,z:0};heading=0;overhead=false;draw()
   setEnabled(true);status.textContent=m.cityName+' loaded — verified GLB, synthetic preview only.'
- }catch(e){dispose(pending);if(model){scene.remove(model);dispose(model)}model=null;manifest=null;layout=null;stops=[];count=0;guide();visited=[];missionStatus();inspect.textContent='No district loaded.';if(renderer&&scene&&camera)renderer.render(scene,camera);status.textContent='District could not load: '+(e instanceof Error?e.message:'Unknown error');setEnabled(false)}
+ }catch(e){dispose(pending);player?.root.removeFromParent();if(model){scene.remove(model);dispose(model)}model=null;manifest=null;layout=null;stops=[];count=0;guide();visited=[];missionStatus();inspect.textContent='No district loaded.';if(renderer&&scene&&camera)renderer.render(scene,camera);status.textContent='District could not load: '+(e instanceof Error?e.message:'Unknown error');setEnabled(false)}
  finally{get('load').disabled=false;get('city').disabled=false;syncXR()}
 }
 function walk(){
  const next={x:position.x+Math.sin(heading)*2,z:position.z-Math.cos(heading)*2}
  if(!layout||!canWalk(layout,position,next)){status.textContent='Movement blocked by district boundary or building.';return}
- position=next;overhead=false;draw()
+ walking();position=next;overhead=false;draw()
 }
 get('load').addEventListener('click',load)
 get('walk').addEventListener('click',walk)
 get('inspect-station').addEventListener('click',()=>{if(!layout||overhead||xrSession||xrPending)return;const result=inspectStation(layout,visited,position);visited=result.visited;missionStatus();status.textContent=result.inspected?'Inspection recorded: '+result.inspected+'.':'No unvisited inspection station within reach.'})
 get('left').addEventListener('click',()=>{heading-=Math.PI/4;overhead=false;draw()})
 get('right').addEventListener('click',()=>{heading+=Math.PI/4;overhead=false;draw()})
-get('reset').addEventListener('click',()=>{position={x:0,z:0};heading=0;overhead=false;draw()})
+get('reset').addEventListener('click',()=>{origin=null;until=0;position={x:0,z:0};heading=0;overhead=false;draw()})
 get('overview').addEventListener('click',()=>{overhead=!overhead;draw()})
 window.addEventListener('resize',draw)
 async function detectXR(){
@@ -183,6 +263,6 @@ async function enterXR(mode){
 }
 get('vr').addEventListener('click',()=>enterXR('immersive-vr'))
 get('ar').addEventListener('click',()=>enterXR('immersive-ar'))
-get('end-xr').addEventListener('click',()=>{if(xrSession)void xrSession.end().catch(()=>{xrStatus.textContent='Use your headset to end the XR session.'})})
+get('end-xr').addEventListener('click',()=>{clearCast();if(xrSession)void xrSession.end().catch(()=>{xrStatus.textContent='Use your headset to end the XR session.'})})
 void detectXR()
-window.addEventListener('pagehide',()=>{if(xrSession)void xrSession.end().catch(()=>{});renderer?.setAnimationLoop(null);dispose(model);renderer?.dispose()},{once:true})
+window.addEventListener('pagehide',()=>{clearCast();if(xrSession)void xrSession.end().catch(()=>{});renderer?.setAnimationLoop(null);dispose(model);renderer?.dispose()},{once:true})
