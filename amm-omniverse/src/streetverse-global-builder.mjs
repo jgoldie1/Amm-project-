@@ -3,13 +3,14 @@ import * as THREE from 'three'
 import {createDistrictPlaytest,canWalk,inspectStation} from './runtime/StreetVerseDistrictPlaytest.mjs'
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
 const get=id=>document.getElementById(id)
+import {districtFile,saveDistrict,saveRegistry} from './runtime/DistrictCache.mjs'
 const cities=new Set(['chicago','tampa','detroit','cleburne'])
 import {loadPlayer} from './runtime/DistrictCast.mjs'
 import {STREETVERSE_GLOBAL_CITIES} from './data/StreetVerseGlobalRegistry.ts'
 const hashes=new Map()
 async function expand(){
  try{
-  const r=await fetch('/generated-assets/global-builder/verified.json',{cache:'no-store'})
+  const r=await districtFile('/generated-assets/global-builder/verified.json')
   if(!r.ok)return
   const rows=await r.json()
   if(!Array.isArray(rows))return
@@ -18,6 +19,7 @@ async function expand(){
    if(!row||cities.has(id))continue
    hashes.set(id,row.sha256);cities.add(id);get('city').add(new Option(name,id))
   }
+  if(hashes.size)void saveRegistry(rows)
  }catch{/* The four built-in districts remain independently loadable. */}
 }
 void expand()
@@ -91,9 +93,49 @@ let xrSession=null,xrPending=false,xrMode=null,vrSupported=false,arSupported=fal
 const xrStatus=get('xr-status')
 function missionStatus(){get('mission-progress').textContent=visited.length+' / 3 stations inspected. '+(visited.length===3?'Local inspection complete. No reward or publication authority.':'Visit north (0,-12), east (12,0), south (0,12).')}
 function syncXR(){get('vr').disabled=!model||!vrSupported||xrPending||!!xrSession;get('ar').disabled=!model||!arSupported||xrPending||!!xrSession;get('end-xr').disabled=!xrSession||xrPending}
-const dispose=root=>root?.traverse(o=>{if(o.isMesh){o.geometry.dispose();for(const m of Array.isArray(o.material)?o.material:[o.material])m.dispose()}})
+const dispose=root=>root?.traverse(o=>{if(o.isMesh){if(o.isInstancedMesh)o.dispose();o.geometry.dispose();for(const m of Array.isArray(o.material)?o.material:[o.material])m.dispose()}})
 import {rounds,step,advance,resume} from './runtime/DistrictRounds.mjs'
 import {populate} from './runtime/DistrictStaff.mjs'
+import {architecture,room} from './runtime/DistrictVenues.mjs'
+import {speak} from './runtime/DistrictSpeech.mjs'
+let cancelVoice,interior,turn=0
+const modal=get('interior')
+function paintRoom(){
+ if(!interior)return
+ const cam=new THREE.PerspectiveCamera(62,viewport.clientWidth/viewport.clientHeight,.05,40)
+ cam.position.set(0,1.63,3.55)
+ cam.lookAt(turn*3,1.5,-2.4)
+ renderer.render(interior,cam)
+}
+get('look').onclick=()=>{turn=turn===0?1:turn===1?-1:0;paintRoom()}
+get('leave').onclick=()=>modal.close()
+modal.onclose=()=>{
+ if(!interior)return
+ viewport.appendChild(renderer.domElement)
+ dispose(interior);interior=null;draw()
+}
+get('enter').onclick=()=>{
+ const t=stops.find(s=>Math.hypot(s.x-position.x,s.z-position.z)<=2)
+ if(!t||xrSession||xrPending||get('load').disabled||interior)return
+ cancelVoice?.();stopGuide();turn=0
+ interior=room(t.type)
+ get('venue-name').textContent=manifest.cityName+' · '+t.shop+' · '+t.person
+ modal.showModal();get('inside').appendChild(renderer.domElement);paintRoom()
+}
+get('say').onclick=()=>{
+ if(!player||!manifest||xrSession||xrPending||get('load').disabled)return
+ stopGuide();cancelVoice?.();cancelAnimationFrame(frame);frame=null
+ const line='Welcome to '+manifest.cityName+'. '+(stops[count]?.task||'All visits are complete')+'.'
+ get('caption').textContent=line
+ const cam=new THREE.PerspectiveCamera(37,camera.aspect,.03,10)
+ const dir=new THREE.Vector3(0,0,1).applyQuaternion(player.root.quaternion)
+ cam.position.copy(player.root.position).addScaledVector(dir,1.3);cam.position.y=1.54
+ cam.lookAt(position.x,1.48,position.z)
+ cancelVoice=speak(player,line,()=>renderer.render(scene,cam),msg=>{get('caption').textContent=msg;draw()})
+}
+document.addEventListener('click',e=>{if(e.target!==get('say'))cancelVoice?.()},true)
+window.addEventListener('pagehide',()=>cancelVoice?.())
+
 let timer=null,stepsLeft=0
 function stopGuide(){clearInterval(timer);timer=null}
 document.addEventListener('click',e=>{if(e.target!==get('guide')){stopGuide();guide()}},true)
@@ -101,6 +143,8 @@ window.addEventListener('pagehide',stopGuide)
 document.addEventListener('visibilitychange',()=>{if(document.hidden){stopGuide();guide()}})
 let stops=[],count=0,key='',saved=true
 function guide(){
+ get('say').disabled=!player||!manifest||!!xrSession||xrPending
+ get('enter').hidden=!stops.some(s=>Math.hypot(s.x-position.x,s.z-position.z)<=2)
  const t=stops[count]
  get('route').textContent=(saved?'':'Session only. ')+(t?
   'Round '+(1+Math.floor(count/4))+' of 4 · '+count+'/16 visits. '+t.task+' from '+t.person+' at the '+t.shop+' ('+t.x+', '+t.z+'). '+Math.ceil(Math.hypot(t.x-position.x,t.z-position.z))+' m away.':
@@ -144,6 +188,7 @@ get('next-city').onclick=()=>{
  void load()
 }
 function draw(){
+ if(interior){paintRoom();return}
  guide()
  if(!renderer||!model||xrSession||xrPending)return
  if(overhead){camera.position.set(78,110,78);camera.lookAt(0,0,0)}
@@ -175,13 +220,13 @@ async function load(){
  try{
   setup()
   const base='/generated-assets/global-builder/'+id+'/'
-  const response=await fetch(base+'manifest.json')
+  const response=await districtFile(base+'manifest.json')
   if(!response.ok)throw Error('Manifest unavailable')
   const m=await response.json()
   if(m.cityId!==id||m.schema!=='tryamm.global-builder.synthetic-preview.v1'||m.productionCertified!==false||m.publishAuthority!==false||m.realWorldReconstruction!==false||m.geometry?.file!=='preview.glb'||!Array.isArray(m.buildings))throw Error('Invalid preview manifest')
   assertGeometryProofQuality(m.quality)
   const nextLayout=createDistrictPlaytest(m.buildings)
-  const asset=await fetch(base+'preview.glb')
+  const asset=await districtFile(base+'preview.glb')
   if(!asset.ok)throw Error('Geometry unavailable')
   const bytes=await asset.arrayBuffer()
   const view=new DataView(bytes)
@@ -195,6 +240,7 @@ async function load(){
   pending.updateMatrixWorld(true)
   for(const b of m.buildings){const matches=[];pending.traverse(o=>{if(o.isMesh&&o.name===b.id)matches.push(o)});if(matches.length!==1)throw Error('Building mesh missing or duplicated');const bounds=new THREE.Box3().setFromObject(matches[0]);const center=bounds.getCenter(new THREE.Vector3()),size=bounds.getSize(new THREE.Vector3());if(center.toArray().some((v,i)=>!Number.isFinite(v)||Math.abs(v-b.position[i])>.01)||size.toArray().some((v,i)=>!Number.isFinite(v)||Math.abs(v-b.size[i])>.01))throw Error('Building geometry does not match collision plan')}
   stops=rounds(m,nextLayout)
+  architecture(pending,m)
   populate(pending,stops)
   key='streetverse.rounds.v1.'+id+'.'+digest
   saved=true
@@ -202,6 +248,7 @@ async function load(){
   player?.root.removeFromParent();if(model){scene.remove(model);dispose(model)}
   model=pending;pending=null;scene.add(model);if(player)model.add(player.root);manifest=m;layout=nextLayout;visited=[];missionStatus()
   origin=null;until=0;position={x:0,z:0};heading=0;overhead=false;draw()
+  void saveDistrict(base,m,bytes)
   setEnabled(true);status.textContent=m.cityName+' loaded — verified GLB, synthetic preview only.'
  }catch(e){dispose(pending);player?.root.removeFromParent();if(model){scene.remove(model);dispose(model)}model=null;manifest=null;layout=null;stops=[];count=0;guide();visited=[];missionStatus();inspect.textContent='No district loaded.';if(renderer&&scene&&camera)renderer.render(scene,camera);status.textContent='District could not load: '+(e instanceof Error?e.message:'Unknown error');setEnabled(false)}
  finally{get('load').disabled=false;get('city').disabled=false;syncXR()}
