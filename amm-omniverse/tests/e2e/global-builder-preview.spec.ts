@@ -202,3 +202,26 @@ test('guided business stop survives reload and stays scoped to one city',async({
  await load.click()
  await expect(page.locator('#route')).toContainText('0/16 visits',{timeout:20000})
 })
+
+for(const [id,name] of [['bj-stubbs','BJ Stubbs'],['jacobie-stubbs','Jacobie Stubbs'],['lateasia-monroe','LaTeasia Monroe']]){
+ test('district player loads original rig and moves • '+name,async({page})=>{
+  await page.goto('/streetverse-global-builder.html')
+  await page.locator('#load').click()
+  await expect(page.locator('#status')).toContainText('Chicago loaded',{timeout:20000})
+  await page.locator('#cast').selectOption(id)
+  await expect(page.locator('#cast-info')).toContainText(name+' · ',{timeout:27000})
+  await page.locator('#walk').click()
+  await expect(page.locator('#inspect')).toContainText('z=-2.0')
+  await expect(page.locator('#cast-info')).toContainText('rig preview')
+  await page.screenshot({path:'test-results/player-'+id+'-'+test.info().project.name+'.png'})
+  await page.locator('#cast').selectOption({value:''})
+  await expect(page.locator('#cast-info')).toHaveText('First-person view')
+ })
+}
+test('invalid character bytes restore first person without swapping identities',async({page})=>{
+ await page.route('**/BJ_Stubbs_REAL_SUIT_RIGGED_V15.glb',route=>route.fulfill({body:'invalid'}))
+ await page.goto('/streetverse-global-builder.html')
+ await page.locator('#cast').selectOption('bj-stubbs')
+ await expect(page.locator('#cast-info')).toContainText('First-person view restored')
+ await expect(page.locator('#cast')).toHaveValue('')
+})
