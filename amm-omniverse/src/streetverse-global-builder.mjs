@@ -14,7 +14,59 @@ const xrStatus=get('xr-status')
 function missionStatus(){get('mission-progress').textContent=visited.length+' / 3 stations inspected. '+(visited.length===3?'Local inspection complete. No reward or publication authority.':'Visit north (0,-12), east (12,0), south (0,12).')}
 function syncXR(){get('vr').disabled=!model||!vrSupported||xrPending||!!xrSession;get('ar').disabled=!model||!arSupported||xrPending||!!xrSession;get('end-xr').disabled=!xrSession||xrPending}
 const dispose=root=>root?.traverse(o=>{if(o.isMesh){o.geometry.dispose();for(const m of Array.isArray(o.material)?o.material:[o.material])m.dispose()}})
+import {rounds,step,advance,resume} from './runtime/DistrictRounds.mjs'
+import {populate} from './runtime/DistrictStaff.mjs'
+let timer=null,stepsLeft=0
+function stopGuide(){clearInterval(timer);timer=null}
+document.addEventListener('click',e=>{if(e.target!==get('guide')){stopGuide();guide()}},true)
+window.addEventListener('pagehide',stopGuide)
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stopGuide();guide()}})
+let stops=[],count=0,key='',saved=true
+function guide(){
+ const t=stops[count]
+ get('route').textContent=(saved?'':'Session only. ')+(t?
+  'Round '+(1+Math.floor(count/4))+' of 4 · '+count+'/16 visits. '+t.task+' from '+t.person+' at the '+t.shop+' ('+t.x+', '+t.z+'). '+Math.ceil(Math.hypot(t.x-position.x,t.z-position.z))+' m away.':
+  stops.length?'All 16 visits complete. Choose the next district.':'Load a district to meet local staff.')
+ get('guide').disabled=!t
+ get('guide').textContent=t&&advance(stops,count,position)>count?'Talk to '+t.person:timer?'Pause walk':'Walk to shop'
+ get('next-city').hidden=!stops.length||!!t
+}
+get('guide').onclick=()=>{
+ if(timer){stopGuide();guide();return}
+ if(!stops[count]||xrPending||xrSession||get('load').disabled)return
+ if(advance(stops,count,position)>count){moveOrTalk();return}
+ stepsLeft=120
+ timer=setInterval(()=>{
+  if(!layout||xrPending||xrSession||get('load').disabled||!stops[count]||--stepsLeft<0||advance(stops,count,position)>count){
+   stopGuide();guide();return
+  }
+  moveOrTalk()
+  if(advance(stops,count,position)>count){stopGuide();guide()}
+ },180)
+ guide()
+}
+function moveOrTalk(){
+ if(!layout||xrPending||xrSession||get('load').disabled||!stops[count])return
+ const n=advance(stops,count,position)
+ if(n>count){
+  status.textContent=stops[count].person+' confirms: '+stops[count].task+'.'
+  count=n
+  try{localStorage.setItem(key,JSON.stringify(stops.slice(0,count).map(t=>t.id)));saved=true}catch{saved=false}
+ }else{
+  const next=step(layout,position,stops[count])
+  if(!next){stopGuide();position={x:0,z:0};status.textContent='Path blocked. Returned to spawn with progress intact.'}
+  else {heading=Math.atan2(next.x-position.x,position.z-next.z);position=next}
+ }
+ overhead=false;draw()
+}
+get('next-city').onclick=()=>{
+ if(get('load').disabled||xrSession||xrPending||!stops.length||count!==stops.length)return
+ const list=[...cities]
+ get('city').value=list[(list.indexOf(manifest.cityId)+1)%list.length]
+ void load()
+}
 function draw(){
+ guide()
  if(!renderer||!model||xrSession||xrPending)return
  if(overhead){camera.position.set(78,110,78);camera.lookAt(0,0,0)}
  else{camera.position.set(position.x,1.6,position.z);camera.lookAt(position.x+Math.sin(heading)*10,1.6,position.z-Math.cos(heading)*10)}
@@ -35,6 +87,7 @@ function setup(){
  renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();setEnabled(false);status.textContent='3D context lost. Reload the page to retry.'})
 }
 async function load(){
+ stopGuide()
  const id=get('city').value
  if(!cities.has(id))return
  if(xrSession||xrPending)return
@@ -57,15 +110,20 @@ async function load(){
   const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('')
   if(digest!==m.geometry.sha256)throw Error('Geometry digest mismatch')
   pending=(await new GLTFLoader().parseAsync(bytes,base)).scene
-  let count=0;pending.traverse(o=>{if(o.isMesh)count++})
-  if(count!==m.geometry.meshCount)throw Error('Mesh count mismatch')
+  let meshes=0;pending.traverse(o=>{if(o.isMesh)meshes++})
+  if(meshes!==m.geometry.meshCount)throw Error('Mesh count mismatch')
   pending.updateMatrixWorld(true)
   for(const b of m.buildings){const matches=[];pending.traverse(o=>{if(o.isMesh&&o.name===b.id)matches.push(o)});if(matches.length!==1)throw Error('Building mesh missing or duplicated');const bounds=new THREE.Box3().setFromObject(matches[0]);const center=bounds.getCenter(new THREE.Vector3()),size=bounds.getSize(new THREE.Vector3());if(center.toArray().some((v,i)=>!Number.isFinite(v)||Math.abs(v-b.position[i])>.01)||size.toArray().some((v,i)=>!Number.isFinite(v)||Math.abs(v-b.size[i])>.01))throw Error('Building geometry does not match collision plan')}
+  stops=rounds(m,nextLayout)
+  populate(pending,stops)
+  key='streetverse.rounds.v1.'+id+'.'+digest
+  saved=true
+  try{count=resume(localStorage,key,stops)}catch{count=0;saved=false}
   if(model){scene.remove(model);dispose(model)}
   model=pending;pending=null;scene.add(model);manifest=m;layout=nextLayout;visited=[];missionStatus()
   position={x:0,z:0};heading=0;overhead=false;draw()
   setEnabled(true);status.textContent=m.cityName+' loaded — verified GLB, synthetic preview only.'
- }catch(e){dispose(pending);if(model){scene.remove(model);dispose(model)}model=null;manifest=null;layout=null;visited=[];missionStatus();inspect.textContent='No district loaded.';if(renderer&&scene&&camera)renderer.render(scene,camera);status.textContent='District could not load: '+(e instanceof Error?e.message:'Unknown error');setEnabled(false)}
+ }catch(e){dispose(pending);if(model){scene.remove(model);dispose(model)}model=null;manifest=null;layout=null;stops=[];count=0;guide();visited=[];missionStatus();inspect.textContent='No district loaded.';if(renderer&&scene&&camera)renderer.render(scene,camera);status.textContent='District could not load: '+(e instanceof Error?e.message:'Unknown error');setEnabled(false)}
  finally{get('load').disabled=false;get('city').disabled=false;syncXR()}
 }
 function walk(){
