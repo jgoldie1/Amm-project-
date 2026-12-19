@@ -1,7 +1,8 @@
 name: StreetVerse Chicago evening build and recovery
 on:
-  push:
-    branches: ['work/streetverse-evening-20261218']
+  pull_request:
+    types: [opened, synchronize]
+    branches: ['feature/tryamm-full-game-pay-convergence-20261216']
 permissions:
   contents: read
 concurrency:
@@ -9,7 +10,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   verify:
-    if: github.repository == 'jgoldie1/Amm-project-'
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'work/streetverse-evening-20261218'
     runs-on: ubuntu-latest
     timeout-minutes: 73
     env:
