@@ -8,7 +8,7 @@ globalThis.self=globalThis
 globalThis.createImageBitmap=async()=>({width:1,height:1})
 const fetchBlob=globalThis.fetch
 globalThis.fetch=async path=>path.startsWith('blob:')?fetchBlob(path):new Response(await readFile('public'+path))
-for(const [id,joints] of [['bj-stubbs',17],['jacobie-stubbs',24],['lateasia-monroe',9]]){
+for(const [id,joints] of [['bj-stubbs',17],['jacobie-stubbs',24],['lateasia-monroe',24]]){
  const actor=await loadPlayer(id)
  assert.equal(actor.joints,joints)
  let min=Infinity,max=0
@@ -29,3 +29,33 @@ for(const [id,joints] of [['bj-stubbs',17],['jacobie-stubbs',24],['lateasia-monr
  actor.dispose()
  console.log(id,actor.clip,poses.size,min,max)
 }
+import {architecture,room} from '../src/runtime/DistrictVenues.mjs'
+import {Group,Mesh,BoxGeometry,MeshStandardMaterial} from 'three'
+import {planPreview} from '../scripts/global-builder-preview.mjs'
+for(const city of ['chicago','tampa','detroit','cleburne']){
+ const model=new Group(),m=planPreview(city)
+ for(const b of m.buildings){
+  const wall=new Mesh(new BoxGeometry(),new MeshStandardMaterial())
+  wall.name=b.id;model.add(wall)
+ }
+ architecture(model,{...m,geometry:{sha256:'123456'}})
+ assert(model.getObjectByName('City facade details').count>16)
+}
+for(let type=0;type<4;type++)assert(room(type).getObjectByName('Counter'))
+import {speak} from '../src/runtime/DistrictSpeech.mjs'
+let utterance,complete=false
+globalThis.window={SpeechSynthesisUtterance:class {},speechSynthesis:{speak:u=>{utterance=u}}}
+globalThis.SpeechSynthesisUtterance=window.SpeechSynthesisUtterance
+globalThis.requestAnimationFrame=()=>1
+globalThis.cancelAnimationFrame=()=>{}
+const bj=await loadPlayer('bj-stubbs')
+let face
+bj.root.traverseVisible(m=>{if(m.morphTargetDictionary?.viseme_AA!==undefined)face=m})
+assert(face)
+speak(bj,'A test',()=>{},()=>{complete=true})
+utterance.onstart()
+assert(face.morphTargetInfluences[face.morphTargetDictionary.viseme_AA]>0)
+utterance.onend()
+assert(complete)
+assert.equal(face.morphTargetInfluences[face.morphTargetDictionary.viseme_AA],0)
+bj.dispose()

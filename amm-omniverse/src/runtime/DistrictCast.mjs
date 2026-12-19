@@ -1,3 +1,4 @@
+import {monroeRig} from './MonroeRig.mjs'
 import * as T from 'three'
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
 import catalog from '../../config/streetverse-original-three-cast-manifest.json' with {type:'json'}
@@ -11,7 +12,8 @@ export async function loadPlayer(id,signal){
  if(buf.byteLength!==spec.sizeBytes)throw Error('Incorrect file size')
  const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',buf)),x=>x.toString(16).padStart(2,'0')).join('')
  if(digest!==spec.sha256)throw Error('Identity check failed')
- const {scene,animations}=await new GLTFLoader().parseAsync(buf,'')
+ const source=await new GLTFLoader().parseAsync(buf,'')
+ const {scene,animations}=id==='lateasia-monroe'?monroeRig(source.scene):source
  const root=new T.Group(),mixer=new T.AnimationMixer(scene)
  root.add(scene)
  function dispose(){
