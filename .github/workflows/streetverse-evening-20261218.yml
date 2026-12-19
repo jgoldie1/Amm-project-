@@ -1,0 +1,66 @@
+name: StreetVerse Chicago evening build and recovery
+on:
+  pull_request:
+    types: [opened, synchronize]
+    branches: ['feature/tryamm-full-game-pay-convergence-20261216']
+permissions:
+  contents: read
+concurrency:
+  group: streetverse-evening-20261218
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'work/streetverse-evening-20261218'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 72
+    env:
+      CI: 'true'
+    steps:
+      - id: clock
+        name: Check December 18 Chicago deadline
+        run: |
+          if [ "$(date -u +%s)" -lt "$(date -ud '2026-12-19 02:50:00 UTC' +%s)" ]; then echo 'open=yes' >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        if: steps.clock.outputs.open == 'yes'
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        if: steps.clock.outputs.open == 'yes'
+        with:
+          node-version: '24'
+      - name: Generate, verify and exercise real district controls
+        if: steps.clock.outputs.open == 'yes'
+        working-directory: amm-omniverse
+        run: |
+          mkdir -p shift-evidence
+          left=$(( $(date -ud '2026-12-19 02:57:00 UTC' +%s) - $(date -u +%s) ))
+          [ "$left" -gt 0 ] || exit 1
+          timeout -k 10s "${left}s" bash -euo pipefail <<'RUN'
+          npm ci --ignore-scripts --no-audit --no-fund --fetch-retries=2
+          node scripts/verify-world-expansion.mjs --stage
+          cp public/generated-assets/global-builder/verified.json shift-evidence/
+          node tests/district-cast.mjs 2>shift-evidence/rig-warnings.log | tee shift-evidence/rig.txt
+          node tests/district-rounds.mjs
+          npm install --no-save --package-lock=false --ignore-scripts --no-audit --no-fund @playwright/test@1.57.0
+          npx playwright install --with-deps chromium
+          node scripts/evening-shift.mjs
+          RUN
+      - name: Report actual coverage
+        if: always() && steps.clock.outputs.open == 'yes'
+        run: |
+          echo '### StreetVerse evening coverage' >> "$GITHUB_STEP_SUMMARY"
+          if test -f amm-omniverse/shift-evidence/summary.json; then
+            cat amm-omniverse/shift-evidence/summary.json >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo 'No browser coverage recorded. Inspect build logs.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Save verified previews and test results
+        if: always() && steps.clock.outputs.open == 'yes'
+        timeout-minutes: 2
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: streetverse-evening-20261218
+          retention-days: 7
+          path: |
+            amm-omniverse/shift-evidence
+            amm-omniverse/test-results/registry-*
