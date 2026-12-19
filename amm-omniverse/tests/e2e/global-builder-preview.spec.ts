@@ -247,3 +247,21 @@ test('verified district survives a network interruption',async({page})=>{
  await expect(page.locator('#load')).toBeEnabled()
  await expect(page.locator('#status')).toContainText('Chicago loaded')
 })
+
+test('direct game menu entry opens a district with the requested player and survives page restore',async({page})=>{
+ await page.goto('/streetverse-global-builder.html?from=world&player=lateasia-monroe')
+ await expect(page.locator('#status')).toContainText('Chicago loaded',{timeout:20000})
+ await expect(page.locator('#cast-info')).toContainText('LaTeasia Monroe · 24 joints',{timeout:27000})
+ await page.evaluate(()=>{
+  window.dispatchEvent(new PageTransitionEvent('pagehide',{persisted:true}))
+  window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}))
+ })
+ await page.locator('#walk').click()
+ await expect(page.locator('#inspect')).toContainText('z=-2.0')
+ await expect(page.locator('#cast')).toHaveValue('lateasia-monroe')
+})
+test('unregistered menu entry cannot load an arbitrary model',async({page})=>{
+ await page.goto('/streetverse-global-builder.html?from=world&player=unknown')
+ await expect(page.locator('#cast')).toHaveValue('')
+ await expect(page.locator('#walk')).toBeDisabled()
+})

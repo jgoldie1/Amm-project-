@@ -310,6 +310,16 @@ async function enterXR(mode){
 }
 get('vr').addEventListener('click',()=>enterXR('immersive-vr'))
 get('ar').addEventListener('click',()=>enterXR('immersive-ar'))
-get('end-xr').addEventListener('click',()=>{clearCast();if(xrSession)void xrSession.end().catch(()=>{xrStatus.textContent='Use your headset to end the XR session.'})})
+get('end-xr').addEventListener('click',()=>{if(xrSession)void xrSession.end().catch(()=>{xrStatus.textContent='Use your headset to end the XR session.'})})
 void detectXR()
-window.addEventListener('pagehide',()=>{clearCast();if(xrSession)void xrSession.end().catch(()=>{});renderer?.setAnimationLoop(null);dispose(model);renderer?.dispose()},{once:true})
+window.addEventListener('pagehide',event=>{if(event.persisted)return;clearCast();if(xrSession)void xrSession.end().catch(()=>{});renderer?.setAnimationLoop(null);dispose(model);renderer?.dispose()})
+
+window.addEventListener('pageshow',event=>{if(event.persisted)draw()})
+// Only a fixed roster ID is accepted. The original game remains in its own tab.
+const entry=new URLSearchParams(location.search)
+const requestedPlayer=entry.get('player')
+if(entry.get('from')==='world'&&['bj-stubbs','jacobie-stubbs','lateasia-monroe'].includes(requestedPlayer)){
+ get('cast').value=requestedPlayer
+ void load()
+ get('cast').dispatchEvent(new Event('change'))
+}
