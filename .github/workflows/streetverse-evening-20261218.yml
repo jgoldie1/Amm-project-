@@ -44,6 +44,15 @@ jobs:
           npx playwright install --with-deps chromium
           node scripts/evening-shift.mjs
           RUN
+      - name: Report actual coverage
+        if: always() && steps.clock.outputs.open == 'yes'
+        run: |
+          echo '### StreetVerse evening coverage' >> "$GITHUB_STEP_SUMMARY"
+          if test -f amm-omniverse/shift-evidence/summary.json; then
+            cat amm-omniverse/shift-evidence/summary.json >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo 'No browser coverage recorded. Inspect build logs.' >> "$GITHUB_STEP_SUMMARY"
+          fi
       - name: Save verified previews and test results
         if: always() && steps.clock.outputs.open == 'yes'
         timeout-minutes: 2
