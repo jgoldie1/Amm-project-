@@ -33,8 +33,19 @@ export async function loadPlayer(id,signal){
   const action=mixer.clipAction(walk).play()
   mixer.update(0)
   scene.updateMatrixWorld(true)
-  const bounds=new T.Box3().setFromObject(scene,true),size=bounds.getSize(new T.Vector3())
-  if(!Number.isFinite(size.y)||size.y<=0)throw Error('Invalid body bounds')
+  // BJ V15 hides optional pieces with zero scale. A singular skin transform
+  // cannot be inverted. Keep those leaf meshes hidden and out of sizing.
+  const bounds=new T.Box3()
+  scene.traverse(o=>{
+   if(!o.isMesh)return
+   if(id==='bj-stubbs'&&!o.children.length&&o.scale.lengthSq()===0){
+    o.visible=false
+    return
+   }
+   bounds.union(new T.Box3().setFromObject(o,true))
+  })
+  const size=bounds.getSize(new T.Vector3())
+  if(bounds.isEmpty()||!size.toArray().every(Number.isFinite)||size.y<=0)throw Error('Invalid body bounds')
   const c=bounds.getCenter(new T.Vector3())
   const pivot=new T.Group()
   pivot.add(scene);root.add(pivot)
