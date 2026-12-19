@@ -1,0 +1,7 @@
+# Creator store recovery
+Keep this branch off production until an authoritative backup is verified or the owner explicitly chooses a fresh start. Free Render instances can lose files at any restart. Check all separate stores. Never combine user records automatically.
+1. Stop writes and obtain a trusted JSON export from the active service or a previously verified backup. Keep exports encrypted outside git. Compare collection counts and check existing admin roles. No automatic admin grants on signup.
+2. Migration already applied on the TRYAMM Supabase project. Run node test/state.cjs from the root. Set CREATOR_STORE=supabase and CREATOR_STORE_KEY via a secure server-only secret manager with the project's service credential. Never use VITE prefixes or client credentials.
+3. In a trusted environment run node lib/creator-state.cjs import /secure/path/store.json once. The insert rejects overwrites. Verify restored content before cutover. Configure only one writer. Each Render service using this branch needs explicit configuration. Do not roll out across main's multiple deployments together.
+4. Check /api/health for storage=supabase and the expected commit. Test a disposable record through a restart in staging. On errors stop writes and inspect the saved revision before resuming. Do not revert to stale file storage. Keep Stripe disabled until separate payment checks pass.
+This adapter stores the creator JSON as one row. It is for a small single-writer pilot. It does not migrate other modules' files or provide historical backups.
