@@ -5,6 +5,7 @@ import {mkdtemp,readdir,readFile,rm} from 'node:fs/promises'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {fileURLToPath} from 'node:url'
+import {recoverPreview} from './quantum-repair-intelligence.mjs'
 import {STREETVERSE_GLOBAL_CITIES as cities} from '../src/data/StreetVerseGlobalRegistry.ts'
 
 const execute=promisify(execFile)
@@ -28,28 +29,42 @@ export function validate(rows){
  }
  return rows.length*16
 }
-export async function regression(){
+// Read the diagnostic report even when the verifier exits nonzero. Never stage its output.
+export async function regressionReport(runWorker=execute){
  const cwd=await mkdtemp(join(tmpdir(),'tryamm-regression-'))
  try{
-  await execute(process.execPath,[script],{cwd,timeout:90000,maxBuffer:262144})
-  const dir=join(cwd,'test-results')
-  const [batch]=await readdir(dir)
-  const {rows}=JSON.parse(await readFile(join(dir,batch,'report.json'),'utf8'))
-  validate(rows)
-  return rows
+  let processOk=true
+  try{await runWorker(process.execPath,[script],{cwd,timeout:90000,maxBuffer:262144})}
+  catch{processOk=false}
+  try{
+   const dir=join(cwd,'test-results')
+   const batches=(await readdir(dir,{withFileTypes:true})).filter(e=>e.isDirectory()&&e.name.startsWith('registry-'))
+   if(batches.length!==1)return {processOk,report:null}
+   const report=JSON.parse(await readFile(join(dir,batches[0].name,'report.json'),'utf8'))
+   return {processOk,report}
+  }catch{return {processOk,report:null}}
  }finally{await rm(cwd,{recursive:true,force:true})}
+}
+export async function regression({onDiagnosis=()=>{}}={}){
+ const result=await recoverPreview({collect:regressionReport,expectedIds:cities.map(c=>c.id)})
+ onDiagnosis(result.diagnosis)
+ if(!result.rows)throw new Error('Synthetic district regression blocked')
+ validate(result.rows)
+ return result.rows
 }
 // Single-user demo receipts. No network consensus, coins, or spendable rewards.
 export function miner(run=regression){
- let busy=false,height=0,last=null,verified=null
+ let busy=false,height=0,last=null,verified=null,lastDiagnosis=null,currentEvidence=false
  return {
-  evidence:()=>verified,
-  state:()=>({mode:'CPU simulation',busy,height,last,rewards:false}),
+  evidence:()=>!busy&&currentEvidence?verified:null,
+  state:()=>({mode:'CPU simulation',busy,height,last,lastDiagnosis,currentEvidence:!busy&&currentEvidence,rewards:false}),
   async mine(){
    if(busy)throw Error('Busy')
    busy=true
+   lastDiagnosis=null
+   currentEvidence=false
    try{
-    const rows=await run()
+    const rows=await run({onDiagnosis:diagnosis=>{lastDiagnosis=diagnosis}})
     const visits=validate(rows)
     const histogram=[0,0]
     for(let i=0;i<1024;i++)histogram[measure()]++
@@ -58,6 +73,7 @@ export function miner(run=regression){
     last=Object.freeze({...receipt,id:digest(receipt)})
     verified=Object.freeze(rows.map(r=>Object.freeze({...r})))
     height++
+    currentEvidence=true
     return last
    }finally{busy=false}
   }

@@ -1,31 +1,57 @@
 import {createServer} from 'node:http'
 import {resolve} from 'node:path'
 import {pathToFileURL} from 'node:url'
-import {render} from './route-replay.mjs'
 import {miner} from './quantum-miner.mjs'
 
-const page=`<!doctype html><html lang="en"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TRYAMM • Quantum Miner</title>
-<style>body{background:#061729;color:#eefafa;font:18px/1.5 system-ui;max-width:42rem;margin:7vh auto;padding:1rem}small{color:#7be9dc;letter-spacing:2px}h1{line-height:1.05}button{background:#79f0ce;color:#032537;font:bold 18px system-ui;width:100%;padding:1rem;border-radius:12px;border:0}button:disabled{opacity:.55}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.6 monospace}meter{width:100%;height:24px}</style>
-<small>TRYAMM / STREETVERSE</small><h1>Quantum Miner</h1>
-<p>Local CPU simulation. Check all district previews, then record one demo block. No coins or billing.</p>
-<button id="run">Run Super Regression</button>
-<p id="message" role="status"></p><label>Simulated qubit · zero outcomes<meter id="bar" max="1024" value="0"></meter></label>
-<a id="replay" hidden href="/replay" download="StreetVerse-Replay.html" style="color:#79f0ce;padding:12px 0">Download route replay</a><pre id="result"></pre><script src="/app.js"></script></html>`
+const page=`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TRYAMM • Quantum Repair Intelligence</title>
+<style>
+:root{color-scheme:dark;--bg:#0a1522;--panel:#142537;--ink:#e8f1f5;--muted:#a1b7c5;--green:#81e6bd;--amber:#f2ce86}
+*{box-sizing:border-box}body{background:var(--bg);color:var(--ink);font:16px/1.55 system-ui;margin:0}main{max-width:900px;margin:auto;padding:clamp(16px,4vw,36px)}h1,h2,p{margin:0 0 12px}h1{font-size:clamp(1.8rem,5vw,2.7rem);line-height:1.12}h2{font-size:1.15rem}.intro{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:22px 0}.panel{background:var(--panel);border:1px solid #34495c;border-radius:14px;padding:16px;margin:12px 0}.grid .panel{margin:0}.value{font-size:1.3rem;font-weight:700;overflow-wrap:anywhere}.label{color:var(--muted);font-size:.85rem}.warn{color:var(--amber)}button{background:var(--green);color:#062c25;font:bold 18px system-ui;width:100%;min-height:52px;padding:12px;border-radius:10px;border:0}button:disabled{opacity:.55}a{color:var(--green);display:block;padding:12px 0}a[hidden]{display:none}button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.55 monospace;color:var(--muted)}meter{width:100%;height:24px}li{margin:6px 0;overflow-wrap:anywhere}#message{margin-top:12px}.attempt{border-top:1px solid #34495c;padding-top:10px;margin-top:10px}
+</style></head><body><main>
+<p class="label">TRYAMM / STREETVERSE · LOCAL DEVELOPMENT</p><h1>Quantum Repair Intelligence</h1>
+<p class="intro">Verify synthetic district previews, diagnose failures and retry transient generation faults once. No publishing, coins or billing.</p>
+<div class="grid"><section class="panel"><div class="label">Regression</div><div class="value" id="state">Ready</div></section><section class="panel"><div class="label">Verified districts</div><div class="value" id="districts">—</div></section><section class="panel"><div class="label">Attempts</div><div class="value" id="attempts">—</div></section><section class="panel"><div class="label">Release authority</div><div class="value warn">None</div></section></div>
+<button id="run" type="button">Run Super Regression</button><p id="message" role="status" aria-live="polite">Connecting…</p>
+<section class="panel"><h2>Repair evidence</h2><p id="diagnosis">Run a regression to collect evidence.</p><div id="history"></div></section>
+<section class="panel"><h2>Verification receipt</h2><p id="receipt-state">No verified receipt yet.</p><label>Simulated qubit · zero outcomes<meter id="bar" max="1024" value="0"></meter></label><a id="replay" hidden href="/replay" download="StreetVerse-Replay.html">Download current route replay</a><pre id="result"></pre></section>
+</main><script src="/app.js"></script></body></html>`
 const app=`const get=id=>document.getElementById(id)
+function render(data){
+ const {last,busy,currentEvidence,lastDiagnosis}=data
+ const attempts=lastDiagnosis?.attempts||[],latest=attempts.at(-1)
+ get('state').textContent=busy?'Running':currentEvidence?'Verified preview':lastDiagnosis?.status==='BLOCKED'?'Blocked':'Not verified'
+ get('districts').textContent=latest?String(latest.verifiedDistricts):currentEvidence&&last?String(last.cities):'—'
+ get('attempts').textContent=attempts.length?String(attempts.length):'—'
+ get('diagnosis').textContent=lastDiagnosis?(lastDiagnosis.retryUsed?'One isolated retry used. ':'')+(lastDiagnosis.status==='VERIFIED_PREVIEW'?'Synthetic preview verified. Physical and release checks remain separate.':'Blocked. Review the issues below.'):'No structured diagnosis yet.'
+ get('history').replaceChildren()
+ for(const a of attempts){
+  const box=document.createElement('div');box.className='attempt'
+  const heading=document.createElement('strong');heading.textContent='Attempt '+a.attempt+' · '+a.status+' · '+a.verifiedDistricts+' districts';box.append(heading)
+  const list=document.createElement('ul')
+  for(const issue of a.issues){const item=document.createElement('li');item.textContent=(issue.district||'Worker')+' · '+issue.check+' — '+issue.action;list.append(item)}
+  if(a.issues.length)box.append(list)
+  get('history').append(box)
+ }
+ get('replay').hidden=busy||!currentEvidence||!last
+ get('receipt-state').textContent=last?(currentEvidence?'Current verified preview receipt.':'Historical receipt — not current evidence.'):'No verified receipt yet.'
+ if(last){get('bar').value=last.histogram[0];get('result').textContent='Receipt '+last.id+'\\n'+last.cities+' districts · '+last.visits+' visits\\n'+last.finished}
+ else {get('bar').value=0;get('result').textContent=''}
+}
 async function request(start){
  get('run').disabled=true
+ if(start)get('replay').hidden=true
  get('message').textContent=start?'Checking districts…':'Connecting…'
  try{
-  const response=await fetch(start?'/mine':'/health', start?{method:'POST',headers:{'X-TRYAMM':'local'}}:{})
-  if(!response.ok)throw Error(response.status===409?'Already running.':'Check failed. No new block.')
-  const {last,busy}=await response.json()
-  get('message').textContent=busy?'Running…':last?'Block '+last.height+' • '+last.cities+' districts • '+last.visits+' stops verified':'Ready'
-  if(last){
-   get('replay').hidden=false
-   get('bar').value=last.histogram[0]
-   get('result').textContent='Zero / one samples  '+last.histogram.join(' / ')+'\\nReceipt  '+last.id+'\\n'+last.finished
+  const response=await fetch(start?'/mine':'/health',start?{method:'POST',headers:{'X-TRYAMM':'local'}}:{})
+  const data=await response.json()
+  if(!response.ok){
+   const state=await (await fetch('/health')).json();render(state)
+   const issue=state.lastDiagnosis?.attempts?.at(-1)?.issues?.[0]
+   throw Error(response.status===409?'Already running.':issue?'Blocked: '+(issue.district||'worker')+' · '+issue.action:'Check failed. No new block.')
   }
+  render(data)
+  get('message').textContent=data.busy?'Running…':data.currentEvidence?'Preview verified.':data.lastDiagnosis?.status==='BLOCKED'?'Latest regression blocked.':'Ready for a new regression.'
  }catch(e){get('message').textContent=e.message}
  finally{get('run').disabled=false}
 }
@@ -46,6 +72,7 @@ export function server(engine=miner()){
     const rows=engine.evidence()
     if(!rows)return send(404,{error:'Run regression first'})
     try{
+     const {render}=await import('./route-replay.mjs')
      const html=await render(rows)
      res.setHeader('Content-Disposition','attachment; filename="StreetVerse-Replay.html"')
      return send(200,html,'text/html')
@@ -57,7 +84,7 @@ export function server(engine=miner()){
   if(req.headers['x-tryamm']!=='local')return send(403,{})
   if(engine.state().busy)return send(409,{})
   try{await engine.mine();send(200,engine.state())}
-  catch(e){console.error(e.message);send(500,{error:'Regression failed'})}
+  catch{send(500,{error:'Regression failed',lastDiagnosis:engine.state().lastDiagnosis})}
  })
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href)
