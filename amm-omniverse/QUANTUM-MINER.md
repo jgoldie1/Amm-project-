@@ -213,3 +213,48 @@ node tests/holo-live-pk-integration-contract.mjs
 ```
 This verifies offline contracts, not physical hardware, actual provider sessions,
 complete CI, or production.
+
+### Quantum Production Acceptance — original cast identity and playback
+
+The original-three manifest is now the canonical hosted source for Jacobie and
+LaTeasia in the recovered mobile playable loader. Both GET paths, byte sizes,
+GLB headers and SHA-256 digests must match the pinned identity before decoding.
+The old silent V5 substitution for LaTeasia and mutable raw-GitHub fallback for
+Jacobie are removed. Explicit device-local selection remains separate and is
+not presented as the pinned original unless its digest matches. The V5 model
+is not deleted; it is not selected automatically. No asset bytes are changed.
+Original LaTeasia orientation is preserved; physical visual alignment still
+requires review. A corrupted response retains the actual integrity-failure
+diagnostic instead of overwriting it with a generic missing-model message.
+
+Two test reports are exported in the existing Global Builder acceptance job:
+
+- `TRYAMM-Original-Cast-Motion.json`: exact GLB hash, actual skeleton, clip
+  durations and finite pose changes in Three.js CPU sampling. Texture decoding
+  is intentionally stubbed here.
+- `TRYAMM-Original-Cast-Browser.json`: actual WebGL rendering in headless
+  Chromium at a mobile viewport using the district BJ loader and the real
+  recovered Jacobie/LaTeasia mobile runtime; embedded texture decoding, animated
+  poses, visible pixels and corrupt-asset rejection. The fixture is only a test,
+  not an application or deployment.
+
+LaTeasia's raw original has nine joints and five diagnostic clips; the
+district-only MonroeRig procedure produces a 24-joint approximation with its
+own synthesized walk. They are different rig paths and neither establishes
+physical likeness or full-body production readiness. Jacobie's twelve clips
+include seven approximations. BJ's original shows missing POSITION min/max
+metadata warnings, despite passing sampled animation and rendering. The
+reports deliberately do **not** clear the full-game character playback,
+physical iPhone, security, LIVE host/viewer, or production release gates.
+
+Run locally from amm-omniverse (the three original manifest assets must be
+present; missing or mismatched bytes fail closed):
+```sh
+node --test tests/streetverse-original-cast-motion.test.mjs tests/streetverse-skinned-original-3d-framing-contract.mjs
+node scripts/original-cast-motion-audit.mjs acceptance-evidence
+node tests/district-cast.mjs
+node tests/original-cast-runtime-browser.mjs
+```
+An existing local Chromium executable may be supplied with
+`CHROMIUM_EXECUTABLE_PATH`; otherwise use the existing Playwright installation.
+No new workflow, scheduling, hosting or release authority.

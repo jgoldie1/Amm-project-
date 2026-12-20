@@ -34,6 +34,13 @@ on:
       - 'amm-omniverse/src/runtime/QuantumReleaseFactory.ts'
       - 'amm-omniverse/scripts/founder-release-factory.mjs'
       - 'amm-omniverse/tests/quantum-release-factory.test.mjs'
+      - 'amm-omniverse/src/runtime/StreetVerseRecoveredAssetPolicy.ts'
+      - 'amm-omniverse/src/runtime/StreetVerseRecoveredPlayableRuntime.ts'
+      - 'amm-omniverse/scripts/original-cast-motion-audit.mjs'
+      - 'amm-omniverse/tests/streetverse-original-cast-motion.test.mjs'
+      - 'amm-omniverse/tests/streetverse-skinned-original-3d-framing-contract.mjs'
+      - 'amm-omniverse/tests/original-cast-runtime-browser.mjs'
+      - 'amm-omniverse/tests/fixtures/original-cast-acceptance.*'
       - 'amm-omniverse/config/streetverse-original-three-cast-manifest.json'
       - 'amm-omniverse/scripts/route-replay.html'
       - 'amm-omniverse/scripts/route-replay.mjs'
@@ -127,6 +134,13 @@ on:
       - 'amm-omniverse/src/runtime/QuantumReleaseFactory.ts'
       - 'amm-omniverse/scripts/founder-release-factory.mjs'
       - 'amm-omniverse/tests/quantum-release-factory.test.mjs'
+      - 'amm-omniverse/src/runtime/StreetVerseRecoveredAssetPolicy.ts'
+      - 'amm-omniverse/src/runtime/StreetVerseRecoveredPlayableRuntime.ts'
+      - 'amm-omniverse/scripts/original-cast-motion-audit.mjs'
+      - 'amm-omniverse/tests/streetverse-original-cast-motion.test.mjs'
+      - 'amm-omniverse/tests/streetverse-skinned-original-3d-framing-contract.mjs'
+      - 'amm-omniverse/tests/original-cast-runtime-browser.mjs'
+      - 'amm-omniverse/tests/fixtures/original-cast-acceptance.*'
       - 'amm-omniverse/config/streetverse-original-three-cast-manifest.json'
       - 'amm-omniverse/scripts/route-replay.html'
       - 'amm-omniverse/scripts/route-replay.mjs'
@@ -239,6 +253,8 @@ jobs:
       - name: Verify credit estimates, original cast and district paths before bundling
         run: |
           node --test tests/streetverse-credit-preview.test.mjs tests/quantum-super-regression.test.mjs tests/quantum-repair-intelligence.test.mjs tests/jarvis-repair-evidence.test.mjs tests/founder-guardians.test.mjs tests/quantum-autonomous-maintenance.test.mjs tests/quantum-self-healing.test.mjs tests/quantum-release-factory.test.mjs
+          node --test tests/streetverse-original-cast-motion.test.mjs tests/streetverse-skinned-original-3d-framing-contract.mjs
+          node scripts/original-cast-motion-audit.mjs acceptance-evidence
           node tests/district-cast.mjs
           node tests/district-rounds.mjs
           node scripts/verify-world-expansion.mjs --stage
@@ -248,6 +264,7 @@ jobs:
       - name: Check one-tap route replay in mobile Chromium
         run: |
           mkdir -p acceptance-evidence
+          node tests/original-cast-runtime-browser.mjs
           node --test tests/route-geometry-audit.test.mjs
           node scripts/route-geometry-audit.mjs acceptance-evidence/route-audit.json
           node scripts/route-replay.mjs acceptance-evidence/StreetVerse-Replay.html
