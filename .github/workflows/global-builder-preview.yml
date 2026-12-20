@@ -16,6 +16,11 @@ on:
       - 'amm-omniverse/src/data/StreetVerseCreditPreview.ts'
       - 'amm-omniverse/tests/streetverse-credit-preview.test.mjs'
       - 'amm-omniverse/scripts/quantum-miner.mjs'
+      - 'amm-omniverse/scripts/route-replay.html'
+      - 'amm-omniverse/scripts/route-replay.mjs'
+      - 'amm-omniverse/scripts/route-geometry-audit.mjs'
+      - 'amm-omniverse/tests/route-geometry-audit.test.mjs'
+      - 'amm-omniverse/tests/route-replay-browser.mjs'
       - 'amm-omniverse/scripts/quantum-server.mjs'
       - 'amm-omniverse/tests/quantum-super-regression.test.mjs'
       - 'amm-omniverse/scripts/verify-world-expansion.mjs'
@@ -81,6 +86,11 @@ on:
       - 'amm-omniverse/src/data/StreetVerseCreditPreview.ts'
       - 'amm-omniverse/tests/streetverse-credit-preview.test.mjs'
       - 'amm-omniverse/scripts/quantum-miner.mjs'
+      - 'amm-omniverse/scripts/route-replay.html'
+      - 'amm-omniverse/scripts/route-replay.mjs'
+      - 'amm-omniverse/scripts/route-geometry-audit.mjs'
+      - 'amm-omniverse/tests/route-geometry-audit.test.mjs'
+      - 'amm-omniverse/tests/route-replay-browser.mjs'
       - 'amm-omniverse/scripts/quantum-server.mjs'
       - 'amm-omniverse/tests/quantum-super-regression.test.mjs'
       - 'amm-omniverse/scripts/verify-world-expansion.mjs'
@@ -189,6 +199,13 @@ jobs:
       - run: npx vite build
       - run: npm install --no-save --package-lock=false --ignore-scripts @playwright/test@1.56.1
       - run: npx playwright install --with-deps chromium
+      - name: Check one-tap route replay in mobile Chromium
+        run: |
+          mkdir -p acceptance-evidence
+          node --test tests/route-geometry-audit.test.mjs
+          node scripts/route-geometry-audit.mjs acceptance-evidence/route-audit.json
+          node scripts/route-replay.mjs acceptance-evidence/StreetVerse-Replay.html
+          node tests/route-replay-browser.mjs
       - name: Super VQuantum district acceptance
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: acceptance-evidence/district-playwright.json

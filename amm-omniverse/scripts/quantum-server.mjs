@@ -1,6 +1,7 @@
 import {createServer} from 'node:http'
 import {resolve} from 'node:path'
 import {pathToFileURL} from 'node:url'
+import {render} from './route-replay.mjs'
 import {miner} from './quantum-miner.mjs'
 
 const page=`<!doctype html><html lang="en"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -10,7 +11,7 @@ const page=`<!doctype html><html lang="en"><meta name="viewport" content="width=
 <p>Local CPU simulation. Check all district previews, then record one demo block. No coins or billing.</p>
 <button id="run">Run Super Regression</button>
 <p id="message" role="status"></p><label>Simulated qubit · zero outcomes<meter id="bar" max="1024" value="0"></meter></label>
-<pre id="result"></pre><script src="/app.js"></script></html>`
+<a id="replay" hidden href="/replay" download="StreetVerse-Replay.html" style="color:#79f0ce;padding:12px 0">Download route replay</a><pre id="result"></pre><script src="/app.js"></script></html>`
 const app=`const get=id=>document.getElementById(id)
 async function request(start){
  get('run').disabled=true
@@ -21,6 +22,7 @@ async function request(start){
   const {last,busy}=await response.json()
   get('message').textContent=busy?'Running…':last?'Block '+last.height+' • '+last.cities+' districts • '+last.visits+' stops verified':'Ready'
   if(last){
+   get('replay').hidden=false
    get('bar').value=last.histogram[0]
    get('result').textContent='Zero / one samples  '+last.histogram.join(' / ')+'\\nReceipt  '+last.id+'\\n'+last.finished
   }
@@ -40,6 +42,15 @@ export function server(engine=miner()){
   if(req.method==='GET'){
    if(req.url==='/')return send(200,page,'text/html')
    if(req.url==='/app.js')return send(200,app,'text/javascript')
+   if(req.url==='/replay'){
+    const rows=engine.evidence()
+    if(!rows)return send(404,{error:'Run regression first'})
+    try{
+     const html=await render(rows)
+     res.setHeader('Content-Disposition','attachment; filename="StreetVerse-Replay.html"')
+     return send(200,html,'text/html')
+    }catch{return send(500,{error:'Route verification failed'})}
+   }
    if(req.url==='/health')return send(200,engine.state())
   }
   if(req.method!=='POST'||req.url!=='/mine')return send(404,{})

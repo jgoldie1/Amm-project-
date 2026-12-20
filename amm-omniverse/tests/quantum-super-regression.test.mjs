@@ -59,3 +59,30 @@ test('real registry, geometry, routes and resume via HTTP',async t=>{
  assert.equal((await (await fetch(url+'/health')).json()).height,1)
  console.log(last)
 })
+
+import {simplify} from '../scripts/route-replay.mjs'
+test('shortcuts refuse blocked segments and preserve turns around a building',()=>{
+ const layout={boxes:[{minX:1,maxX:3,minZ:-1,maxZ:1}]}
+ const a={x:0,z:0},b={x:4,z:0}
+ assert.throws(()=>simplify(layout,[a,b]))
+ const clear=simplify(layout,[a,{x:0,z:1},{x:0,z:2},{x:4,z:2},b])
+ assert.equal(clear.length,4)
+ assert.equal(clear[0],a)
+ assert.equal(clear.at(-1),b)
+})
+test('replay is unavailable before verification and downloads after a run',async t=>{
+ const engine=miner(async()=>rows)
+ const url=await open(t,engine)
+ assert.equal((await fetch(url+'/replay')).status,404)
+ await engine.mine()
+ const response=await fetch(url+'/replay')
+ assert.match(response.headers.get('content-disposition'),/attachment/)
+ const html=await response.text()
+ const data=JSON.parse(html.split('const data=')[1].split('\n')[0])
+ assert.equal(data.length,cities.length)
+ for(const d of data){
+  assert.equal(d.legs.length,16)
+  for(const l of d.legs)assert(l.points.length>=2&&l.points.length-1<=l.steps)
+ }
+ new Function(html.split('<script>')[1].split('</script>')[0])
+})
