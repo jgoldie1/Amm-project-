@@ -1,3 +1,4 @@
+import StreetVerseCreditPreview from './StreetVerseCreditPreview'
 import RailJourney from './StreetVerseRailJourney'
 import {shuttleAt,stops,landing,platformZ} from '../runtime/StreetVerseShuttle'
 import {createAdaptiveReality} from '../runtime/QuantumAdaptiveReality.mjs'
@@ -1977,6 +1978,7 @@ if(now-lastWorldClockAt>5000){
  {!greenvilleBirthdayMode&&<button type="button" style={{minHeight:48,color:'white',background:'#154258'}} onClick={()=>railAction.current()}>{onRail?'Return to start':railGuide?'Cancel directions':railHint||'Find train platform'}</button>}
  {!greenvilleBirthdayMode&&!onRail&&<button type="button" style={{minHeight:50,color:'white',background:'#135d54'}} onClick={()=>{resetRailInput.current();setMenuOpen(false);railModal.current=true;showRail(true)}}>L trains · Transfers</button>}
  <a role="menuitem" style={{padding:14,minHeight:48,color:'#a5fcdf',background:'#123832',borderRadius:10}} href={'/streetverse-global-builder.html?from=world&player='+(isLaTeasia?'lateasia-monroe':new URLSearchParams(window.location.search).get('character')?.startsWith('jacobie')?'jacobie-stubbs':'bj-stubbs')} target="_blank" rel="noopener noreferrer">District missions ↗</a>
+ <StreetVerseCreditPreview/>
  <a style={{padding:14,color:'white'}} href="/chicago77/index.html" target="_blank" rel="noopener noreferrer">77 area previews ↗</a>
  <details><summary style={{padding:14,color:'white'}}>Switch character</summary>
  {['BJ','Jacobie','LaTeasia'].map(name=><a key={name} style={{display:'block',padding:14,color:'white'}} href={'/streetverse?core=1&character='+(name==='Jacobie'?'jacobie&world=greenville':name.toLowerCase())}>{name==='LaTeasia'?'LaTeasia · preview':name}</a>)}</details>
