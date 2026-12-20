@@ -4,6 +4,9 @@ import {pathToFileURL} from 'node:url'
 import {miner} from './quantum-miner.mjs'
 import {createRepairSnapshot,MAX_REPAIR_SNAPSHOT_BYTES} from '../src/runtime/JarvisRepairEvidence.ts'
 
+import {createFounderSnapshot,MAX_FOUNDER_BYTES} from '../src/runtime/FounderGuardians.ts'
+import {auditOriginalCast,localObservations} from './founder-guardian-audit.mjs'
+
 const page=`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TRYAMM • Quantum Repair Intelligence</title>
 <style>
@@ -14,7 +17,7 @@ const page=`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta nam
 <p class="intro">Verify synthetic district previews, diagnose failures and retry transient generation faults once. No publishing, coins or billing.</p>
 <div class="grid"><section class="panel"><div class="label">Regression</div><div class="value" id="state">Ready</div></section><section class="panel"><div class="label">Verified districts</div><div class="value" id="districts">—</div></section><section class="panel"><div class="label">Attempts</div><div class="value" id="attempts">—</div></section><section class="panel"><div class="label">Release authority</div><div class="value warn">None</div></section></div>
 <button id="run" type="button">Run Super Regression</button><p id="message" role="status" aria-live="polite">Connecting…</p>
-<section class="panel"><h2>Repair evidence</h2><p id="diagnosis">Run a regression to collect evidence.</p><div id="history"></div><a href="/repair-evidence.json" download="TRYAMM-Repair-Evidence.json">Download repair snapshot for Jarvis Local</a><p class="label">Point-in-time record, not live release approval.</p></section>
+<section class="panel"><h2>Repair evidence</h2><p id="diagnosis">Run a regression to collect evidence.</p><div id="history"></div><a href="/repair-evidence.json" download="TRYAMM-Repair-Evidence.json">Download repair snapshot for Jarvis Local</a><a href="/founder-evidence.json" download="TRYAMM-Founder-Evidence.json">Download five-guardian evidence for Jarvis / Ultron</a><p class="label">Point-in-time record, not live release approval.</p></section>
 <section class="panel"><h2>Verification receipt</h2><p id="receipt-state">No verified receipt yet.</p><label>Simulated qubit · zero outcomes<meter id="bar" max="1024" value="0"></meter></label><a id="replay" hidden href="/replay" download="StreetVerse-Replay.html">Download current route replay</a><pre id="result"></pre></section>
 </main><script src="/app.js"></script></body></html>`
 const app=`const get=id=>document.getElementById(id)
@@ -86,6 +89,15 @@ export function server(engine=miner()){
      res.setHeader('Content-Disposition','attachment; filename="TRYAMM-Repair-Evidence.json"')
      return send(200,payload)
     }catch{return send(500,{error:'Repair snapshot unavailable'})}
+   }
+   if(req.url==='/founder-evidence.json'){
+    try{
+     const [cast,observations]=await Promise.all([auditOriginalCast(),localObservations()])
+     const payload=JSON.stringify(createFounderSnapshot(createRepairSnapshot(engine.state()),cast,observations),null,2)
+     if(Buffer.byteLength(payload)>MAX_FOUNDER_BYTES)return send(500,{error:'Guardian snapshot unavailable'})
+     res.setHeader('Content-Disposition','attachment; filename="TRYAMM-Founder-Evidence.json"')
+     return send(200,payload)
+    }catch{return send(500,{error:'Guardian snapshot unavailable'})}
    }
    if(req.url==='/health')return send(200,engine.state())
   }

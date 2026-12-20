@@ -43,3 +43,45 @@ node --test tests/quantum-repair-intelligence.test.mjs tests/jarvis-repair-evide
 ```
 
 Actual iPhone microphone and full app integration acceptance remain separate.
+
+### Founder Guardians — Jarvis / Ultron engineering mode
+
+The existing loopback dashboard exports `TRYAMM-Founder-Evidence.json`. Import it
+into Jarvis Local, then use the 15 new voice/text commands (either name prefix).
+Native on-device voice availability is browser/device dependent; text and touch
+buttons remain available. Ultron is an engineering command alias, not a new
+privileged agent or custom voice model.
+
+| Guardian | Commands |
+| --- | --- |
+| Budget | budget status; build budget; duplicate builds |
+| Character | check bj; check jacobie; check lateasia |
+| World | world status; world failures; world next district |
+| Accessibility | accessibility status; one handed controls; iphone acceptance |
+| Release | release status; release revision; release blockers |
+
+The cast audit hashes each exact original GLB against the committed manifest and
+checks rig/animation metadata. A match is not visual likeness, playback, collision
+or playable-character acceptance. Missing assets are not replaced with fixtures.
+Imported evidence is an unauthenticated, point-in-time observation, not live
+telemetry. No command starts a build, modifies provider billing, deploys, or
+grants privileges. The budget review uses a $50 monthly planning target and a
+three-worker ceiling; it is not an enforced hosting cap.
+
+Optionally set `TRYAMM_GUARDIAN_OBSERVATIONS` to a local JSON file (maximum 16 KiB)
+when starting the loopback server. Values are manually supplied observations, not
+provider data. Example shape:
+```json
+{"candidateSha":null,"productionSha":null,"budget":null,"checks":[]}
+```
+A budget observation uses integer `spentCents`, `estimatedBuildCents`, `workers`,
+and boolean `duplicateBuild`. Each check uses `check`, a 40-character commit
+`revision`, `outcome` (PASS or FAIL), and `kind` (physical-ios for joystick,
+handedness, vehicleExit, orientation, saveResume, overlay; ci for ci; review for
+security and rollback). Wrong-revision or missing checks do not count.
+Unknown provider or acceptance observations stay unknown and the release remains held.
+
+Local focused regression:
+```sh
+node --test tests/founder-guardians.test.mjs tests/jarvis-repair-evidence.test.mjs tests/quantum-repair-intelligence.test.mjs
+```

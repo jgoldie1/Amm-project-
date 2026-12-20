@@ -1,8 +1,10 @@
 import {useEffect, useRef, useState} from 'react'
 import type {CSSProperties} from 'react'
 import {destinations,resolveJarvisLocalCommand} from '../runtime/JarvisLocalCommands'
-import {answerRepairCommand,resolveRepairCommand,repairCommands,parseRepairSnapshot,MAX_REPAIR_SNAPSHOT_BYTES} from '../runtime/JarvisRepairEvidence'
+import {answerRepairCommand,resolveRepairCommand,repairCommands,parseRepairSnapshot} from '../runtime/JarvisRepairEvidence'
 import type {RepairSnapshot} from '../runtime/JarvisRepairEvidence'
+import {answerGuardianCommand,guardianGroups,resolveGuardianCommand,parseFounderSnapshot,MAX_FOUNDER_BYTES} from '../runtime/FounderGuardians'
+import type {FounderSnapshot} from '../runtime/FounderGuardians'
 
 type Recognition = {
   processLocally?: boolean
@@ -31,6 +33,7 @@ export default function JarvisLocalPanel() {
   const [status,setStatus] = useState('')
   const [destination,setDestination] = useState<(typeof destinations)[number]>()
   const [repairSnapshot,setRepairSnapshot]=useState<RepairSnapshot>()
+  const [founderSnapshot,setFounderSnapshot]=useState<FounderSnapshot>()
   const importVersion=useRef(0)
   const [listening,setListening] = useState(false)
   const [localVoiceInput] = useState(()=>Boolean(localRecognitionConstructor()))
@@ -66,6 +69,12 @@ export default function JarvisLocalPanel() {
     if(!command)return
     setInput('')
     setStatus('')
+    const guardian=resolveGuardianCommand(text)
+    if(guardian){
+      setDestination(undefined)
+      const response=answerGuardianCommand(guardian,founderSnapshot,repairSnapshot)
+      setReply(response);speak(response);return
+    }
     const repairCommand=resolveRepairCommand(text)
     if(repairCommand){
       setDestination(undefined)
@@ -85,22 +94,31 @@ export default function JarvisLocalPanel() {
   async function importRepairEvidence(file:File) {
     const version=++importVersion.current
     setRepairSnapshot(undefined)
+    setFounderSnapshot(undefined)
     setDestination(undefined)
     setReply('Reading local evidence snapshot…')
     try{
-      if(file.size>MAX_REPAIR_SNAPSHOT_BYTES)throw new Error('Snapshot too large')
-      const parsed=parseRepairSnapshot(await file.text())
+      if(file.size>MAX_FOUNDER_BYTES)throw new Error('Snapshot too large')
+      const raw=await file.text()
+      if(JSON.parse(raw)?.schema==='tryamm.founder-guardians.v1'){
+        const founder=parseFounderSnapshot(raw)
+        if(version!==importVersion.current)return
+        setFounderSnapshot(founder);setRepairSnapshot(founder.repair)
+        setReply(answerGuardianCommand('release status',founder));return
+      }
+      const parsed=parseRepairSnapshot(raw)
       if(version!==importVersion.current)return
       setRepairSnapshot(parsed)
       setReply(answerRepairCommand('repair status',parsed))
     }catch{
-      if(version===importVersion.current)setReply('Invalid repair snapshot. Download a fresh JSON snapshot from the Quantum Repair dashboard.')
+      if(version===importVersion.current)setReply('Invalid evidence snapshot. Download fresh JSON from the local Quantum Repair dashboard.')
     }
   }
 
   function clearRepairEvidence() {
     importVersion.current++
     setRepairSnapshot(undefined)
+    setFounderSnapshot(undefined)
     setDestination(undefined)
     if(spoken.current){window.speechSynthesis?.cancel();spoken.current=undefined}
     setReply('Repair snapshot cleared. No live repair connection is established.')
@@ -151,13 +169,13 @@ export default function JarvisLocalPanel() {
 
   return <section aria-label="Jarvis Local" style={{padding:16,overflowY:'auto',color:'#e8faff'}}>
     <h2 style={{marginTop:0}}>Jarvis Local</h2>
-    <p>Talk or type to open TRYAMM tools and review imported repair evidence. Commands stay on this device.</p>
+    <p>Talk or type to open TRYAMM tools and review imported guardian evidence. Commands stay on this device.</p>
     <details style={{marginBottom:12}}><summary>Available local commands</summary><div style={{display:'flex',flexWrap:'wrap',gap:8,marginTop:8}}>{destinations.map(item=><button type="button" key={item.command} style={button} disabled={listening} onClick={()=>runCommand(item.command)}>{item.name}</button>)}</div></details>
     <section aria-label="Quantum Repair evidence" style={{border:'1px solid #375b6c',borderRadius:10,padding:12,marginBottom:12}}>
       <h3 style={{marginTop:0}}>Quantum Repair evidence</h3>
       <p>Import a snapshot from the local dashboard. It is a point-in-time record, not a live or authenticated production check.</p>
-      <label style={{display:'block',marginBottom:8}}>Import repair snapshot
-        <input type="file" accept=".json,application/json" aria-label="Import repair snapshot" style={{...button,display:'block',maxWidth:'100%',marginTop:4}}
+      <label style={{display:'block',marginBottom:8}}>Import repair or guardian snapshot
+        <input type="file" accept=".json,application/json" aria-label="Import repair or guardian snapshot" style={{...button,display:'block',maxWidth:'100%',marginTop:4}}
           disabled={listening} onChange={event=>{const file=event.currentTarget.files?.[0];event.currentTarget.value='';if(file)void importRepairEvidence(file)}}/>
       </label>
       {repairSnapshot&&<p>Captured: {new Date(repairSnapshot.capturedAt).toLocaleString()} · {repairSnapshot.status.replace(/_/g,' ')}</p>}
@@ -165,6 +183,11 @@ export default function JarvisLocalPanel() {
         {repairCommands.map(item=><button type="button" key={item.command} style={button} disabled={listening} onClick={()=>runCommand(item.command)}>{item.label}</button>)}
         <button type="button" style={button} disabled={listening} onClick={clearRepairEvidence}>Clear snapshot</button>
       </div>
+    </section>
+    <section aria-label="Founder Guardians" style={{border:'1px solid #375b6c',borderRadius:10,padding:12,marginBottom:12}}>
+      <h3 style={{marginTop:0}}>Jarvis · Ultron engineering mode</h3>
+      <p>15 read-only voice or text commands. Use either name, for example “Ultron, budget status.” No new permissions.</p>
+      {guardianGroups.map(g=><details key={g.name} style={{marginBottom:8}}><summary style={{minHeight:48,display:'flex',alignItems:'center'}}>{g.name}</summary><div style={{display:'flex',flexWrap:'wrap',gap:8}}>{g.commands.map(c=><button type="button" key={c} style={button} disabled={listening} onClick={()=>runCommand(c)}>{c}</button>)}</div></details>)}
     </section>
     <div role="status" style={{padding:12,border:'1px solid #375b6c',borderRadius:10}}>{reply}</div>
     {destination&&<a href={destination.url} style={{...button,display:'inline-grid',placeItems:'center',marginTop:8}}>{destination.name}</a>}
@@ -176,7 +199,7 @@ export default function JarvisLocalPanel() {
     {status&&<p role="status">{status}</p>}
     <form onSubmit={event=>{event.preventDefault();runCommand(input)}} style={{display:'flex',flexWrap:'wrap',gap:8}}>
       <input aria-label="Jarvis command" value={input} maxLength={160} onChange={event=>setInput(event.target.value)}
-        placeholder="Open StreetVerse or repair status" style={{...button,textAlign:'left',flex:'1 1 180px',minWidth:0}}/>
+        placeholder="Ultron, budget status" style={{...button,textAlign:'left',flex:'1 1 180px',minWidth:0}}/>
       <button type="submit" style={button} disabled={!input.trim()||listening}>Send</button>
     </form>
   </section>
