@@ -41,8 +41,9 @@ export async function regression(){
 }
 // Single-user demo receipts. No network consensus, coins, or spendable rewards.
 export function miner(run=regression){
- let busy=false,height=0,last=null
+ let busy=false,height=0,last=null,verified=null
  return {
+  evidence:()=>verified,
   state:()=>({mode:'CPU simulation',busy,height,last,rewards:false}),
   async mine(){
    if(busy)throw Error('Busy')
@@ -55,6 +56,7 @@ export function miner(run=regression){
     const receipt={height:height+1,previous:last?.id??null,registry:digest(rows),cities:rows.length,visits,
      histogram:Object.freeze(histogram),finished:new Date().toISOString()}
     last=Object.freeze({...receipt,id:digest(receipt)})
+    verified=Object.freeze(rows.map(r=>Object.freeze({...r})))
     height++
     return last
    }finally{busy=false}
