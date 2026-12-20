@@ -84,7 +84,7 @@ get('cast').onchange=async()=>{
  }finally{clearTimeout(timeout)}
 }
 
-const buttons=['walk','left','right','reset','overview','inspect-station'].map(get)
+const buttons=['access-ride','walk','left','right','reset','overview','inspect-station'].map(get)
 const setEnabled=enabled=>buttons.forEach(b=>b.disabled=!enabled)
 const status=get('status'), viewport=get('viewport'), inspect=get('inspect')
 let renderer,scene,camera,model,manifest,heading=0,position={x:0,z:0},overhead=false
@@ -322,4 +322,15 @@ if(entry.get('from')==='world'&&['bj-stubbs','jacobie-stubbs','lateasia-monroe']
  get('cast').value=requestedPlayer
  void load()
  get('cast').dispatchEvent(new Event('change'))
+}
+
+import {installJourney} from './runtime/AccessJourney.mjs'
+get('access-ride').onclick=()=>{
+ if(!manifest||!model||xrSession||xrPending||interior||get('load').disabled)return
+ stopGuide();cancelVoice?.()
+ const panel=document.createElement('dialog')
+ panel.id='access-trip'
+ document.body.appendChild(panel)
+ try{installJourney(panel,manifest,()=>{draw();get('access-ride').focus()})}
+ catch{panel.remove();status.textContent='Step-free route unavailable for this district.'}
 }

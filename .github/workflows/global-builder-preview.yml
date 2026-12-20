@@ -21,6 +21,10 @@ on:
       - 'amm-omniverse/scripts/route-geometry-audit.mjs'
       - 'amm-omniverse/tests/route-geometry-audit.test.mjs'
       - 'amm-omniverse/tests/route-replay-browser.mjs'
+      - 'amm-omniverse/src/runtime/AccessJourney.mjs'
+      - 'amm-omniverse/tests/access-journey.test.mjs'
+      - 'amm-omniverse/tests/access-journey-browser.mjs'
+      - 'amm-omniverse/scripts/access-journey-export.mjs'
       - 'amm-omniverse/scripts/quantum-server.mjs'
       - 'amm-omniverse/tests/quantum-super-regression.test.mjs'
       - 'amm-omniverse/scripts/verify-world-expansion.mjs'
@@ -91,6 +95,10 @@ on:
       - 'amm-omniverse/scripts/route-geometry-audit.mjs'
       - 'amm-omniverse/tests/route-geometry-audit.test.mjs'
       - 'amm-omniverse/tests/route-replay-browser.mjs'
+      - 'amm-omniverse/src/runtime/AccessJourney.mjs'
+      - 'amm-omniverse/tests/access-journey.test.mjs'
+      - 'amm-omniverse/tests/access-journey-browser.mjs'
+      - 'amm-omniverse/scripts/access-journey-export.mjs'
       - 'amm-omniverse/scripts/quantum-server.mjs'
       - 'amm-omniverse/tests/quantum-super-regression.test.mjs'
       - 'amm-omniverse/scripts/verify-world-expansion.mjs'
@@ -206,6 +214,9 @@ jobs:
           node scripts/route-geometry-audit.mjs acceptance-evidence/route-audit.json
           node scripts/route-replay.mjs acceptance-evidence/StreetVerse-Replay.html
           node tests/route-replay-browser.mjs
+          node --test tests/access-journey.test.mjs
+          node scripts/access-journey-export.mjs acceptance-evidence/StreetVerse-Step-Free.html
+          node tests/access-journey-browser.mjs
       - name: Super VQuantum district acceptance
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: acceptance-evidence/district-playwright.json
