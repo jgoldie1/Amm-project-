@@ -24,6 +24,9 @@ on:
       - 'amm-omniverse/src/components/JarvisLocalPanel.tsx'
       - 'amm-omniverse/scripts/founder-guardian-audit.mjs'
       - 'amm-omniverse/tests/founder-guardians.test.mjs'
+      - 'amm-omniverse/src/runtime/QuantumAutonomousMaintenance.ts'
+      - 'amm-omniverse/scripts/founder-maintenance-report.mjs'
+      - 'amm-omniverse/tests/quantum-autonomous-maintenance.test.mjs'
       - 'amm-omniverse/config/streetverse-original-three-cast-manifest.json'
       - 'amm-omniverse/scripts/route-replay.html'
       - 'amm-omniverse/scripts/route-replay.mjs'
@@ -107,6 +110,9 @@ on:
       - 'amm-omniverse/src/components/JarvisLocalPanel.tsx'
       - 'amm-omniverse/scripts/founder-guardian-audit.mjs'
       - 'amm-omniverse/tests/founder-guardians.test.mjs'
+      - 'amm-omniverse/src/runtime/QuantumAutonomousMaintenance.ts'
+      - 'amm-omniverse/scripts/founder-maintenance-report.mjs'
+      - 'amm-omniverse/tests/quantum-autonomous-maintenance.test.mjs'
       - 'amm-omniverse/config/streetverse-original-three-cast-manifest.json'
       - 'amm-omniverse/scripts/route-replay.html'
       - 'amm-omniverse/scripts/route-replay.mjs'
@@ -218,7 +224,7 @@ jobs:
       - run: node scripts/global-builder-worker.mjs public/generated-assets/global-builder
       - name: Verify credit estimates, original cast and district paths before bundling
         run: |
-          node --test tests/streetverse-credit-preview.test.mjs tests/quantum-super-regression.test.mjs tests/quantum-repair-intelligence.test.mjs tests/jarvis-repair-evidence.test.mjs tests/founder-guardians.test.mjs
+          node --test tests/streetverse-credit-preview.test.mjs tests/quantum-super-regression.test.mjs tests/quantum-repair-intelligence.test.mjs tests/jarvis-repair-evidence.test.mjs tests/founder-guardians.test.mjs tests/quantum-autonomous-maintenance.test.mjs
           node tests/district-cast.mjs
           node tests/district-rounds.mjs
           node scripts/verify-world-expansion.mjs --stage
@@ -245,6 +251,9 @@ jobs:
           node scripts/global-builder-release-report.mjs public/generated-assets/global-builder
           acceptance-evidence/district-playwright.json "$GITHUB_SHA" acceptance-evidence/district-release.json
       - run: npx playwright test tests/e2e/global-builder-preview.spec.ts
+      - name: Export Founder maintenance evidence (same job)
+        if: always()
+        run: node scripts/founder-maintenance-report.mjs acceptance-evidence
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:

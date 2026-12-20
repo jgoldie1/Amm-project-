@@ -17,7 +17,7 @@ const engineering=['ci','security','rollback'] as const
 const allChecks=[...physical,...engineering] as const
 type CheckName=typeof allChecks[number]
 type Check={check:CheckName;revision:string;outcome:'PASS'|'FAIL';kind:'physical-ios'|'ci'|'review'}
-type Observation={candidateSha:string|null;productionSha:string|null;budget:{spentCents:number;estimatedBuildCents:number;workers:number;duplicateBuild:boolean}|null;checks:Check[]}
+type Observation={observedAt:string|null;candidateSha:string|null;productionSha:string|null;budget:{spentCents:number;estimatedBuildCents:number;workers:number;duplicateBuild:boolean}|null;checks:Check[]}
 export type FounderSnapshot={schema:'tryamm.founder-guardians.v1';repair:RepairSnapshot;characters:CastAudit[];observations:Observation;spendAuthority:false;publishAuthority:false}
 const bad=():never=>{throw Error('Invalid guardian evidence')}
 const obj=(x:unknown):Record<string,unknown>=>x&&typeof x==='object'&&!Array.isArray(x)?x as Record<string,unknown>:bad()
@@ -36,7 +36,9 @@ function observations(value:unknown):Observation{
   return {check,revision,outcome:c.outcome,kind}
  })
  if(new Set(checks.map(c=>c.check)).size!==checks.length)return bad()
- return {candidateSha:sha(r.candidateSha),productionSha:sha(r.productionSha),budget,checks}
+ const at=r.observedAt
+ const observedAt=at==null?null:typeof at==='string'&&/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(at)&&Number.isFinite(Date.parse(at))&&new Date(at).toISOString()===at?at:bad()
+ return {observedAt,candidateSha:sha(r.candidateSha),productionSha:sha(r.productionSha),budget,checks}
 }
 export function createFounderSnapshot(repair:unknown,characters:unknown,obs:unknown={}):FounderSnapshot{
  if(!Array.isArray(characters)||characters.length!==castIds.length)return bad()
@@ -76,7 +78,7 @@ export function answerGuardianCommand(command:GuardianCommand,snapshot?:FounderS
  const r=snapshot?.repair??repair
  const o=snapshot?.observations
  const b=o?.budget??null
- const at=snapshot?'Imported, unauthenticated record captured '+snapshot.repair.capturedAt+'. ':'No guardian snapshot loaded. '
+ const at=snapshot?'Imported, unauthenticated record exported '+snapshot.repair.capturedAt+'. Observation time '+(o?.observedAt??'unknown')+'. ':'No guardian snapshot loaded. '
  switch(command){
   case 'budget status':return at+'Monthly planning target $50; maximum three workers. '+(b?'Reported spend '+money(b.spentCents)+'; proposed cost '+money(b.estimatedBuildCents)+'. ':'Actual spend is unknown. ')+buildReview(b)+' No provider setting is changed.'
   case 'build budget':return at+buildReview(b)+' This is an advisory policy, not a provider billing cap.'

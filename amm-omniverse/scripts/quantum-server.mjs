@@ -6,18 +6,25 @@ import {createRepairSnapshot,MAX_REPAIR_SNAPSHOT_BYTES} from '../src/runtime/Jar
 
 import {createFounderSnapshot,MAX_FOUNDER_BYTES} from '../src/runtime/FounderGuardians.ts'
 import {auditOriginalCast,localObservations} from './founder-guardian-audit.mjs'
+import {deriveMaintenance} from '../src/runtime/QuantumAutonomousMaintenance.ts'
 
 const page=`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TRYAMM • Quantum Repair Intelligence</title>
+<title>TRYAMM • Founder Command Center</title>
 <style>
 :root{color-scheme:dark;--bg:#0a1522;--panel:#142537;--ink:#e8f1f5;--muted:#a1b7c5;--green:#81e6bd;--amber:#f2ce86}
 *{box-sizing:border-box}body{background:var(--bg);color:var(--ink);font:16px/1.55 system-ui;margin:0}main{max-width:900px;margin:auto;padding:clamp(16px,4vw,36px)}h1,h2,p{margin:0 0 12px}h1{font-size:clamp(1.8rem,5vw,2.7rem);line-height:1.12}h2{font-size:1.15rem}.intro{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:22px 0}.panel{background:var(--panel);border:1px solid #34495c;border-radius:14px;padding:16px;margin:12px 0}.grid .panel{margin:0}.value{font-size:1.3rem;font-weight:700;overflow-wrap:anywhere}.label{color:var(--muted);font-size:.85rem}.warn{color:var(--amber)}button{background:var(--green);color:#062c25;font:bold 18px system-ui;width:100%;min-height:52px;padding:12px;border-radius:10px;border:0}button:disabled{opacity:.55}a{color:var(--green);display:block;padding:12px 0}a[hidden]{display:none}button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.55 monospace;color:var(--muted)}meter{width:100%;height:24px}li{margin:6px 0;overflow-wrap:anywhere}#message{margin-top:12px}.attempt{border-top:1px solid #34495c;padding-top:10px;margin-top:10px}
 </style></head><body><main>
-<p class="label">TRYAMM / STREETVERSE · LOCAL DEVELOPMENT</p><h1>Quantum Repair Intelligence</h1>
+<p class="label">TRYAMM / STREETVERSE · LOCAL DEVELOPMENT</p><h1>Founder Command Center</h1>
 <p class="intro">Verify synthetic district previews, diagnose failures and retry transient generation faults once. No publishing, coins or billing.</p>
 <div class="grid"><section class="panel"><div class="label">Regression</div><div class="value" id="state">Ready</div></section><section class="panel"><div class="label">Verified districts</div><div class="value" id="districts">—</div></section><section class="panel"><div class="label">Attempts</div><div class="value" id="attempts">—</div></section><section class="panel"><div class="label">Release authority</div><div class="value warn">None</div></section></div>
+<section class="panel" aria-label="Quantum Autonomous Maintenance">
+<h2>Quantum Autonomous Maintenance</h2>
+<p id="maintenance-status" role="status">Maintenance evidence not loaded. Release HOLD.</p>
+<button id="refresh-maintenance" type="button">Refresh guardian evidence</button>
+<details open><summary style="min-height:48px;padding:12px 0">Prioritized maintenance queue</summary><ol id="maintenance-queue"></ol></details>
+<p class="label">Local/imported evidence. No spending or publishing permission. One isolated retry only inside an explicitly started synthetic regression.</p></section>
 <button id="run" type="button">Run Super Regression</button><p id="message" role="status" aria-live="polite">Connecting…</p>
-<section class="panel"><h2>Repair evidence</h2><p id="diagnosis">Run a regression to collect evidence.</p><div id="history"></div><a href="/repair-evidence.json" download="TRYAMM-Repair-Evidence.json">Download repair snapshot for Jarvis Local</a><a href="/founder-evidence.json" download="TRYAMM-Founder-Evidence.json">Download five-guardian evidence for Jarvis / Ultron</a><p class="label">Point-in-time record, not live release approval.</p></section>
+<section class="panel"><h2>Quantum Repair Intelligence · Evidence</h2><p id="diagnosis">Run a regression to collect evidence.</p><div id="history"></div><a href="/repair-evidence.json" download="TRYAMM-Repair-Evidence.json">Download repair snapshot for Jarvis Local</a><a href="/founder-evidence.json" download="TRYAMM-Founder-Evidence.json">Download five-guardian evidence for Jarvis / Ultron</a><p class="label">Point-in-time record, not live release approval.</p></section>
 <section class="panel"><h2>Verification receipt</h2><p id="receipt-state">No verified receipt yet.</p><label>Simulated qubit · zero outcomes<meter id="bar" max="1024" value="0"></meter></label><a id="replay" hidden href="/replay" download="StreetVerse-Replay.html">Download current route replay</a><pre id="result"></pre></section>
 </main><script src="/app.js"></script></body></html>`
 const app=`const get=id=>document.getElementById(id)
@@ -42,6 +49,28 @@ function render(data){
  if(last){get('bar').value=last.histogram[0];get('result').textContent='Receipt '+last.id+'\\n'+last.cities+' districts · '+last.visits+' visits\\n'+last.finished}
  else {get('bar').value=0;get('result').textContent=''}
 }
+let refreshId=0
+async function refreshMaintenance(){
+ const id=++refreshId
+ get('refresh-maintenance').disabled=true
+ get('maintenance-queue').replaceChildren()
+ get('maintenance-status').textContent='Reading local evidence… Release HOLD.'
+ try{
+  const response=await fetch('/maintenance.json')
+  if(!response.ok)throw Error('Local evidence unavailable')
+  const report=await response.json()
+  if(id!==refreshId)return
+  get('maintenance-status').textContent='Release HOLD · '+report.counts.P0+' urgent · '+report.counts.P1+' high-priority · '+report.counts.P2+' follow-up · observations '+report.observationFreshness.toLowerCase()+' · '+(report.evidenceCapturedAt||'no export')
+  for(const item of report.tasks){
+   const li=document.createElement('li'),title=document.createElement('strong'),reason=document.createElement('div'),next=document.createElement('div')
+   title.textContent=item.priority+' · '+item.title
+   reason.textContent=item.reason
+   next.textContent=item.next
+   li.append(title,reason,next);get('maintenance-queue').append(li)
+  }
+ }catch{if(id===refreshId)get('maintenance-status').textContent='Maintenance evidence unavailable. Release HOLD; no stale queue retained.'}
+ finally{if(id===refreshId)get('refresh-maintenance').disabled=false}
+}
 async function request(start){
  get('run').disabled=true
  if(start)get('replay').hidden=true
@@ -57,11 +86,21 @@ async function request(start){
   render(data)
   get('message').textContent=data.busy?'Running…':data.currentEvidence?'Preview verified.':data.lastDiagnosis?.status==='BLOCKED'?'Latest regression blocked.':'Ready for a new regression.'
  }catch(e){get('message').textContent=e.message}
- finally{get('run').disabled=false}
+ finally{get('run').disabled=false;void refreshMaintenance()}
 }
+get('refresh-maintenance').onclick=()=>refreshMaintenance()
 get('run').onclick=()=>request(true)
 request(false)`
 export function server(engine=miner()){
+ // Coalesce simultaneous read-only exports; each later explicit refresh takes a fresh audit.
+ let inFlight
+ function founderEvidence(){
+  if(!inFlight)inFlight=(async()=>{
+   const [cast,observations]=await Promise.all([auditOriginalCast(),localObservations()])
+   return createFounderSnapshot(createRepairSnapshot(engine.state()),cast,observations)
+  })().finally(()=>{inFlight=undefined})
+  return inFlight
+ }
  return createServer(async(req,res)=>{
   const host='127.0.0.1:'+req.socket.localPort
   function send(code,data,type='application/json'){
@@ -92,12 +131,15 @@ export function server(engine=miner()){
    }
    if(req.url==='/founder-evidence.json'){
     try{
-     const [cast,observations]=await Promise.all([auditOriginalCast(),localObservations()])
-     const payload=JSON.stringify(createFounderSnapshot(createRepairSnapshot(engine.state()),cast,observations),null,2)
+     const payload=JSON.stringify(await founderEvidence(),null,2)
      if(Buffer.byteLength(payload)>MAX_FOUNDER_BYTES)return send(500,{error:'Guardian snapshot unavailable'})
      res.setHeader('Content-Disposition','attachment; filename="TRYAMM-Founder-Evidence.json"')
      return send(200,payload)
     }catch{return send(500,{error:'Guardian snapshot unavailable'})}
+   }
+   if(req.url==='/maintenance.json'){
+    try{return send(200,deriveMaintenance(await founderEvidence()))}
+    catch{return send(500,{error:'Maintenance evidence unavailable',releaseStatus:'HOLD'})}
    }
    if(req.url==='/health')return send(200,engine.state())
   }

@@ -85,3 +85,41 @@ Local focused regression:
 ```sh
 node --test tests/founder-guardians.test.mjs tests/jarvis-repair-evidence.test.mjs tests/quantum-repair-intelligence.test.mjs
 ```
+
+### Quantum Autonomous Maintenance
+
+The existing loopback dashboard is now **Founder Command Center**. It includes
+a prioritized maintenance queue, the existing synthetic regression and evidence
+receipt, with a single refresh action. Jarvis Local uses the same queue logic.
+Voice/text commands: maintenance status; maintenance queue; next maintenance
+task; maintenance readiness; maintenance release hold. Use either Jarvis or
+Ultron as a prefix. Read-only refresh never starts a regression; the explicitly
+started synthetic test still permits only the original one isolated retry.
+
+The queue is deterministic and deduplicated. P0 = spending/release safety,
+P1 = gameplay/accessibility/character repair, P2 = follow-up. Source
+observations optionally include an ISO UTC timestamp, `observedAt`. Unknown,
+future-dated and greater-than-24-hour-old observations do not clear blockers.
+The latest verified synthetic receipt must also be within this window; an export
+timestamp is not a new regression. Imported observations remain unauthenticated.
+Even a fresh matching candidate and production revision with all reported
+checks passing retains the independent release hold.
+
+Run the evidence export without building or deploying:
+
+```sh
+node scripts/founder-maintenance-report.mjs acceptance-evidence
+```
+
+The existing Global Builder workflow exports the two JSON files into its existing
+artifact, within the same existing browser job. It records the checkout revision
+when `GITHUB_SHA` is present; it never treats a workflow checkout or a local report
+as proof that CI or production acceptance has succeeded. Unmatched supplied
+observations are discarded. No new scheduled workflow, runner, service,
+credentials or automatic paid builds are added. Local CLI runs do not reach
+GitHub or providers. Import `TRYAMM-Founder-Evidence.json` in Jarvis to see the
+queue; `TRYAMM-Maintenance-Report.json` is the derived advisory report.
+
+```sh
+node --test tests/quantum-autonomous-maintenance.test.mjs tests/founder-guardians.test.mjs tests/jarvis-repair-evidence.test.mjs tests/quantum-repair-intelligence.test.mjs
+```

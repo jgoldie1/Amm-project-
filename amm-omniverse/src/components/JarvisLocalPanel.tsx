@@ -5,6 +5,7 @@ import {answerRepairCommand,resolveRepairCommand,repairCommands,parseRepairSnaps
 import type {RepairSnapshot} from '../runtime/JarvisRepairEvidence'
 import {answerGuardianCommand,guardianGroups,resolveGuardianCommand,parseFounderSnapshot,MAX_FOUNDER_BYTES} from '../runtime/FounderGuardians'
 import type {FounderSnapshot} from '../runtime/FounderGuardians'
+import {deriveMaintenance,maintenanceCommands,resolveMaintenanceCommand,answerMaintenanceCommand} from '../runtime/QuantumAutonomousMaintenance'
 
 type Recognition = {
   processLocally?: boolean
@@ -34,6 +35,7 @@ export default function JarvisLocalPanel() {
   const [destination,setDestination] = useState<(typeof destinations)[number]>()
   const [repairSnapshot,setRepairSnapshot]=useState<RepairSnapshot>()
   const [founderSnapshot,setFounderSnapshot]=useState<FounderSnapshot>()
+  const maintenance=deriveMaintenance(founderSnapshot,repairSnapshot)
   const importVersion=useRef(0)
   const [listening,setListening] = useState(false)
   const [localVoiceInput] = useState(()=>Boolean(localRecognitionConstructor()))
@@ -69,6 +71,12 @@ export default function JarvisLocalPanel() {
     if(!command)return
     setInput('')
     setStatus('')
+    const maintenanceCommand=resolveMaintenanceCommand(text)
+    if(maintenanceCommand){
+      setDestination(undefined)
+      const response=answerMaintenanceCommand(maintenanceCommand,deriveMaintenance(founderSnapshot,repairSnapshot))
+      setReply(response);speak(response);return
+    }
     const guardian=resolveGuardianCommand(text)
     if(guardian){
       setDestination(undefined)
@@ -168,7 +176,7 @@ export default function JarvisLocalPanel() {
   }
 
   return <section aria-label="Jarvis Local" style={{padding:16,overflowY:'auto',color:'#e8faff'}}>
-    <h2 style={{marginTop:0}}>Jarvis Local</h2>
+    <h2 style={{marginTop:0}}>Founder Command Center</h2>
     <p>Talk or type to open TRYAMM tools and review imported guardian evidence. Commands stay on this device.</p>
     <details style={{marginBottom:12}}><summary>Available local commands</summary><div style={{display:'flex',flexWrap:'wrap',gap:8,marginTop:8}}>{destinations.map(item=><button type="button" key={item.command} style={button} disabled={listening} onClick={()=>runCommand(item.command)}>{item.name}</button>)}</div></details>
     <section aria-label="Quantum Repair evidence" style={{border:'1px solid #375b6c',borderRadius:10,padding:12,marginBottom:12}}>
@@ -184,9 +192,16 @@ export default function JarvisLocalPanel() {
         <button type="button" style={button} disabled={listening} onClick={clearRepairEvidence}>Clear snapshot</button>
       </div>
     </section>
+    <section aria-label="Quantum Autonomous Maintenance" style={{border:'1px solid #375b6c',borderRadius:10,padding:12,marginBottom:12}}>
+      <h3 style={{marginTop:0}}>Quantum Autonomous Maintenance</h3>
+      <p role="status">Release HOLD · {maintenance.counts.P0} urgent · {maintenance.counts.P1} high-priority · {maintenance.counts.P2} follow-up</p>
+      <p>Observations: {maintenance.observationFreshness.toLowerCase()} · Export: {maintenance.evidenceCapturedAt??'not loaded'}. Imported evidence is not authenticated. No paid builds or release authority.</p>
+      <div style={{display:'flex',flexWrap:'wrap',gap:8}}>{maintenanceCommands.map(c=><button key={c} type="button" style={button} disabled={listening} onClick={()=>runCommand(c)}>{c}</button>)}</div>
+      <details style={{marginTop:12}}><summary style={{minHeight:48}}>Prioritized maintenance queue ({maintenance.tasks.length})</summary><ol style={{paddingLeft:24}}>{maintenance.tasks.map(t=><li key={t.id} style={{marginBottom:12}}><strong>{t.priority} · {t.title}</strong><div>{t.reason}</div><div>{t.next}</div></li>)}</ol></details>
+    </section>
     <section aria-label="Founder Guardians" style={{border:'1px solid #375b6c',borderRadius:10,padding:12,marginBottom:12}}>
       <h3 style={{marginTop:0}}>Jarvis · Ultron engineering mode</h3>
-      <p>15 read-only voice or text commands. Use either name, for example “Ultron, budget status.” No new permissions.</p>
+      <p>15 guardian voice or text commands. Use either name, for example “Ultron, budget status.” No new permissions.</p>
       {guardianGroups.map(g=><details key={g.name} style={{marginBottom:8}}><summary style={{minHeight:48,display:'flex',alignItems:'center'}}>{g.name}</summary><div style={{display:'flex',flexWrap:'wrap',gap:8}}>{g.commands.map(c=><button type="button" key={c} style={button} disabled={listening} onClick={()=>runCommand(c)}>{c}</button>)}</div></details>)}
     </section>
     <div role="status" style={{padding:12,border:'1px solid #375b6c',borderRadius:10}}>{reply}</div>
