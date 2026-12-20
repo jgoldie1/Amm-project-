@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {CREW_ROLES,runQuantumCrew} from '../src/runtime/quantum-crew.mjs';
+const report=()=>({summary:'Synthetic fixture only',evidence:['fixture:1'],position:'support'});
+const workers=mode=>Object.fromEntries(CREW_ROLES[mode].map(r=>[r,report]));
+test('founder crew passes prior reports to editor',async()=>{const w=workers('founder');w.editor=({prior})=>{assert.equal(prior.length,3);return report()};const r=await runQuantumCrew({task:'fixture',workers:w});assert.equal(r.disposition,'REVIEW_READY');assert.equal(r.externalSendAuthorized,false);assert.equal(r.evidenceIndependentlyVerified,false)});
+test('market desk never grants trading permission',async()=>{const r=await runQuantumCrew({mode:'market',task:'fixture',workers:workers('market')});assert.equal(r.results.length,6);assert.equal(r.tradeAuthorized,false);assert.equal(r.executionAuthorized,false)});
+test('skeptic challenge blocks readiness',async()=>{const w=workers('market');w.skeptic=()=>({...report(),position:'challenge'});assert.equal((await runQuantumCrew({mode:'market',task:'fixture',workers:w})).disposition,'WAIT')});
+test('missing evidence blocks readiness',async()=>{const w=workers('founder');w.researcher=()=>({...report(),evidence:[]});assert.equal((await runQuantumCrew({task:'fixture',workers:w})).disposition,'WAIT')});
+test('missing worker blocks readiness',async()=>{const w=workers('founder');delete w.editor;assert.equal((await runQuantumCrew({task:'fixture',workers:w})).disposition,'WAIT')});
+test('worker timeout blocks readiness',async()=>{const w=workers('founder');w.researcher=()=>new Promise(()=>{});const r=await runQuantumCrew({task:'fixture',workers:w,timeoutMs:100});assert.equal(r.results[0].status,'blocked');assert.equal(r.disposition,'WAIT')});
+test('reject invalid mode',async()=>assert.rejects(()=>runQuantumCrew({mode:'toString',task:'fixture',workers:{}})));

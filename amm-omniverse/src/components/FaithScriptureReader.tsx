@@ -27,10 +27,14 @@ export default function FaithScriptureReader(){
  const [loading,setLoading]=useState(false)
  const [error,setError]=useState('')
  const [fontSize,setFontSize]=useState(19)
+ const [singleVerse,setSingleVerse]=useState(false)
+ const [verseIndex,setVerseIndex]=useState(0)
+ const verses=currentData?.verses||[]
+ const selectedVerse=verses[Math.min(verseIndex,Math.max(0,verses.length-1))]
 
  const resetRequest=()=>{
    ++requestVersion.current;activeRequest.current?.abort();activeRequest.current=null
-   setData(null);setLoadedCoordinates('');setError('');setLoading(false)
+   setData(null);setLoadedCoordinates('');setError('');setLoading(false);setVerseIndex(0)
    if('speechSynthesis' in window)window.speechSynthesis.cancel()
  }
  const chooseMode=(next:ReaderMode)=>{if(next!==mode){resetRequest();setMode(next)}}
@@ -96,9 +100,11 @@ export default function FaithScriptureReader(){
     </div>
     {loading&&<div role="status" style={{padding:'20px 0',color:'#8fdcff'}}>Loading scripture…</div>}
     {error&&<div role="alert" style={{marginTop:10,padding:12,border:'1px solid #b75d5d',borderRadius:12,color:'#ffd7d7'}}>{error}<br/><small>The rest of FaithVerse still works; retry when online.</small></div>}
+    {currentData&&<div style={{display:'flex',gap:8,flexWrap:'wrap',marginTop:12}}><button type="button" style={button} aria-pressed={singleVerse} onClick={()=>setSingleVerse(v=>!v)}>{singleVerse?'Show full chapter':'One verse at a time'}</button></div>}
     {currentData&&<article aria-label={currentData.reference||`${book} ${chapter}`} style={{marginTop:14,padding:14,border:'1px solid #55472c',borderRadius:16,background:'#110f09'}}>
       <div style={{fontSize:11,color:'#e5c56a',fontWeight:950}}>{currentData.reference||`${book} ${chapter}`} • {currentData.translation_name||'King James Version'} • CONNECTED KJV TEXT</div>
-      <div style={{marginTop:12,fontFamily:'Georgia,serif',fontSize,lineHeight:1.75,color:'#fff8e5'}}>{currentData.verses?.map(v=><p key={`${v.chapter}:${v.verse}`} style={{margin:'0 0 10px'}}><sup style={{color:'#e5c56a',fontWeight:900}}>{v.verse}</sup> {String(v.text||'').trim()}</p>)}</div>
+      {singleVerse&&selectedVerse&&<div style={{display:'grid',gap:12,marginTop:12}}><p role="status">Verse {selectedVerse.verse} · {verseIndex+1} of {verses.length}</p><p style={{fontFamily:'Georgia,serif',fontSize,lineHeight:1.75,color:'#fff8e5',margin:0}}>{String(selectedVerse.text||'').trim()}</p><div style={{display:'flex',gap:8,flexWrap:'wrap'}}><button type="button" style={button} disabled={verseIndex===0} onClick={()=>setVerseIndex(v=>Math.max(0,v-1))}>Previous verse</button><button type="button" style={button} disabled={verseIndex>=verses.length-1} onClick={()=>setVerseIndex(v=>Math.min(verses.length-1,v+1))}>Next verse</button></div></div>}
+      {!singleVerse&&<div style={{marginTop:12,fontFamily:'Georgia,serif',fontSize,lineHeight:1.75,color:'#fff8e5'}}>{currentData.verses?.map(v=><p key={`${v.chapter}:${v.verse}`} style={{margin:'0 0 10px'}}><sup style={{color:'#e5c56a',fontWeight:900}}>{v.verse}</sup> {String(v.text||'').trim()}</p>)}</div>}
     </article>}
    </>}
 

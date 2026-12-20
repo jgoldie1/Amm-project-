@@ -1,4 +1,6 @@
 import {Component,lazy,Suspense,useEffect,useMemo,useRef,useState,type ReactNode} from 'react'
+import './quantum-menu-feedback.css'
+import {useQuantumMenuFeedback} from '../runtime/QuantumMenuFeedback'
 const HoloMarketplaceCenter=lazy(()=>import('./HoloMarketplaceCenter'))
 const HoloDeliveryCenter=lazy(()=>import('./HoloDeliveryCenter'))
 const HoloGPTAssistant=lazy(()=>import('./HoloGPTAssistant'))
@@ -57,6 +59,8 @@ const modes:Record<Mode,{tagline:string;items:Array<[string,string,string]>}>={
   ['MY WORLD','Identity • inventory • properties • businesses','/my-world'],
   ['HOLO WORKSTATION','Founder and power-user dashboard','/workstation'],
   ['GUARDIAN','Safety • moderation • controls','/guardian'],
+  ['LAW & COMPLIANCE','Legal research • evidence review • human rights','/compliance'],
+  ['QUANTUM CREW','Founder meetings • market research review','/quantum-crew'],
   ['PRIVACY','Permissions • account • deletion','/account-deletion'],
  ]},
 }
@@ -68,6 +72,7 @@ export default function TryammHoloVerseHome(){
  const [mode,setMode]=useState<Mode>('PLAY')
  const [age,setAge]=useState<'K-12'|'TEEN'|'ADULT'>('ADULT')
  const current=useMemo(()=>modes[mode],[mode])
+ const feedback=useQuantumMenuFeedback()
  const [tool,setTool]=useState<'marketplace'|'delivery'|'assistant'|'carousel'|'sparrow'|'jarvis'|null>(()=>{const intent=new URLSearchParams(window.location.search).get('open');return intent==='hologpt'?'assistant':intent==='carousel'||intent==='holoverse'?'carousel':intent==='sparrow'?'sparrow':null})
  const panel=useRef<HTMLDialogElement>(null)
  const modal=tool==='carousel'||tool==='jarvis'
@@ -113,9 +118,10 @@ export default function TryammHoloVerseHome(){
     </div>
    </section>
 
+   <div style={{display:"flex",justifyContent:"flex-end"}}><button type="button" style={button} aria-pressed={feedback.enabled} onClick={feedback.toggle}>Menu sounds: {feedback.enabled?"On":"Off"}</button></div>
    <nav aria-label="TRYAMM primary actions" style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(120px,1fr))',gap:8}}>
-    {(Object.keys(modes) as Mode[]).map(key=><button key={key} type="button" aria-pressed={mode===key} onClick={()=>setMode(key)}
-     style={{...button,background:mode===key?'linear-gradient(135deg,#263ca0,#7028a5)':'#0a1730',borderColor:mode===key?'#d4c1ff':'#465676'}}>{key}</button>)}
+    {(Object.keys(modes) as Mode[]).map(key=><button key={key} className="quantum-menu-control" type="button" aria-pressed={mode===key} onPointerEnter={event=>{if(event.pointerType==="mouse")feedback.play("tick")}} onClick={()=>{feedback.play("click");setMode(key)}}
+     style={{...button,background:mode===key?'linear-gradient(135deg,#263ca0,#7028a5)':'#0a1730',borderColor:mode===key?'#d4c1ff':'#465676'}}><span className="quantum-menu-face">{key}</span></button>)}
    </nav>
 
    <section aria-label="Age access mode" style={{display:'grid',gap:8,padding:12,border:'1px solid #33496c',borderRadius:16,background:'#07101bd9'}}>

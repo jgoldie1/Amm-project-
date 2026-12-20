@@ -1,0 +1,39 @@
+/* Only explicit menu controls opt in. Never transform the interactive hitbox. */
+.quantum-menu-control {
+  transition: box-shadow 140ms ease, outline-color 140ms ease;
+}
+.quantum-menu-control > .quantum-menu-face {
+  display: inline-block;
+  transform-origin: center;
+  pointer-events: none;
+  transition: transform 180ms cubic-bezier(.2,.8,.35,1.45);
+}
+.quantum-menu-control:focus-visible {
+  outline: 3px solid #f7dc90;
+  outline-offset: 3px;
+}
+  .quantum-menu-control:not(:disabled):focus-visible > .quantum-menu-face {
+    transform: scale(1.045);
+  }
+@media (hover:hover) and (pointer:fine) {
+  .quantum-menu-control:not(:disabled):hover {
+    box-shadow: inset 0 0 0 2px #c9edff, 0 0 12px #569cdd44;
+  }
+  .quantum-menu-control:not(:disabled):hover > .quantum-menu-face {
+    transform: scale(1.045);
+  }
+}
+.quantum-menu-control:not(:disabled):active > .quantum-menu-face {
+  transform: scale(.94);
+  transition-duration: 65ms;
+}
+.quantum-menu-control[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px #e6cc91;
+}
+@media (prefers-reduced-motion: reduce) {
+  .quantum-menu-control, .quantum-menu-control > .quantum-menu-face {
+    transition: none !important;
+    animation: none !important;
+    transform: none !important;
+  }
+}
