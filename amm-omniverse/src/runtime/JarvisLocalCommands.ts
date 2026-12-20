@@ -17,6 +17,6 @@ export const destinations = [
 ] as const
 
 export function resolveJarvisLocalCommand(text:string){
- const command=text.trim().toLowerCase().replace(/^jarvis[, ]+/, '').replace(/[.!?]+$/, '')
+ const command=text.trim().toLowerCase().replace(/^(?:jarvis|ultron)[, ]+/, '').replace(/[.!?]+$/, '')
  return destinations.find(item=>item.command===command.replace(/^open (?:holographic )?(?:meta|holo) ?human$/, 'open aria'))
 }

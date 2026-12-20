@@ -7,6 +7,7 @@ import {createRepairSnapshot,MAX_REPAIR_SNAPSHOT_BYTES} from '../src/runtime/Jar
 import {createFounderSnapshot,MAX_FOUNDER_BYTES} from '../src/runtime/FounderGuardians.ts'
 import {auditOriginalCast,localObservations} from './founder-guardian-audit.mjs'
 import {deriveMaintenance} from '../src/runtime/QuantumAutonomousMaintenance.ts'
+import {inspectSelfHealing,rehearseSelfHealing} from './quantum-self-healing.mjs'
 
 const page=`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TRYAMM • Founder Command Center</title>
@@ -23,6 +24,13 @@ const page=`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta nam
 <button id="refresh-maintenance" type="button">Refresh guardian evidence</button>
 <details open><summary style="min-height:48px;padding:12px 0">Prioritized maintenance queue</summary><ol id="maintenance-queue"></ol></details>
 <p class="label">Local/imported evidence. No spending or publishing permission. One isolated retry only inside an explicitly started synthetic regression.</p></section>
+<section class="panel" aria-label="Quantum Self-Healing Engineering">
+<h2>Quantum Self-Healing Engineering</h2>
+<p id="self-healing-state" role="status">Checking known repair recipe…</p>
+<button id="rehearse-repair" type="button">Run isolated repair rehearsal</button>
+<p class="label">Fixed, digest-pinned command repair only. The rehearsal produces a proposal, tests and rollback evidence; it never changes this checkout or starts a cloud build.</p>
+<a href="/self-healing.json" download="TRYAMM-Self-Healing-Report.json">Download current self-healing evidence</a>
+</section>
 <button id="run" type="button">Run Super Regression</button><p id="message" role="status" aria-live="polite">Connecting…</p>
 <section class="panel"><h2>Quantum Repair Intelligence · Evidence</h2><p id="diagnosis">Run a regression to collect evidence.</p><div id="history"></div><a href="/repair-evidence.json" download="TRYAMM-Repair-Evidence.json">Download repair snapshot for Jarvis Local</a><a href="/founder-evidence.json" download="TRYAMM-Founder-Evidence.json">Download five-guardian evidence for Jarvis / Ultron</a><p class="label">Point-in-time record, not live release approval.</p></section>
 <section class="panel"><h2>Verification receipt</h2><p id="receipt-state">No verified receipt yet.</p><label>Simulated qubit · zero outcomes<meter id="bar" max="1024" value="0"></meter></label><a id="replay" hidden href="/replay" download="StreetVerse-Replay.html">Download current route replay</a><pre id="result"></pre></section>
@@ -71,6 +79,19 @@ async function refreshMaintenance(){
  }catch{if(id===refreshId)get('maintenance-status').textContent='Maintenance evidence unavailable. Release HOLD; no stale queue retained.'}
  finally{if(id===refreshId)get('refresh-maintenance').disabled=false}
 }
+async function checkRepair(start){
+ const button=get('rehearse-repair')
+ button.disabled=true
+ get('self-healing-state').textContent=start?'Rehearsing the known local repair…':'Reading known recipe status…'
+ try{
+  const r=await fetch('/self-healing.json',start?{method:'POST',headers:{'X-TRYAMM':'local'}}:{})
+  if(!r.ok)throw Error('Repair check unavailable or another local operation is running')
+  const result=await r.json()
+  const checks=result.candidate?.length
+  get('self-healing-state').textContent=result.status.replaceAll('_',' ')+(checks?' · '+result.candidate.filter(c=>c.passed).length+'/'+checks+' candidate checks passed':'')+(result.rollback?' · rollback patch included':'')+' · no source-write or publish authority'
+ }catch{get('self-healing-state').textContent='Repair evidence unavailable. No repair was authorized.'}
+ finally{button.disabled=false}
+}
 async function request(start){
  get('run').disabled=true
  if(start)get('replay').hidden=true
@@ -88,12 +109,21 @@ async function request(start){
  }catch(e){get('message').textContent=e.message}
  finally{get('run').disabled=false;void refreshMaintenance()}
 }
+get('rehearse-repair').onclick=()=>checkRepair(true)
+void checkRepair(false)
 get('refresh-maintenance').onclick=()=>refreshMaintenance()
 get('run').onclick=()=>request(true)
 request(false)`
 export function server(engine=miner()){
  // Coalesce simultaneous read-only exports; each later explicit refresh takes a fresh audit.
- let inFlight
+ let inFlight,repairBusy=false,repairReceipt
+ async function currentRepair(){
+  const inspected=await inspectSelfHealing()
+  if(repairBusy)return {...inspected,status:'RUNNING'}
+  if(repairReceipt&&JSON.stringify(repairReceipt.sourceEvidence)===JSON.stringify(inspected.sourceEvidence)&&inspected.sourceEvidence.length>0)return repairReceipt
+  repairReceipt=undefined
+  return inspected
+ }
  function founderEvidence(){
   if(!inFlight)inFlight=(async()=>{
    const [cast,observations]=await Promise.all([auditOriginalCast(),localObservations()])
@@ -141,11 +171,28 @@ export function server(engine=miner()){
     try{return send(200,deriveMaintenance(await founderEvidence()))}
     catch{return send(500,{error:'Maintenance evidence unavailable',releaseStatus:'HOLD'})}
    }
+   if(req.url==='/self-healing.json'){
+    try{return send(200,await currentRepair())}
+    catch{return send(500,{error:'Repair evidence unavailable'})}
+   }
    if(req.url==='/health')return send(200,engine.state())
+  }
+  if(req.method==='POST'&&req.url==='/self-healing.json'){
+   if(req.headers['x-tryamm']!=='local')return send(403,{})
+   if(repairBusy||engine.state().busy)return send(409,{})
+   repairBusy=true
+   try{
+    // Cache only a completed verified result for exactly the same pinned sources.
+    const inspected=await inspectSelfHealing()
+    if(repairReceipt?.status.startsWith('VERIFIED_')&&inspected.sourceEvidence.length&&JSON.stringify(repairReceipt.sourceEvidence)===JSON.stringify(inspected.sourceEvidence))return send(200,repairReceipt)
+    repairReceipt=await rehearseSelfHealing()
+    return send(200,repairReceipt)
+   }catch{return send(500,{error:'Rehearsal failed; source unchanged'})}
+   finally{repairBusy=false}
   }
   if(req.method!=='POST'||req.url!=='/mine')return send(404,{})
   if(req.headers['x-tryamm']!=='local')return send(403,{})
-  if(engine.state().busy)return send(409,{})
+  if(engine.state().busy||repairBusy)return send(409,{})
   try{await engine.mine();send(200,engine.state())}
   catch{send(500,{error:'Regression failed',lastDiagnosis:engine.state().lastDiagnosis})}
  })

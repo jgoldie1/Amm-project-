@@ -27,6 +27,10 @@ on:
       - 'amm-omniverse/src/runtime/QuantumAutonomousMaintenance.ts'
       - 'amm-omniverse/scripts/founder-maintenance-report.mjs'
       - 'amm-omniverse/tests/quantum-autonomous-maintenance.test.mjs'
+      - 'amm-omniverse/src/runtime/SelfHealingEvidence.ts'
+      - 'amm-omniverse/src/runtime/JarvisLocalCommands.ts'
+      - 'amm-omniverse/scripts/quantum-self-healing.mjs'
+      - 'amm-omniverse/tests/quantum-self-healing.test.mjs'
       - 'amm-omniverse/config/streetverse-original-three-cast-manifest.json'
       - 'amm-omniverse/scripts/route-replay.html'
       - 'amm-omniverse/scripts/route-replay.mjs'
@@ -113,6 +117,10 @@ on:
       - 'amm-omniverse/src/runtime/QuantumAutonomousMaintenance.ts'
       - 'amm-omniverse/scripts/founder-maintenance-report.mjs'
       - 'amm-omniverse/tests/quantum-autonomous-maintenance.test.mjs'
+      - 'amm-omniverse/src/runtime/SelfHealingEvidence.ts'
+      - 'amm-omniverse/src/runtime/JarvisLocalCommands.ts'
+      - 'amm-omniverse/scripts/quantum-self-healing.mjs'
+      - 'amm-omniverse/tests/quantum-self-healing.test.mjs'
       - 'amm-omniverse/config/streetverse-original-three-cast-manifest.json'
       - 'amm-omniverse/scripts/route-replay.html'
       - 'amm-omniverse/scripts/route-replay.mjs'
@@ -224,7 +232,7 @@ jobs:
       - run: node scripts/global-builder-worker.mjs public/generated-assets/global-builder
       - name: Verify credit estimates, original cast and district paths before bundling
         run: |
-          node --test tests/streetverse-credit-preview.test.mjs tests/quantum-super-regression.test.mjs tests/quantum-repair-intelligence.test.mjs tests/jarvis-repair-evidence.test.mjs tests/founder-guardians.test.mjs tests/quantum-autonomous-maintenance.test.mjs
+          node --test tests/streetverse-credit-preview.test.mjs tests/quantum-super-regression.test.mjs tests/quantum-repair-intelligence.test.mjs tests/jarvis-repair-evidence.test.mjs tests/founder-guardians.test.mjs tests/quantum-autonomous-maintenance.test.mjs tests/quantum-self-healing.test.mjs
           node tests/district-cast.mjs
           node tests/district-rounds.mjs
           node scripts/verify-world-expansion.mjs --stage

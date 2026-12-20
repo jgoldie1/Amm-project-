@@ -123,3 +123,50 @@ queue; `TRYAMM-Maintenance-Report.json` is the derived advisory report.
 ```sh
 node --test tests/quantum-autonomous-maintenance.test.mjs tests/founder-guardians.test.mjs tests/jarvis-repair-evidence.test.mjs tests/quantum-repair-intelligence.test.mjs
 ```
+
+### Quantum Self-Healing Engineering — first bounded repair
+
+The Founder Command Center now includes a local **Run isolated repair rehearsal**
+button, with a read-only JSON report. The first registered repair detects the
+legacy Jarvis-only prefix in the existing navigation and repair command modules.
+Both source file byte hashes are pinned to their original or approved repaired
+versions. Unknown versions, links escaping the known source locations, or a
+regression mismatch block the repair. An arbitrary submitted command, patch or
+test script is never accepted. The fixed probe executes only in disposable
+directories with stripped environment and Node filesystem permission checks;
+this is not a general-purpose untrusted code sandbox.
+
+The original baseline fails four Ultron alias checks. The proposed repair passes
+all 12 fixed command contract checks while preserving the original destinations,
+repair commands and refusal of arbitrary actions. The proposal and inverse
+rollback are generated as review-only unified diffs, with exact before/after
+SHA-256 hashes. Main checkout edits, merges, provider changes, and publishing
+are never performed by the rehearsal. Already-repaired source receives a
+verified no-change result rather than a duplicate patch. The dashboard caches
+a verified result for the same source hashes, and prevents overlapping local
+regression/rehearsal runs.
+
+To run locally (no build, no network request or cloud action):
+
+```sh
+node scripts/quantum-self-healing.mjs
+out="$(mktemp -d)"
+node scripts/quantum-self-healing.mjs "$out"
+```
+
+The optional output directory must already exist outside the source checkout;
+the report and any proposal/rollback patches are exclusive writes. Review the
+exact pinned hashes and use `git apply --check` before any intentional manual
+patch application. Generate a new recipe after legitimate source changes;
+unrecognized versions are intentionally blocked rather than heuristically
+edited. The existing CI evidence export now also includes
+`TRYAMM-Self-Healing-Report.json` in the same artifact. No new workflow or runner
+is introduced. Import its JSON into Jarvis Local and say **self healing status**,
+**repair proposal**, or **rollback status** (either Jarvis or Ultron prefix).
+Imported reports are unauthenticated; raw patch strings are discarded from the
+voice interface and cannot execute.
+
+Focused regression:
+```sh
+node --test tests/quantum-self-healing.test.mjs tests/quantum-autonomous-maintenance.test.mjs tests/founder-guardians.test.mjs tests/jarvis-repair-evidence.test.mjs tests/quantum-repair-intelligence.test.mjs
+```

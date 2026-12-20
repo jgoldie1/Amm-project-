@@ -5,6 +5,8 @@ import {answerRepairCommand,resolveRepairCommand,repairCommands,parseRepairSnaps
 import type {RepairSnapshot} from '../runtime/JarvisRepairEvidence'
 import {answerGuardianCommand,guardianGroups,resolveGuardianCommand,parseFounderSnapshot,MAX_FOUNDER_BYTES} from '../runtime/FounderGuardians'
 import type {FounderSnapshot} from '../runtime/FounderGuardians'
+import {parseHealingEvidence,resolveHealingCommand,answerHealingCommand,healingCommands} from '../runtime/SelfHealingEvidence'
+import type {HealingEvidence} from '../runtime/SelfHealingEvidence'
 import {deriveMaintenance,maintenanceCommands,resolveMaintenanceCommand,answerMaintenanceCommand} from '../runtime/QuantumAutonomousMaintenance'
 
 type Recognition = {
@@ -35,6 +37,7 @@ export default function JarvisLocalPanel() {
   const [destination,setDestination] = useState<(typeof destinations)[number]>()
   const [repairSnapshot,setRepairSnapshot]=useState<RepairSnapshot>()
   const [founderSnapshot,setFounderSnapshot]=useState<FounderSnapshot>()
+  const [healingEvidence,setHealingEvidence]=useState<HealingEvidence>()
   const maintenance=deriveMaintenance(founderSnapshot,repairSnapshot)
   const importVersion=useRef(0)
   const [listening,setListening] = useState(false)
@@ -71,6 +74,12 @@ export default function JarvisLocalPanel() {
     if(!command)return
     setInput('')
     setStatus('')
+    const healing=resolveHealingCommand(text)
+    if(healing){
+      setDestination(undefined)
+      const response=answerHealingCommand(healing,healingEvidence)
+      setReply(response);speak(response);return
+    }
     const maintenanceCommand=resolveMaintenanceCommand(text)
     if(maintenanceCommand){
       setDestination(undefined)
@@ -101,14 +110,18 @@ export default function JarvisLocalPanel() {
 
   async function importRepairEvidence(file:File) {
     const version=++importVersion.current
-    setRepairSnapshot(undefined)
-    setFounderSnapshot(undefined)
     setDestination(undefined)
     setReply('Reading local evidence snapshot…')
     try{
       if(file.size>MAX_FOUNDER_BYTES)throw new Error('Snapshot too large')
       const raw=await file.text()
-      if(JSON.parse(raw)?.schema==='tryamm.founder-guardians.v1'){
+      const schema=JSON.parse(raw)?.schema
+      if(schema==='tryamm.self-healing.v1'){
+        const parsed=parseHealingEvidence(raw)
+        if(version!==importVersion.current)return
+        setHealingEvidence(parsed);setReply(answerHealingCommand('self healing status',parsed));return
+      }
+      if(schema==='tryamm.founder-guardians.v1'){
         const founder=parseFounderSnapshot(raw)
         if(version!==importVersion.current)return
         setFounderSnapshot(founder);setRepairSnapshot(founder.repair)
@@ -117,9 +130,10 @@ export default function JarvisLocalPanel() {
       const parsed=parseRepairSnapshot(raw)
       if(version!==importVersion.current)return
       setRepairSnapshot(parsed)
+      setFounderSnapshot(undefined)
       setReply(answerRepairCommand('repair status',parsed))
     }catch{
-      if(version===importVersion.current)setReply('Invalid evidence snapshot. Download fresh JSON from the local Quantum Repair dashboard.')
+      if(version===importVersion.current){setRepairSnapshot(undefined);setFounderSnapshot(undefined);setHealingEvidence(undefined);setReply('Invalid evidence snapshot. Download fresh JSON from the local Founder Command Center.')}
     }
   }
 
@@ -127,6 +141,7 @@ export default function JarvisLocalPanel() {
     importVersion.current++
     setRepairSnapshot(undefined)
     setFounderSnapshot(undefined)
+    setHealingEvidence(undefined)
     setDestination(undefined)
     if(spoken.current){window.speechSynthesis?.cancel();spoken.current=undefined}
     setReply('Repair snapshot cleared. No live repair connection is established.')
@@ -182,8 +197,8 @@ export default function JarvisLocalPanel() {
     <section aria-label="Quantum Repair evidence" style={{border:'1px solid #375b6c',borderRadius:10,padding:12,marginBottom:12}}>
       <h3 style={{marginTop:0}}>Quantum Repair evidence</h3>
       <p>Import a snapshot from the local dashboard. It is a point-in-time record, not a live or authenticated production check.</p>
-      <label style={{display:'block',marginBottom:8}}>Import repair or guardian snapshot
-        <input type="file" accept=".json,application/json" aria-label="Import repair or guardian snapshot" style={{...button,display:'block',maxWidth:'100%',marginTop:4}}
+      <label style={{display:'block',marginBottom:8}}>Import repair, guardian or self-healing snapshot
+        <input type="file" accept=".json,application/json" aria-label="Import repair, guardian or self-healing snapshot" style={{...button,display:'block',maxWidth:'100%',marginTop:4}}
           disabled={listening} onChange={event=>{const file=event.currentTarget.files?.[0];event.currentTarget.value='';if(file)void importRepairEvidence(file)}}/>
       </label>
       {repairSnapshot&&<p>Captured: {new Date(repairSnapshot.capturedAt).toLocaleString()} · {repairSnapshot.status.replace(/_/g,' ')}</p>}
@@ -198,6 +213,11 @@ export default function JarvisLocalPanel() {
       <p>Observations: {maintenance.observationFreshness.toLowerCase()} · Export: {maintenance.evidenceCapturedAt??'not loaded'}. Imported evidence is not authenticated. No paid builds or release authority.</p>
       <div style={{display:'flex',flexWrap:'wrap',gap:8}}>{maintenanceCommands.map(c=><button key={c} type="button" style={button} disabled={listening} onClick={()=>runCommand(c)}>{c}</button>)}</div>
       <details style={{marginTop:12}}><summary style={{minHeight:48}}>Prioritized maintenance queue ({maintenance.tasks.length})</summary><ol style={{paddingLeft:24}}>{maintenance.tasks.map(t=><li key={t.id} style={{marginBottom:12}}><strong>{t.priority} · {t.title}</strong><div>{t.reason}</div><div>{t.next}</div></li>)}</ol></details>
+    </section>
+    <section aria-label="Self-Healing Engineering" style={{border:'1px solid #375b6c',borderRadius:10,padding:12,marginBottom:12}}>
+      <h3 style={{marginTop:0}}>Quantum Self-Healing Engineering</h3>
+      <p>{healingEvidence?answerHealingCommand('self healing status',healingEvidence):'Import the local self-healing report to review the bounded repair rehearsal.'}</p>
+      <div style={{display:'flex',flexWrap:'wrap',gap:8}}>{healingCommands.map(c=><button key={c} style={button} type="button" disabled={listening} onClick={()=>runCommand(c)}>{c}</button>)}</div>
     </section>
     <section aria-label="Founder Guardians" style={{border:'1px solid #375b6c',borderRadius:10,padding:12,marginBottom:12}}>
       <h3 style={{marginTop:0}}>Jarvis · Ultron engineering mode</h3>

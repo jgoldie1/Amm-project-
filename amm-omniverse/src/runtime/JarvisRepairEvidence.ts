@@ -100,7 +100,7 @@ export function parseRepairSnapshot(text:string):RepairSnapshot{
  return validateRepairSnapshot(JSON.parse(text))
 }
 export function resolveRepairCommand(text:string):RepairCommand|undefined{
- const c=text.trim().toLowerCase().replace(/^jarvis[, ]+/,'').replace(/[.!?]+$/,'').replace(/\s+/g,' ')
+ const c=text.trim().toLowerCase().replace(/^(?:jarvis|ultron)[, ]+/,'').replace(/[.!?]+$/,'').replace(/\s+/g,' ')
  const alias:Record<string,RepairCommand>={
   'what is repair status':'repair status','show repair status':'repair status','which districts failed':'repair failures',
   'show failed districts':'repair failures','show repair retries':'repair retries','is streetverse ready to release':'repair release status',
