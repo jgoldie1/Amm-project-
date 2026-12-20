@@ -26,3 +26,20 @@ node --test tests/quantum-repair-intelligence.test.mjs
 These tests use controlled district/worker fixtures and a real loopback HTTP server. To certify the full preview locally, install the existing app dependencies and run the original Super Regression tests from the same directory. Neither a passing preview nor this dashboard grants production release authority. Physical device acceptance remains separate.
 
 A failed or running regression invalidates current replay availability. Previous receipts remain historical, not evidence of a successful current run. The dashboard and receipts reset when the local service restarts. This does not initiate a cloud build, paid service or deployment.
+
+## Review repair evidence with HoloGPT / Jarvis Local
+
+1. Open the local Quantum Repair Intelligence dashboard on the computer running the miner.
+2. Select **Download repair snapshot for Jarvis Local**. Transfer the JSON file to your phone using your chosen private file-sharing method.
+3. Open HoloGPT → Jarvis Local → Quantum Repair evidence, and import the JSON file.
+4. Type, dictate, or tap **Repair status**, **Failed districts**, **Retry history**, or **Release protection**. Use on-device speech when supported; text remains available.
+
+The snapshot is bounded, schema-checked, redacted, and imported in memory only. It is not authenticated, live, or proof of a production deployment; its timestamp is reported with every answer. Importing a snapshot cannot initiate a regression, write files, merge, publish, spend money, access a remote server, or change permissions. Clear the snapshot to remove it from the current Jarvis panel. Do not publicly expose the loopback miner to make remote voice queries work.
+
+Run the existing and new focused tests:
+
+```sh
+node --test tests/quantum-repair-intelligence.test.mjs tests/jarvis-repair-evidence.test.mjs
+```
+
+Actual iPhone microphone and full app integration acceptance remain separate.
