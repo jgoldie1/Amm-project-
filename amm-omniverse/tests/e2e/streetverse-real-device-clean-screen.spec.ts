@@ -45,7 +45,7 @@ test('iPhone-sized StreetVerse starts with optional HUD hidden and movement reac
  expect(editableStyle).toBe('text')
 
  await expect.poll(()=>joystick.evaluate(el=>{const r=el.getBoundingClientRect();const hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return !!hit&&(hit===el||el.contains(hit))})).toBe(true)
- for(const name of ['Open StreetVerse quick menu','Exit StreetVerse','Open Holo FON']){
+ for(const name of ['Open StreetVerse quick menu','Exit StreetVerse' ]){
    console.log('[clean-screen] checking '+name)
    const control=root.getByRole('button',{name,exact:true})
    await expect(control).toBeVisible()
@@ -57,8 +57,13 @@ test('iPhone-sized StreetVerse starts with optional HUD hidden and movement reac
  }
  console.log('[clean-screen] controls reachable; screenshot')
  await page.screenshot({path:'test-results/streetverse-clean-portrait.png'})
+ const phone=root.getByRole('menuitem',{name:'Open Holo FON',exact:true})
+ await expect(phone).toBeHidden()
+ await expect(root.getByRole('button',{name:'Open Holo FON',exact:true})).toHaveCount(0)
  console.log('[clean-screen] opening quick menu')
  await root.getByRole('button',{name:'Open StreetVerse quick menu'}).click({timeout:10000})
+ await expect(phone).toBeVisible()
+ await phone.click({trial:true,timeout:10000})
  console.log('[clean-screen] restoring full HUD')
  await root.getByRole('menuitem',{name:/SHOW FULL HUD/}).click({timeout:10000})
  await expect(root).toHaveAttribute('data-hud-focus','false')
