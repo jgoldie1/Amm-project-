@@ -15,6 +15,9 @@ on:
       - 'amm-omniverse/src/components/StreetVerseCreditPreview.tsx'
       - 'amm-omniverse/src/data/StreetVerseCreditPreview.ts'
       - 'amm-omniverse/tests/streetverse-credit-preview.test.mjs'
+      - 'amm-omniverse/scripts/quantum-miner.mjs'
+      - 'amm-omniverse/scripts/quantum-server.mjs'
+      - 'amm-omniverse/tests/quantum-super-regression.test.mjs'
       - 'amm-omniverse/scripts/verify-world-expansion.mjs'
       - 'amm-omniverse/scripts/global-builder-jobs.json'
       - 'amm-omniverse/tests/global-builder-worker.test.mjs'
@@ -77,6 +80,9 @@ on:
       - 'amm-omniverse/src/components/StreetVerseCreditPreview.tsx'
       - 'amm-omniverse/src/data/StreetVerseCreditPreview.ts'
       - 'amm-omniverse/tests/streetverse-credit-preview.test.mjs'
+      - 'amm-omniverse/scripts/quantum-miner.mjs'
+      - 'amm-omniverse/scripts/quantum-server.mjs'
+      - 'amm-omniverse/tests/quantum-super-regression.test.mjs'
       - 'amm-omniverse/scripts/verify-world-expansion.mjs'
       - 'amm-omniverse/scripts/global-builder-jobs.json'
       - 'amm-omniverse/tests/global-builder-worker.test.mjs'
@@ -176,7 +182,7 @@ jobs:
       - run: node scripts/global-builder-worker.mjs public/generated-assets/global-builder
       - name: Verify credit estimates, original cast and district paths before bundling
         run: |
-          node --test tests/streetverse-credit-preview.test.mjs
+          node --test tests/streetverse-credit-preview.test.mjs tests/quantum-super-regression.test.mjs
           node tests/district-cast.mjs
           node tests/district-rounds.mjs
           node scripts/verify-world-expansion.mjs --stage
