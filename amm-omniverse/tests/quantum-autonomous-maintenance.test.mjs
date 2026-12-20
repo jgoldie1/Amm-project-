@@ -113,5 +113,7 @@ test('existing CI artifact export binds checkout SHA without claiming CI success
   assert.deepEqual(JSON.parse(await readFile(join(dir,'TRYAMM-Maintenance-Report.json'),'utf8')),report)
   const healing=JSON.parse(await readFile(join(dir,'TRYAMM-Self-Healing-Report.json'),'utf8'))
   assert.equal(healing.status,'VERIFIED_ALREADY_FIXED');assert.equal(healing.publishAuthority,false)
+  const release=JSON.parse(await readFile(join(dir,'TRYAMM-Release-Factory-Report.json'),'utf8'))
+  assert.equal(release.releaseStatus,'HOLD');assert.equal(release.expectedRevision,sha)
  }finally{await rm(dir,{recursive:true,force:true})}
 })

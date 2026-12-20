@@ -7,6 +7,8 @@ import {answerGuardianCommand,guardianGroups,resolveGuardianCommand,parseFounder
 import type {FounderSnapshot} from '../runtime/FounderGuardians'
 import {parseHealingEvidence,resolveHealingCommand,answerHealingCommand,healingCommands} from '../runtime/SelfHealingEvidence'
 import type {HealingEvidence} from '../runtime/SelfHealingEvidence'
+import {parseReleaseObservation,deriveReleaseReport,releaseFactoryCommands,resolveReleaseFactoryCommand,answerReleaseFactoryCommand} from '../runtime/QuantumReleaseFactory'
+import type {ReleaseObservation} from '../runtime/QuantumReleaseFactory'
 import {deriveMaintenance,maintenanceCommands,resolveMaintenanceCommand,answerMaintenanceCommand} from '../runtime/QuantumAutonomousMaintenance'
 
 type Recognition = {
@@ -38,6 +40,8 @@ export default function JarvisLocalPanel() {
   const [repairSnapshot,setRepairSnapshot]=useState<RepairSnapshot>()
   const [founderSnapshot,setFounderSnapshot]=useState<FounderSnapshot>()
   const [healingEvidence,setHealingEvidence]=useState<HealingEvidence>()
+  const [releaseObservation,setReleaseObservation]=useState<ReleaseObservation>()
+  const releaseReport=deriveReleaseReport(releaseObservation,founderSnapshot?.observations.candidateSha??releaseObservation?.candidateSha)
   const maintenance=deriveMaintenance(founderSnapshot,repairSnapshot)
   const importVersion=useRef(0)
   const [listening,setListening] = useState(false)
@@ -74,6 +78,12 @@ export default function JarvisLocalPanel() {
     if(!command)return
     setInput('')
     setStatus('')
+    const factoryCommand=resolveReleaseFactoryCommand(text)
+    if(factoryCommand){
+      setDestination(undefined)
+      const response=answerReleaseFactoryCommand(factoryCommand,deriveReleaseReport(releaseObservation,founderSnapshot?.observations.candidateSha??releaseObservation?.candidateSha))
+      setReply(response);speak(response);return
+    }
     const healing=resolveHealingCommand(text)
     if(healing){
       setDestination(undefined)
@@ -116,6 +126,11 @@ export default function JarvisLocalPanel() {
       if(file.size>MAX_FOUNDER_BYTES)throw new Error('Snapshot too large')
       const raw=await file.text()
       const schema=JSON.parse(raw)?.schema
+      if(schema==='tryamm.release-factory-observation.v1'){
+        const parsed=parseReleaseObservation(raw)
+        if(version!==importVersion.current)return
+        setReleaseObservation(parsed);setReply(answerReleaseFactoryCommand('integration status',deriveReleaseReport(parsed,founderSnapshot?.observations.candidateSha??parsed.candidateSha)));return
+      }
       if(schema==='tryamm.self-healing.v1'){
         const parsed=parseHealingEvidence(raw)
         if(version!==importVersion.current)return
@@ -133,7 +148,7 @@ export default function JarvisLocalPanel() {
       setFounderSnapshot(undefined)
       setReply(answerRepairCommand('repair status',parsed))
     }catch{
-      if(version===importVersion.current){setRepairSnapshot(undefined);setFounderSnapshot(undefined);setHealingEvidence(undefined);setReply('Invalid evidence snapshot. Download fresh JSON from the local Founder Command Center.')}
+      if(version===importVersion.current){setRepairSnapshot(undefined);setFounderSnapshot(undefined);setHealingEvidence(undefined);setReleaseObservation(undefined);setReply('Invalid evidence snapshot. Download fresh JSON from the local Founder Command Center.')}
     }
   }
 
@@ -142,6 +157,7 @@ export default function JarvisLocalPanel() {
     setRepairSnapshot(undefined)
     setFounderSnapshot(undefined)
     setHealingEvidence(undefined)
+    setReleaseObservation(undefined)
     setDestination(undefined)
     if(spoken.current){window.speechSynthesis?.cancel();spoken.current=undefined}
     setReply('Repair snapshot cleared. No live repair connection is established.')
@@ -197,8 +213,8 @@ export default function JarvisLocalPanel() {
     <section aria-label="Quantum Repair evidence" style={{border:'1px solid #375b6c',borderRadius:10,padding:12,marginBottom:12}}>
       <h3 style={{marginTop:0}}>Quantum Repair evidence</h3>
       <p>Import a snapshot from the local dashboard. It is a point-in-time record, not a live or authenticated production check.</p>
-      <label style={{display:'block',marginBottom:8}}>Import repair, guardian or self-healing snapshot
-        <input type="file" accept=".json,application/json" aria-label="Import repair, guardian or self-healing snapshot" style={{...button,display:'block',maxWidth:'100%',marginTop:4}}
+      <label style={{display:'block',marginBottom:8}}>Import repair, guardian, self-healing or release observation
+        <input type="file" accept=".json,application/json" aria-label="Import repair, guardian, self-healing or release observation" style={{...button,display:'block',maxWidth:'100%',marginTop:4}}
           disabled={listening} onChange={event=>{const file=event.currentTarget.files?.[0];event.currentTarget.value='';if(file)void importRepairEvidence(file)}}/>
       </label>
       {repairSnapshot&&<p>Captured: {new Date(repairSnapshot.capturedAt).toLocaleString()} · {repairSnapshot.status.replace(/_/g,' ')}</p>}
@@ -213,6 +229,14 @@ export default function JarvisLocalPanel() {
       <p>Observations: {maintenance.observationFreshness.toLowerCase()} · Export: {maintenance.evidenceCapturedAt??'not loaded'}. Imported evidence is not authenticated. No paid builds or release authority.</p>
       <div style={{display:'flex',flexWrap:'wrap',gap:8}}>{maintenanceCommands.map(c=><button key={c} type="button" style={button} disabled={listening} onClick={()=>runCommand(c)}>{c}</button>)}</div>
       <details style={{marginTop:12}}><summary style={{minHeight:48}}>Prioritized maintenance queue ({maintenance.tasks.length})</summary><ol style={{paddingLeft:24}}>{maintenance.tasks.map(t=><li key={t.id} style={{marginBottom:12}}><strong>{t.priority} · {t.title}</strong><div>{t.reason}</div><div>{t.next}</div></li>)}</ol></details>
+    </section>
+    <section aria-label="Quantum Integration and Release Factory" style={{border:'1px solid #375b6c',borderRadius:10,padding:12,marginBottom:12}}>
+      <h3 style={{marginTop:0}}>Quantum Integration &amp; Release Factory</h3>
+      <p role="status">Release HOLD · {releaseReport.gates.filter(g=>g.state==='REPORTED_PASS').length}/{releaseReport.gates.length} gates reported pass</p>
+      <p>Imported observation: {releaseReport.capturedAt??'not loaded'} · {releaseReport.revisionMatch?'Selected evidence revision matches':'No selected revision match'}. No independent production approval.</p>
+      <p style={{overflowWrap:'anywhere'}}>Observed candidate: {releaseReport.candidateSha??'unknown'}</p>
+      <div style={{display:'flex',flexWrap:'wrap',gap:8}}>{releaseFactoryCommands.map(c=><button key={c} style={button} type="button" disabled={listening} onClick={()=>runCommand(c)}>{c}</button>)}</div>
+      <details style={{marginTop:12}}><summary style={{minHeight:48}}>Revision-specific release checklist</summary><ul style={{paddingLeft:24}}>{releaseReport.gates.map(g=><li key={g.name} style={{marginBottom:10}}><strong>{g.name} · {g.state.replace(/_/g,' ')}</strong><div>{g.detail}</div></li>)}</ul>{releaseReport.historicalBranches.map(b=><p key={b.pr}>PR #{b.pr}: {b.successfulRuns}/{b.workflowRuns} historical successful runs. Not certification for a different revision.</p>)}</details>
     </section>
     <section aria-label="Self-Healing Engineering" style={{border:'1px solid #375b6c',borderRadius:10,padding:12,marginBottom:12}}>
       <h3 style={{marginTop:0}}>Quantum Self-Healing Engineering</h3>

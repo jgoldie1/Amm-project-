@@ -8,6 +8,7 @@ import {createFounderSnapshot,MAX_FOUNDER_BYTES} from '../src/runtime/FounderGua
 import {auditOriginalCast,localObservations} from './founder-guardian-audit.mjs'
 import {deriveMaintenance} from '../src/runtime/QuantumAutonomousMaintenance.ts'
 import {inspectSelfHealing,rehearseSelfHealing} from './quantum-self-healing.mjs'
+import {localReleaseReport} from './founder-release-factory.mjs'
 
 const page=`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TRYAMM • Founder Command Center</title>
@@ -24,6 +25,13 @@ const page=`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta nam
 <button id="refresh-maintenance" type="button">Refresh guardian evidence</button>
 <details open><summary style="min-height:48px;padding:12px 0">Prioritized maintenance queue</summary><ol id="maintenance-queue"></ol></details>
 <p class="label">Local/imported evidence. No spending or publishing permission. One isolated retry only inside an explicitly started synthetic regression.</p></section>
+<section class="panel" aria-label="Quantum Integration and Release Factory">
+<h2>Quantum Integration &amp; Release Factory</h2>
+<p id="factory-status" role="status">Release HOLD · evidence not loaded.</p>
+<button id="refresh-release" type="button">Refresh release dossier</button>
+<details><summary style="min-height:48px;padding:12px 0">Exact-revision product checklist</summary><ul id="factory-gates"></ul><p id="factory-history" class="label"></p></details>
+<a href="/release-factory.json" download="TRYAMM-Release-Factory-Report.json">Download release dossier</a>
+</section>
 <section class="panel" aria-label="Quantum Self-Healing Engineering">
 <h2>Quantum Self-Healing Engineering</h2>
 <p id="self-healing-state" role="status">Checking known repair recipe…</p>
@@ -79,6 +87,22 @@ async function refreshMaintenance(){
  }catch{if(id===refreshId)get('maintenance-status').textContent='Maintenance evidence unavailable. Release HOLD; no stale queue retained.'}
  finally{if(id===refreshId)get('refresh-maintenance').disabled=false}
 }
+async function refreshRelease(){
+ const button=get('refresh-release')
+ button.disabled=true
+ get('factory-gates').replaceChildren()
+ get('factory-history').textContent=''
+ get('factory-status').textContent='Reading local release observations… Release HOLD.'
+ try{
+  const response=await fetch('/release-factory.json')
+  if(!response.ok)throw Error('Release evidence unavailable')
+  const r=await response.json()
+  get('factory-status').textContent='Release HOLD · '+r.gates.filter(g=>g.state==='REPORTED_PASS').length+'/'+r.gates.length+' reported pass · '+(r.revisionMatch?'revision matches':'revision not bound')+' · '+r.freshness.toLowerCase()
+  for(const g of r.gates){const li=document.createElement('li'),title=document.createElement('strong'),detail=document.createElement('div');title.textContent=g.name+' · '+g.state.replaceAll('_',' ');detail.textContent=g.detail;li.append(title,detail);get('factory-gates').append(li)}
+  get('factory-history').textContent=r.historicalBranches.map(b=>'PR #'+b.pr+': '+b.successfulRuns+'/'+b.workflowRuns+' historical successful runs.').join(' ')+' Historical checks do not certify the current revision.'
+ }catch{get('factory-status').textContent='Release evidence unavailable. HOLD; stale report cleared.'}
+ finally{button.disabled=false}
+}
 async function checkRepair(start){
  const button=get('rehearse-repair')
  button.disabled=true
@@ -109,6 +133,8 @@ async function request(start){
  }catch(e){get('message').textContent=e.message}
  finally{get('run').disabled=false;void refreshMaintenance()}
 }
+get('refresh-release').onclick=()=>refreshRelease()
+void refreshRelease()
 get('rehearse-repair').onclick=()=>checkRepair(true)
 void checkRepair(false)
 get('refresh-maintenance').onclick=()=>refreshMaintenance()
@@ -170,6 +196,10 @@ export function server(engine=miner()){
    if(req.url==='/maintenance.json'){
     try{return send(200,deriveMaintenance(await founderEvidence()))}
     catch{return send(500,{error:'Maintenance evidence unavailable',releaseStatus:'HOLD'})}
+   }
+   if(req.url==='/release-factory.json'){
+    try{return send(200,await localReleaseReport())}
+    catch{return send(500,{error:'Release observation unavailable',releaseStatus:'HOLD'})}
    }
    if(req.url==='/self-healing.json'){
     try{return send(200,await currentRepair())}

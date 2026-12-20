@@ -170,3 +170,46 @@ Focused regression:
 ```sh
 node --test tests/quantum-self-healing.test.mjs tests/quantum-autonomous-maintenance.test.mjs tests/founder-guardians.test.mjs tests/jarvis-repair-evidence.test.mjs tests/quantum-repair-intelligence.test.mjs
 ```
+
+### Quantum Integration & Release Factory
+
+The existing Founder Command Center now has the revision-specific release
+dossier and three Jarvis/Ultron commands: **integration status**, **release
+checklist**, **release factory hold**. The existing Global Builder evidence
+artifact includes `TRYAMM-Release-Factory-Report.json`, without adding a job,
+deployment, extra runner, or polling service. The loopback endpoint is
+`GET /release-factory.json` (read only).
+
+The portable input is `tryamm.release-factory-observation.v1` JSON. Save an
+observation separately and import it into Jarvis Local. To view the exact same
+observation on the existing local server, set
+`TRYAMM_RELEASE_OBSERVATION` to its absolute path and
+`TRYAMM_RELEASE_EXPECTED_SHA` to the candidate under review. When the current
+CI job provides `GITHUB_SHA`, the report uses that revision for comparison.
+No token or network access is needed. Do not treat a supplied observation as
+authenticated GitHub telemetry.
+
+A dossier records the selected candidate, ancestry observations for draft
+PRs #939/#970, their historical workflow results, and the workflows queried
+for the exact candidate SHA. The proposed checklist covers StreetVerse,
+HoloGPT, OmniLIVE, backend and full-release regression. It requires all three
+candidate workflow-query categories (pull request, push, workflow dispatch);
+duplicate matching run names, stale observations (over 24 hours or future
+dated), missing results, wrong-SHA results and pending/failed checks cannot
+clear gates. Historical runs are never transferred to the new revision.
+
+Separate acceptance requirements include the existing district-release gate,
+physical iPhone issue #933, original character playback, actual LIVE host/viewer,
+security review, exact deployed revision, rollback and budget review. Use
+revision-bound independent review evidence; closing issue #933 alone does not
+prove physical acceptance. Even an all-green imported dossier only qualifies
+for independent human review. It cannot release, merge, spend or trigger
+builds. Production and security release controls continue to apply.
+
+Focused cross-product checks (offline; no model or LIVE provider calls):
+```sh
+node --test tests/quantum-release-factory.test.mjs tests/quantum-self-healing.test.mjs tests/quantum-autonomous-maintenance.test.mjs tests/founder-guardians.test.mjs tests/jarvis-repair-evidence.test.mjs tests/quantum-repair-intelligence.test.mjs tests/hologpt-request-budget.test.mjs tests/hologpt-objective-worker.test.mjs tests/hologpt-master-orchestrator.test.mjs tests/hologpt-workforce.test.mjs
+node tests/holo-live-pk-integration-contract.mjs
+```
+This verifies offline contracts, not physical hardware, actual provider sessions,
+complete CI, or production.
