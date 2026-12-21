@@ -161,7 +161,7 @@ export default function App() {
     if (route === '/all-american-store' || route === '/omnichannel') { setShowOmnichannelCommerce(true); return }
     if (route === '/holo-gallery') { setShowHoloGallery(true); return }
     if (route === '/holo-fridge' || route === '/holo-cold-vault') { setShowHoloFridge(true); return }
-    if (route === '/holo-lab' || route === '/holo-labs') { setShowHoloLab(true); return }
+    if (route === '/holo-lab' || route === '/holo-labs' || route === '/tryamm-lab') { setShowHoloLab(true); return }
     if (route === '/time-machine-foundry' || route === '/chrono-foundry' || route === '/world-foundry') { window.location.href='/time-machine-foundry'; return }
     if (route === '/logistics-freight' || route === '/freight') { setShowLogisticsFreight(true); return }
     if (route === '/business-revenue' || route === '/saas') { setShowElSaturnRevenue(true); return }
@@ -199,7 +199,7 @@ export default function App() {
     const route = (window.location.pathname || '/').replace(/\/+$/, '') || '/'
     const routeAliases = new Set([
       '/marketplace','/music','/musicverse','/aniyah-studio','/64-track-studio','/sports','/sportverse','/faith','/blockchain','/city',
-      '/propertyverse','/earnings','/creator-money','/business-income','/merchant-money','/all-american-store','/omnichannel','/holo-gallery','/holo-fridge','/holo-cold-vault','/holo-lab','/holo-labs','/logistics-freight','/freight','/business-revenue','/saas','/holoverse','/spaceverse','/cyberverse','/creatorverse','/businessverse',
+      '/propertyverse','/earnings','/creator-money','/business-income','/merchant-money','/all-american-store','/omnichannel','/holo-gallery','/holo-fridge','/holo-cold-vault','/holo-lab','/holo-labs','/tryamm-lab','/logistics-freight','/freight','/business-revenue','/saas','/holoverse','/spaceverse','/cyberverse','/creatorverse','/businessverse',
       '/educationverse','/all-american-university','/gameverse','/middleverse','/metaverse','/multiverse','/time-machine',
       '/legacyverse','/connect','/tv','/tryamm-tv','/isaiah-ai-tv','/bj-v7-preview','/bj-v8-preview','/bj-v9-preview','/bj-v10-preview','/bj-preview'
     ])

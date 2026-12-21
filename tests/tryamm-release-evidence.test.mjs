@@ -66,3 +66,39 @@ test('CLI writes structured outputs and fails closed for malformed response file
     assert.equal(r.status,'BLOCKED'); assert.match(readFileSync(paths.output,'utf8'), /^revision_ok=false$/m);
   } finally { rmSync(dir, {recursive:true,force:true}); }
 });
+
+// Quantum-inspired state coverage: enumerate every basis state deterministically.
+// Two simulated qubits give four equal-probability states; a green result must
+// still be proven by real evidence, never probabilistically selected.
+const hadamard = ([a,b]) => [(a+b)*Math.SQRT1_2,(a-b)*Math.SQRT1_2]
+test('Superposition quarter-state regression covers exact revision and rendered controls', () => {
+  const q=hadamard([1,0])
+  const amplitudes=q.flatMap(a=>q.map(b=>a*b))
+  assert.equal(amplitudes.length,4)
+  for(const amplitude of amplitudes)assert(Math.abs(amplitude**2-0.25)<1e-12)
+  for(let state=0;state<4;state++){
+    const input=fixture()
+    const exact=Boolean(state&2),visible=Boolean(state&1)
+    if(!exact)input.release.body.commitSha=OLD
+    if(!visible)input.browser='failed'
+    const result=assessRelease(input)
+    assert.equal(result.status,exact&&visible?'GREEN':'BLOCKED',String(state))
+    assert.equal(result.revision_ok,exact);assert.equal(result.street_ok,visible)
+  }
+})
+test('exhaustive five-gate regression blocks all 31 independent or combined failures', () => {
+  const failures=[
+    [i=>{i.root.code='500'},'APP_SHELL_NOT_CONFIRMED'],
+    [i=>{i.browser='failed'},'RENDERED_CONTROLS_NOT_CONFIRMED'],
+    [i=>{i.health.body.ok=false},'HOLOGPT_HEALTH_FAILED'],
+    [i=>{i.selftest.body.degraded=true},'HOLOGPT_SELFTEST_FAILED'],
+    [i=>{i.release.body.commitSha=OLD},'STALE_PRODUCTION_REVISION'],
+  ]
+  for(let mask=0;mask<32;mask++){
+    const input=fixture(),reasons=[]
+    for(let n=0;n<failures.length;n++)if(mask&(1<<n)){failures[n][0](input);reasons.push(failures[n][1])}
+    const result=assessRelease(input)
+    assert.equal(result.status,mask?'BLOCKED':'GREEN')
+    assert.equal(result.error,reasons.join(',')||'none')
+  }
+})

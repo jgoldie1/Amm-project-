@@ -34,6 +34,10 @@ on:
       - 'amm-omniverse/src/runtime/QuantumReleaseFactory.ts'
       - 'amm-omniverse/scripts/founder-release-factory.mjs'
       - 'amm-omniverse/tests/quantum-release-factory.test.mjs'
+      - 'amm-omniverse/tests/quantum-pq-release-evidence.test.mjs'
+      - 'amm-omniverse/scripts/seal-release-observation.mjs'
+      - 'lib/tryamm-pq-release-evidence.mjs'
+      - 'tests/tryamm-release-evidence.test.mjs'
       - 'amm-omniverse/src/runtime/StreetVerseRecoveredAssetPolicy.ts'
       - 'amm-omniverse/src/runtime/StreetVerseRecoveredPlayableRuntime.ts'
       - 'amm-omniverse/scripts/original-cast-motion-audit.mjs'
@@ -134,6 +138,10 @@ on:
       - 'amm-omniverse/src/runtime/QuantumReleaseFactory.ts'
       - 'amm-omniverse/scripts/founder-release-factory.mjs'
       - 'amm-omniverse/tests/quantum-release-factory.test.mjs'
+      - 'amm-omniverse/tests/quantum-pq-release-evidence.test.mjs'
+      - 'amm-omniverse/scripts/seal-release-observation.mjs'
+      - 'lib/tryamm-pq-release-evidence.mjs'
+      - 'tests/tryamm-release-evidence.test.mjs'
       - 'amm-omniverse/src/runtime/StreetVerseRecoveredAssetPolicy.ts'
       - 'amm-omniverse/src/runtime/StreetVerseRecoveredPlayableRuntime.ts'
       - 'amm-omniverse/scripts/original-cast-motion-audit.mjs'
@@ -252,7 +260,8 @@ jobs:
       - run: node scripts/global-builder-worker.mjs public/generated-assets/global-builder
       - name: Verify credit estimates, original cast and district paths before bundling
         run: |
-          node --test tests/streetverse-credit-preview.test.mjs tests/quantum-super-regression.test.mjs tests/quantum-repair-intelligence.test.mjs tests/jarvis-repair-evidence.test.mjs tests/founder-guardians.test.mjs tests/quantum-autonomous-maintenance.test.mjs tests/quantum-self-healing.test.mjs tests/quantum-release-factory.test.mjs
+          node --test tests/streetverse-credit-preview.test.mjs tests/quantum-super-regression.test.mjs tests/quantum-repair-intelligence.test.mjs tests/jarvis-repair-evidence.test.mjs tests/founder-guardians.test.mjs tests/quantum-autonomous-maintenance.test.mjs tests/quantum-self-healing.test.mjs tests/quantum-release-factory.test.mjs tests/quantum-pq-release-evidence.test.mjs
+          node --test ../tests/tryamm-release-evidence.test.mjs
           node --test tests/streetverse-original-cast-motion.test.mjs tests/streetverse-skinned-original-3d-framing-contract.mjs
           node scripts/original-cast-motion-audit.mjs acceptance-evidence
           node tests/district-cast.mjs
