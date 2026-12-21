@@ -6,6 +6,7 @@
     "node": ">=24 <25"
   },
   "scripts": {
+    "prebuild": "node tests/judah-art.mjs",
     "dev": "vite",
     "characters:verify": "node --test tests/streetverse-original-library-glbs.test.mjs tests/streetverse-original-character-startup-liveness.test.mjs tests/streetverse-priority-character-mount.test.mjs tests/greenville-original-characters-color-scene-contract.mjs tests/streetverse-lateasia-library-texture-recovery.test.mjs",
     "faithverse:test": "python3 tests/test_faithverse_import_web.py",
@@ -93,7 +94,7 @@
     "meshy:recover-existing": "node scripts/recover-existing-meshy-assets.mjs public/tryamm-assets/meshy/recovered-existing",
     "meshy:forge:wave1": "node scripts/forge-streetverse-residents-wave1.mjs",
     "meshy:forge:wave2": "node scripts/forge-streetverse-residents-wave2.mjs",
-    "assets:prebuild": "npm run free:assets && npm run native:assets && npm run bj:v7:publish && node scripts/global-builder-preview.mjs public/generated-assets/global-builder",
+    "assets:prebuild": "npm run free:assets && npm run native:assets && npm run bj:v7:publish && node scripts/global-builder-preview.mjs public/generated-assets/global-builder && node scripts/verify-world-expansion.mjs --stage && node scripts/build77.mjs",
     "test:live-lifecycle": "node --test tests/live-connection-lifecycle.test.mjs tests/pk-end-presentation.test.mjs"
   },
   "dependencies": {

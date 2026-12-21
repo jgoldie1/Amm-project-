@@ -1,0 +1,11 @@
+.bennyGuide{margin:12px 0;color:white;overflow-wrap:anywhere}
+.bennyGuide summary,.bennyGuide button{cursor:pointer;min-height:48px;box-sizing:border-box;padding:12px;border-radius:12px;background:#103d50;color:white;border:1px solid #71e3ff;font:600 16px system-ui;margin:4px 0}
+.bennyGuide a{color:#92edff}
+.bennyGuide textarea{display:block;width:100%;box-sizing:border-box;min-height:84px;font-size:16px;background:white;color:#101b29}
+.bennyGuide :focus-visible{outline:3px solid gold}
+@media(prefers-reduced-motion:no-preference){
+.judahMark{transition:transform .55s ease}
+.judahMark:hover{transform:perspective(800px) rotateY(8deg)}
+section:has(.bennyGuide[open]) .judahMark{animation:judahGlow 2s ease-in-out infinite alternate,judahBreathe 5s ease-in-out infinite alternate}
+@keyframes judahBreathe{to{scale:.97}}
+}

@@ -4,9 +4,9 @@
   "models": [
     {
       "id": "bj-stubbs",
-      "filename": "BJ_Stubbs_V15_Black_Suit_Purple_Shirt_Restore.glb",
-      "sizeBytes": 6220868,
-      "sha256": "310c56801f32760d79679242c6dee10631957ca29a42d9c8e10f4934df8a8439"
+      "filename": "BJ_Stubbs_REAL_SUIT_RIGGED_V15.glb",
+      "sizeBytes": 6227396,
+      "sha256": "d9ae4b87f9bef870139dde13f5143ac471b37c53723f34bb7c1a2e1bef79a15b"
     },
     {
       "id": "jacobie-stubbs",
@@ -16,9 +16,9 @@
     },
     {
       "id": "lateasia-monroe",
-      "filename": "LaTeasia_Monroe_7_Motions_Diagnostic.glb",
-      "sizeBytes": 871880,
-      "sha256": "96faef46205295d16cdf6c8d21a0e216438141f053cf0601800d62d3020998af"
+      "filename": "LaTeasia_Monroe_Textured_Seven_Motion_Recovery.glb",
+      "sizeBytes": 3721476,
+      "sha256": "e5799b3daf6ebb26cd12c6f7a7f5ba9c4a3c6711d4a6e00eeb9a2263d27762fa"
     }
   ]
 }

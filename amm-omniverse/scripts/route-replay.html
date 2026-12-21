@@ -1,0 +1,45 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StreetVerse • Route replay</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:580px;padding:16px;background:#091726;color:#edf9fc;font:16px/1.45 system-ui}header,section{display:flex;align-items:center;justify-content:space-between;gap:10px}
+small{color:#74e0ca;font-weight:750;letter-spacing:1px}h1{font-size:25px;margin:8px 0}select,button{font:inherit;min-height:50px;color:inherit;background:#163149;border:1px solid #486781;border-radius:13px;padding:8px;max-width:52%}button{cursor:pointer;font-weight:700}button:disabled{opacity:.45}#next{background:#79efd1;color:#042631;flex:1;max-width:none}svg{display:block;width:100%;max-height:45vh;background:#10263b;border-radius:18px;margin:10px 0}p{margin:9px 0}footer{color:#adc4d7;font-size:14px;margin-top:16px}#step{color:#ffce75}#desc{min-height:48px}progress{width:100%;accent-color:#77edd0;height:9px}label{display:block;padding:10px 0}input{width:20px;height:20px;vertical-align:middle}
+</style>
+<header><small>TRYAMM / STREETVERSE</small><span>Route lab</span></header>
+<section><h1>Shop run</h1><select id="city" aria-label="District"></select></section>
+<section><b id="step"></b><span id="mode"></span></section>
+<progress id="progress" max="16" aria-label="Stops completed"></progress>
+<svg id="map" viewBox="-62 -62 124 124" role="img" aria-label="District map showing the next safe path in gold"></svg>
+<p id="desc" aria-live="polite"></p>
+<section><button id="prev">Back</button><button id="next">Visit stop</button></section>
+<label><input type="checkbox" id="manual"> Step through each straight segment</label>
+<small>ROUTE COMPARISON</small><p id="stats"></p>
+<footer>Mint shows completed paths. Gold shows the next stop. These are synthetic district previews with a shared street layout. Steps are simulated movement updates, not measured player taps. Progress stays on this browser when storage is available. <span id="save"></span></footer>
+<script>
+const data=/*ROUTES*/
+const $=id=>document.getElementById(id),city=$('city')
+data.forEach(d=>city.add(new Option(d.name,d.id)))
+let d,n,part
+function load(){
+ d=data[city.selectedIndex];part=0;n=0
+ try{const value=Number(localStorage.getItem('sv-route:'+d.id+':'+d.sha256));if(Number.isInteger(value)&&value>=0&&value<=16)n=value}catch{}
+ show()
+}
+function show(){
+ const leg=d.legs[n],done=n===16
+ const line=(points,color)=>'<polyline fill="none" stroke="'+color+'" stroke-linejoin="round" stroke-width="1.35" points="'+points.map(p=>p.join(',')).join(' ')+'"/>'
+ const dot=(p,c)=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="2.6" stroke="#071525" stroke-width=".6" fill="'+c+'"/>'
+ const path=d.legs.slice(0,n).flatMap(l=>l.points).concat(done?[]:leg.points.slice(0,part+1))
+ $('map').innerHTML=d.boxes.map(([x,y,w,h])=>'<rect fill="#27445d" stroke="#44637a" stroke-width=".35" rx="1" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'"/>').join('')+line(path,'#65d5bd')+(done?'':line(leg.points.slice(part),'#ffcd70')+dot(leg.points.at(-1),'#ffcd70'))+dot(path.at(-1),'white')
+ $('step').textContent=n+' / 16 visited'
+ $('progress').value=n
+ $('desc').textContent=done?'All shops visited in '+d.name+'. Choose another district or replay.':leg.task+' • '+leg.shop+' with '+leg.person
+ $('mode').textContent=done?'Complete':$('manual').checked?'Segment '+(part+1)+' of '+(leg.points.length-1):'One tap per stop'
+ $('prev').disabled=!n&&!part
+ $('next').textContent=done?'Replay':$('manual').checked?'Advance segment':'Visit stop '+(n+1)
+ $('stats').textContent=d.legs.reduce((a,l)=>a+l.steps,0)+' movement updates · '+d.legs.reduce((a,l)=>a+l.points.length-1,0)+' clear segments · 16 assisted taps'
+ try{localStorage.setItem('sv-route:'+d.id+':'+d.sha256,String(n))}catch{$('save').textContent='Saving unavailable.'}
+}
+$('next').onclick=()=>{if(n===16)n=0;else if(!$('manual').checked||++part===d.legs[n].points.length-1){part=0;n++}show()}
+$('prev').onclick=()=>{if(part)part--;else if(n)n--;show()}
+$('manual').onchange=show;city.onchange=load;load()
+</script></html>

@@ -161,7 +161,7 @@ export default function App() {
     if (route === '/all-american-store' || route === '/omnichannel') { setShowOmnichannelCommerce(true); return }
     if (route === '/holo-gallery') { setShowHoloGallery(true); return }
     if (route === '/holo-fridge' || route === '/holo-cold-vault') { setShowHoloFridge(true); return }
-    if (route === '/holo-lab' || route === '/holo-labs') { setShowHoloLab(true); return }
+    if (route === '/holo-lab' || route === '/holo-labs' || route === '/tryamm-lab') { setShowHoloLab(true); return }
     if (route === '/time-machine-foundry' || route === '/chrono-foundry' || route === '/world-foundry') { window.location.href='/time-machine-foundry'; return }
     if (route === '/logistics-freight' || route === '/freight') { setShowLogisticsFreight(true); return }
     if (route === '/business-revenue' || route === '/saas') { setShowElSaturnRevenue(true); return }
@@ -199,7 +199,7 @@ export default function App() {
     const route = (window.location.pathname || '/').replace(/\/+$/, '') || '/'
     const routeAliases = new Set([
       '/marketplace','/music','/musicverse','/aniyah-studio','/64-track-studio','/sports','/sportverse','/faith','/blockchain','/city',
-      '/propertyverse','/earnings','/creator-money','/business-income','/merchant-money','/all-american-store','/omnichannel','/holo-gallery','/holo-fridge','/holo-cold-vault','/holo-lab','/holo-labs','/logistics-freight','/freight','/business-revenue','/saas','/holoverse','/spaceverse','/cyberverse','/creatorverse','/businessverse',
+      '/propertyverse','/earnings','/creator-money','/business-income','/merchant-money','/all-american-store','/omnichannel','/holo-gallery','/holo-fridge','/holo-cold-vault','/holo-lab','/holo-labs','/tryamm-lab','/logistics-freight','/freight','/business-revenue','/saas','/holoverse','/spaceverse','/cyberverse','/creatorverse','/businessverse',
       '/educationverse','/all-american-university','/gameverse','/middleverse','/metaverse','/multiverse','/time-machine',
       '/legacyverse','/connect','/tv','/tryamm-tv','/isaiah-ai-tv','/bj-v7-preview','/bj-v8-preview','/bj-v9-preview','/bj-v10-preview','/bj-preview'
     ])
@@ -227,7 +227,11 @@ export default function App() {
   ;(window as any).__showPricing = () => setShowPricing(true)
   ;(window as any).__showHoloverse = () => setShowHoloverse(true)
   ;(window as any).__showBennie = () => setShowBennie(true)
-  ;(window as any).__showHoloGPT = () => { setShowHoloGPT(true); window.dispatchEvent(new Event('tryamm:open-hologpt')) }
+  ;(window as any).__showHoloGPT = () => {
+    if(document.querySelector('button[aria-label="Open HoloGPT"]')) {
+      window.dispatchEvent(new Event('tryamm:open-hologpt'))
+    } else setShowHoloGPT(true)
+  }
   ;(window as any).__showMobility360 = () => { window.location.href='/mobility360.html' }
   ;(window as any).__showProAudio = () => setShowProAudio(true)
   ;(window as any).__showOmniverse = () => setShowOmniverse(true)
@@ -354,6 +358,7 @@ export default function App() {
         <div aria-label="TRYAMM quick access" style={{position:'fixed',left:'max(8px, env(safe-area-inset-left))',top:'max(8px, env(safe-area-inset-top))',zIndex:2147483640,display:'flex',flexDirection:'column',alignItems:'flex-start',gap:6,maxWidth:'calc(100vw - 16px)'}}>
           <button type="button" aria-expanded={showQuickTools} aria-controls="tryamm-quick-tools" onClick={()=>setShowQuickTools(v=>!v)} style={{minHeight:52,minWidth:124,border:'2px solid #77f4ff',borderRadius:14,background:'#062031',color:'#fff',fontSize:16,fontWeight:900,padding:'10px 14px',touchAction:'manipulation'}}>{showQuickTools?'× CLOSE TOOLS':'☰ LIVE / TOOLS'}</button>
           {showQuickTools&&<div id="tryamm-quick-tools" style={{display:'flex',flexWrap:'wrap',gap:7,maxWidth:'min(94vw,460px)',padding:8,background:'#081520f2',border:'1px solid #77f4ff',borderRadius:14}}>
+            <a href="/streetverse-global-builder.html" style={{padding:14,borderRadius:12,color:'#fff',background:'#176450'}}>District missions</a>
             <button type="button" onClick={()=>{setShowQuickTools(false);setShowLive(true)}} style={{minHeight:54,padding:'10px 13px',borderRadius:12,background:'#bd2445',border:'2px solid #ffa6b8',color:'#fff',fontSize:15,fontWeight:900}}>● OPEN LIVE</button>
             <button type="button" onClick={()=>{setShowQuickTools(false);setShowVolcanoControls(true)}} style={{minHeight:54,padding:'10px 13px',borderRadius:12,background:'#134a69',color:'#fff'}}>VOLCANO CONTROLS</button>
             <button type="button" onClick={()=>window.location.assign('/live-test.html')} style={{minHeight:54,padding:'10px 13px',borderRadius:12,background:'#134a69',border:'2px solid #8feaff',color:'#fff',fontSize:15,fontWeight:900}}>✓ RUN TEST</button>
@@ -428,7 +433,7 @@ export default function App() {
         {showHoloCore && <HoloCoreCenter onClose={() => setShowHoloCore(false)} />}
         {showHoloServices && <HoloServicesHub onClose={() => setShowHoloServices(false)} />}
         {showOmniWear && <OmniWearCenter onClose={() => setShowOmniWear(false)} />}
-        {showConnect && <TryAMMConnectCenter onClose={() => setShowConnect(false)} />}
+        {showConnect && <Suspense fallback={null}><TryAMMConnectCenter onClose={() => setShowConnect(false)} /></Suspense>}
         {showCafe && <AICafeRestaurant onClose={() => setShowCafe(false)} />}
         {showSchoolNetwork && <SchoolNetworkPortal onClose={() => setShowSchoolNetwork(false)} />}
         {showAdvanced && <AdvancedWorldSystems onClose={() => setShowAdvanced(false)} />}
@@ -451,7 +456,7 @@ export default function App() {
         {showHoloPlayCard && <HoloPlayCard onClose={() => setShowHoloPlayCard(false)} />}
         {showCrossVerseEconomy && <CrossVerseCreatorEconomyCenter onClose={() => setShowCrossVerseEconomy(false)} />}
         {showTryammTv && <TryammTvHome onClose={() => setShowTryammTv(false)} />}
-        {showHoloGPT && <HoloGPTAssistant showLauncher={false} openOnMount />}
+        {showHoloGPT && <Suspense fallback={null}><HoloGPTAssistant showLauncher={false} openOnMount onDismiss={()=>setShowHoloGPT(false)} /></Suspense>}
         {showBJViewer && <BJStubbsV7Viewer onClose={() => {setShowBJViewer(false); if(window.location.pathname.startsWith('/bj-')) window.location.href='/streetverse'}} />}
 
         {showSwipeTip && signedIn && <SwipeTutorial onDismiss={() => {setShowSwipeTip(false);localStorage.setItem('amm_swiped','1')}} />}

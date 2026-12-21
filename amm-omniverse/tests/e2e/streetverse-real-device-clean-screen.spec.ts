@@ -45,7 +45,7 @@ test('iPhone-sized StreetVerse starts with optional HUD hidden and movement reac
  expect(editableStyle).toBe('text')
 
  await expect.poll(()=>joystick.evaluate(el=>{const r=el.getBoundingClientRect();const hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return !!hit&&(hit===el||el.contains(hit))})).toBe(true)
- for(const name of ['Open StreetVerse quick menu','Exit StreetVerse','Open Holo FON']){
+ for(const name of ['Open StreetVerse quick menu','Exit StreetVerse' ]){
    console.log('[clean-screen] checking '+name)
    const control=root.getByRole('button',{name,exact:true})
    await expect(control).toBeVisible()
@@ -57,8 +57,13 @@ test('iPhone-sized StreetVerse starts with optional HUD hidden and movement reac
  }
  console.log('[clean-screen] controls reachable; screenshot')
  await page.screenshot({path:'test-results/streetverse-clean-portrait.png'})
+ const phone=root.getByRole('menuitem',{name:'Open Holo FON',exact:true})
+ await expect(phone).toBeHidden()
+ await expect(root.getByRole('button',{name:'Open Holo FON',exact:true})).toHaveCount(0)
  console.log('[clean-screen] opening quick menu')
  await root.getByRole('button',{name:'Open StreetVerse quick menu'}).click({timeout:10000})
+ await expect(phone).toBeVisible()
+ await phone.click({trial:true,timeout:10000})
  console.log('[clean-screen] restoring full HUD')
  await root.getByRole('menuitem',{name:/SHOW FULL HUD/}).click({timeout:10000})
  await expect(root).toHaveAttribute('data-hud-focus','false')
@@ -112,3 +117,32 @@ for(const viewport of [{width:390,height:844},{width:844,height:390}]){
   }
  })
 }
+
+test('one-handed elevator, fare gate, underground transfer and passenger mission',async({page})=>{
+ test.setTimeout(150000)
+ await page.setViewportSize({width:390,height:744})
+ await page.goto('/streetverse?core=1&bj=v15')
+ const root=page.locator('[data-streetverse-world-root]')
+ await expect(root).toBeVisible({timeout:60000})
+ await root.getByRole('button',{name:'Open StreetVerse quick menu'}).click()
+ await root.getByRole('button',{name:'L trains · Transfers'}).click()
+ const rail=page.getByRole('dialog',{name:'Chicago rail simulation'})
+ const press=async(name:RegExp)=>rail.getByRole('button',{name}).click({timeout:15000})
+ await press(/Take the elevator/)
+ await press(/Concourse/)
+ await press(/Open wide gate/)
+ await press(/Transfer · BLUE/)
+ await press(/Elevator to subway/)
+ await press(/Subway ↓ BLUE/)
+ await expect(rail.getByText('BLUE LINE · Subway')).toBeVisible()
+ await press(/Ride to UIC-HALSTED/)
+ await press(/Move away and alert/)
+ await expect(rail.getByRole('status')).toContainText('alerted')
+ await press(/Depart · UIC/)
+ await press(/Step onto platform/)
+ await expect(rail.getByRole('heading',{name:'UIC-HALSTED'})).toBeVisible()
+ await press(/Leave station/)
+ await press(/Return to street/)
+ await expect(rail).toHaveCount(0)
+ await expect(root.locator('[aria-label="StreetVerse analog joystick"]')).toBeVisible()
+})

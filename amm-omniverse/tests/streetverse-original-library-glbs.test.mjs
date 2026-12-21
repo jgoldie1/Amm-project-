@@ -30,10 +30,18 @@ test('Jacobie textured Library original is present and has twelve real animation
  assert.ok(glb.animations.some(a=>/walk/i.test(a.name)))
  assert.ok(glb.animations.some(a=>/run/i.test(a.name)))
 })
-test('LaTeasia Library asset is correctly recognized as an UNTEXTURED diagnostic, not final likeness',()=>{
+test('LaTeasia textured recovery has three images and seven clips and remains experimental',()=>{
  const entry=manifest.models.find(x=>x.id==='lateasia-monroe')
  assert.ok(entry)
  const glb=loadOriginal(entry)
+ assert.equal(glb.animations.length,7)
+ assert.equal(glb.images.length,3)
+ assert.ok(glb.images.every(image=>Number.isInteger(image.bufferView)))
+ assert.match(player,/experimentalSkinTransfer:id==='lateasia-monroe'&&hasPhotoTextures/)
+ assert.match(player,/likenessVerified:false/)
+})
+test('LaTeasia fallback remains an untextured diagnostic',()=>{
+ const glb=loadOriginal({id:'lateasia-diagnostic',filename:'LaTeasia_Monroe_7_Motions_Diagnostic.glb',sizeBytes:871880,sha256:'96faef46205295d16cdf6c8d21a0e216438141f053cf0601800d62d3020998af'})
  assert.equal(glb.animations.length,7)
  assert.equal((glb.images||[]).length,0,'do not claim final photo textures in the diagnostic model')
  assert.match(glb.materials[0].name,/DIAGNOSTIC/)
@@ -47,4 +55,13 @@ test('game uses original model in Greenville and keeps the animated player visib
  assert.match(player,/node\.frustumCulled=!\(node instanceof THREE\.SkinnedMesh\)/,'animated model must not disappear from stale bounds')
  assert.match(player,/object\.add\(model\)/,'model rig is grouped under a movable root')
  assert.match(world,/characterId:recoveredPlayableHandle\?\.id\|\|'bj-stubbs'/,'movement evidence follows actual actor')
+})
+test('BJ wears the restored black suit with purple shirt and satin lapels',()=>{
+ const glb=loadOriginal(manifest.models.find(x=>x.id==='bj-stubbs'))
+ const used=new Set(glb.meshes.flatMap(m=>m.primitives.map(p=>glb.materials[p.material]?.name)))
+ for(const material of ['BJ_RESTORED_SUIT_BASE_TORSO_AND_SHOULDERS','BJ_RESTORED_SUIT_SLEEVES','BJ_RESTORED_BLACK_SUIT_TROUSERS','BJ_RESTORED_RICH_PURPLE_SHIRT','BJ_RESTORED_SATIN_BLACK_LAPELS']){
+   assert.ok(used.has(material),material)
+ }
+ assert.equal(glb.animations.length,8)
+ assert.ok(glb.animations.some(c=>/walk/i.test(c.name)))
 })

@@ -12,6 +12,52 @@ on:
       - 'amm-omniverse/src/runtime/QuantumScene*.ts'
       - 'amm-omniverse/src/runtime/StreetVerseXRReachRuntime.ts'
       - 'amm-omniverse/scripts/global-builder-worker.mjs'
+      - 'amm-omniverse/src/components/StreetVerseCreditPreview.tsx'
+      - 'amm-omniverse/src/data/StreetVerseCreditPreview.ts'
+      - 'amm-omniverse/tests/streetverse-credit-preview.test.mjs'
+      - 'amm-omniverse/scripts/quantum-miner.mjs'
+      - 'amm-omniverse/scripts/quantum-repair-intelligence.mjs'
+      - 'amm-omniverse/tests/quantum-repair-intelligence.test.mjs'
+      - 'amm-omniverse/src/runtime/JarvisRepairEvidence.ts'
+      - 'amm-omniverse/tests/jarvis-repair-evidence.test.mjs'
+      - 'amm-omniverse/src/runtime/FounderGuardians.ts'
+      - 'amm-omniverse/src/components/JarvisLocalPanel.tsx'
+      - 'amm-omniverse/scripts/founder-guardian-audit.mjs'
+      - 'amm-omniverse/tests/founder-guardians.test.mjs'
+      - 'amm-omniverse/src/runtime/QuantumAutonomousMaintenance.ts'
+      - 'amm-omniverse/scripts/founder-maintenance-report.mjs'
+      - 'amm-omniverse/tests/quantum-autonomous-maintenance.test.mjs'
+      - 'amm-omniverse/src/runtime/SelfHealingEvidence.ts'
+      - 'amm-omniverse/src/runtime/JarvisLocalCommands.ts'
+      - 'amm-omniverse/scripts/quantum-self-healing.mjs'
+      - 'amm-omniverse/tests/quantum-self-healing.test.mjs'
+      - 'amm-omniverse/src/runtime/QuantumReleaseFactory.ts'
+      - 'amm-omniverse/scripts/founder-release-factory.mjs'
+      - 'amm-omniverse/tests/quantum-release-factory.test.mjs'
+      - 'amm-omniverse/tests/quantum-pq-release-evidence.test.mjs'
+      - 'amm-omniverse/scripts/seal-release-observation.mjs'
+      - 'lib/tryamm-pq-release-evidence.mjs'
+      - 'tests/tryamm-release-evidence.test.mjs'
+      - 'amm-omniverse/src/runtime/StreetVerseRecoveredAssetPolicy.ts'
+      - 'amm-omniverse/src/runtime/StreetVerseRecoveredPlayableRuntime.ts'
+      - 'amm-omniverse/scripts/original-cast-motion-audit.mjs'
+      - 'amm-omniverse/tests/streetverse-original-cast-motion.test.mjs'
+      - 'amm-omniverse/tests/streetverse-skinned-original-3d-framing-contract.mjs'
+      - 'amm-omniverse/tests/original-cast-runtime-browser.mjs'
+      - 'amm-omniverse/tests/fixtures/original-cast-acceptance.*'
+      - 'amm-omniverse/config/streetverse-original-three-cast-manifest.json'
+      - 'amm-omniverse/scripts/route-replay.html'
+      - 'amm-omniverse/scripts/route-replay.mjs'
+      - 'amm-omniverse/scripts/route-geometry-audit.mjs'
+      - 'amm-omniverse/tests/route-geometry-audit.test.mjs'
+      - 'amm-omniverse/tests/route-replay-browser.mjs'
+      - 'amm-omniverse/src/runtime/AccessJourney.mjs'
+      - 'amm-omniverse/tests/access-journey.test.mjs'
+      - 'amm-omniverse/tests/access-journey-browser.mjs'
+      - 'amm-omniverse/scripts/access-journey-export.mjs'
+      - 'amm-omniverse/scripts/quantum-server.mjs'
+      - 'amm-omniverse/tests/quantum-super-regression.test.mjs'
+      - 'amm-omniverse/scripts/verify-world-expansion.mjs'
       - 'amm-omniverse/scripts/global-builder-jobs.json'
       - 'amm-omniverse/tests/global-builder-worker.test.mjs'
       - 'lib/world-construction-memory.mjs'
@@ -70,6 +116,52 @@ on:
       - 'amm-omniverse/src/runtime/QuantumScene*.ts'
       - 'amm-omniverse/src/runtime/StreetVerseXRReachRuntime.ts'
       - 'amm-omniverse/scripts/global-builder-worker.mjs'
+      - 'amm-omniverse/src/components/StreetVerseCreditPreview.tsx'
+      - 'amm-omniverse/src/data/StreetVerseCreditPreview.ts'
+      - 'amm-omniverse/tests/streetverse-credit-preview.test.mjs'
+      - 'amm-omniverse/scripts/quantum-miner.mjs'
+      - 'amm-omniverse/scripts/quantum-repair-intelligence.mjs'
+      - 'amm-omniverse/tests/quantum-repair-intelligence.test.mjs'
+      - 'amm-omniverse/src/runtime/JarvisRepairEvidence.ts'
+      - 'amm-omniverse/tests/jarvis-repair-evidence.test.mjs'
+      - 'amm-omniverse/src/runtime/FounderGuardians.ts'
+      - 'amm-omniverse/src/components/JarvisLocalPanel.tsx'
+      - 'amm-omniverse/scripts/founder-guardian-audit.mjs'
+      - 'amm-omniverse/tests/founder-guardians.test.mjs'
+      - 'amm-omniverse/src/runtime/QuantumAutonomousMaintenance.ts'
+      - 'amm-omniverse/scripts/founder-maintenance-report.mjs'
+      - 'amm-omniverse/tests/quantum-autonomous-maintenance.test.mjs'
+      - 'amm-omniverse/src/runtime/SelfHealingEvidence.ts'
+      - 'amm-omniverse/src/runtime/JarvisLocalCommands.ts'
+      - 'amm-omniverse/scripts/quantum-self-healing.mjs'
+      - 'amm-omniverse/tests/quantum-self-healing.test.mjs'
+      - 'amm-omniverse/src/runtime/QuantumReleaseFactory.ts'
+      - 'amm-omniverse/scripts/founder-release-factory.mjs'
+      - 'amm-omniverse/tests/quantum-release-factory.test.mjs'
+      - 'amm-omniverse/tests/quantum-pq-release-evidence.test.mjs'
+      - 'amm-omniverse/scripts/seal-release-observation.mjs'
+      - 'lib/tryamm-pq-release-evidence.mjs'
+      - 'tests/tryamm-release-evidence.test.mjs'
+      - 'amm-omniverse/src/runtime/StreetVerseRecoveredAssetPolicy.ts'
+      - 'amm-omniverse/src/runtime/StreetVerseRecoveredPlayableRuntime.ts'
+      - 'amm-omniverse/scripts/original-cast-motion-audit.mjs'
+      - 'amm-omniverse/tests/streetverse-original-cast-motion.test.mjs'
+      - 'amm-omniverse/tests/streetverse-skinned-original-3d-framing-contract.mjs'
+      - 'amm-omniverse/tests/original-cast-runtime-browser.mjs'
+      - 'amm-omniverse/tests/fixtures/original-cast-acceptance.*'
+      - 'amm-omniverse/config/streetverse-original-three-cast-manifest.json'
+      - 'amm-omniverse/scripts/route-replay.html'
+      - 'amm-omniverse/scripts/route-replay.mjs'
+      - 'amm-omniverse/scripts/route-geometry-audit.mjs'
+      - 'amm-omniverse/tests/route-geometry-audit.test.mjs'
+      - 'amm-omniverse/tests/route-replay-browser.mjs'
+      - 'amm-omniverse/src/runtime/AccessJourney.mjs'
+      - 'amm-omniverse/tests/access-journey.test.mjs'
+      - 'amm-omniverse/tests/access-journey-browser.mjs'
+      - 'amm-omniverse/scripts/access-journey-export.mjs'
+      - 'amm-omniverse/scripts/quantum-server.mjs'
+      - 'amm-omniverse/tests/quantum-super-regression.test.mjs'
+      - 'amm-omniverse/scripts/verify-world-expansion.mjs'
       - 'amm-omniverse/scripts/global-builder-jobs.json'
       - 'amm-omniverse/tests/global-builder-worker.test.mjs'
       - 'lib/world-construction-memory.mjs'
@@ -166,9 +258,29 @@ jobs:
           cache-dependency-path: amm-omniverse/package-lock.json
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: node scripts/global-builder-worker.mjs public/generated-assets/global-builder
+      - name: Verify credit estimates, original cast and district paths before bundling
+        run: |
+          node --test tests/streetverse-credit-preview.test.mjs tests/quantum-super-regression.test.mjs tests/quantum-repair-intelligence.test.mjs tests/jarvis-repair-evidence.test.mjs tests/founder-guardians.test.mjs tests/quantum-autonomous-maintenance.test.mjs tests/quantum-self-healing.test.mjs tests/quantum-release-factory.test.mjs tests/quantum-pq-release-evidence.test.mjs
+          node --test ../tests/tryamm-release-evidence.test.mjs
+          node --test tests/streetverse-original-cast-motion.test.mjs tests/streetverse-skinned-original-3d-framing-contract.mjs
+          node scripts/original-cast-motion-audit.mjs acceptance-evidence
+          node tests/district-cast.mjs
+          node tests/district-rounds.mjs
+          node scripts/verify-world-expansion.mjs --stage
       - run: npx vite build
       - run: npm install --no-save --package-lock=false --ignore-scripts @playwright/test@1.56.1
       - run: npx playwright install --with-deps chromium
+      - name: Check one-tap route replay in mobile Chromium
+        run: |
+          mkdir -p acceptance-evidence
+          node tests/original-cast-runtime-browser.mjs
+          node --test tests/route-geometry-audit.test.mjs
+          node scripts/route-geometry-audit.mjs acceptance-evidence/route-audit.json
+          node scripts/route-replay.mjs acceptance-evidence/StreetVerse-Replay.html
+          node tests/route-replay-browser.mjs
+          node --test tests/access-journey.test.mjs
+          node scripts/access-journey-export.mjs acceptance-evidence/StreetVerse-Step-Free.html
+          node tests/access-journey-browser.mjs
       - name: Super VQuantum district acceptance
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: acceptance-evidence/district-playwright.json
@@ -179,11 +291,15 @@ jobs:
           node scripts/global-builder-release-report.mjs public/generated-assets/global-builder
           acceptance-evidence/district-playwright.json "$GITHUB_SHA" acceptance-evidence/district-release.json
       - run: npx playwright test tests/e2e/global-builder-preview.spec.ts
+      - name: Export Founder maintenance evidence (same job)
+        if: always()
+        run: node scripts/founder-maintenance-report.mjs acceptance-evidence
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
           name: global-builder-browser-evidence
           path: |
+            amm-omniverse/public/generated-assets/global-builder/verified.json
             amm-omniverse/test-results/
             amm-omniverse/acceptance-evidence/
             amm-omniverse/acceptance-test-results/

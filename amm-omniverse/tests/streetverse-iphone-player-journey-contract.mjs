@@ -56,3 +56,16 @@ must(reader.includes('bible-api.com'),'working online KJV reader provider missin
 must(reader.includes('READ ALOUD'),'accessible scripture read-aloud missing')
 
 console.log('STREETVERSE IPHONE PLAYER JOURNEY CONTRACT PASS: compact mobile world → mission → repair → drive → NPC → reward/Reel/Faith without duplicate shell overlays')
+
+must(world.includes("interact:true,source:'mobile-context-button'")&&world.includes('if(d.interact)activateCurrentInteraction()'),'touch context must use same authoritative interaction as keyboard')
+
+must(world.includes('if(!firstJourneyReady||!firstJourneyReadyRef.current)return;firstJourneyReadyRef.current=false;setFirstJourneyReady(false);'),'first ride completion must consume readiness synchronously before dispatching rewards')
+
+const {readPlayerCheckpoint,writePlayerCheckpoint,GOOGOLPLEX_PLAYER_KEY}=await import('../src/runtime/GoogolplexPlayerMemory.mjs')
+const memory=new Map(),storage={getItem:k=>memory.get(k),setItem:(k,v)=>memory.set(k,v)}
+must(readPlayerCheckpoint(storage)===null,'empty memory must be safe')
+must(writePlayerCheckpoint(storage,12,34),'checkpoint write failed')
+must(readPlayerCheckpoint(storage)?.x===12&&readPlayerCheckpoint(storage)?.z===34,'checkpoint restore failed')
+must(!writePlayerCheckpoint(storage,NaN,34),'invalid coordinate accepted')
+memory.set(GOOGOLPLEX_PLAYER_KEY,'{');must(readPlayerCheckpoint(storage)===null,'corrupt memory must be safe')
+must(world.includes('writePlayerCheckpoint(localStorage,x,z)')&&world.includes('readPlayerCheckpoint(localStorage)'),'world must connect Googolplex player memory')

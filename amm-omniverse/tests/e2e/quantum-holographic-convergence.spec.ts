@@ -42,3 +42,18 @@ test('Super VQuantum: modal close control is not obstructed by floating launcher
  await expect(page.getByRole('dialog',{name:'TRYAMM Sparrow Map'})).toHaveCount(0)
  await expect(page.getByRole('button',{name:'Open Sparrow Map',exact:true})).toBeEnabled()
 })
+
+test('TRYAMM Lab has one public front door, alias compatibility and direct same-site navigation',async({page})=>{
+ await page.goto('/')
+ const lab=page.getByRole('navigation',{name:'Quick world access'}).getByRole('link',{name:'TRYAMM LAB',exact:true})
+ await expect(lab).toHaveAttribute('href','/tryamm-lab')
+ await lab.click()
+ await expect(page).toHaveURL(/\/tryamm-lab\/?$/)
+ await expect(page.getByRole('heading',{name:'TRYAMM Lab',exact:true})).toBeVisible()
+ await expect(page.getByRole('region',{name:'Explore TRYAMM Lab'}).getByRole('link',{name:'Explore StreetVerse'})).toHaveAttribute('href','/streetverse?core=1&bj=v15')
+ await expect(page.getByRole('region',{name:'Lab tools'}).getByRole('link',{name:'Open Time Machine World Foundry'})).toHaveAttribute('href','/time-machine-foundry')
+ await page.goto('/holo-lab')
+ await expect(page.getByRole('heading',{name:'TRYAMM Lab',exact:true})).toBeVisible()
+ await page.getByRole('region',{name:'Explore TRYAMM Lab'}).getByRole('link',{name:'Open World Foundry'}).click()
+ await expect(page).toHaveURL(/\/time-machine-foundry\/?$/)
+})

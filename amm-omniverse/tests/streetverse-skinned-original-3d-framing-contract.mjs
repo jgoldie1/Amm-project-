@@ -12,7 +12,9 @@ test('skinned source gets measured after actual bone transforms, not static 0.01
 })
 test('original texture preference and truthful diagnostic fallback',()=>{
  assert.match(code,/LaTeasia_Monroe_Textured_Seven_Motion_Recovery\.glb/)
- assert.match(code,/raw\.githubusercontent\.com/)
+ assert.match(code,/const candidates=\[pinned.url\]/)
+ assert.doesNotMatch(code,/raw\.githubusercontent\.com/)
+ assert.match(code,/matchesOriginalCast\(id,bytes\)/)
  assert.match(code,/All original GLB sources failed/)
  assert.match(code,/diagnosticAppearance:id==='lateasia-monroe'&&!hasPhotoTextures/)
 })

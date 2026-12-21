@@ -10,9 +10,9 @@ Place these three **uncompressed GLB binaries** directly in
 
 | Character | Filename | Bytes |
 | --- | --- | ---: |
-| BJ Stubbs V15 | BJ_Stubbs_V15_Black_Suit_Purple_Shirt_Restore.glb | 6220868 |
+| BJ Stubbs V15 | BJ_Stubbs_REAL_SUIT_RIGGED_V15.glb | 6227396 |
 | Jacobie Stubbs | Jacobie_Stubbs_12_Motions_Restore.glb | 7860680 |
-| LaTeasia Monroe | LaTeasia_Monroe_7_Motions_Diagnostic.glb | 871880 |
+| LaTeasia Monroe | LaTeasia_Monroe_Textured_Seven_Motion_Recovery.glb | 3721476 |
 
 If using the Chromebook GitHub website, open the **feature branch**,
 navigate to the directory, select **Add file → Upload files**, choose the
@@ -20,9 +20,9 @@ three extracted GLBs, and commit to the same branch. Do not upload the ZIP
 alone. After the Vercel preview rebuilds, the following requests must return
 the original binary, not the application's HTML fallback:
 
-- `/tryamm-assets/meshy/characters/BJ_Stubbs_V15_Black_Suit_Purple_Shirt_Restore.glb`
+- `/tryamm-assets/meshy/characters/BJ_Stubbs_REAL_SUIT_RIGGED_V15.glb`
 - `/tryamm-assets/meshy/characters/Jacobie_Stubbs_12_Motions_Restore.glb`
-- `/tryamm-assets/meshy/characters/LaTeasia_Monroe_7_Motions_Diagnostic.glb`
+- `/tryamm-assets/meshy/characters/LaTeasia_Monroe_Textured_Seven_Motion_Recovery.glb`
 
 Verify checksum and size in the repository with:
 `cd amm-omniverse && node scripts/verify-streetverse-original-three-cast.mjs`

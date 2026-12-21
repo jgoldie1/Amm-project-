@@ -111,7 +111,7 @@ try {
   const isKingdomWorkbook=currentPath==='/kingdom-workbook'||currentPath==='/kingdom-workbook/'
   const isKingdomDistrict=currentPath==='/kingdom'||currentPath==='/kingdom/'
   const isTimeMachineFoundry=['/time-machine-foundry','/time-machine-foundry/','/chrono-foundry','/chrono-foundry/','/world-foundry','/world-foundry/'].includes(currentPath)
-  const isHoloLabStandalone=currentPath==='/holo-lab'||currentPath==='/holo-lab/'
+  const isHoloLabStandalone=['/tryamm-lab','/tryamm-lab/','/holo-lab','/holo-lab/','/holo-labs','/holo-labs/'].includes(currentPath)
   const isHoloXRStandalone=['/xr','/xr/','/immersive-worlds','/immersive-worlds/'].includes(currentPath)
   const isSECSConstruct=['/secs-construct','/secs-construct/','/construct','/construct/'].includes(currentPath)
   const isChicago77Atlas=['/chicago77','/chicago77/','/chicago-77','/chicago-77/'].includes(currentPath)
@@ -216,7 +216,7 @@ try {
       </div>
     </main>
   </Suspense>
-  else if(isHoloLabStandalone)routeContent=<Suspense fallback={routeFallback}><HoloLabGateway onClose={()=>{window.location.href='/'}} /></Suspense>
+  else if(isHoloLabStandalone)routeContent=<Suspense fallback={routeFallback}><HoloLabGateway standalone onClose={()=>{window.location.href='/'}} /></Suspense>
   else if(isHoloXRStandalone)routeContent=<StreetVerseMobileErrorBoundary name="HoloLab XR"><Suspense fallback={routeFallback}><ImmersiveWorldViewport onClose={()=>{window.location.href='/holo-lab'}} /></Suspense></StreetVerseMobileErrorBoundary>
   else if(isSECSConstruct)routeContent=<Suspense fallback={routeFallback}><SECSConstructCenter onClose={()=>{window.location.href='/holo-lab'}} /></Suspense>
   else if(isChicago77Atlas)routeContent=<Suspense fallback={routeFallback}><Chicago77HolographicAtlas /></Suspense>
@@ -228,7 +228,7 @@ try {
   else if(businessSlug)routeContent=<FamilyBusinessPublicSite slug={businessSlug} onClose={()=>{window.location.href='/business'}} />
   else if(isTwinWorld)routeContent=<Suspense fallback={routeFallback}><StreetVerseTwinWorld onClose={()=>{window.location.href='/'}} /></Suspense>
   else if(isMeetStubbs)routeContent=<Suspense fallback={routeFallback}><MeetTheStubbsWorldDistrict onClose={()=>{window.location.href='/streetverse'}} /></Suspense>
-  else if(isStreetVerse)routeContent=isStreetVerseCore?<>{streetVerseRoute}<Suspense fallback={null}><StreetVerseDeviceLiveCertificationHUD/></Suspense></>:<>{streetVerseRoute}<Suspense fallback={null}><StreetVerseCinematicMissions/></Suspense><Suspense fallback={null}><StreetVerseDeviceLiveCertificationHUD/></Suspense></>
+  else if(isStreetVerse)routeContent=isStreetVerseCore?<>{streetVerseRoute}<Suspense fallback={null}>{import.meta.env.DEV&&<StreetVerseDeviceLiveCertificationHUD/>}</Suspense></>:<>{streetVerseRoute}<Suspense fallback={null}><StreetVerseCinematicMissions/></Suspense><Suspense fallback={null}>{import.meta.env.DEV&&<StreetVerseDeviceLiveCertificationHUD/>}</Suspense></>
   else routeContent=mainShell
   
   
@@ -244,7 +244,7 @@ try {
   else if(gameRoute){
     routeContent=fallbackParams.get('safe')==='1'||fallbackParams.get('mode')==='safe'
       ? <><StreetVerseWeatherSync/><StreetVerseSafeWorld onClose={()=>{window.location.href='/'}} /></>
-      : <><Suspense fallback={<div role="status">Opening StreetVerse 3D…</div>}><StreetVerseGeoSpawnBridge onClose={()=>{window.location.href='/'}} /></Suspense><Suspense fallback={null}><StreetVerseCinematicMissions/></Suspense><Suspense fallback={null}><StreetVerseDeviceLiveCertificationHUD/></Suspense></>
+      : <><Suspense fallback={<div role="status">Opening StreetVerse 3D…</div>}><StreetVerseGeoSpawnBridge onClose={()=>{window.location.href='/'}} /></Suspense><Suspense fallback={null}><StreetVerseCinematicMissions/></Suspense><Suspense fallback={null}>{import.meta.env.DEV&&<StreetVerseDeviceLiveCertificationHUD/>}</Suspense></>
   }else{
     routeContent=<Suspense fallback={<div role="status">Opening TRYAMM…</div>}><App /></Suspense>
   }

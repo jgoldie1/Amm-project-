@@ -28,7 +28,7 @@ const modes:Record<Mode,{tagline:string;items:Array<[string,string,string]>}>={
   ['OMNIBOX','Movie • TV • story production','/omni-box'],
   ['HOLO MUSIC','Artists • releases • performances','/holo-music'],
   ['ANIYAH STUDIO','64-track recording and creator studio','/aniyah-studio'],
-  ['HOLO LAB','3D • holograms • digital twins • AR/VR','/holo-lab'],
+  ['TRYAMM LAB','3D • holograms • digital twins • AR/VR','/tryamm-lab'],
  ]},
  LIVE:{tagline:'Broadcast the world instead of leaving it.',items:[
   ['TRYAMM LIVE','Live studio and CrossVerse broadcast','/live'],
@@ -46,7 +46,7 @@ const modes:Record<Mode,{tagline:string;items:Array<[string,string,string]>}>={
  LEARN:{tagline:'All American University from K-12 through careers.',items:[
   ['ALL AMERICAN UNIVERSITY','K-12 • trade school • college','/all-american-university'],
   ['CAMPUSVERSE','Student RP and university worlds','/streetverse?core=1&world=campus'],
-  ['HOLO LAB','Science • design • engineering','/holo-lab'],
+  ['TRYAMM LAB','Science • design • engineering','/tryamm-lab'],
   ['ACCESSIBILITY','One-hand • voice • captions • mobility','/accessibility'],
  ]},
  DISCOVER:{tagline:'Search the Viral World: people, products, shows and places.',items:[
@@ -89,6 +89,7 @@ export default function TryammHoloVerseHome(){
    <nav aria-label="Quick world access" style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(180px,1fr))',gap:8}}>
     {[
       ['ENTER STREETVERSE','/streetverse?core=1&bj=v15'],
+      ['TRYAMM LAB','/tryamm-lab'],
       ['TIME MACHINE','/time-machine-foundry'],
       ['KINGDOM PRESS','/kingdoms-press'],
       ['INTERACTIVE MOVIES','/omni-box'],

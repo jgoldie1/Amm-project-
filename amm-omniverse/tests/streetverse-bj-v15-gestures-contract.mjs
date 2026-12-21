@@ -6,7 +6,7 @@ const hero=read('../src/runtime/StreetVerseMeshyBJHeroRuntime.ts')
 const cast=read('../src/components/StreetVerseNearWestCinematicCast.tsx')
 
 // A gesture event is optional and does not change idle/walk/run for old GLBs.
-assert.match(hero,/export type BJGesture='nod'\|'look-around'\|'converse'\|'greet'/)
+assert.match(hero,/export type BJGesture='nod'\|'look-around'\|'acknowledge'\|'converse'\|'greet'/)
 assert.match(hero,/playGesture:\(gesture:BJGesture\)=>boolean/)
 assert.match(hero,/if\(!mixer\|\|!clip\)return false/,'old assets must ignore unavailable gestures safely')
 assert.match(hero,/BJ_V15_Listening_Nod/)
