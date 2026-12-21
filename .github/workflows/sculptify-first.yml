@@ -1,0 +1,87 @@
+name: Sculptify birthday first and StreetVerse regression
+on:
+  workflow_dispatch:
+  push:
+    branches: [priority/sculptify-dec22]
+    paths: ['amm-omniverse/public/tasha-ash.html', '.github/workflows/sculptify-first.yml']
+  pull_request:
+    paths: ['amm-omniverse/public/tasha-ash.html', '.github/workflows/sculptify-first.yml']
+permissions:
+  contents: read
+concurrency:
+  group: sculptify-${{ github.event.pull_request.head.sha || github.sha }}
+  cancel-in-progress: true
+jobs:
+  birthday:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: amm-omniverse/public/tasha-ash.html
+          sparse-checkout-cone-mode: false
+      - run: |
+          mkdir -p evidence
+          cp amm-omniverse/public/tasha-ash.html evidence/tasha-ash.html
+          npm install --prefix "$RUNNER_TEMP/test" --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+          NODE_PATH="$RUNNER_TEMP/test/node_modules" node <<'NODE'
+          const {chromium}=require('playwright-core')
+          const assert=require('node:assert/strict')
+          const {pathToFileURL}=require('node:url')
+          ;(async()=>{
+            const browser=await chromium.launch({channel:'chrome'})
+            try {
+              for(const width of [320,390,768,1440]){
+                const p=await browser.newPage({viewport:{width,height:844}})
+                await p.goto(pathToFileURL('evidence/tasha-ash.html').href)
+                assert.match(await p.innerText('body'),/Tasha Ash/)
+                assert.equal(await p.locator('article').count(),6)
+                assert.equal(await p.locator('form,iframe,script').count(),0)
+                assert.equal(await p.locator('a[href^="mailto:"]').count(),1)
+                assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+                await p.screenshot({path:'evidence/'+width+'.png',fullPage:true})
+                for(const link of await p.locator('a[href^="#"]').all()){
+                  const hash=await link.getAttribute('href')
+                  assert.equal(await p.locator(hash).count(),1)
+                  await link.click({timeout:3000})
+                  assert.equal(new URL(p.url()).hash,hash)
+                }
+                await p.close()
+              }
+            } finally {await browser.close()}
+          })().catch(e=>{console.error(e);process.exitCode=1})
+          NODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Sculptify-preview
+          path: evidence
+          retention-days: 7
+  chicago:
+    if: github.event_name == 'workflow_dispatch'
+    needs: birthday
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    defaults:
+      run:
+        working-directory: amm-omniverse
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feature/tryamm-full-game-pay-convergence-20261216
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: git rev-parse HEAD && npm ci --ignore-scripts --no-audit --no-fund
+      - run: node scripts/global-builder-worker.mjs public/generated-assets/global-builder
+      - run: npm install --no-save --package-lock=false --ignore-scripts @playwright/test@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test tests/e2e/streetverse-real-device-clean-screen.spec.ts tests/e2e/global-builder-preview.spec.ts --workers=2
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Chicago-results
+          path: amm-omniverse/test-results
+          retention-days: 7

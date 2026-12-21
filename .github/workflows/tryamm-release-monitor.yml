@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: '*/15 * * * *'
   workflow_dispatch:
+    inputs:
+      update_issues:
+        description: 'Allow this manual diagnostic to update the production blocker issue'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -16,28 +21,34 @@ concurrency:
 jobs:
   probe-production:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/tryamm-release-evidence.mjs
+            tests/tryamm-release-evidence.test.mjs
+          sparse-checkout-cone-mode: false
+      - name: Verify release evidence gate (no dependencies)
+        run: node --test tests/tryamm-release-evidence.test.mjs
       - name: Probe TRYAMM production
         id: probe
         shell: bash
         run: |
           set +e
-          ROOT_CODE=$(curl -L -sS -o /tmp/root.html -w '%{http_code}' --max-time 20 https://tryamm.online/)
-          STREET_CODE=$(curl -L -sS -o /tmp/streetverse.html -w '%{http_code}' --max-time 30 https://tryamm.online/streetverse)
-          STREET_FINAL=$(curl -L -sS -o /dev/null -w '%{url_effective}' --max-redirs 4 --max-time 20 --proto '=https' --proto-redir '=https' https://tryamm.online/streetverse)
-          HEALTH_CODE=$(curl -L -sS -o /tmp/health.json -w '%{http_code}' --max-time 30 https://tryamm.online/api/ai/health)
-          SELFTEST_CODE=$(curl -L -sS -o /tmp/selftest.json -w '%{http_code}' --max-time 45 https://tryamm.online/api/ai/selftest)
+          PROOF_DIR=$(mktemp -d)
+          trap 'rm -rf "$PROOF_DIR"' EXIT
+          ROOT_CODE=$(curl -L -sS -o "$PROOF_DIR/root.html" -w '%{http_code}' --max-time 20 https://tryamm.online/)
+          STREET_CODE=$(curl -L -sS -o "$PROOF_DIR/streetverse.html" -w '%{http_code}' --max-time 30 https://tryamm.online/streetverse)
+          HEALTH_CODE=$(curl -L -sS -o "$PROOF_DIR/health.json" -w '%{http_code}' --max-time 30 https://tryamm.online/api/ai/health)
+          SELFTEST_CODE=$(curl -L -sS -o "$PROOF_DIR/selftest.json" -w '%{http_code}' --max-time 45 https://tryamm.online/api/ai/selftest)
 
-          ROOT_OK=false
-          STREET_OK=false
-          HEALTH_OK=false
-          AI_OK=false
-
-          # Do not require an empty React root. Production intentionally renders a
-          # startup canary inside #root before the application bundle hydrates.
-          if [ "$ROOT_CODE" = "200" ] && grep -Eqi '<div[^>]+id="root"' /tmp/root.html; then ROOT_OK=true; fi
+          RELEASE_CODE=$(curl -L -sS -o "$PROOF_DIR/release.json" -w '%{http_code}' --max-time 20 https://tryamm.online/api/system/release)
+          STREET_BROWSER_STATUS=failed
           # SPA route hydrates after the initial HTML. Require both live controls.
-          if [ "$STREET_CODE" = "200" ] && timeout 65s node <<'NODE'
+          if ! google-chrome --version >/dev/null 2>&1; then STREET_BROWSER_STATUS=unavailable
+          elif [ "$STREET_CODE" = "200" ] && timeout 65s node <<'NODE'
           const {spawn}=require('node:child_process')
           const fs=require('node:fs'), os=require('node:os'), path=require('node:path')
           const dir=fs.mkdtempSync(path.join(os.tmpdir(),'street-check-'))
@@ -70,7 +81,7 @@ jobs:
             if(nav.errorText)throw Error(nav.errorText)
             const expression=`['https://tryamm.online/streetverse','https://tryamm.online/streetverse/'].includes(location.href) &&
               [...document.querySelectorAll('[aria-label]')].some(e=>/streetverse analog joystick/i.test(e.getAttribute('aria-label')) && e.getClientRects().length>0) &&
-              [...document.querySelectorAll('button')].some(e=>e.getClientRects().length>0 && /hologpt/i.test(e.innerText+' '+e.getAttribute('aria-label')))`
+              [...document.querySelectorAll('button,[role="menuitem"]')].some(e=>e.getClientRects().length>0 && /hologpt/i.test(e.innerText+' '+e.getAttribute('aria-label')))`
             const openMenu=`(() => {
               const menu=document.querySelector('button[aria-label="Open StreetVerse quick menu"][aria-expanded="false"]')
               if(!menu || !menu.getClientRects().length) return false
@@ -88,44 +99,21 @@ jobs:
           }
           check().catch(e=>{console.error(e.message);process.exitCode=1}).finally(()=>{
             chrome.kill()
-            chrome.once('exit',()=>fs.rmSync(dir,{recursive:true,force:true}))
           })
           NODE
-          then STREET_OK=true; fi
-          # Recognize the current React shell separately from verified game readiness.
-          # Do not clear the production blocker based on a generic SPA response.
-          STREET_REACT_SHELL=false
-          if [ "$STREET_CODE" = "200" ] && { [ "$STREET_FINAL" = "https://tryamm.online/streetverse" ] || [ "$STREET_FINAL" = "https://tryamm.online/streetverse/" ]; } && grep -Fq 'tryamm-bootstrap-canary' /tmp/streetverse.html && grep -Fq 'StreetVerse — Living World Game' /tmp/streetverse.html; then STREET_REACT_SHELL=true; fi
-          if [ "$STREET_FINAL" != "https://tryamm.online/streetverse" ] && [ "$STREET_FINAL" != "https://tryamm.online/streetverse/" ]; then STREET_OK=false; fi
-          echo "StreetVerse React shell=$STREET_REACT_SHELL (shell recognition is not gameplay acceptance)"
-          if [ "$HEALTH_CODE" = "200" ] && jq -e '.ok == true' /tmp/health.json >/dev/null 2>&1; then HEALTH_OK=true; fi
-          if [ "$SELFTEST_CODE" = "200" ] && jq -e '.ok == true and .degraded == false' /tmp/selftest.json >/dev/null 2>&1; then AI_OK=true; fi
-
-          PROVIDER=$(jq -r '.provider // "unknown"' /tmp/selftest.json 2>/dev/null || echo unknown)
-          MODEL=$(jq -r '.model // "none"' /tmp/selftest.json 2>/dev/null || echo none)
-          ERROR=$(jq -r '(.errors // []) | join(" | ")' /tmp/selftest.json 2>/dev/null || true)
-
-          STATUS=GREEN
-          if [ "$ROOT_OK" != true ] || [ "$STREET_OK" != true ] || [ "$HEALTH_OK" != true ] || [ "$AI_OK" != true ]; then STATUS=BLOCKED; fi
-
-          {
-            echo "status=$STATUS"
-            echo "root_ok=$ROOT_OK"
-            echo "street_ok=$STREET_OK"
-            echo "health_ok=$HEALTH_OK"
-            echo "ai_ok=$AI_OK"
-            echo "provider=$PROVIDER"
-            echo "model=$MODEL"
-            echo "error<<EOF"
-            echo "$ERROR"
-            echo "EOF"
-          } >> "$GITHUB_OUTPUT"
-
-          echo "TRYAMM release monitor: $STATUS"
-          echo "root=$ROOT_OK streetverse=$STREET_OK health=$HEALTH_OK ai=$AI_OK provider=$PROVIDER model=$MODEL"
+          then STREET_BROWSER_STATUS=passed; fi
+          # Exact GitHub revision, target environment and branch all must match.
+          # A healthy older deployment is reachable, but is still not the intended release.
+          set -e
+          ROOT_CODE="$ROOT_CODE" ROOT_PATH="$PROOF_DIR/root.html" \
+          STREET_CODE="$STREET_CODE" STREET_BROWSER_STATUS="$STREET_BROWSER_STATUS" \
+          HEALTH_CODE="$HEALTH_CODE" HEALTH_PATH="$PROOF_DIR/health.json" \
+          SELFTEST_CODE="$SELFTEST_CODE" SELFTEST_PATH="$PROOF_DIR/selftest.json" \
+          RELEASE_CODE="$RELEASE_CODE" RELEASE_PATH="$PROOF_DIR/release.json" \
+          EXPECTED_RELEASE_SHA="$GITHUB_SHA" node scripts/tryamm-release-evidence.mjs
 
       - name: Open or update release blocker issue
-        if: steps.probe.outputs.status != 'GREEN'
+        if: steps.probe.outputs.status != 'GREEN' && github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || inputs.update_issues == true)
         env:
           GH_TOKEN: ${{ github.token }}
           ROOT_OK: ${{ steps.probe.outputs.root_ok }}
@@ -135,21 +123,32 @@ jobs:
           PROVIDER: ${{ steps.probe.outputs.provider }}
           MODEL: ${{ steps.probe.outputs.model }}
           ERROR_TEXT: ${{ steps.probe.outputs.error }}
+          REVISION_OK: ${{ steps.probe.outputs.revision_ok }}
+          EXPECTED_SHA: ${{ steps.probe.outputs.expected_sha }}
+          OBSERVED_SHA: ${{ steps.probe.outputs.observed_sha }}
+          BROWSER_STATUS: ${{ steps.probe.outputs.browser_status }}
         shell: bash
         run: |
           TITLE='[AUTO] TRYAMM production release blocker'
           ISSUE=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "$TITLE in:title" --json number,title --jq '.[0].number // empty')
-          BODY=$(printf '%s\n\n%s\n%s\n%s\n%s\n%s\n%s\n%s\n\n%s' \
-            'Automated 15-minute production check detected a release blocker.' \
-            "- App shell reachable: **$ROOT_OK**" \
-            "- StreetVerse reachable: **$STREET_OK**" \
-            "- HoloGPT health endpoint healthy: **$HEALTH_OK**" \
-            "- HoloGPT real model self-test GREEN: **$AI_OK**" \
-            "- Provider: **$PROVIDER**" \
-            "- Model: **$MODEL**" \
-            "- Provider/error detail: **${ERROR_TEXT:-none}**" \
-            "- Checked at: **$(date -u +'%Y-%m-%d %H:%M:%S UTC')**" \
-            'Release discipline: CODED ≠ DEPLOYED ≠ VERIFIED. This issue stays open until the production probes are GREEN.')
+          BODY=$(cat <<EOF
+          Automated production check detected a release blocker.
+
+          - App shell reachable: **$ROOT_OK**
+          - StreetVerse rendered controls verified: **$STREET_OK** ($BROWSER_STATUS)
+          - HoloGPT health endpoint healthy: **$HEALTH_OK**
+          - HoloGPT real model self-test GREEN: **$AI_OK**
+          - Exact production revision verified: **$REVISION_OK**
+          - Expected SHA: $EXPECTED_SHA
+          - Observed SHA: $OBSERVED_SHA
+          - Provider: $PROVIDER
+          - Model: $MODEL
+          - Blockers: $ERROR_TEXT
+          - Checked at: $(date -u +'%Y-%m-%d %H:%M:%S UTC')
+
+          Release discipline: CODED ≠ DEPLOYED ≠ VERIFIED. Physical acceptance remains separate.
+          EOF
+          )
           if [ -z "$ISSUE" ]; then
             gh issue create --repo "$GITHUB_REPOSITORY" --title "$TITLE" --body "$BODY"
           else
@@ -157,7 +156,7 @@ jobs:
           fi
 
       - name: Close recovered release blocker issue
-        if: steps.probe.outputs.status == 'GREEN'
+        if: steps.probe.outputs.status == 'GREEN' && github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || inputs.update_issues == true)
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
