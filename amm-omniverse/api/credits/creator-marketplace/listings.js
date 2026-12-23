@@ -31,8 +31,8 @@ export default async function handler(req,res){
   const description=clean(req.body?.description,1000)
   const category=clean(req.body?.category,80)
   const licenseScope=clean(req.body?.licenseScope,80)||'tryamm-worlds'
-  const creditPriceUnits=Math.floor(Number(req.body?.creditPriceUnits||0))
-  if(!assetRegistryId||title.length<2||!CATEGORIES.has(category)||creditPriceUnits<10||creditPriceUnits>100000){
+  const creditPriceUnits=Number(req.body?.creditPriceUnits)
+  if(!assetRegistryId||title.length<2||!CATEGORIES.has(category)||!Number.isSafeInteger(creditPriceUnits)||creditPriceUnits<10||creditPriceUnits>100000){
    return json(res,400,{error:'Valid certified asset, title, category, and credit price (10–100000) are required'})
   }
   try{
@@ -63,6 +63,11 @@ export default async function handler(req,res){
   try{
    const prior=await adminRest('tryamm_creator_credit_listings',{query:{id:'eq.'+listingId,creator_user_id:'eq.'+user.id,limit:1}})
    if(!prior?.[0])return json(res,404,{error:'Listing not found'})
+   if(state==='published'){
+    const assets=await adminRest('commerce_asset_registry',{query:{id:'eq.'+prior[0].asset_registry_id,owner_user_id:'eq.'+user.id,limit:1}})
+    const asset=assets?.[0]
+    if(!asset||asset.provenance_status!=='verified'||asset.rights_status!=='verified'||asset.certification_status!=='verified')return json(res,409,{state:'ASSET_REVIEW_REQUIRED',error:'Asset verification is required before republishing.'})
+   }
    const rows=await adminRest('tryamm_creator_credit_listings',{method:'PATCH',query:{id:'eq.'+listingId,creator_user_id:'eq.'+user.id},body:{state,updated_at:new Date().toISOString()}})
    await audit(user.id,'creator_credit_listing_state_changed','info',{listingId,state})
    return json(res,200,{ok:true,listing:publicListing(rows?.[0]||prior[0])})

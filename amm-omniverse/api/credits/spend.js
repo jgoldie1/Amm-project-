@@ -1,4 +1,3 @@
-import crypto from 'node:crypto'
 import {adminRpc,json} from '../_lib/supabase-admin.js'
 import {requireUser,audit} from '../_lib/security.js'
 
@@ -49,8 +48,9 @@ export default async function handler(req,res){
  const itemId=String(req.body?.itemId||'').trim()
  const item=CATALOG.get(itemId)
  if(!item)return json(res,400,{error:'Unknown or ineligible TRYAMM credit item'})
- const clientReference=String(req.body?.clientReference||'').trim().replace(/[^a-zA-Z0-9:_-]/g,'').slice(0,96)
- const sourceId=clientReference||('credit-spend-'+crypto.randomUUID())
+ const clientReference=req.body?.clientReference
+ if(typeof clientReference!=='string'||!/^[A-Za-z0-9:_-]{1,96}$/.test(clientReference))return json(res,400,{error:'A stable clientReference is required for safe retries'})
+ const sourceId=clientReference
  try{
   const result=await adminRpc('spend_tryamm_credits',{
    p_user_id:user.id,
@@ -67,7 +67,7 @@ export default async function handler(req,res){
    ok:true,
    item:{id:itemId,...item},
    result,
-   entitlement:{
+   entitlement:result?.duplicate===true?null:{
     type:'closed-loop-digital-utility',
     itemId,label:item.label,channel:item.channel,effect:item.effect,sourceId,
     cashValueMinor:0,withdrawable:false,creatorCashPayout:false
@@ -76,6 +76,7 @@ export default async function handler(req,res){
  }catch(error){
   const code=String(error?.message||error)
   await audit(user.id,'tryamm_credit_spend_failed','medium',{itemId,sourceId,error:code})
+  if(code.includes('credit_reference_conflict'))return json(res,409,{ok:false,state:'REFERENCE_CONFLICT',error:'Credit reference conflicts with an existing transaction.'})
   if(code.includes('insufficient_tryamm_credits'))return json(res,409,{ok:false,state:'INSUFFICIENT_CREDITS',error:'Not enough Holo + Play Credits.'})
   if(code.includes('credit_wallet_not_spendable'))return json(res,423,{ok:false,state:'WALLET_FROZEN',error:'Credit wallet is temporarily not spendable.'})
   return json(res,500,{ok:false,error:'Unable to apply TRYAMM credit spend safely.'})
