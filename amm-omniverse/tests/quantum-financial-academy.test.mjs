@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {gradeLesson,reviewAcademy} from '../src/runtime/quantumFinancialAcademy.mjs';
+test('original educational quiz grades all correct answers',()=>assert.equal(gradeLesson({spread:0,margin:1,practice:1}).correct,3));
+test('quiz does not issue official credential',()=>assert.equal(gradeLesson({}).credentialIssued,false));
+test('missing regulatory evidence remains explicit',()=>assert.equal(reviewAcademy().missing.length,8));
+test('even supplied review references cannot authorize live trading',()=>{const r=reviewAcademy({offer:{mode:'execution',legalReview:true,registrationVerified:true,brokerVerified:true,securityVerified:true,disclosuresVerified:true,advertisingReview:true}});assert.equal(r.liveTradingAuthorized,false);assert.equal(r.billingAuthorized,false)});
+test('reject invalid reported funds',()=>assert.throws(()=>reviewAcademy({funds:{charityCents:-1}})));
+test('fictional lab starts at twenty dollars and remains paper only',()=>{const r=reviewAcademy({quotes:[{bid:1.1,ask:1.1002},{bid:1.1,ask:1.1002}]});assert.equal(r.simulation.initialCents,2000);assert.equal(r.simulation.realMoney,false)});
+test('misleading claims flagged for review',()=>assert.equal(reviewAcademy({offer:{mode:'education',claims:['guaranteed profits']}}).compliance.flagged.length,1));
