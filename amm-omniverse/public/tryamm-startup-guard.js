@@ -9,7 +9,9 @@
     canary.style.flexDirection = 'column';
     canary.style.justifyContent = 'center';
     canary.style.gap = '18px';
-    canary.textContent = 'TRYAMM is taking longer than expected to open.';
+    var status = document.createElement('p');
+    status.textContent = 'The interactive application is taking longer than expected. Public information remains available.';
+    canary.appendChild(status);
     var actions = document.createElement('div');
     actions.id = 'tryamm-startup-recovery';
     actions.style.cssText = 'display:grid;gap:12px;max-width:340px;width:100%';
