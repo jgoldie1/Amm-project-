@@ -3,7 +3,10 @@ const canary = document.getElementById('tryamm-bootstrap-canary')
 const showBootstrapFailure = (error: unknown) => {
   console.error('[TRYAMM] Application bootstrap failed before React mount.', error)
   if (!canary) return
-  canary.textContent = 'TRYAMM startup failed. Please refresh to retry.'
+  const status = document.createElement('p')
+  status.setAttribute('role', 'alert')
+  status.textContent = 'The interactive application could not start. Public information remains available.'
+  canary.appendChild(status)
   canary.setAttribute('data-tryamm-bootstrap', 'failed')
   canary.setAttribute('data-tryamm-error', error instanceof Error ? error.name : 'unknown')
 }
