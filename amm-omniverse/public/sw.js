@@ -2,7 +2,7 @@
 // Network-first app shell with stale-asset self recovery.
 // Active StreetVerse and TRYAMM release cache; rotate with index.html.
 
-const RELEASE = '20261120-original-cast-priority-loader-v1'
+const RELEASE = '20261224-public-startup-failover-v1'
 const CACHE_NAME = 'tryamm-shell-' + RELEASE
 const STATIC_ASSETS = ['/manifest.json?v=20260904-american-lion-v2','/tryamm-lion-crown-america.svg?v=20260904-american-lion-v2']
 
@@ -60,7 +60,7 @@ self.addEventListener('message', event => {
 self.addEventListener('fetch', (event) => {
   const request = event.request
   const url = new URL(request.url)
-  if (request.method !== 'GET') return
+  if (request.method !== 'GET' || url.origin !== self.location.origin) return
 
   if (
     url.pathname.startsWith('/api/') ||
@@ -100,15 +100,17 @@ self.addEventListener('fetch', (event) => {
           caches.open(CACHE_NAME).then(cache => cache.put(request, clone)).catch(() => {})
           return response
         }
-        const cached = await caches.match(request)
-        if (cached) return cached
+        const cached = await caches.open(CACHE_NAME).then(cache => cache.match(request)).catch(() => undefined)
+        const cachedType = String(cached?.headers.get('content-type') || '').toLowerCase()
+        if (cached?.ok && (isJs ? cachedType.includes('javascript') : cachedType.includes('text/css'))) return cached
         await notifyStaleAsset(url.href)
-        return isJs ? recoveryModule(url.href) : recoveryCss(url.href)
+        return new Response('Required application asset unavailable', { status: 503, headers: { 'Content-Type': 'text/plain', 'Cache-Control': 'no-store' } })
       } catch {
-        const cached = await caches.match(request)
-        if (cached) return cached
+        const cached = await caches.open(CACHE_NAME).then(cache => cache.match(request)).catch(() => undefined)
+        const cachedType = String(cached?.headers.get('content-type') || '').toLowerCase()
+        if (cached?.ok && (isJs ? cachedType.includes('javascript') : cachedType.includes('text/css'))) return cached
         await notifyStaleAsset(url.href)
-        return isJs ? recoveryModule(url.href) : recoveryCss(url.href)
+        return new Response('Required application asset unavailable', { status: 503, headers: { 'Content-Type': 'text/plain', 'Cache-Control': 'no-store' } })
       }
     })())
     return
